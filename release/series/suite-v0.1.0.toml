@@ -1,0 +1,64 @@
+# Version targets, not proof of publication. An empty version means suite only.
+schema = 1
+suite = "0.1.0"
+summary = "Coordinate work across T3, Codex and Antigravity. Includes nine Skills, routing presets, reversible distribution tools and the Windows workbench."
+summary_zh = "用 T3 协调 Codex 和 Antigravity。包含九个 Skill、角色选型预设、可回退的分发工具与 Windows 工作台。"
+
+[skills.work-charter-t3]
+name = "Work Charter for T3 Code"
+version = "0.1.0"
+sha256 = "1f7c8d89542a9aff7e55628ba51ab8ce86eccfd026e71c058ad99ac6e0669777"
+summary = "Coordinate Direct and Team work in T3, separate proposal comparison from independent review, and carry pending actions and consumed attempts into handoffs."
+summary_zh = "在 T3 会话中使用 Direct 和 Team，区分方案比较与独立审查，接续时保留在途工作和已用机会。"
+
+[skills.work-charter]
+name = "Work Charter"
+version = "0.14.0"
+sha256 = "95809784e81ff7641bd2240b20fd04bc0231d280656754f1bf8fe3cee730769b"
+summary = "Verify automation through the normal workflow, challenge shared assumptions and pause repeated failures at the same acceptance condition."
+summary_zh = "用真实工作流验收自动化。检查共同前提，记录同一验收条件下的失败次数，在失去方向时停下复核。"
+
+[skills.manage-project-docs]
+name = "Project Knowledge & Docs"
+version = "0.8.0"
+sha256 = "7fcec56c9176dfedc940ef3c0814c1663dc9824bea889014243361cae8fb3129"
+summary = "Assign clear owners to behavior, implementation and reader guidance. Keep reusable decisions and recovery evidence discoverable."
+summary_zh = "区分行为规则、程序实现和读者指南，记录可复用的决策与恢复证据。"
+
+[skills.project-reassessment]
+name = "Project Reassessment"
+version = "0.1.0"
+sha256 = "ed79af15783a55ceb6da59b13d608abb9ab8e91665aa9346a0a97c8df6ee1316"
+summary = "Compare continuing, simplifying, changing direction and pausing when a project stalls or its tools change."
+summary_zh = "遇到反复返工、项目停滞或工具变化，从交付目标重新比较继续、简化、换路和暂停。"
+
+[skills.retrospective-and-rules]
+name = "Retrospective and Rules"
+version = "0.1.0"
+sha256 = "ecf8547a2a1adbecb9c7794cfb2fae721534b7b32dfb29811c6192909736e6a5"
+summary = "Review milestones and incidents, looking at both technical causes and the decisions that shaped the outcome."
+summary_zh = "在阶段结束或出现异常时主动复盘，分别检查工程原因和关键决定。"
+
+[skills.feishu-bot-messaging]
+name = "Feishu Bot Messaging"
+version = "0.1.0"
+sha256 = "2ab3612cd8f23b87a6981f55b9acd7b31f13f300990ae12be8d399694ec673d6"
+summary = "Distinguish an uploaded file, a sent message, recipient evidence and a completed action. Reconcile timeouts before retrying."
+summary_zh = "分清素材上传、消息发送、读者收件和业务处理，超时后先核对已有结果。"
+
+[skills.use-powershell-safely]
+name = "Use PowerShell Safely"
+version = "0.3.8"
+sha256 = "4b010ecf65b42d856c9492876d33e6d4b1ae42946abde2ec1b717d7578c08b51"
+summary = "Clarify process and disk snapshots, background process creation and how to verify window state."
+summary_zh = "补充进程和磁盘采样、后台进程创建与窗口状态的排查方法。"
+
+[skills.harness-ops]
+name = "Harness Ops"
+version = ""
+sha256 = "31f0ecc1e1a92b60d38014776688eaf781528daf38e097bfeb2fd2e6d136c556"
+
+[skills.gpt-6-2-sol-guidance]
+name = "GPT-6.2 Sol Guidance"
+version = ""
+sha256 = "09ffdd94707ae00a2cd728769744f9101ab6e4574cd2b707bc3da38221f572ed"

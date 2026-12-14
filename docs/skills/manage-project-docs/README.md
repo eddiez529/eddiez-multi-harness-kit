@@ -1,77 +1,71 @@
-# Project Docs
+# Project Knowledge & Docs
 
-**English** | [简体中文](README.zh-CN.md)
+**English** · [简体中文](README.zh-CN.md)　｜　[Skill](../../../skills/manage-project-docs/SKILL.md) · [Versions](../../../release/README.md)
 
-**Latest release:** [v0.7.0](https://github.com/eddiez529/manage-project-docs/releases/tag/v0.7.0) (matches `main`) · [Design](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/docs/skills/manage-project-docs/DESIGN.md) · [State](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/docs/skills/manage-project-docs/STATE.md) · [Verification](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/docs/skills/manage-project-docs/VERIFICATION.md)
+A two-hour investigation ends with an answer buried in chat. Three weeks later, a new session starts the same investigation from scratch. **Project Knowledge & Docs** helps an agent decide what is worth retaining, where it belongs and how the next reader can tell whether it still applies.
 
-Every fresh agent session starts from scratch. You spend an hour tracking down a subtle bug or settling why two modules stay separate—and a week later a new session steps on the exact same rake, or drops another `NOTES_FINAL_v2.md` into `docs/`.
+## Put each answer where it belongs
 
-**Project Docs** helps coding agents decide which verified lessons, procedures, and decisions are actually worth keeping, write them into the right existing file, and keep them easy to find next time. When docs grow messy or drift from reality, it also helps audit, simplify, and repair them without tearing down a layout that works.
+Suppose a service changes its retry count while tests and troubleshooting instructions still assume the old value.
 
-## What it helps with
+| Reader's question | Source to consult |
+|---|---|
+| When may we retry and who can change the limit? | Approved project agreement |
+| How many times will the service actually retry? | Code or configuration controlling execution |
+| How can I verify the change? | Guide with the normal entry point, sample inputs and acceptance check |
+| Why choose that value? | Decision record with trade-offs and conditions for reconsideration |
 
-- **Keep lessons that actually matter.** Turn verified fixes and non-obvious workflows into clear guides, rules, or decision notes instead of losing them in chat history.
-- **Pick up without repeating dead ends.** Follow the repo's normal entry points, check whether earlier conditions still apply, and avoid retrying a route that already failed.
-- **Keep one source of truth.** Update the existing owner doc instead of spawning duplicate summaries, keep current facts separate from frozen history, and update docs that depend on the change.
-- **Stay light on ordinary work.** When current docs already cover the task, keep moving—no forced post-task essays and no gratuitous reorganizing.
+Generate repeated tables from configuration or link to the source directly. Keep the command and interpretation in the guide. A future maintainer can find both the value and everyone who depends on it.
 
 ## What good project docs look like
 
-A new session should be able to find the current state, the decision behind it, and the next check from one entry point. Here's what that can look like in a growing project:
+A fresh session should find where things stand, why key choices were made, and what to check next from one entry point. In a growing repository, those responsibilities often map out like this.
 
 ```text
-AGENTS.md              Where to start, which rules apply, and where to make updates
+AGENTS.md              Where to start, which rules apply, and where updates belong
 docs/
-  STATE.md             Where things stand, what's pending, and what to do next
-  DESIGN.md            Design decisions, constraints, and the reasons behind them
-  RUNBOOK.md           Procedures you can repeat, including prerequisites
-  VERIFICATION.md      What was checked, what passed, and where to find the evidence
+  STATE.md             Current progress, blockers, active writer, and next step
+  DESIGN.md            Design tradeoffs, rejected routes, and what would reopen them
+  RUNBOOK.md           Repeatable steps, prerequisites, and script paths with flags
+  VERIFICATION.md      Representative inputs, check steps, and links to evidence
 ```
 
-For a small project, these can be sections in a single working guide. If you already have a useful README, ADRs, or a docs index, keep those entry points and give each fact one place to be maintained. Write the current snapshot so someone can resume from it, and link back to dated decisions and test results as needed.
+Smaller projects can fold these into sections of one working guide. If your repository already has a clear README, ADRs, or docs index, keep those entry points and ensure each mutable fact has one maintenance owner while current state stays separate from frozen history.
 
-Start with the [working guide template](../../../skills/manage-project-docs/assets/templates/project-doc-starter.md) if you need one, or add a short [continuity anchor](../../../skills/manage-project-docs/assets/templates/continuity-anchor.md) to your existing entry point.
+Start from the [working guide template](../../../skills/manage-project-docs/assets/templates/project-doc-starter.md) when you have a real gap, or merge the [continuity anchor template](../../../skills/manage-project-docs/assets/templates/continuity-anchor.md) into an existing entry file.
 
-## A quick example
+## Try these requests
 
-Suppose you spend an hour figuring out why a scheduled job behaves differently locally than in deployment, and trace it to a subtle configuration mismatch.
-
-Instead of creating a brand-new note that no one will open next month, Project Docs updates the existing runbook and entry guide with the verified steps and the failure condition you hit, leaves past run logs untouched as historical records, and moves on.
-
-## Everyday docs vs. standing project rules
-
-Verified facts, runbooks, and evidence can be maintained directly within your current task. When a lesson calls for adding, changing, or retiring a standing project rule—whether in `AGENTS.md` or a rule section in `README.md`—the Skill proposes the exact wording and effect first, and waits for your confirmation before making it active.
-
-Project Docs works completely on its own. If your repository already uses [Work Charter](https://github.com/eddiez529/work-charter), it follows the existing role and writer ownership automatically.
-
-## How to use it
-
-You can ask in plain language and state whether you want an update or a read-only pass:
-
-- "This workflow is verified. Update the existing project guide so the next session can reuse it."
-- "Summarize what we learned and suggest where it belongs—don't write anything yet."
-- "Check whether our current entry doc still matches what we verified."
-- "Audit and simplify this repo's documentation while keeping the layout that works."
-
-You can also invoke `$manage-project-docs` directly. You don't need it for routine one-line README edits; reach for it when there is a real question about what to preserve, where it belongs, or whether docs have drifted.
-
-## Install and verify
-
-The installable seven-file Skill package lives in [`skills/manage-project-docs/`](../../../skills/manage-project-docs).
-
-In Codex, install from a reviewed Release commit with `$skill-installer`, pointing to `eddiez529/manage-project-docs`, `--ref <release-commit>`, and `--path skills/manage-project-docs`. It installs to `$CODEX_HOME/skills/manage-project-docs` (and stops if that folder already exists). Compare the installed files against the release, then open a fresh session to confirm the installed copy loads as expected.
-
-To run the repository's local consistency check on a checkout:
-
-```powershell
-python -B scripts/check_repository.py --json
+```text
+$manage-project-docs
+We just verified this pre-deploy check in staging and hit an environment-variable override edge case.
+Update the existing runbook and entry guide so the next session can reuse it, keeping our current folder layout intact.
 ```
 
-## More details
+```text
+$manage-project-docs
+This task is pausing until next week. Update our current status snapshot against the live checkout, dirty files, and latest receipts.
+Record decided items, in-flight effects, blockers, and the next safe action while linking older attempts at their original evidence paths.
+```
 
-Full update, uninstall, and rollback procedures, along with design rationale and release history, live in the repository docs:
+A handoff can be just a few lines. If a scheduled job is still running, checking that job is the most useful first step. Telling the next agent to submit it again risks duplication.
 
-- [Design & rationale](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/docs/skills/manage-project-docs/DESIGN.md)
-- [Current state & lifecycle details](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/docs/skills/manage-project-docs/STATE.md)
-- [Verification scope](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/docs/skills/manage-project-docs/VERIFICATION.md)
-- [Evaluation scenarios](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/evals/README.md) · [Changelog](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/CHANGELOG.md) · [Provenance](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/PROVENANCE.md)
+Keep a working documentation layout. Get the user's confirmation of material changes to standing rules. Use [Retrospective and Rules](../retrospective-and-rules/README.md) to investigate recurring failure and [Project Reassessment](../project-reassessment/README.md) to reconsider direction.
+
+[Maintain and recover](../../../skills/manage-project-docs/references/maintain-and-recover.md) · [Reuse](../../../skills/manage-project-docs/references/learn-and-reuse.md) · [Audit](../../../skills/manage-project-docs/references/audit-and-adopt.md)
+
+The external links below point to the frozen `v0.7.0` snapshot in the legacy repository `eddiez529/manage-project-docs` at commit `f8b431c52ab46b6085fae36f645eda3983de95ee`. They remain useful for historical context and do not reflect the `v0.8.0` preparation changes in `eddiez529/multi-harness`.
+
+- [Legacy release v0.7.0](https://github.com/eddiez529/manage-project-docs/releases/tag/v0.7.0)
+- [Legacy design and rationale (v0.7.0)](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/docs/skills/manage-project-docs/DESIGN.md)
+- [Legacy state and lifecycle (v0.7.0)](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/docs/skills/manage-project-docs/STATE.md)
+- [Legacy verification scope (v0.7.0)](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/docs/skills/manage-project-docs/VERIFICATION.md)
+- [Legacy evaluation scenarios (v0.7.0)](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/evals/README.md) · [Legacy changelog (v0.7.0)](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/CHANGELOG.md) · [Legacy provenance (v0.7.0)](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/PROVENANCE.md)
+
+For current main-source provenance and licensing, see the [repository overview](../../../README.md), [provenance](../../../PROVENANCE.md), and [LICENSE](LICENSE).
+
+## Install and check
+
+Look for `manage-project-docs-v` on the [releases page](https://github.com/eddiez529/multi-harness/releases) or select a reviewed commit if the version you want is not available. Source lives in [`skills/manage-project-docs/`](../../../skills/manage-project-docs/). Keep the whole folder together and confirm that a new session can discover and read `manage-project-docs`.
+
+Historical reference · [v0.7.0](https://github.com/eddiez529/manage-project-docs/releases/tag/v0.7.0) is an earlier version. The current source includes later changes.

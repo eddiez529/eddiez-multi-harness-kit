@@ -1,5 +1,19 @@
 # Changelog
 
+## Multi-Harness · suite 0.1.0 release line
+
+- Introduce a suite and seven independently versioned Skills. [Version guide](release/README.md) · [Release inputs](release/series/suite-v0.1.0.toml).
+- Coordinate T3 and standalone delivery, preserve resource limits on handoff and check the actual workflow before claiming success.
+- Add reassessment, incident reviews and Feishu delivery checks alongside the existing Skills. Document all nine packages in English and Chinese.
+- Keep personal configuration and third-party content outside the distribution. Preview, verify and reverse individual installations.
+
+## Earlier standalone releases
+
+- [Work Charter v0.13.1](release/work-charter/v0.13.1-candidate.json) clarified Team planning, review handoffs and downstream impact.
+- [Project Docs v0.7.0](release/manage-project-docs/v0.7.0-candidate.json) and [Use PowerShell Safely v0.3.7](release/use-powershell-safely/v0.3.7-candidate.json) retain their historical release descriptors.
+
+The older unprefixed entries below refer to Work Charter.
+
 ## v0.13.0
 
 - Use Direct or a flexible Team for new tasks. Preserve prior agreements and existing model configuration keys.

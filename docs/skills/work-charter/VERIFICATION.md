@@ -1,14 +1,18 @@
 # Work Charter Verification
 
-## v0.13.1 source follow-up
+For the 0.14.0 line, verify the package inventory, the [source-bound scenarios](../../../evals/core-protections/README.md) and the [suite release set](../../../release/README.md). Independent source readings cover the changed protection sections. Check actual host behavior separately.
+
+## Earlier revisions
+
+### v0.13.1 source follow-up
 
 Check the repository inventory and package identity. The existing core scenarios
 identify clauses for reassessment when their source text changes. Earlier
 installation and runtime results apply to their recorded package revisions.
 
-The preceding locally installed and fresh-read baseline was v0.12.1. See the [latest release](https://github.com/eddiez529/eddiez-skills/releases/tag/work-charter-v0.13.1) for the public release.
+The preceding locally installed and fresh-read baseline was v0.12.1. See the [historical release](https://github.com/eddiez529/multi-harness/releases/tag/work-charter-v0.13.1) for the public release.
 
-## Current Candidate
+### v0.13.0 candidate
 
 The [v0.13.0 source descriptor](../../../release/v0.13.0-candidate.json) identifies the eight installable files. It introduces flexible Team for new work. Source identity, individual installations and subsequent project adoption have separate evidence.
 Core semantic assertions cover only the selected safeguards and positive/negative

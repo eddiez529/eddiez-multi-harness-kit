@@ -1,5 +1,11 @@
 # Provenance And Transformation Boundary
 
+## Multi-Harness release sets
+
+[Release series](release/series/suite-v0.1.0.toml) bind intended versions to the content digests of all nine packages. The independent ZIPs contain the original package directories and the project license. The suite contains the committed public tree. A [local build](release/README.md) records the exact source commit, proposed tags and archive checksums. Published status must be verified separately against the repository release and tag.
+
+The historical manifests below remain frozen. The generated development inventory compares source with that historical baseline only. Its approval and publication fields do not track the separate suite release process.
+
 ## Monorepo development candidate provenance boundary
 
 This monorepo extends the `eddiez-skills` collection baseline at commit

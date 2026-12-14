@@ -1,14 +1,18 @@
 # Work Charter State
 
-## v0.13.1 source follow-up
+Work Charter now tracks the 0.14.0 release line. Keep standalone and T3 agreements separate. Check the [version guide](../../../release/README.md) and [source](../../../skills/work-charter/SKILL.md) before selecting a revision.
+
+## Earlier revisions
+
+### v0.13.1 source follow-up
 
 The [source candidate](../../../release/v0.13.1-candidate.json) clarifies Team
 plan ownership, the return route for review findings, and review of affected
 consumers. It follows the tagged v0.13.0 package.
 
-The preceding locally installed and fresh-read baseline was v0.12.1. See the [latest release](https://github.com/eddiez529/eddiez-skills/releases/tag/work-charter-v0.13.1) for the public release.
+The preceding locally installed and fresh-read baseline was v0.12.1. See the [historical release](https://github.com/eddiez529/multi-harness/releases/tag/work-charter-v0.13.1) for the public release.
 
-## Current Candidate
+### v0.13.0 candidate
 
 The [v0.13.0 source descriptor](../../../release/v0.13.0-candidate.json) identifies the eight installable files. It introduces flexible Team for new work. Source identity, individual installations and subsequent project adoption have separate evidence.
 The descriptor presents the pre-publication snapshot with the current public identity: its lineage commit

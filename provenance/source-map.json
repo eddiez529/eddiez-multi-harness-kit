@@ -60,8 +60,8 @@
     {
       "destination": "CHANGELOG.md",
       "kind": "repository-native",
-      "note": "Local v0.13.0 source, documentation or evidence binding. Historical inputs retained.",
-      "target_sha256": "9db52c2cd934a392908cfa4c75d9e149c36639dcbb8ae44b2dccfe6bb9387647"
+      "note": "Monorepo public repository file.",
+      "target_sha256": "8be1bb46ba1c266695da151ce32d6c5a229124d2fe534b66424f84d3ab6ae109"
     },
     {
       "destination": "LICENSE",
@@ -73,19 +73,19 @@
       "destination": "PROVENANCE.md",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "f43559c7940ffd972737c9679c323a4e883a869458f5d261f98777398bd2f54b"
+      "target_sha256": "afcdb25c5693ab81a8373f39d47ea20b39361674035276f53fa649abee9ae36d"
     },
     {
       "destination": "README.md",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "6b6917597a60788d23eda289a936ff1be78f8fe1ed383201bfb5f1fcd3d55c55"
+      "target_sha256": "6f39b14891fa858fcd49206c069d8ff242429e79219a13d945d8cd8efdc1b1bd"
     },
     {
       "destination": "README.zh-CN.md",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "1195eb5867fc3a4c9caee7b0aa88f36927acae00134cf1e11e2c85b951fe5b78"
+      "target_sha256": "78ffab823a0ed3b7025aa18689749dd66e5edf461d49376e3755655ea43dc7de"
     },
     {
       "destination": "SCOPE.md",
@@ -145,7 +145,43 @@
       "destination": "docs/getting-started/README.md",
       "kind": "repository-native",
       "note": "Monorepo public documentation.",
-      "target_sha256": "ea0c20b50797a4e4b5770e40bae6cfbefa5f333273cadf59596598b05770c2ab"
+      "target_sha256": "f1d055b1bcb63d7e34e51f1ce12edeb6858d682d3794086e385d599fea17d379"
+    },
+    {
+      "destination": "docs/skills/feishu-bot-messaging/README.md",
+      "kind": "repository-native",
+      "note": "Monorepo public documentation.",
+      "target_sha256": "b23524d207a224ee199f76ae77bcecc5e2f3233c1d71ee89ee3ebbd37f710e8c"
+    },
+    {
+      "destination": "docs/skills/feishu-bot-messaging/README.zh-CN.md",
+      "kind": "repository-native",
+      "note": "Monorepo public documentation.",
+      "target_sha256": "5fa5dbdbff9c4f50c2de2452040cc119467dcfe012ab20623a7399dab1b16dd3"
+    },
+    {
+      "destination": "docs/skills/gpt-6-2-sol-guidance/README.md",
+      "kind": "repository-native",
+      "note": "Monorepo public documentation.",
+      "target_sha256": "0247ec071992cdf1261e543da8cea2e30aac7c4383f5c07bcfdb118254213398"
+    },
+    {
+      "destination": "docs/skills/gpt-6-2-sol-guidance/README.zh-CN.md",
+      "kind": "repository-native",
+      "note": "Monorepo public documentation.",
+      "target_sha256": "13376d871d3921c6db477b8b257d00d486f0a50fc55a995d40067547a982c92c"
+    },
+    {
+      "destination": "docs/skills/harness-ops/README.md",
+      "kind": "repository-native",
+      "note": "Monorepo public documentation.",
+      "target_sha256": "277f6ccee055674b7d6410622bdc2857e01bf536d2d7a5c93b38130724bed22e"
+    },
+    {
+      "destination": "docs/skills/harness-ops/README.zh-CN.md",
+      "kind": "repository-native",
+      "note": "Monorepo public documentation.",
+      "target_sha256": "80b716e8554f5eaa1661cbd3c78f9d7c8f6b169dcd1f592cf4600b6ef4e884fa"
     },
     {
       "destination": "docs/skills/manage-project-docs/LICENSE",
@@ -156,14 +192,38 @@
     {
       "destination": "docs/skills/manage-project-docs/README.md",
       "kind": "repository-native",
-      "note": "Collection candidate. Imported Skill inputs are identified in release/skills.json.",
-      "target_sha256": "8c1d0553cd92670549f56306b7d8d1d0441d45a71f4353f5ddde2b59b6b7cb4c"
+      "note": "Monorepo public documentation.",
+      "target_sha256": "f92596947d37d90c88e2635a7a7b92e5005e7f37c46d1a4f8deef405b1825523"
     },
     {
       "destination": "docs/skills/manage-project-docs/README.zh-CN.md",
       "kind": "repository-native",
-      "note": "Collection candidate. Imported Skill inputs are identified in release/skills.json.",
-      "target_sha256": "25ab56a8226312fb8b40fde1a295ee3413ea863c96be01c0fc58b300d67ce6ac"
+      "note": "Monorepo public documentation.",
+      "target_sha256": "33123e0e305520314f6b93b54fb2495690313603ba46df90071c356266c704d6"
+    },
+    {
+      "destination": "docs/skills/project-reassessment/README.md",
+      "kind": "repository-native",
+      "note": "Monorepo public documentation.",
+      "target_sha256": "7d3e9206674883cd689db47067dc2322d8a322243b3ab52318ee5a8636c3cb1b"
+    },
+    {
+      "destination": "docs/skills/project-reassessment/README.zh-CN.md",
+      "kind": "repository-native",
+      "note": "Monorepo public documentation.",
+      "target_sha256": "de9eb82b18815bb75884a27b4dc5538e5cf446123619bf11b47dbeb2cbb66a92"
+    },
+    {
+      "destination": "docs/skills/retrospective-and-rules/README.md",
+      "kind": "repository-native",
+      "note": "Monorepo public documentation.",
+      "target_sha256": "61de01e659fc2c82c38a93cf39538572c545278cf9e738abe4c8c4550cc96a84"
+    },
+    {
+      "destination": "docs/skills/retrospective-and-rules/README.zh-CN.md",
+      "kind": "repository-native",
+      "note": "Monorepo public documentation.",
+      "target_sha256": "31bb3819f0e65b317756e1d8be8a953f60791b7786ceff22b5dddbd877a25e7d"
     },
     {
       "destination": "docs/skills/use-powershell-safely/LICENSE",
@@ -175,13 +235,25 @@
       "destination": "docs/skills/use-powershell-safely/README.md",
       "kind": "repository-native",
       "note": "Monorepo public documentation.",
-      "target_sha256": "7b0711336a3b927ad035b51dcb82badd38f18ebc532bb1bc0c2cd48a8ae25893"
+      "target_sha256": "5fd12d2284ad163ea94628573b19451bbbb11fdf367f1c99397a82c9642d7732"
     },
     {
       "destination": "docs/skills/use-powershell-safely/README.zh-CN.md",
       "kind": "repository-native",
       "note": "Monorepo public documentation.",
-      "target_sha256": "f5fab360405d68798e6b6d48b4dbde3e96c0edc8790a1c4c4fdf0761e48bbba6"
+      "target_sha256": "ef1b7abbba11be62ae912a785723c12c667bbb5af5fe591394da0c0d1ab7cf02"
+    },
+    {
+      "destination": "docs/skills/work-charter-t3/README.md",
+      "kind": "repository-native",
+      "note": "Monorepo public documentation.",
+      "target_sha256": "272a17010e4e2fdd860237e3c0cf2a091ca8cb7c0e80ac7e2bbf4931bab5c3af"
+    },
+    {
+      "destination": "docs/skills/work-charter-t3/README.zh-CN.md",
+      "kind": "repository-native",
+      "note": "Monorepo public documentation.",
+      "target_sha256": "30dbc969fcb09efbc660d986c20c59f93e939668f9e44349e0b1e02d60ba4d9d"
     },
     {
       "destination": "docs/skills/work-charter/DESIGN.md",
@@ -193,13 +265,13 @@
       "destination": "docs/skills/work-charter/README.md",
       "kind": "repository-native",
       "note": "Monorepo public documentation.",
-      "target_sha256": "1e8169a1e9e688e1476cdd2cf2ae5bc21808b45bcf3e3c9c9d30b613e8e5c20d"
+      "target_sha256": "e799454c080d9816a5428860b2a7622179ee0f969758a00a0085437243c2d827"
     },
     {
       "destination": "docs/skills/work-charter/README.zh-CN.md",
       "kind": "repository-native",
       "note": "Monorepo public documentation.",
-      "target_sha256": "087c178ac025274fd0099f8e66801dad8ccd6ab862d594e6e00406ba4346d80e"
+      "target_sha256": "503726ddc62994396ce756935aafb57d3fc9f2867df97993943e16ab82198f52"
     },
     {
       "destination": "docs/skills/work-charter/STATE.history-through-v0111.md",
@@ -210,8 +282,8 @@
     {
       "destination": "docs/skills/work-charter/STATE.md",
       "kind": "repository-native",
-      "note": "Collection candidate. Imported Skill inputs are identified in release/skills.json.",
-      "target_sha256": "36956eaa24b54d4d70da1850a82236f3f3d7600302af74c16682bec3357091de"
+      "note": "Monorepo public documentation.",
+      "target_sha256": "a6bb0ea3b5efbdf69a4a7b67d4ee7188d9a4aa9d3ae9e11dd3df704aa7afb5c4"
     },
     {
       "destination": "docs/skills/work-charter/VERIFICATION.history-through-v0111.md",
@@ -222,8 +294,8 @@
     {
       "destination": "docs/skills/work-charter/VERIFICATION.md",
       "kind": "repository-native",
-      "note": "Collection candidate. Imported Skill inputs are identified in release/skills.json.",
-      "target_sha256": "56ce8e6f740f0baac7169558162c2d355b66170e3676e4af572d70c4f04e7623"
+      "note": "Monorepo public documentation.",
+      "target_sha256": "4a2346a26661e2f6a33269e6a5fcb3b17e099d09d2b623e81f8dd024210072ed"
     },
     {
       "destination": "docs/workflows/README.md",
@@ -965,6 +1037,12 @@
       "target_sha256": "befb7d48e17569ad497e4788431f07d8e4eb6b8eafb36b3b4fbeeaaa31ea9379"
     },
     {
+      "destination": "release/README.md",
+      "kind": "repository-native",
+      "note": "Monorepo release metadata.",
+      "target_sha256": "671b0d2fcb448b9d6389a0506f9f495d18a2486ea3e33481ce998d120fdb1769"
+    },
+    {
       "destination": "release/current.json",
       "kind": "repository-native",
       "note": "v0.13.1 portable coordination source follow-up.",
@@ -981,6 +1059,12 @@
       "kind": "repository-native",
       "note": "Collection candidate. Imported Skill inputs are identified in release/skills.json.",
       "target_sha256": "8e744a13524fdfc94c9b21623b5bbc54eaa2c908ce4ffa6d8a07048419e9c233"
+    },
+    {
+      "destination": "release/series/suite-v0.1.0.toml",
+      "kind": "repository-native",
+      "note": "Monorepo release metadata.",
+      "target_sha256": "b78528d38baf3e45f8faf6dc6e837fc9a78db3a5c1137935d1cdb794d2101306"
     },
     {
       "destination": "release/skills-development.json",
@@ -1327,6 +1411,12 @@
       "target_sha256": "b52a0811fab230a451e19a6293a9015fe26b389056628c7bec3e205adbc30c30"
     },
     {
+      "destination": "scripts/release_set.py",
+      "kind": "repository-native",
+      "note": "Monorepo public tooling or verification script.",
+      "target_sha256": "6e14775760328a4e0d114ec2cb3d690a677558173edb9cbd2c2437b736e1c218"
+    },
+    {
       "destination": "scripts/test_core_contract.py",
       "kind": "repository-native",
       "note": "Monorepo public tooling or verification script.",
@@ -1337,6 +1427,12 @@
       "kind": "repository-native",
       "note": "Monorepo public tooling or verification script.",
       "target_sha256": "6c6553c3581acfbb37dc93f6f93b7939a95656b7eee85ac418993260aa15eefe"
+    },
+    {
+      "destination": "scripts/test_release_set.py",
+      "kind": "repository-native",
+      "note": "Monorepo public tooling or verification script.",
+      "target_sha256": "b81b7e1a6dea0a6a9c6056284f471af766a58d14bccaaa2d78fcf1ce10201494"
     },
     {
       "destination": "scripts/use-powershell-safely/manage_install.py",
