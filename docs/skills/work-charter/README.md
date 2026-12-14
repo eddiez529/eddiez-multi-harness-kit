@@ -13,8 +13,8 @@ Before assigning another agent to patch the UI, settle a question. Does reset me
 ```text
 $work-charter
 Resetting preferences affects the backend, the form and existing scheduled jobs.
-Inspect the repository first, recommend Direct or Team, and lay out the user outcome,
-real acceptance path, review plan, recovery checkpoint, and write boundaries before we begin.
+Check how inheritance works today. Would you keep this with one owner or split it up?
+Who edits which files, who reviews the change and how will we check that existing jobs stay intact?
 ```
 
 ## When a settings page needs two workstreams

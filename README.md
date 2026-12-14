@@ -38,7 +38,7 @@ Retries count too. After the second failure, check the premise the attempts shar
 
 ## Distributing one set of rules to four installations
 
-While migrating this repository I renamed the Feishu Skill from `feishu` to `feishu-bot-messaging`. I tried the old installation inventory against the new profile. The publisher reported one addition. It only iterated over the new profile, so removing the old name made the old directory invisible to it.
+While migrating this repository I renamed the Feishu Skill from `feishu` to `feishu-bot-messaging`. I simulated an upgrade on a machine that still had the old version. The preview showed an addition and no removal. The publisher only iterated over the new profile. Once I took `feishu` off that list, it never looked in `feishu/` again.
 
 The [publisher](publish_skills.py) now looks up the previous directory in a [rename map](profiles/common.toml) and checks its files against the last installation receipt. It stops if the copy was edited locally or both names exist. Codex needs one more check. If the user disabled the old path, would renaming the folder switch that Skill back on? See the [regression tests](test_distribution.py).
 

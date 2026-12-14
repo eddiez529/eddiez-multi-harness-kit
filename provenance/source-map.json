@@ -79,13 +79,13 @@
       "destination": "README.md",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "0f00ebb802fc398fe9bb91745268ab2dbf8ee87f466888ec43d8fd1561f937d3"
+      "target_sha256": "426e2dd2fc4bbdef963a8106509edeac3325727c99b957f26ea4c2e52281a0a5"
     },
     {
       "destination": "README.zh-CN.md",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "ced9152ba86b547ff8f83aec27d93d282bb385de872108d7784a8e77cff26477"
+      "target_sha256": "7128ec5139d10a269d20a58ce34d4132c6b90c38bd2b66fdf1b46e1831abfd64"
     },
     {
       "destination": "SCOPE.md",
@@ -223,7 +223,7 @@
       "destination": "docs/skills/retrospective-and-rules/README.zh-CN.md",
       "kind": "repository-native",
       "note": "Monorepo public documentation.",
-      "target_sha256": "5d16e3e192057e2e2a0e8cd2f398cd47055a932304fb10eeb63e6b7b4715cd53"
+      "target_sha256": "e4d730cb533722a29b8bef9ecb60bd18ebcc124eb717a7ea003eca8c54f08468"
     },
     {
       "destination": "docs/skills/use-powershell-safely/LICENSE",
@@ -265,7 +265,7 @@
       "destination": "docs/skills/work-charter/README.md",
       "kind": "repository-native",
       "note": "Monorepo public documentation.",
-      "target_sha256": "f48a45da3f9243c20f144e2181ede352406ca2fd4fa01a3e212b5b52f2d973a8"
+      "target_sha256": "5b791e84f124ab67c024c96955e591cad70d09f16b3a226bc745092f41d618ce"
     },
     {
       "destination": "docs/skills/work-charter/README.zh-CN.md",
