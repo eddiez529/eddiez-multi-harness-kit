@@ -2,11 +2,9 @@
 
 **English** · [简体中文](README.zh-CN.md)　｜　[Skill](../../../skills/manage-project-docs/SKILL.md) · [Versions](../../../release/README.md)
 
-When the next session asks how many times a service retries, where should it look first?
+When a fresh session needs to know how many times a service retries, runtime truth belongs in the effective configuration or code—not in copied notes scattered across docs. Documentation should record why that cap was chosen, which environments override it, and how to verify that retries have actually stopped.
 
-I'd send it to the effective runtime configuration. What I want in the guide is why we chose the limit, which environments override it and how to tell when retries have actually stopped.
-
-**Project Knowledge & Docs** helps agents put verified findings where the next maintainer can find and update them.
+**Project Knowledge & Docs** keeps verified findings in a single maintainable owner so later sessions can locate and update them reliably.
 
 ## Put each answer where it belongs
 

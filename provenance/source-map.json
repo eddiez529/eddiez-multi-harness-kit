@@ -79,13 +79,13 @@
       "destination": "README.md",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "426e2dd2fc4bbdef963a8106509edeac3325727c99b957f26ea4c2e52281a0a5"
+      "target_sha256": "c4bc791357f97422be7ed695cdb793c0c9e81030bd5be2a4aad0fbe6d7be0751"
     },
     {
       "destination": "README.zh-CN.md",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "7128ec5139d10a269d20a58ce34d4132c6b90c38bd2b66fdf1b46e1831abfd64"
+      "target_sha256": "dfb32cff4031f6cf65f9c790394283e244ada15c517632b13543caeedd6eace4"
     },
     {
       "destination": "SCOPE.md",
@@ -163,13 +163,13 @@
       "destination": "docs/skills/gpt-6-2-sol-guidance/README.md",
       "kind": "repository-native",
       "note": "Monorepo public documentation.",
-      "target_sha256": "755801e8618218e5b529e0b006ef057746e3deb0050fbeb97e3581a370857cb1"
+      "target_sha256": "e9dfd666cf65ab09b9b42170cebefe1fad11ad06de314317f35bba733451f87e"
     },
     {
       "destination": "docs/skills/gpt-6-2-sol-guidance/README.zh-CN.md",
       "kind": "repository-native",
       "note": "Monorepo public documentation.",
-      "target_sha256": "8d1760c99accfd428f1226addce190436dadb6f8dde247f95c21a6a82e5ea4b3"
+      "target_sha256": "892677e3c665e9aa84968b1b9060c76f6b3ab93eaa178e840346ea6876d3047f"
     },
     {
       "destination": "docs/skills/harness-ops/README.md",
@@ -193,13 +193,13 @@
       "destination": "docs/skills/manage-project-docs/README.md",
       "kind": "repository-native",
       "note": "Monorepo public documentation.",
-      "target_sha256": "628e826299715fd149e8bcc3952491c85769bee0c49cede3801523bf985297ba"
+      "target_sha256": "1e244db2de60eefc35c10dad7c48328f2f993f8c318472149bff9fa92f637045"
     },
     {
       "destination": "docs/skills/manage-project-docs/README.zh-CN.md",
       "kind": "repository-native",
       "note": "Monorepo public documentation.",
-      "target_sha256": "92b003ce104f09b5b1f18aaa515c126eb7ee631713cee07d26b90a3ed15750a2"
+      "target_sha256": "440856d413ee0c2f81709155bf595ff07278a9570d3236aa272aa2bc75a9a37e"
     },
     {
       "destination": "docs/skills/project-reassessment/README.md",

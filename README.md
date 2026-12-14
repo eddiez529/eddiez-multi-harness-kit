@@ -2,90 +2,104 @@
 
 **English** · [简体中文](README.zh-CN.md)　｜　[Setup and rollback](docs/getting-started/README.md) · [Nine Skills](#nine-skills) · [Routing](references/shared/task-routing.md) · [Versions](release/README.md)
 
-I use T3 Code to coordinate Codex and Antigravity on projects that run for months. This repository holds my workflows, model selection policy and tools for distributing instructions and Skills to each installation.
+An **engineering stack for orchestration, governance, model routing, and deterministic distribution** across multiple coding harnesses—currently centered on T3 Code hosting Codex and Antigravity alongside standalone installations.
 
-## Why does the new file still say “verified”?
+Once AI-assisted development moves past single-turn generation into multi-month, multi-module repositories across several models, the bottleneck shifts to five system-level failures: **blurred ownership and weak verification, local wins masking main-path drift, recurring failures without learning, unmanaged multi-model/quota dispatch, and configuration drift across harness instances**. Multi-Harness turns those failure modes into a reproducible, self-iterating infrastructure layer.
 
-I was building an energy modelling application. Before running a market simulation, a user can select a policy document, check a clause and confirm that it applies to the project.
-
-An independent review caught a bug. Replace version 1 of the file with version 2 and the UI still said **“verified as applicable.”**
-
-Reproducing it was easy. Deciding how much work to make the user repeat was harder. Clear the whole form on every edit and they'd have to re-enter clauses they hadn't touched. Watch only the file and we'd miss another case. What if the document stayed the same but the project moved to a different region?
-
-We ended up with two rules.
-
-| What changed | What the application does |
-|---|---|
-| The document, clause or date for a single entry | Clear that confirmation only. Keep the text for comparison. |
-| The project region or market participant | Require a fresh check of every entry. Keep the original text. |
-
-A handoff that says “fixed stale state on file replacement” will probably get the next developer to test version 1 against version 2. The part I most want them to remember is the second row. **The file can stay the same and the conclusion can still expire.**
-
-That's why I keep revising how I work with agents. Git records the code. The assumptions behind a decision can easily end up in a session nobody ever opens again.
-
-## How I run a change
-
-For a small fix I usually have one agent investigate, implement and verify it. That's **Direct**. When several workstreams need coordination, I use **Team**. The orchestrator (O) defines acceptance and integrates the work. Delivery owners (D) implement, test and repair their changes. In either arrangement, when independent review is needed, a reviewer (R) who took no part in design or implementation gets a stable revision.
-
-I separate two conversations.
-
-- **Before choosing a design**, I give models from different families the same facts and constraints and ask for independent proposals. If they agree, I look for an assumption neither one tested.
-- **Once there's a working version**, I ask a reviewer to find an operation that breaks it. Changing the region while keeping the file is a good regression case.
-
-Retries count too. After the second failure, check the premise the attempts shared. After three consecutive failed attempts at the same acceptance condition, pause and ask the user. A script launched once can make three real submissions. The loop itself needs to count attempts, record the cause and stop.
-
-[Work Charter for T3](docs/skills/work-charter-t3/README.md) · [Daily workflow](docs/workflows/README.md) · [Retrospectives](docs/skills/retrospective-and-rules/README.md)
-
-## Distributing one set of rules to four installations
-
-While migrating this repository I renamed the Feishu Skill from `feishu` to `feishu-bot-messaging`. I simulated an upgrade on a machine that still had the old version. The preview showed an addition and no removal. The publisher only iterated over the new profile. Once I took `feishu` off that list, it never looked in `feishu/` again.
-
-The [publisher](publish_skills.py) now looks up the previous directory in a [rename map](profiles/common.toml) and checks its files against the last installation receipt. It stops if the copy was edited locally or both names exist. Codex needs one more check. If the user disabled the old path, would renaming the folder switch that Skill back on? See the [regression tests](test_distribution.py).
+## Architecture and feedback loop
 
 ```mermaid
 flowchart TB
-    S["Shared instructions + host fragment"] --> C["Compose entry"]
-    T["T3 Charter core"] -->|T3 only| C
-    C --> E["AGENTS.md / GEMINI.md"]
-    P["Profile + Skill sources"] --> D["Compare receipts and installed files"]
-    D --> V["Shared CLI and workbench preview"]
-    V -->|CLI apply| F["Instance skills directory"]
+    CP["Control Plane · T3 Code / Standalone Harnesses"] --> GOV["Orchestration & Review · Direct / Team · Proposals · Cross-Family R"]
+    GOV --> COR["Course Correction & Circuit Breakers · Reassessment · 3-Strike Pause"]
+    COR --> RET["Tiered Retrospectives & Self-Iteration · Root Cause · Doc/Rule Routing"]
+    RET -->|Reviewed rule updates| SRC["Single Source of Truth · Shared / Charter / Profiles / Routing"]
+    SRC --> DIST["Deterministic Distribution · Preview/Apply Lock · Renames · Rollback"]
+    DIST --> CP
+    POL["Policy Routing · routing/policy.toml · Per-Project Quota Preferences"] -.->|Resolves model & effort| CP
 ```
 
-- **Instructions.** [`skill_sources.py`](skill_sources.py) takes the core instructions for both T3 entries from one Charter. Standalone Codex uses the original Charter. Standalone Antigravity keeps its own workflow.
-- **Packages.** [`profiles/`](profiles) selects what belongs in each installation. First-party Skills, optional local configuration and [external dependencies](external/README.md) have separate sources. Resolve duplicate providers before installing.
-- **Apply and restore.** The [workbench](workbench/README.md) shows live differences and lets you rehearse in a separate copy. The CLI recomputes the plan under a write lock and stops if the preview is stale. Keep each receipt to roll back that instance.
+Rather than a static prompt pack, the stack operates as a closed engineering loop: **scoped execution and independent verification → active course correction or failure pause → root-cause retrospective routed to the right owner → reviewed rule updates back into the source of truth → deterministic rollout to every harness instance**.
 
-## See where a task would go
+## Core capabilities and design trade-offs
 
-I change models often enough that I don't want to edit nine Skills every time. The working agreement assigns responsibility. [`routing/policy.toml`](routing/policy.toml) selects a harness, model and reasoning level for each task.
+### 1. Orchestration, heterogeneous proposals, and cross-family verification
 
-Try these read-only commands from the repository root with Python 3.12. Neither starts a model.
+Work runs in two explicit modes: **Direct** for single-owner changes (one agent investigates, implements, verifies, and delivers) and **Team** for parallel workstreams (an orchestrator O owns acceptance and integration; delivery owners D implement, test, and repair). Both modes enforce one writer per overlapping surface, explicit handoffs, and acceptance against real entry points rather than hand-patched outputs or proxy metrics.
+
+Two cross-model patterns that are often conflated stay strictly separated:
+
+- **Heterogeneous proposals before commitment**: For consequential design choices, models from different families receive identical facts and constraints and produce independent proposals. If both converge immediately, inspect the shared untested premise first. Comparison grants no execution authority and either proposal can be rejected.
+- **Read-only cross-family review (R) on stable revisions**: Any thread that designed, merged, or implemented a change cannot review it. In an energy modelling application, independent review caught a stale “verified as applicable” state after swapping policy document versions—and surfaced the deeper invariant that **changing the project region or market participant invalidates prior verification even when the document itself is unchanged**. Git preserves the diff; governance and docs exist to preserve the premises behind it.
+
+[Work Charter for T3](docs/skills/work-charter-t3/README.md) · [Daily workflow](docs/workflows/README.md) · [Project Knowledge & Docs](docs/skills/manage-project-docs/README.md)
+
+### 2. Active course correction and failure circuit breakers
+
+The costliest failure mode in agentic development is burning context and quota producing local green tests on a broken trajectory. Two distinct brakes address this:
+
+- **Active course correction (Project Reassessment)**: When local metrics improve while the end-to-end path remains stuck, core premises look dubious, rework repeats, or the next step is scarce or expensive, execution pauses local tuning to challenge the direction and architecture—defaulting to independent dual-flagship proposals before scaling effort further.
+- **Hard failure circuit breaker**: After a second valid failure on the same acceptance condition, inspect the premise shared by both attempts. After three consecutive valid failures, pause related fixes, retries, and dispatches and hand evidence and options to the user. Inner retries and parallel dispatches count against the same cap, and missing observability must be fixed before spending another attempt.
+
+[Project Reassessment](docs/skills/project-reassessment/README.md) · [Evaluation scenarios](evals/multi-harness/README.md)
+
+### 3. Tiered retrospectives and self-iteration
+
+Stopping a bad loop prevents immediate damage; feeding verified root causes back into the system prevents repeating it in the next project or session:
+
+- **Signal-proportional depth**: Completed milestones trigger a lightweight check for rework, workarounds, and hidden assumptions (no report if nothing substantive turns up). Runaway consumption, trajectory drift, manual user rescue, or a triple failure automatically triggers a formal retrospective auditing both **engineering causes** and **decision premises**.
+- **Owner-aware routing**: Runtime truth stays in code and configuration; design trade-offs, rejected paths, and handoff state go to project docs; reusable cross-project constraints become concrete rule proposals.
+- **Controlled evolution**: Material changes to standing rules require independent review and explicit user confirmation before landing in the source of truth and rolling out across harnesses—giving the stack structured self-iteration without silent self-modification.
+
+[Retrospective and Rules](docs/skills/retrospective-and-rules/README.md) · [Project Knowledge & Docs](docs/skills/manage-project-docs/README.md)
+
+### 4. Deterministic multi-instance distribution, runtime diagnostics, and rollback
+
+Running four installations in parallel (standalone Codex, T3 Codex, standalone Antigravity, and T3 Antigravity) makes manual copying of `AGENTS.md` or Skill folders prone to drift and stale leftovers. Multi-Harness treats instructions and Skills as deterministic release artifacts:
+
+- **Single-source composition**: [`skill_sources.py`](skill_sources.py) assembles shared guidance, host fragments, and T3 Charter core clauses per host so T3 and standalone instances stay cleanly isolated.
+- **Three-tier source separation**: [`profiles/`](profiles) composes first-party public Skills, optional local private layers, and [external dependencies](external/README.md), blocking installs on duplicate-provider conflicts.
+- **Safe migration and rollback**: [`publish_skills.py`](publish_skills.py) tracks renames via [`profiles/common.toml`](profiles/common.toml), verifies installed digests against prior receipts, recomputes plans under a write lock (aborting on drift), and stores per-instance rollback receipts—backed by the [Windows workbench](workbench/README.md) and [distribution regression tests](test_distribution.py). When renaming the Feishu Skill from `feishu` to `feishu-bot-messaging` in a simulated upgrade, an earlier publisher only scanned the new manifest and missed cleaning up `feishu/`; rename tracking and Codex disabled-state checks now prevent a previously disabled Skill from silently re-enabling under a new folder name.
+- **Five-layer runtime verification**: Separates source integrity, native discovery, actual read path, post-compaction recovery, and behavioral effect so copied files are never mistaken for active behavior.
+
+[Setup and rollback](docs/getting-started/README.md) · [Harness Ops](docs/skills/harness-ops/README.md) · [Architecture](docs/architecture/README.md)
+
+### 5. Policy-driven model routing and quota balancing
+
+Models evolve much faster than engineering governance. Multi-Harness keeps role accountability in working agreements and isolates harness, model, and reasoning-effort selection in [`routing/policy.toml`](routing/policy.toml), so switching models does not require rewriting nine Skills.
+
+Real dispatches pass T3's `--project-id` to apply per-project quota preferences. Preferences **only reorder interchangeable new tasks**; existing bindings, heterogeneous proposal comparisons, and cross-family reviews follow their own constraints.
+
+Run these read-only commands from the repository root with Python 3.12 (no model calls, no state changes):
 
 ```sh
 python -B -X utf8 routing/resolve.py matrix
 python -B -X utf8 routing/resolve.py delivery --current codex --cross --details
 ```
 
-The second command asks where Codex would send a cross-module implementation task. Without a project ID it reads the global preference. Under the default policy, `target` points to Gemini in Antigravity and `alternatives` includes GPT in Codex. For a real dispatch, supply T3's `--project-id` to include the project's usage preference.
+The second command resolves a cross-module delivery task from Codex's perspective. Without `--project-id` it reads the global preference, returning Gemini on Antigravity as `target` with GPT on Codex in `alternatives`. Because the policy reflects one workload and two subscription pools, calibrate it against your own tasks using the [evaluation guide](docs/evaluations/README.md).
 
-The [routing table](references/shared/task-routing.md) reflects my workload and two subscription pools. Try it with [cases from your own projects](docs/evaluations/README.md). Only new, interchangeable tasks change priority. Existing assignments, independent proposals and review follow their own rules.
+[Routing table](references/shared/task-routing.md) · [Routing trade-offs](docs/decisions/t3-coordination-and-routing.md)
 
 ## Nine Skills
 
-| Guide | What it helps with | Versioning |
-|---|---|---|
-| [Work Charter for T3 Code](docs/skills/work-charter-t3/README.md) | Coordinate delivery, review and long-running work in T3 | Independent |
-| [Work Charter](docs/skills/work-charter/README.md) | Choose Direct or Team in standalone Codex | Independent |
-| [Project Knowledge & Docs](docs/skills/manage-project-docs/README.md) | Keep decisions, procedures and outstanding checks discoverable | Independent |
-| [Project Reassessment](docs/skills/project-reassessment/README.md) | Decide whether a troubled approach is worth another attempt | Independent |
-| [Retrospective and Rules](docs/skills/retrospective-and-rules/README.md) | Trace the failure and the decisions that let it continue | Independent |
-| [Feishu Bot Messaging](docs/skills/feishu-bot-messaging/README.md) | Check delivery of messages and attachments, diagnose menus and card callbacks | Independent |
-| [Use PowerShell Safely](docs/skills/use-powershell-safely/README.md) | Handle quoting, encoding, process exits and WSL boundaries | Independent |
-| [Harness Ops](docs/skills/harness-ops/README.md) | Verify installation, discovery, effective behavior and recovery | Suite |
-| [GPT-6.2 Sol Guidance](docs/skills/gpt-6-2-sol-guidance/README.md) | Apply optional guidance only when running GPT-6.2 Sol | Suite |
+The capabilities above are packaged as nine modular Skills that can be adopted individually or deployed as a suite:
 
-Each Skill can be installed on its own. For the full suite, [preview changes to each installation](docs/getting-started/README.md) first. Independently versioned packages get their own tags. Check the [version guide](release/README.md) and [GitHub Releases](https://github.com/eddiez529/multi-harness/releases) before installing. The main branch can contain unreleased changes.
+| Guide | Role in the stack | Versioning |
+|---|---|---|
+| [Work Charter for T3 Code](docs/skills/work-charter-t3/README.md) | Direct / Team orchestration, independent review, and handoff in T3 | Independent |
+| [Work Charter](docs/skills/work-charter/README.md) | Direct / Team delivery protocol for standalone Codex | Independent |
+| [Project Knowledge & Docs](docs/skills/manage-project-docs/README.md) | Single source of truth, decision records, and cross-session continuity | Independent |
+| [Project Reassessment](docs/skills/project-reassessment/README.md) | Detect local-optimization traps and drift; run premise checks and dual-flagship reassessment | Independent |
+| [Retrospective and Rules](docs/skills/retrospective-and-rules/README.md) | Tiered engineering/decision retrospectives routing lessons to docs and standing rules | Independent |
+| [Feishu Bot Messaging](docs/skills/feishu-bot-messaging/README.md) | Reconcile message/attachment delivery; diagnose menus, cards, and callbacks | Independent |
+| [Use PowerShell Safely](docs/skills/use-powershell-safely/README.md) | Handle Windows PowerShell quoting, encoding, process exit, and WSL boundaries | Independent |
+| [Harness Ops](docs/skills/harness-ops/README.md) | Verify multi-instance loading, compaction recovery, renames, and rollback | Suite |
+| [GPT-6.2 Sol Guidance](docs/skills/gpt-6-2-sol-guidance/README.md) | Optional runtime execution calibration active only when running GPT-6.2 Sol | Suite |
+
+**Adoption**:
+- **Single Skill**: Open its guide and install from the Skill-prefixed tag on [GitHub Releases](https://github.com/eddiez529/multi-harness/releases) or take the full `skills/<name>/` directory from a reviewed commit.
+- **Full suite**: Follow the [setup and rollback guide](docs/getting-started/README.md) to preview per-instance diffs before applying. Check the [version guide](release/README.md) before installing; `main` may contain unreleased changes.
 
 ## Explore
 

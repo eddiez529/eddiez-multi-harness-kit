@@ -2,7 +2,7 @@
 
 **English** · [简体中文](README.zh-CN.md)　｜　[Skill](../../../skills/gpt-6-2-sol-guidance/SKILL.md) · [Versions](../../../release/README.md)
 
-One reminder I keep for **GPT-6.2 Sol** is to distinguish a step the user required from a step that happened to work last time.
+Runtime execution calibration for **GPT-6.2 Sol**, loaded only when a session actually runs that model. Its core purpose is helping the model distinguish user-fixed acceptance and path constraints from implementation details that merely happened to work last time.
 
 Suppose the runbook says to get the installer from `dist/`, but the build now writes to `out/`. The right response depends on the question.
 
