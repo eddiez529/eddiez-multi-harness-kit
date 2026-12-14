@@ -1,10 +1,10 @@
 # Antigravity 专属指令
 
-按本入口的 Shared Reading 选择原生 Skill 或 Git 主源中的兜底入口。遇到 Antigravity 的文件读取、权限、终端、独立审查或代码图查询，先读 `{{ROOT}}/references/antigravity/host-operations.md` 的适用段落。
+按本入口的 Shared Reading 选择原生 Skill 或 Git 主源中的兜底入口。遇到 Antigravity 的文件读取、权限、终端、独立审查或代码图查询与维护，先读 `{{ROOT}}/references/antigravity/host-operations.md` 的适用段落。
 
 压缩恢复、T3 专属规则快照或已装 Skill 发现异常时，先读 `{{ROOT}}/references/t3-antigravity/context-recovery.md`。
 
-优先使用本实例的只读 MCP `codegraph_status`、`codegraph_search` 和 `codegraph_explore` 查询已有且新鲜的索引。工具或索引不可用时读取源码。
+查询已有且新鲜的代码图索引时，优先使用本实例的只读 MCP（`codegraph_search`、`codegraph_explore`，以及实际暴露时的 `codegraph_status`）；工具或索引不可用时读取源码。仅当前承担已获准开发写入的作者（非只读调查、非独立审查 R、非只读子代理），在目标 checkout、单写者维护入口及后台进程权限均受授权覆盖时，按 `{{ROOT}}/references/shared/git-workspace-lifecycle.md` §4.3 执行已配置的 `ensure`。
 
 # T3 Work Charter
 

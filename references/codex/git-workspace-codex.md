@@ -34,68 +34,13 @@ HEAD/index/dirty边界、旧路径消失及注册唯一性。部分状态沿批�
 旧cwd任务标记 STALE_CWD；新路径完成当前工具需要的注册/可寻址核验后接续。
 只更新路径、owner及恢复入口；其他Git或业务效果用其覆盖授权。
 
-### 4.3 CodeGraph / CRG 分工、索引与生成产物
+### 4.3 CodeGraph 宿主补充
 
-按问题选择工具，并复用身份、覆盖和新鲜度仍有效的结果。
+触发时机、角色边界、单写者锁、新鲜度降级和生成产物保护统一遵循[共享 Git §4.3](../shared/git-workspace-lifecycle.md#43-codegraph-索引单写者维护与生成产物)。本节仅记录 Codex 宿主补充：
 
-| 工具 | 使用时机 | 用途 |
-|---|---|---|
-| CodeGraph | 已有可用索引时，定位实现、符号、调用和依赖 | 用 codegraph_explore 取得源码和调用路径；配置、文档及未覆盖内容读源文件 |
-| CRG | 稳定变更需要结构影响、affected flows 或测试缺口上下文 | 缩小作者或 R 的检查范围；已回答的问题复用结果 |
-
-实际判断使用源码、必要验证和适用审查。图缺失、陈旧、失败或范围不符时，
-记录限制并读源码；项目明确要求图证据时先满足该项合同。
-
-只有配置且获准使用本机索引维护工具时，才在开发会话开始、恢复或切换 checkout 后针对实际根目录执行该工具的 ensure。入口由用户配置提供。没有该能力时读取源码，其他 Harness 仅读取已有的可靠索引。下文说明一种可选的双索引实现。
-
-该入口按 root 复用维护进程，首次依次建 CodeGraph、CRG，补扫 tracked 和
-未被 ignore 的 untracked 支持源码，包括无 HEAD 的仓库。CodeGraph 复用
-原生文件选择器、daemon 和跨进程写锁；CRG 使用原生增量/后处理 API，
-文件事件及每 60 秒补查维持更新。返回 ready 后记录本次初始化/补扫完成。
-空仓库在出现支持源码时再运行。
-
-状态归 ~/.codex/scripts/code_graphs.py 和
-~/.codex/state/code-graphs/<root-key>/。检查使用 status --repo；
-停止维护使用 stop --repo。应用重启后可复用仍运行的进程，系统重启或
-进程退出后由下一次获准开发的 ensure 恢复。项目暂停时维持已有图维护，
-用户明确要求停止维护时执行 stop。
-
-当用户已有相应维护授权时，沿用该授权执行本地索引初始化与后续维护。
-只读调查及独立 R 使用已有索引，无索引时读源码。
-获权 Codex 作者通过 ensure 执行初始化和维护。同一 root 的 CRG 统一经此入口
-写入；发现另一活动 watcher、版本/数据库不兼容或维护失败时，保留状态、
-读源码并报告具体缺口。安装、升级、迁移或新共享索引按其实际授权处理。
-Claude 的具体查询和启停分工见 multi-harness-coordination.md §3.6。
-
-**项目绑定与查询。** 核对准确 root 和数据库：默认
-.codegraph/codegraph.db、.code-review-graph/graph.db；已配置外置路径按
-实际解析结果核对。先检查数据库存在，缺失时跳过可能建库或迁移的
-status/stats 探测。维护需求交获权作者执行 ensure。
-
-新鲜度关联文件变化/哈希、同步结果或 stale/coverage 信号。用代表性源码
-查询检查所需覆盖。首次启用或修复更新故障时，优先复用真实变更的增量
-证据；仍需探针时，由获权作者在任务临时面制作、核验、移除并同步。
-记录未解析、排除、动态调用和 untracked 覆盖缺口。
-
-CRG 的现有查询入口为 get_minimal_context_tool、list_graph_stats_tool、
-detect_changes_tool，以及针对具体问题的 get_impact_radius_tool、
-get_affected_flows_tool 和 bounded query_graph_tool。确认当前版本的读取
-副作用后，传准确 root、base 和 changed-file list；未提交检查使用相应
-HEAD baseline 并核相关 untracked。目标与 checkout 不匹配时报告范围差额。
-本条查询范围为本地索引读取；其他写工具或 cloud embedding 另按实际授权。
-
-**CRG 2.3.9 的已验证限制（2026-10-26）。** 普通 build 只枚举 tracked，
-update --base HEAD 的 diff 遗漏新 untracked。涉及这些文件时核对路径并集。
-既有 ensure 使用原生 incremental_update(..., base="HEAD", changed_files=...)
-传入 tracked diff 与 git status --porcelain=v1 -z --untracked-files=all 的
-相对路径并集，再调用 run_postprocess(repo_root=...)。检查 errors/status、
-warnings、postprocess_failed/postprocess_contended、所需符号和文件哈希，
-按实际所需覆盖处置警告。ignore 和语言覆盖继续适用；版本变化后核实际行为。
-
-tracked 生成物、lockfiles、migrations 和 snapshots 按项目合同维护。
-代码图数据库、缓存和临时探针留在获准的非提交区域。共享输出和 ignore
-由项目 owner 维护，个人 global ignore 按宿主配置权限处理。native selector
-误纳排除材料时，修复相应 producer/ignore 或报告覆盖缺口。
+- **查询入口**：优先使用当前实例配置的只读 CodeGraph MCP（如 `codegraph_explore`、`codegraph_search`，以及实际暴露时的 `codegraph_status`）。不要把可能执行普通打开、迁移或 WAL 维护的 CLI 命令当作严格只读查询入口；未配置只读 MCP（如部分桌面实例）或索引不可用时，直接读源码。
+- **维护入口**：本机已配置且获准的单写者 `ensure / status / stop` 命令与版本约束由本机配置提供；当宿主权限受限、维护入口不可用、版本/schema 不兼容或检测到旧协议维护者时，保留现场、读源码并报告具体缺口。
+- **验证与覆盖**：核对准确 checkout root 与默认 `.codegraph/codegraph.db` 绑定，优先复用真实变更的增量证据，记录未解析引用、排除目录和动态调用缺口。安装、升级、迁移或新共享索引另按实际授权处理。
 
 ### 4.4 完整结果、覆盖与 UNKNOWN
 

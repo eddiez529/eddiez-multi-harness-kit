@@ -183,6 +183,28 @@ class Distribution(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Multiple providers"):
             sources.origins(self.key, self.local)
 
+    def test_codegraph_single_writer_and_readonly_composition(self):
+        for profile in sources.TARGETS:
+            shared, specific = sources.compose(profile)
+            joined = shared + "\n" + specific
+            self.assertIn("single-writer maintenance entry", shared)
+            self.assertNotIn("Codex writes and maintains code graph indexes", joined)
+            self.assertNotIn("Shell** (always works)", joined)
+            self.assertNotIn("code-review-graph", joined.lower())
+        (self.local / "instances").mkdir(parents=True)
+        (self.local / "instances/shared.md").write_text("local single-writer {{ROOT}} {{PRIVATE}}", encoding="utf8")
+        (self.local / "mcp").mkdir()
+        (self.local / "mcp/catalog.json").write_text('["codegraph"]\n', encoding="utf8")
+        for profile in sources.TARGETS:
+            _, specific = sources.compose(profile, self.local)
+            self.assertIn("local single-writer", specific)
+            self.assertNotIn("{{ROOT}}", specific)
+            self.assertNotIn("{{PRIVATE}}", specific)
+        with patch.dict(os.environ, MULTI_HARNESS_PRIVATE=str(self.local)):
+            rows, unreadable = core.mcp_inventory(())
+            self.assertEqual([row[0] for row in rows], ["codegraph"])
+            self.assertEqual(unreadable, [])
+
 
 if __name__ == "__main__":
     unittest.main()

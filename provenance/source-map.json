@@ -872,31 +872,31 @@
       "destination": "instructions/desktop-codex.md",
       "kind": "repository-native",
       "note": "Monorepo public instruction source.",
-      "target_sha256": "494aeb0b380a28f49d4aaa4a8e423a9770a63ce22e919acd8a179ec564d9200b"
+      "target_sha256": "cda9ac1ad1d06f263754f0b4c2a4a06f028a53c3331b34c7bb6002c98beb1b42"
     },
     {
       "destination": "instructions/native-agy.md",
       "kind": "repository-native",
       "note": "Monorepo public instruction source.",
-      "target_sha256": "ac696fe6f7863d048d82827fe5e5eae0297be687df6320277bfd1b7ac49e8e7f"
+      "target_sha256": "bc04640ede74ba885e3d0cf62f985d1420d4989b623078c03cec850faffc1742"
     },
     {
       "destination": "instructions/shared.md",
       "kind": "repository-native",
       "note": "Monorepo public instruction source.",
-      "target_sha256": "26d6baee7b605dece78405c55c4d83eddd90d781494b32d73c85f3c8386dea34"
+      "target_sha256": "aa345e43be4dabb81bd6f115d2bea050356e5ccbd3af077fc9d612ca00f897b4"
     },
     {
       "destination": "instructions/t3-agy.md",
       "kind": "repository-native",
       "note": "Monorepo public instruction source.",
-      "target_sha256": "46f49b4f33645fd0f3a9cc274653d26b6eee89d7e8e7ee826013622524522f2d"
+      "target_sha256": "daa4d3e00dddba0dbbf98c2d473d6a66725a3af37861845245078b4f4ad3057b"
     },
     {
       "destination": "instructions/t3-codex.md",
       "kind": "repository-native",
       "note": "Monorepo public instruction source.",
-      "target_sha256": "dc01e7c193a41a5326382de641077fc4eac6b6efde913797f36743b2e6f32854"
+      "target_sha256": "1f7c359716d248aa19d4f4360fb64c90955af0cd104dd44ab9d248adc9068cb7"
     },
     {
       "destination": "mcp/catalog.json",
@@ -908,7 +908,7 @@
       "destination": "mcp/codegraph_readonly.cjs",
       "kind": "repository-native",
       "note": "Monorepo public MCP configuration or adapter.",
-      "target_sha256": "aba3f567af94ee34522d6bdc77929fb794e852fd915e0f331c4121817fb9da80"
+      "target_sha256": "8f04341c177b67578831873666076a9187791e361c54dcd33ac5943acab42324"
     },
     {
       "destination": "profiles/common.toml",
@@ -962,7 +962,7 @@
       "destination": "references/antigravity/host-operations.md",
       "kind": "repository-native",
       "note": "Monorepo public reference documentation.",
-      "target_sha256": "2fa9edee30b950d09ea3fc2d20e6cda31de3300392f485aa5f5fd0116b7693d9"
+      "target_sha256": "9efdf02a41642134b6de74c9ad988184cdc100f33c430e4c3890bc221c80d81b"
     },
     {
       "destination": "references/archive/retired-routing.md",
@@ -980,7 +980,7 @@
       "destination": "references/codex/git-workspace-codex.md",
       "kind": "repository-native",
       "note": "Monorepo public reference documentation.",
-      "target_sha256": "c1dc1ff1103c759f72571d010654c1ef585f498750ed46943ee145bf2b98171a"
+      "target_sha256": "72d3f0e1d10de817ff4bf1d978a9113f25af2912284d9080693895615ad3d4d1"
     },
     {
       "destination": "references/codex/phase-session-workflow.md",
@@ -1004,7 +1004,7 @@
       "destination": "references/shared/git-workspace-lifecycle.md",
       "kind": "repository-native",
       "note": "Monorepo public reference documentation.",
-      "target_sha256": "3cffac8a1af266505762d892bf782f2d1532af2c525005ade7d129833dacdf9a"
+      "target_sha256": "b3cb96b2512e6f74dc59000c0207bcff5bbc7e4e3138dd472caa60a47f848205"
     },
     {
       "destination": "references/shared/langgraph-application-guidance.md",
@@ -1735,7 +1735,7 @@
       "destination": "test_distribution.py",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "8c38d187176e50cd2394b3cf309f2f6774ad4607c87eb3a019b4cbd3694ad853"
+      "target_sha256": "ff1cfa672a95049ed2355966768bfa6eb09adb68264924c0d9f7231c88ea4621"
     },
     {
       "destination": "test_publish_skills.py",

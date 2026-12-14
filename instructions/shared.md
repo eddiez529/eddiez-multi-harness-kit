@@ -197,5 +197,8 @@ For a rule change, follow the shared instruction through its method owner and pr
 | Choosing a recovery action after a failure, closing an uncertain effect, or reviewing another actor's work | `{{ROOT}}/skills/work-charter/references/coordination-and-recovery.md`: Failures And Recovery, Evidence Scope And Integrity, Review Input At Any Level; read only the section matching the action without selecting a Charter workflow; D/E denotes the delivery owner and R the independent reviewer when required |
 | 当前运行型号为 GPT-6.2 Sol | `{{ROOT}}/skills/gpt-6-2-sol-guidance/SKILL.md`，每次运行首次输出前按原生优先读取一次 |
 
-Codex writes and maintains code graph indexes. Other harnesses query existing
-indexes read-only and read source when an index is missing or stale.
+Authorized development sessions initialize and maintain local code graph indexes
+through the configured single-writer maintenance entry (when available).
+Read-only investigations, independent reviews, and sessions without a configured
+maintainer query existing reliable indexes read-only and read source when an
+index is missing or stale.
