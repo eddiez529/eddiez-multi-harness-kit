@@ -10,9 +10,9 @@ An alert service needs a backend retry, a console status and a test proving that
 
 ```text
 $work-charter-t3
-Confirm that this session is hosted by T3 Code and check the current thread's model type first.
-This work splits into API changes and UI wiring, so recommend Direct or Team and lay out
-workspace isolation, write ownership, the real acceptance path, and the independent review plan.
+An alert sometimes arrives twice after a timeout. Trace one reproducible notification to find the retry.
+If backend and console work split, agree on how both identify the same alert and who tests the whole path.
+Use a test recipient. Do not send to real users.
 ```
 
 **Direct** works well for debugging one path. The delivery owner (D) can request bounded help and remains responsible for the outcome. A confirmed Persistent session can continue across stages while preserving assumptions, stop conditions and open checks. Choose settings separately for each child.
@@ -28,7 +28,9 @@ workspace isolation, write ownership, the real acceptance path, and the independ
 
 ## Bring in a second perspective
 
-If two fixes still miss alerts, check whether both assumed the wrong message identifier. For a consequential unresolved choice or an expensive next attempt, seek independent diagnostic proposals from two model families within authority. The owner can reject both and must pause for a reserved user decision.
+The backend counts one send and the recipient has two alerts. Was the backend counting job launches or outbound requests? If two proposed fixes both assume a job ID uniquely identifies one message, test that assumption first.
+
+If ownership of retries is still a consequential open question, ask models from different families for independent diagnoses within authority. The owner can reject both. Pause when the choice belongs to the user.
 
 An independent reviewer (R) inspects a stable result and affected callers read-only. Authors, proposal participants and integrators cannot review their own outcome. Reuse an appropriate approved reviewer and confirm before creating a standing review thread.
 
@@ -37,9 +39,8 @@ Pause and investigate after three consecutive failures at the same acceptance co
 ## Hand off a session
 
 ```text
-Take over this T3 task under our existing working agreement.
-Reconcile the current project record, child threads, in-flight delegate_task runs, write ownership,
-and consumed effective attempts first, then state the first safe action once duplicate effects are ruled out.
+Take over the alert fix without resending. A test from the previous session might still be running.
+Check its status, the delivery receipts and the remaining attempts. Who is editing what, and what can we safely do next?
 ```
 
 [Threads and workspaces](../../../skills/work-charter-t3/references/t3-sessions.md) · [Failure and recovery](../../../skills/work-charter-t3/references/coordination-and-recovery.md) · [Optional routing policy](../../../references/shared/task-routing.md)

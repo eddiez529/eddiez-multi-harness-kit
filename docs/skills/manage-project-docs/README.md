@@ -2,7 +2,11 @@
 
 **English** · [简体中文](README.zh-CN.md)　｜　[Skill](../../../skills/manage-project-docs/SKILL.md) · [Versions](../../../release/README.md)
 
-A two-hour investigation ends with an answer buried in chat. Three weeks later, a new session starts the same investigation from scratch. **Project Knowledge & Docs** helps an agent decide what is worth retaining, where it belongs and how the next reader can tell whether it still applies.
+When the next session asks how many times a service retries, where should it look first?
+
+I'd send it to the effective runtime configuration. What I want in the guide is why we chose the limit, which environments override it and how to tell when retries have actually stopped.
+
+**Project Knowledge & Docs** helps agents put verified findings where the next maintainer can find and update them.
 
 ## Put each answer where it belongs
 
@@ -38,8 +42,8 @@ Start from the [working guide template](../../../skills/manage-project-docs/asse
 
 ```text
 $manage-project-docs
-We just verified this pre-deploy check in staging and hit an environment-variable override edge case.
-Update the existing runbook and entry guide so the next session can reuse it, keeping our current folder layout intact.
+We just found that an environment variable overrides the config file at deployment.
+Update the runbook so the next person can check which value wins. Skip the separate summary.
 ```
 
 ```text
@@ -54,15 +58,7 @@ Keep a working documentation layout. Get the user's confirmation of material cha
 
 [Maintain and recover](../../../skills/manage-project-docs/references/maintain-and-recover.md) · [Reuse](../../../skills/manage-project-docs/references/learn-and-reuse.md) · [Audit](../../../skills/manage-project-docs/references/audit-and-adopt.md)
 
-The external links below point to the frozen `v0.7.0` snapshot in the legacy repository `eddiez529/manage-project-docs` at commit `f8b431c52ab46b6085fae36f645eda3983de95ee`. They remain useful for historical context and do not reflect the `v0.8.0` preparation changes in `eddiez529/multi-harness`.
-
-- [Legacy release v0.7.0](https://github.com/eddiez529/manage-project-docs/releases/tag/v0.7.0)
-- [Legacy design and rationale (v0.7.0)](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/docs/skills/manage-project-docs/DESIGN.md)
-- [Legacy state and lifecycle (v0.7.0)](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/docs/skills/manage-project-docs/STATE.md)
-- [Legacy verification scope (v0.7.0)](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/docs/skills/manage-project-docs/VERIFICATION.md)
-- [Legacy evaluation scenarios (v0.7.0)](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/evals/README.md) · [Legacy changelog (v0.7.0)](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/CHANGELOG.md) · [Legacy provenance (v0.7.0)](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/PROVENANCE.md)
-
-For current main-source provenance and licensing, see the [repository overview](../../../README.md), [provenance](../../../PROVENANCE.md), and [LICENSE](LICENSE).
+The original repository's [design notes](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/docs/skills/manage-project-docs/DESIGN.md) and [verification record](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/docs/skills/manage-project-docs/VERIFICATION.md) explain choices made in the earlier release.
 
 ## Install and check
 

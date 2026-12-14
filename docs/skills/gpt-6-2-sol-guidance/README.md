@@ -2,16 +2,14 @@
 
 **English** · [简体中文](README.zh-CN.md)　｜　[Skill](../../../skills/gpt-6-2-sol-guidance/SKILL.md) · [Versions](../../../release/README.md)
 
-A short execution guide for **GPT-6.2 Sol**. Use it only when that exact model is running. A related name, another GPT model or a previous Sol session is insufficient.
+One reminder I keep for **GPT-6.2 Sol** is to distinguish a step the user required from a step that happened to work last time.
 
-Suppose an old runbook points to a directory that has moved. If the goal is to check today's report, locate the current entry point while preserving the user's explicit audit scope and access limits.
+Suppose the runbook says to get the installer from `dist/`, but the build now writes to `out/`. The right response depends on the question.
 
-When the active session is confirmed to run GPT-6.2 Sol, the Skill applies four concise rules.
+- To verify the current artifact, inspect the build and its log, locate the file and check it.
+- To test whether a legacy deployment script can still read from `dist/`, the directory is part of the test. Finding the file in `out/` doesn't make that check pass.
 
-- Interpret the task from the real outcome the user wants, separating fixed requirements, recommended methods, and examples.
-- Adapt methods within your authority when older steps, checklists, or templates conflict with live facts instead of following stale procedures mechanically.
-- Re-check premises and alternative routes when blocked while continuing authorized work that does not depend on the blocker.
-- Complete the related work required to reach the goal within existing authorization, judging completion by the user's real outcome rather than proxy steps.
+The Skill lets the agent adapt methods within authority, investigate related issues and continue independent work during a block. The user's outcome, acceptance criteria and stop conditions still apply.
 
 ## Usage
 

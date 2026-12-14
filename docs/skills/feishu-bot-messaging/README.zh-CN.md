@@ -2,15 +2,16 @@
 
 [English](README.md) · **简体中文**　｜　[Skill 正文](../../../skills/feishu-bot-messaging/SKILL.md) · [版本与安装](../../../release/README.md)
 
-日报分三条发到群里。摘要卡片已经出现，第二条发送超时，第三条还没开始。现在整批重发，很可能让大家收到两份摘要。直接跳过第二条，又可能漏掉关键内容。
+往项目群发一个新版本，先发变更卡片，再发安装包，最后补一份校验清单。卡片已经出现在群里，发安装包时请求超时了。现在该从哪一步接着发？
 
-**飞书机器人消息与互动**帮助 Agent 排查飞书或 Lark 的消息、附件、菜单和卡片。安装包提供判断方法。实际收发消息仍需已配置的机器人、可用的项目入口或连接器，以及覆盖该目标和动作的权限。
+这个 Skill 让 Agent 顺着消息记录查清楚。**上传成功、消息发出、收件人拿到正确的文件，是三件不同的事。** 实际收发仍需要你已有的飞书或 Lark 机器人、应用权限和获准使用的发送入口。
 
 ## 先查已经发生的事
 
 ```text
 $feishu-bot-messaging
-今天向目标群发送的多片消息在第 2 片超时。请先查项目发送台账和已有消息回执，回读已生成消息号的分片，标出仍为未知的部分。在拿到可安全续发的证据前不要重发。
+发安装包时超时了。先查项目发送记录，确认素材上传和文件消息各走到了哪一步。
+手头有消息号的，请从原消息取回附件和这次构建比对。先别重发。
 ```
 
 1. **定位这次发送。** 核对发件应用、目标会话、原始内容和分片顺序。单聊需要与当前应用匹配的用户标识。群聊还要确认目标群和可见范围。
@@ -47,4 +48,4 @@ $feishu-bot-messaging
 
 ## 安装与核对
 
-在 [发布页](https://github.com/eddiez529/multi-harness/releases) 按 `feishu-bot-messaging-v` 查找独立包。若还没有目标版本，可选定已核验的仓库提交。 源码位于 [`skills/feishu-bot-messaging/`](../../../skills/feishu-bot-messaging/)。保留完整目录结构，安装后在新会话中确认能发现并读取 `feishu-bot-messaging`。
+在 [发布页](https://github.com/eddiez529/multi-harness/releases) 按 `feishu-bot-messaging-v` 查找独立包。若还没有目标版本，可选定已核验的仓库提交。源码位于 [`skills/feishu-bot-messaging/`](../../../skills/feishu-bot-messaging/)。保留完整目录结构，安装后在新会话中确认能发现并读取 `feishu-bot-messaging`。

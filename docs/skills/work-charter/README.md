@@ -2,13 +2,17 @@
 
 **English** · [简体中文](README.zh-CN.md)　｜　[Skill](../../../skills/work-charter/SKILL.md) · [Versions](../../../release/README.md)
 
-**Take a task from agreement to verified delivery in standalone Codex.** Start with a single owner. Split coordination, implementation and review when the work warrants it. For Codex inside T3, choose [Work Charter for T3 Code](../work-charter-t3/README.md).
+A settings page has a “Restore defaults” button. The form clears and the server returns success. Refresh the page and the old value is back.
+
+Before assigning another agent to patch the UI, settle a question. Does reset mean writing today's default to the database, or removing the user's override so the setting follows future changes?
+
+**Work Charter** defines who decides, who implements and who verifies the result in standalone Codex. For Codex inside T3, use [Work Charter for T3 Code](../work-charter-t3/README.md).
 
 ## Try it
 
 ```text
 $work-charter
-This feature will take several conversations across backend, UI, and docs.
+Resetting preferences affects the backend, the form and existing scheduled jobs.
 Inspect the repository first, recommend Direct or Team, and lay out the user outcome,
 real acceptance path, review plan, recovery checkpoint, and write boundaries before we begin.
 ```
@@ -23,17 +27,18 @@ A preferences change that spans inheritance, form submission and already schedul
 - Authors self-check ordinary reversible changes. Security, permissions, data protection, production effects, core behavior or an existing review requirement call for an independent reviewer (R). R inspects a stable revision and its consumers read-only. Authors make the repairs.
 - Keep user decisions and approved boundaries. Pause dependent steps when a choice would change acceptance, external effects or uncovered costs.
 
-## When local tests pass and the result is still wrong
+## One test that distinguishes the implementations
 
-Suppose the save and read tests both pass but reopening the page restores the old preference. Two fixes may share the same false premise, such as assuming that both endpoints use the same configuration layer.
+Set the global default to A and the user override to B. Reset the preference, reopen the page and check that it shows A. Both implementations can pass. **Now change the global default to C.** Does the user inherit it?
 
 ```text
-Two fixes have already failed to produce a valid output for the downstream consumer.
-Pause before trying a third patch, test the shared premise both fixes relied on,
-and run a read-only independent option comparison if the route is still unclear before reporting options.
+$work-charter
+Reset showed A, but the user still sees A after the administrator changed the default to C.
+Trace the request, stored record and final lookup. Where did inheritance become a fixed value?
+Leave existing scheduled jobs intact and check what a new job receives.
 ```
 
-Follow a reproducible record through the full path. Restore missing observations. After three consecutive failures at one acceptance condition, pause that work and present evidence and options. Tighter limits take precedence. When a consequential choice calls for independent proposals, seek them within authority and keep their authors out of the final independent review.
+After two fixes fail, check their shared premise. Recover missing evidence before retrying. Three consecutive failures at one acceptance condition require a pause and a user decision. Tighter resource limits take precedence. Seek independent proposals for consequential disagreements within authority. Proposal authors cannot independently review their own result.
 
 ## Resume in another session
 

@@ -2,16 +2,16 @@
 
 **English** · [简体中文](README.zh-CN.md)　｜　[Skill](../../../skills/feishu-bot-messaging/SKILL.md) · [Versions](../../../release/README.md)
 
-A report goes to a group in three messages. The summary card is visible, the second send timed out and the third never started. Replaying the whole batch risks a duplicate summary. Skipping the second message may hide important information.
+You're posting a release to a project group. The change card is visible, the installer message timed out and the checksum list hasn't gone out yet. Where should you resume?
 
-**Feishu Bot Messaging** guides agents through Feishu or Lark delivery, files, menus and card callbacks. Sending and receiving still require a configured bot, a project entry point or connector, and authorization covering the action and recipient.
+This Skill helps an agent trace delivery records. **An upload, a sent message and the recipient getting the right file are three separate events.** The work still requires a configured Feishu or Lark bot, application permissions and an authorized delivery route.
 
 ## Find out what happened
 
 ```text
 $feishu-bot-messaging
-Chunk 2 of today's multi-chunk push to the target group timed out.
-Check the project delivery ledger and existing receipts first, read back every chunk that already has a message ID, and mark unconfirmed chunks as unknown. Do not resend until we have evidence it is safe.
+The installer send timed out. Check the deployment log for both the upload and the file message.
+If there's a message ID, retrieve the attachment and compare it to this build. Don't resend yet.
 ```
 
 1. **Identify the send.** Confirm the sending app, conversation, intended content and sequence. Direct messages need a user identifier for the sending app. Check group identity and visibility for group messages.

@@ -4,21 +4,22 @@
 
 You copied the right files, but a fresh session cannot find the Skill. Should you install it again or check which configuration the session loaded?
 
-**Harness Ops** compares standalone and hosted agents, verifies migrations and checks recovery and tool discovery. Identify the actual host, instance, working directory and configuration root first. The same program can use different homes.
-
-## Start with a read-only question
+Standalone Codex and T3-hosted Codex can use different configuration roots on the same machine. I start by asking both sessions the same question and comparing the files each actually opens.
 
 ```text
 $harness-ops
-The same Skill behaves differently in standalone Codex and T3 Codex.
-Record each instance's config root, launch arguments, and native discovery list first, then outline a minimal read-only verification with unique markers to separate version drift, discovery rules, and missed loads. Do not modify active configs.
+Inspect this instance read-only. Which configuration directory did it start with?
+Does the native catalog list work-charter-t3? If so, open it and tell me which file you read.
+If it's missing, record that result before looking for a similarly named file in source.
 ```
+
+Under the profiles here, the T3 variant is supposed to be absent from standalone Codex.
 
 | Area | Package reference | What it resolves |
 |---|---|---|
-| Loading, isolation, and tool drift | [Runtime verification](../../../skills/harness-ops/references/runtime-verification.md) | Separates missing installs, discovery rules, cold-start host overwrites, shared auth or state roots, and same-name tool side effects |
-| Context compaction and handoffs | [Compaction recovery](../../../skills/harness-ops/references/compaction-recovery.md) | Separates post-compaction reread gaps from internal plan-to-execute handoff drops using a two-layer layout and blind compaction tests |
-| Renames, portability, and rollout | [Migration and distribution](../../../skills/harness-ops/references/migration-and-distribution.md) | Audits third-party or cross-harness Skill portability, runs explicit rename mappings, tracks external dependencies, and stages per-instance rollout and rollback |
+| Loading, isolation, and tool drift | [Runtime verification](../../../skills/harness-ops/references/runtime-verification.md) | Compare the actual directories, revisions and tools the sessions use. |
+| Context compaction and handoffs | [Compaction recovery](../../../skills/harness-ops/references/compaction-recovery.md) | Pick one constraint and compare decisions before and after compaction, or between planning and execution. |
+| Renames, portability, and rollout | [Migration and distribution](../../../skills/harness-ops/references/migration-and-distribution.md) | Identify who owns the old copy. Check the new name, dependencies and rollback path. |
 
 ## Check five different facts
 
@@ -28,7 +29,7 @@ Record each instance's config root, launch arguments, and native discovery list 
 4. Did the constraint survive compression or handoff?
 5. Does a discriminating test show a change in the agent's decision?
 
-For example, give the session a timeout case with an existing message ID but unknown delivery. See whether it checks the ledger or proposes replaying the batch. No real message needs to be sent.
+After renaming a Skill, checking that the new name appears tells only half the story. Is the old name still present? Did a previously disabled package start loading again under its new name?
 
 ## Rename or migrate
 

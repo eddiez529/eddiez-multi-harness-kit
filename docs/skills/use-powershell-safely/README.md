@@ -2,41 +2,33 @@
 
 **English** · [简体中文](README.zh-CN.md)　｜　[Skill](../../../skills/use-powershell-safely/SKILL.md) · [Versions](../../../release/README.md)
 
-A script exits with code zero but truncates a Chinese filename. A process starts successfully but never handles a request. **Use PowerShell Safely** helps agents follow each handoff between the shell, the program and the intended result.
+A path containing Chinese characters and a space looks right in PowerShell, but Python can't find the file. My first step is to ask Python what it received.
 
-## Two common cases
+```powershell
+$inputPath = '样例目录/第一 批.json'
+python -X utf8 -c 'import sys; print(repr(sys.argv[1:]))' $inputPath
+```
 
-### Calling Python with Chinese paths and JSON
+This doesn't open the file. Expect a list containing one string, including the space. If the argument has already split in two, changing the JSON decoder won't help.
 
-PowerShell calls Python to process a JSON file whose path and content include Chinese text. The command appears to finish without crashing, yet the output is wrong or missing.
+## Find the first discrepancy
 
-The Skill checks the arguments Python actually received, explicit UTF-8 read/write handling, and the real exit status using a minimal reproduction. Once the failing boundary is clear, you change only what actually broke across command syntax, environment, or application code.
+| Symptom | First check |
+|---|---|
+| Right filename, unreadable contents | Separate the raw bytes, the encoding used for reading and writing, and terminal rendering. |
+| The command finished but the file is missing | Capture `$LASTEXITCODE` immediately after the native program, then check the output path and contents. |
+| A watcher started but ignored a change | Modify a test file and check the log and downstream output. A hidden window says little about readiness. |
+| Free space looks identical before and after cleanup | Capture a scalar such as `[int64]$d.Free` at each observation. Serializing two saved live objects later can read the same updated value. |
 
-### Starting a local watcher in the background
+The interface matters too. When calling `Win32_Process.Create` through `Invoke-CimMethod`, inspect the returned object's `ReturnValue`. After creation, verify service readiness separately.
 
-You ask the agent to start a local file watcher or build helper in the background while you keep editing.
-
-To avoid flashing a visible console window across your desktop, the Skill launches the background process windowless by default. Keeping it windowless only prevents console pop-ups, so the agent still checks process status, logs, or exit behavior separately to confirm the watcher is actually running and not stuck.
-
-## Ask for a concrete check
+## Try it
 
 ```text
 $use-powershell-safely
-I want to call Python from PowerShell to process a JSON file whose path contains Chinese characters.
-Check argument passing, encoding, and exit-status handling first, then run the authorized command.
+The export works with an ASCII path but produces no file when the path contains Chinese characters and spaces.
+Reproduce with harmless arguments. Check arguments, encoding and exit status. Where does it first go wrong?
 ```
-
-```text
-$use-powershell-safely
-This command says it finished, but the expected file was never created.
-Pinpoint which step failed and show the evidence before proposing a fix.
-```
-
-## Verify the result
-
-- **Arguments and encoding.** Check what the receiving program got, then inspect the file and its decoded content. Terminal appearance alone can be misleading.
-- **Process and disk snapshots.** Capture scalar values at observation time, for example `[int64]$d.Free`. Serializing a live object later may read a changed property.
-- **Process startup.** Inspect `ReturnValue` when creating a process via `Invoke-CimMethod`. Creation, visible window state and service readiness are separate questions.
 
 ## Further reading
 

@@ -2,27 +2,25 @@
 
 **English** · [简体中文](README.zh-CN.md)　｜　[Skill](../../../skills/project-reassessment/SKILL.md) · [Versions](../../../release/README.md)
 
-**Is this approach worth another investment?** A project that has stalled for months may need an architectural rethink. A metric that refuses to improve may require testing just one assumption. Project Reassessment helps decide where to spend the next hour.
+An index rebuild used to take ten minutes. Now it takes two. Developers still wait fifteen minutes before a new symbol shows up in search. Would you keep optimizing the indexer?
 
-## Choose the scope
+I'd record four timestamps first. When did the file change, when did the watcher fire, when did indexing finish and when did the query see the new version? A faster indexer buys little if most of the wait is in the queue.
 
-Imagine cutting report generation from ten minutes to two while readers still miss the meeting. Compare four timestamps first. When was the data ready, when did the job start, when did generation finish and when did the reader receive it?
+**Project Reassessment** tests your understanding of a problem before you invest another round of work.
 
-Start with that small test for one affected workstream. Broaden the scope when goals, tooling or architecture have changed.
+## Sometimes one assumption is enough
 
-### Full project or workstream reassessment
+| Situation | First check |
+|---|---|
+| A new model, tool or framework | Re-run the same cases against the original constraint. Does it still apply? |
+| A dormant project | Find the last reproducible result. Is it still needed? Do its dependencies still work? |
+| Repeated fixes | Compare the patches, then look for what neither one changed. |
+| A better metric that users can't feel | Time the full user path as in the indexing example. |
+| A growing backlog far from the original goal | Revisit the request and subsequent decisions. What could stop today? |
 
-For a broader go/no-go or architectural check, reconstruct goals, acceptance criteria, and constraints from user intent and the latest valid decisions. Trace a representative real input all the way to the user's final result, gathering separate evidence for documented promises, code behavior, and real usage. Apply the lenses that fit the evidence.
+With a checkpoint, test one consequential claim against current code or runtime evidence. Without one, start with the last working revision. Reconcile in-flight work and consumed limits before resuming.
 
-- **Changed conditions.** Pinpoint which concrete limit the old approach depended on, verify which part a newer model, tool, or dataset actually removes, and compare options on the same representative task and acceptance bar while counting integration, rework, and maintenance costs.
-- **Stall or restart.** Locate the last verifiable milestone and why work stopped, check whether demand and dependencies still hold today, and propose the smallest step that proves recovery is viable. When continuing depends solely on whether the user still wants the outcome, bring the verified facts and ask directly rather than guessing from old notes.
-- **Spinning in place.** Compare edits and untouched premises across attempts to isolate where the issue keeps resurfacing.
-- **Stagnant optimization.** Audit baselines, metrics, samples, and real usage end to end to find where value is actually lost or canceled downstream.
-- **Direction drift.** Compare original demand, intentional later updates, real usage, and the current backlog to separate work that lost its basis from quiet safeguards still protecting key outcomes.
-
-When legacy complexity narrows the options, design a clean-slate answer from today's goals and real constraints first, then compare it against the live repository while weighing reusable assets, migration cost, compatibility, and in-flight risk. **Staying the course** and **pausing or scaling down** always remain valid options.
-
-Treat a checkpoint as a handoff to verify. Without one, start from the last reproducible result, source, operational evidence and user decisions. In either case reconcile pending actions and remaining limits.
+If the findings challenge the architecture, widen the scope. How would you design it from scratch today? The old approach may still be cheaper once you count migration, compatibility and retesting.
 
 ## Compare viable paths
 
@@ -34,8 +32,9 @@ Return a recommendation, reasons to set alternatives aside, the cheapest discrim
 
 ```text
 $project-reassessment
-This scheduled job failed to deliver complete output after two fixes, and the next live run is scarce.
-Do not edit code or trigger a live run yet. Compare the latest good and bad offline receipts, identify the shared unverified premise across both fixes, design the smallest lossless check, and state what result would make us drop the current approach.
+Rebuilds are five times faster but a new symbol takes just as long to show up.
+Trace the timestamps from one edit before changing code.
+Where would you spend the next hour, and what evidence would change your mind?
 ```
 
 ```text

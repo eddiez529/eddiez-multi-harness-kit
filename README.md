@@ -2,68 +2,74 @@
 
 **English** · [简体中文](README.zh-CN.md)　｜　[Setup and rollback](docs/getting-started/README.md) · [Nine Skills](#nine-skills) · [Routing](references/shared/task-routing.md) · [Versions](release/README.md)
 
-**A way to coordinate Codex and Antigravity through T3 Code.** Decide who owns the outcome, what counts as evidence, when to pause and how the next session can pick up the work.
+I use T3 Code to coordinate Codex and Antigravity on projects that run for months. This repository holds my workflows, model selection policy and tools for distributing instructions and Skills to each installation.
 
-Use any Skill on its own. To see how the pieces fit together, follow one report from its schedule to its reader.
+## Why does the new file still say “verified”?
 
-## When is the report done?
+I was building an energy modelling application. Before running a market simulation, a user can select a policy document, check a clause and confirm that it applies to the project.
 
-> Every weekday before the market opens, generate the report automatically and deliver the text and original attachment to the intended reader.
+An independent review caught a bug. Replace version 1 of the file with version 2 and the UI still said **“verified as applicable.”**
 
-On Monday, the agent fills in a report by hand. It makes a useful sample for discussing the content. The schedule still needs a test.
+Reproducing it was easy. Deciding how much work to make the user repeat was harder. Clear the whole form on every edit and they'd have to re-enter clauses they hadn't touched. Watch only the file and we'd miss another case. What if the document stayed the same but the project moved to a different region?
 
-On Tuesday, the job runs on time and the messaging API returns an ID. The reader sees a card but no attachment. Check the file message and the delivery record first. Generating the report again costs time and could send the reader a duplicate.
+We ended up with two rules.
 
-On Wednesday, the normal schedule reads the day's data and the report passes its checks. The reader can see the text and retrieve an attachment matching the original. Save the path and the evidence so the next person knows exactly what to retest.
+| What changed | What the application does |
+|---|---|
+| The document, clause or date for a single entry | Clear that confirmation only. Keep the text for comparison. |
+| The project region or market participant | Require a fresh check of every entry. Keep the original text. |
 
-The [development walkthrough](docs/workflows/README.md) applies the same reasoning to other workflows. Try it with an order, a build or a data refresh.
+A handoff that says “fixed stale state on file replacement” will probably get the next developer to test version 1 against version 2. The part I most want them to remember is the second row. **The file can stay the same and the conclusion can still expire.**
 
-## Who owns the work?
+That's why I keep revising how I work with agents. Git records the code. The assumptions behind a decision can easily end up in a session nobody ever opens again.
 
-In **Direct**, one delivery owner takes a task from investigation through verification. Use **Team** when several workstreams need coordination. The orchestrator (O) sets priorities and integrates the work. Delivery owners (D) implement, test and repair their changes. Either arrangement can bring in an independent reviewer (R) when risk warrants it.
+## How I run a change
+
+For a small fix I usually have one agent investigate, implement and verify it. That's **Direct**. When several workstreams need coordination, I use **Team**. The orchestrator (O) defines acceptance and integrates the work. Delivery owners (D) implement, test and repair their changes. In either arrangement, when independent review is needed, a reviewer (R) who took no part in design or implementation gets a stable revision.
+
+I separate two conversations.
+
+- **Before choosing a design**, I give models from different families the same facts and constraints and ask for independent proposals. If they agree, I look for an assumption neither one tested.
+- **Once there's a working version**, I ask a reviewer to find an operation that breaks it. Changing the region while keeping the file is a good regression case.
+
+Retries count too. After the second failure, check the premise the attempts shared. After three consecutive failed attempts at the same acceptance condition, pause and ask the user. A script launched once can make three real submissions. The loop itself needs to count attempts, record the cause and stop.
+
+[Work Charter for T3](docs/skills/work-charter-t3/README.md) · [Daily workflow](docs/workflows/README.md) · [Retrospectives](docs/skills/retrospective-and-rules/README.md)
+
+## Distributing one set of rules to four installations
+
+While migrating this repository I renamed the Feishu Skill from `feishu` to `feishu-bot-messaging`. I tried the old installation inventory against the new profile. The publisher reported one addition. It only iterated over the new profile, so removing the old name made the old directory invisible to it.
+
+The [publisher](publish_skills.py) now looks up the previous directory in a [rename map](profiles/common.toml) and checks its files against the last installation receipt. It stops if the copy was edited locally or both names exist. Codex needs one more check. If the user disabled the old path, would renaming the folder switch that Skill back on? See the [regression tests](test_distribution.py).
 
 ```mermaid
 flowchart TB
-    goal["Goal and acceptance criteria"] --> owner["Direct owner or Team orchestrator"]
-    owner --> policy["Choose a harness, model and effort for the task"]
-    policy --> codex["Codex"]
-    policy --> agy["Antigravity"]
-    codex --> check["Verify through the normal entry point"]
-    agy --> check
-    check -->|Review required| review["Independent reviewer outside the design and implementation"]
-    check -->|Self-check sufficient| finish["Deliver and leave a handoff"]
-    review -->|Accepted| finish
-    check -->|Outcome still missing| stop["Check cause, direction and remaining attempts"]
-    stop -->|Evidence and authority to continue| owner
-    stop -->|Decision needed| user["Pause this work and ask the user"]
+    S["Shared instructions + host fragment"] --> C["Compose entry"]
+    T["T3 Charter core"] -->|T3 only| C
+    C --> E["AGENTS.md / GEMINI.md"]
+    P["Profile + Skill sources"] --> D["Compare receipts and installed files"]
+    D --> V["Shared CLI and workbench preview"]
+    V -->|CLI apply| F["Instance skills directory"]
 ```
 
-T3 lets a coordinator delegate to another harness. The resolver recommends a configuration. The host and owner still need to check authorization, actual dispatch and results.
+- **Instructions.** [`skill_sources.py`](skill_sources.py) takes the core instructions for both T3 entries from one Charter. Standalone Codex uses the original Charter. Standalone Antigravity keeps its own workflow.
+- **Packages.** [`profiles/`](profiles) selects what belongs in each installation. First-party Skills, optional local configuration and [external dependencies](external/README.md) have separate sources. Resolve duplicate providers before installing.
+- **Apply and restore.** The [workbench](workbench/README.md) shows live differences and lets you rehearse in a separate copy. The CLI recomputes the plan under a write lock and stops if the preview is stale. Keep each receipt to roll back that instance.
 
-- **Route by task.** Extracting a fact, reconciling conflicting accounts and choosing an architecture carry different costs of error. They can use different models and reasoning levels.
-- **Adjust usage per project.** Ask the owner to prefer Gemini for a project, for example. Only new, interchangeable tasks change order. Existing bindings, independent proposals and review keep their own selection rules.
-- **Test disagreements early.** For a consequential choice, get independent proposals from different model families, then find evidence that distinguishes them. Anyone who shaped the design is ineligible to review it independently.
+## See where a task would go
 
-Read the [design rationale](docs/decisions/t3-coordination-and-routing.md) and the [model and fallback table](references/shared/task-routing.md). Adapt the [policy](routing/policy.toml) to your own tools and quotas.
+I change models often enough that I don't want to edit nine Skills every time. The working agreement assigns responsibility. [`routing/policy.toml`](routing/policy.toml) selects a harness, model and reasoning level for each task.
 
-## When to pause
-
-After three consecutive failed attempts at the same acceptance condition, pause related fixes, retries and dispatches. Count real business attempts inside a single outer call. After the second failure, test the premise both attempts shared. If the reason for rejection is hidden, improve observability first. Preserve the last formal attempt while looking for a way to test without spending it.
-
-Review friction at major milestones. Investigate both technical causes and decisions after runaway retries, drift or a user intervention that saved the project. Keep the original authorization, consumed limits, outstanding actions and open acceptance checks in the handoff.
-
-A script with its own retry loop needs enforceable limits and visibility at the script or scheduler layer. Use the [scenario suite](evals/multi-harness/README.md) to test how an agent responds.
-
-## Try it locally
-
-From the repository root, use Python 3.12 to list model choices and see which independent proposal to request when Astra leads. Both commands are read-only and make no model calls.
+Try these read-only commands from the repository root with Python 3.12. Neither starts a model.
 
 ```sh
 python -B -X utf8 routing/resolve.py matrix
-python -B -X utf8 routing/resolve.py proposals --current codex --leader-model gpt-6.3-astra --cross
+python -B -X utf8 routing/resolve.py delivery --current codex --cross --details
 ```
 
-**For a single Skill**, pick a guide below and install the full `skills/<name>/` directory. **For the suite**, [preview your host's changes](docs/getting-started/README.md) before applying them. Local overrides and external integrations are optional.
+The second command asks where Codex would send a cross-module implementation task. Without a project ID it reads the global preference. Under the default policy, `target` points to Gemini in Antigravity and `alternatives` includes GPT in Codex. For a real dispatch, supply T3's `--project-id` to include the project's usage preference.
+
+The [routing table](references/shared/task-routing.md) reflects my workload and two subscription pools. Try it with [cases from your own projects](docs/evaluations/README.md). Only new, interchangeable tasks change priority. Existing assignments, independent proposals and review follow their own rules.
 
 ## Nine Skills
 
@@ -79,7 +85,7 @@ python -B -X utf8 routing/resolve.py proposals --current codex --leader-model gp
 | [Harness Ops](docs/skills/harness-ops/README.md) | Verify installation, discovery, effective behavior and recovery | Suite |
 | [GPT-6.2 Sol Guidance](docs/skills/gpt-6-2-sol-guidance/README.md) | Apply optional guidance only when running GPT-6.2 Sol | Suite |
 
-All nine directories can be used separately. Independently versioned packages get their own tags. Check the [version guide](release/README.md) and [GitHub Releases](https://github.com/eddiez529/multi-harness/releases) before installing. The main branch can contain unreleased changes.
+Each Skill can be installed on its own. For the full suite, [preview changes to each installation](docs/getting-started/README.md) first. Independently versioned packages get their own tags. Check the [version guide](release/README.md) and [GitHub Releases](https://github.com/eddiez529/multi-harness/releases) before installing. The main branch can contain unreleased changes.
 
 ## Explore
 

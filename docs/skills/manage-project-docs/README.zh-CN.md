@@ -2,7 +2,11 @@
 
 [English](README.md) · **简体中文**　｜　[Skill 正文](../../../skills/manage-project-docs/SKILL.md) · [版本与安装](../../../release/README.md)
 
-一次排障花了两个小时，结论散在聊天记录里。三周后，同一个问题换了人又从头查起。**项目知识与文档**帮助 Agent 判断哪些经验值得留下来，应该改哪一份文档，以及后来的人如何验证它还适用。
+下个会话问“这个服务到底会重试几次”，你希望它先去读哪份文件？
+
+我更希望它先去看运行时生效的配置。真正值得写进文档的，是为什么把上限定在这里，哪个环境会覆盖它，以及用什么办法能看出重试已经停了。
+
+**项目知识与文档**帮助 Agent 把查证过的结论留在下一个人找得到、也改得动的地方。
 
 ## 把同一个问题写到正确的地方
 
@@ -38,14 +42,14 @@ docs/
 
 ```text
 $manage-project-docs
-这套部署前检查步骤刚刚在真实环境验证通过，也暴露了环境变量覆盖的边界条件。
-请更新到现有的项目运维手册和入口导航里，保留原来的目录结构，不要另建零散笔记。
+刚才查明了，部署环境里的变量会覆盖配置文件。请在现有运维手册里补上验证方法，
+让下个人照着做就能查出哪个值在生效。不要另建一份总结。
 ```
 
 ```text
 $manage-project-docs
-这项任务要暂停到下周再继续。请按当前代码、未提交改动和最新验证证据更新状态快照，
-写清已定事项、在途动作、阻塞点和下一安全步骤，把历史尝试留在原证据文件并做好链接。
+这项任务要暂停到下周再继续。请核对代码和未提交的改动，
+写清哪些决定已经定了、还有什么在跑、下一步先查哪条记录。历史过程给链接就好。
 ```
 
 一次交接可以只留下几行。如果排程已经提交、结果还没回来，下个会话最有用的第一步是查原任务状态。把重新提交写成默认动作，反而可能重复执行。
@@ -54,18 +58,10 @@ $manage-project-docs
 
 [维护与恢复](../../../skills/manage-project-docs/references/maintain-and-recover.md) · [经验复用](../../../skills/manage-project-docs/references/learn-and-reuse.md) · [文档审计](../../../skills/manage-project-docs/references/audit-and-adopt.md)
 
-下列外部链接指向原独立仓库 `eddiez529/manage-project-docs` 在 `v0.7.0` 时的历史快照（提交 `f8b431c52ab46b6085fae36f645eda3983de95ee`），仅作为历史背景参考，与当前主源 `v0.8.0` 预备内容存在差异。
-
-- [历史发布 v0.7.0（旧仓）](https://github.com/eddiez529/manage-project-docs/releases/tag/v0.7.0)
-- [历史设计与理由（旧仓 v0.7.0）](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/docs/skills/manage-project-docs/DESIGN.md)
-- [历史状态与生命周期（旧仓 v0.7.0）](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/docs/skills/manage-project-docs/STATE.md)
-- [历史验证范围（旧仓 v0.7.0）](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/docs/skills/manage-project-docs/VERIFICATION.md)
-- [历史评估场景（旧仓 v0.7.0）](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/evals/README.md) · [历史更新日志（旧仓 v0.7.0）](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/CHANGELOG.md) · [历史来源映射（旧仓 v0.7.0）](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/PROVENANCE.md)
-
-当前主源的来源边界、许可与清单见[主仓总览](../../../README.zh-CN.md)、[来源说明](../../../PROVENANCE.md)和[许可证](LICENSE)。
+原独立仓的 [设计记录](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/docs/skills/manage-project-docs/DESIGN.md) 和 [验证记录](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/docs/skills/manage-project-docs/VERIFICATION.md) 保留了早期版本的取舍。
 
 ## 安装与核对
 
-在 [发布页](https://github.com/eddiez529/multi-harness/releases) 按 `manage-project-docs-v` 查找独立包。若还没有目标版本，可选定已核验的仓库提交。 源码位于 [`skills/manage-project-docs/`](../../../skills/manage-project-docs/)。保留完整目录结构，安装后在新会话中确认能发现并读取 `manage-project-docs`。
+在 [发布页](https://github.com/eddiez529/multi-harness/releases) 按 `manage-project-docs-v` 查找独立包。若还没有目标版本，可选定已核验的仓库提交。源码位于 [`skills/manage-project-docs/`](../../../skills/manage-project-docs/)。保留完整目录结构，安装后在新会话中确认能发现并读取 `manage-project-docs`。
 
 历史参考 · [v0.7.0](https://github.com/eddiez529/manage-project-docs/releases/tag/v0.7.0)。当前源文件已包含该版之后的改动。

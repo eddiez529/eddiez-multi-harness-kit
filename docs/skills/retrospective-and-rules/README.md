@@ -2,9 +2,11 @@
 
 **English** · [简体中文](README.zh-CN.md)　｜　[Skill](../../../skills/retrospective-and-rules/SKILL.md) · [Versions](../../../release/README.md)
 
-A scheduled submission was rejected and the script kept resubmitting it. The outer run recorded one launch. Fixing the loop addresses the immediate fault. One question remains. Why did the owner continue after the available evidence stopped justifying another attempt?
+**Why did one job launch produce a dozen model calls?**
 
-**Retrospective and Rules** looks at both what happened and what informed the decisions. You can also use it to examine a proposed change or retirement of a standing rule.
+The scheduler and the usage record can both be right. A script retries each rejection internally. The scheduler learns about the failure only when the process exits.
+
+Ask two questions separately. Why didn't the loop stop? What could the owner see at the time that justified another attempt? Fixing the loop alone leaves room for the same decision in a different script.
 
 ## How much review is useful?
 
@@ -16,17 +18,15 @@ A scheduled submission was rejected and the script kept resubmitting it. The out
 
 After three consecutive effective failures at one acceptance condition, pause related work for a user decision. Include real business retries inside scripts. After a second failure, test the shared premise. If the critical rejection reason is missing or only one formal attempt remains, seek a diagnostic that preserves the opportunity.
 
-## Apply the findings
+## Reconstruct the moment of the decision
 
-### Check the technical failure and the decisions behind it
+Compare two adjacent failures. What changed in the input, the rejection reason and the evidence available before the next call? Rewording a prompt without knowing which condition failed is a poor basis for resubmission.
 
-Reconstruct what was knowable at the time from a small set of primary artifacts and audit two lines independently.
+Here I'd put a counter and rejection logging inside the loop that calls the model. Have a test double reject every call in the same way. Check exactly when the loop stops and what the scheduler learns.
 
-- **Engineering chain** inspects default entry points, configuration, scripts, code, tool limits, regression tests, runtime environments, and receipts. It asks what makes the default path succeed when the date, batch, or operator changes, and exposes ad-hoc bypasses or forked scripts.
-- **Decision chain** inspects real user impact, priority order, problem framing, unverified assumptions, investigation sequence, and why stopping came late. For repeated bounces or re-checks, it compares adjacent handoffs to see which step added new failure reachability or evidence and flags redundant loops.
-- When an acceptance test fails, classify the cause clearly as **stale documentation**, a **test-tool gap**, or a **product defect**.
+If a stop rule already existed, did the agent read it? Could it interrupt the loop? Stronger wording can't expose state that's invisible until the process exits.
 
-For the scheduled job, cap submissions and record the cause where retries actually happen. Simulate rejection to check that the loop stops. If an existing instruction should have prevented this, find out whether the session loaded it. Propose a new rule only for a remaining decision gap and check what can be combined or retired.
+Sometimes an outdated runbook is all that needs fixing. Distinguish product behavior, test tooling and documentation before proposing another standing rule.
 
 ## Try these requests
 
@@ -39,7 +39,8 @@ If there are no substantive findings, confirm briefly and close without writing 
 ```text
 $retrospective-and-rules
 I want to update our standing rule for temporary scripts and clean up duplicate clauses at the same time.
-Use the direct rule-review entry, compare behavior on one routine task and one edge case, check related docs for conflicts, and present the exact diff at the single canonical owner plus normal and counterexample checks for my approval.
+Test two examples. Does a routine task get more complicated? Which file would the new rule save from deletion?
+Show where the rule belongs and which old clauses we can retire. Leave the files unchanged for now.
 ```
 
 Keep proposals separate until the user confirms a material rule change. Use [Project Reassessment](../project-reassessment/README.md) when the approach itself is in question. Return verified lessons to their project owner through [Project Knowledge & Docs](../manage-project-docs/README.md).
