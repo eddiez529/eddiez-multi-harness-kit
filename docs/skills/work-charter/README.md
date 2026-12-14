@@ -48,6 +48,6 @@ Reuse the agreement. Preserve user decisions, actual delivery state, incomplete 
 
 ## Install and check
 
-Look for `work-charter-v` on the [releases page](https://github.com/eddiez529/multi-harness/releases) or select a reviewed commit if the version you want is not available. Source lives in [`skills/work-charter/`](../../../skills/work-charter/). Keep the whole folder together and confirm that a new session can discover and read `work-charter`.
+Look for `work-charter-v` on the [releases page](https://github.com/eddiez529/eddiez-multi-harness-kit/releases) or select a reviewed commit if the version you want is not available. Source lives in [`skills/work-charter/`](../../../skills/work-charter/). Keep the whole folder together and confirm that a new session can discover and read `work-charter`.
 
-Historical reference · [v0.13.1](https://github.com/eddiez529/multi-harness/releases/tag/work-charter-v0.13.1) is an earlier version. The current source includes later changes.
+Historical reference · [v0.13.1](https://github.com/eddiez529/eddiez-multi-harness-kit/releases/tag/work-charter-v0.13.1) is an earlier version. The current source includes later changes.

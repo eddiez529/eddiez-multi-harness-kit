@@ -1,6 +1,6 @@
-# Multi-Harness versions · 版本与安装
+# Eddiez Multi-Harness Kit versions · 版本与安装
 
-[GitHub Releases](https://github.com/eddiez529/multi-harness/releases) · [Release plan](series/suite-v0.1.0.toml) · [Development inventory](skills-development.json) · [Earlier releases](skills.json)
+[GitHub Releases](https://github.com/eddiez529/eddiez-multi-harness-kit/releases) · [Release plan](series/suite-v0.1.0.toml) · [Development inventory](skills-development.json) · [Earlier releases](skills.json)
 
 ## 选择版本
 
@@ -11,7 +11,7 @@
 - GitHub 自动生成的源码包覆盖整个仓库。只想下载独立包时，在对应发布的附件中选择以 Skill 名开头的 ZIP。
 - 使用 SHA-256 比对下载的 ZIP 和发布说明。解压后核对宿主能发现并读取正确的 Skill。保留原版本和安装回执以便恢复。
 
-旧版 [Work Charter v0.13.1](https://github.com/eddiez529/multi-harness/releases/tag/work-charter-v0.13.1)、[PowerShell v0.3.7](https://github.com/eddiez529/multi-harness/releases/tag/use-powershell-safely-v0.3.7) 与 [Project Docs v0.7.0](https://github.com/eddiez529/manage-project-docs/releases/tag/v0.7.0) 保留原始版本记录。Project Docs 的旧标签在原独立仓。
+旧版 [Work Charter v0.13.1](https://github.com/eddiez529/eddiez-multi-harness-kit/releases/tag/work-charter-v0.13.1)、[PowerShell v0.3.7](https://github.com/eddiez529/eddiez-multi-harness-kit/releases/tag/use-powershell-safely-v0.3.7) 与 [Project Docs v0.7.0](https://github.com/eddiez529/manage-project-docs/releases/tag/v0.7.0) 保留原始版本记录。Project Docs 的旧标签在原独立仓。
 
 ## Choose a version
 

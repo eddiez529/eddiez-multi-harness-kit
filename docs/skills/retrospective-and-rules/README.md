@@ -49,4 +49,4 @@ Keep proposals separate until the user confirms a material rule change. Use [Pro
 
 ## Install and check
 
-Look for `retrospective-and-rules-v` on the [releases page](https://github.com/eddiez529/multi-harness/releases) or select a reviewed commit if the version you want is not available. Source lives in [`skills/retrospective-and-rules/`](../../../skills/retrospective-and-rules/). Keep the whole folder together and confirm that a new session can discover and read `retrospective-and-rules`.
+Look for `retrospective-and-rules-v` on the [releases page](https://github.com/eddiez529/eddiez-multi-harness-kit/releases) or select a reviewed commit if the version you want is not available. Source lives in [`skills/retrospective-and-rules/`](../../../skills/retrospective-and-rules/). Keep the whole folder together and confirm that a new session can discover and read `retrospective-and-rules`.

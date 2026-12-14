@@ -46,4 +46,4 @@ Patches keep piling up in our config-sync module. Start from our real goals and 
 
 ## Install and check
 
-Look for `project-reassessment-v` on the [releases page](https://github.com/eddiez529/multi-harness/releases) or select a reviewed commit if the version you want is not available. Source lives in [`skills/project-reassessment/`](../../../skills/project-reassessment/). Keep the whole folder together and confirm that a new session can discover and read `project-reassessment`.
+Look for `project-reassessment-v` on the [releases page](https://github.com/eddiez529/eddiez-multi-harness-kit/releases) or select a reviewed commit if the version you want is not available. Source lives in [`skills/project-reassessment/`](../../../skills/project-reassessment/). Keep the whole folder together and confirm that a new session can discover and read `project-reassessment`.

@@ -49,4 +49,4 @@ A standalone installation uses approved host choices. The [T3 profiles](../../ge
 
 ## Install and check
 
-Look for `work-charter-t3-v` on the [releases page](https://github.com/eddiez529/multi-harness/releases) or select a reviewed commit if the version you want is not available. Source lives in [`skills/work-charter-t3/`](../../../skills/work-charter-t3/). Keep the whole folder together and confirm that a new session can discover and read `work-charter-t3`.
+Look for `work-charter-t3-v` on the [releases page](https://github.com/eddiez529/eddiez-multi-harness-kit/releases) or select a reviewed commit if the version you want is not available. Source lives in [`skills/work-charter-t3/`](../../../skills/work-charter-t3/). Keep the whole folder together and confirm that a new session can discover and read `work-charter-t3`.

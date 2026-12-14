@@ -48,4 +48,4 @@ $feishu-bot-messaging
 
 ## 安装与核对
 
-在 [发布页](https://github.com/eddiez529/multi-harness/releases) 按 `feishu-bot-messaging-v` 查找独立包。若还没有目标版本，可选定已核验的仓库提交。源码位于 [`skills/feishu-bot-messaging/`](../../../skills/feishu-bot-messaging/)。保留完整目录结构，安装后在新会话中确认能发现并读取 `feishu-bot-messaging`。
+在 [发布页](https://github.com/eddiez529/eddiez-multi-harness-kit/releases) 按 `feishu-bot-messaging-v` 查找独立包。若还没有目标版本，可选定已核验的仓库提交。源码位于 [`skills/feishu-bot-messaging/`](../../../skills/feishu-bot-messaging/)。保留完整目录结构，安装后在新会话中确认能发现并读取 `feishu-bot-messaging`。

@@ -1,10 +1,10 @@
-# Multi-Harness
+# Eddiez Multi-Harness Kit
 
 [English](README.md) · **简体中文**　｜　[安装与回退](docs/getting-started/README.md) · [九个 Skill](#九个-skill) · [角色与模型](references/shared/task-routing.md) · [版本](release/README.md)
 
-一套面向长期多项目、多编码 Harness（以 T3 Code 托管的 Codex / Antigravity 及独立实例为主）的**工程化编排、治理、路由与分发体系**。
+这不是又一个 Multi-Harness Wrapper，而是一套运行在已有编排器（目前以 T3 Code 托管的 Codex / Antigravity 及独立实例为主）之上的**工程化工作流、Skill 集、路由策略与确定性分发套件**。
 
-当 AI 辅助开发从单次代码生成进入跨月、多模块、多模型协作阶段，瓶颈往往不再是单次补全质量，而是五个系统问题：**职责与验收失真、局部优化导致的方向偏航、同类故障反复踩坑、多模型与多订阅池难以调度、以及多实例配置漂移与不可逆部署**。Multi-Harness 把这些问题收口为一套可复用、可验证、可持续自我迭代的基础设施。
+当 AI 辅助开发从单次代码生成进入跨月、多模块、多模型协作阶段，瓶颈往往不再是单次补全质量，而是五个系统问题：**职责与验收失真、局部优化导致的方向偏航、同类故障反复踩坑、多模型与多订阅池难以调度、以及多实例配置漂移与不可逆部署**。Eddiez Multi-Harness Kit 把这些问题收口为一套可复用、可验证、可持续自我迭代的实战体系。
 
 ## 整体架构与闭环
 
@@ -55,7 +55,7 @@ flowchart TB
 
 ### 4. 跨实例统一分发、运行态诊断与可回滚运维
 
-同时维护独立 Codex、T3 Codex、独立 Antigravity 与 T3 Antigravity 四个实例时，手工复制 `AGENTS.md` 或 Skill 目录必然带来漂移与残留。Multi-Harness 把规则和 Skill 当作确定性发布件来管理：
+同时维护独立 Codex、T3 Codex、独立 Antigravity 与 T3 Antigravity 四个实例时，手工复制 `AGENTS.md` 或 Skill 目录必然带来漂移与残留。本套件把规则和 Skill 当作确定性发布件来管理：
 
 - **单一主源组装**：[`skill_sources.py`](skill_sources.py) 按目标宿主组合共享指令、宿主片段与 T3 Charter 核心条款，使 T3 与独立实例各用其入口而互不污染。
 - **三层来源隔离**：[`profiles/`](profiles) 分别管理公开自有包、可选本机私有层与[第三方外部依赖](external/README.md)，同名来源冲突先阻断再安装。
@@ -66,7 +66,7 @@ flowchart TB
 
 ### 5. 策略驱动的模型路由与额度调度
 
-模型迭代频率远高于工作流协议。Multi-Harness 把“谁对结果负责”留在工作约定里，把“该任务派给哪个 Harness、模型与推理档位”收口在 [`routing/policy.toml`](routing/policy.toml)，切换模型或调整档位无需逐一修改九份 Skill。
+模型迭代频率远高于工作流协议。本套件把“谁对结果负责”留在工作约定里，把“该任务派给哪个 Harness、模型与推理档位”收口在 [`routing/policy.toml`](routing/policy.toml)，切换模型或调整档位无需逐一修改九份 Skill。
 
 实际派发时传入 T3 的 `--project-id` 读取项目级额度偏好，且额度偏好**仅调整可互换新任务的优先级**；已有角色绑定、异构方案比较与跨家族独立审查仍严格遵循各自约束。
 
@@ -98,7 +98,7 @@ python -B -X utf8 routing/resolve.py delivery --current codex --cross --details
 | [GPT-6.2 Sol 执行提示](docs/skills/gpt-6-2-sol-guidance/README.zh-CN.md) | 仅在实际运行型号为 GPT-6.2 Sol 时生效的运行时执行校准 | 随套件 |
 
 **采用方式**：
-- **按需单装**：进入对应指南，从 [GitHub Releases](https://github.com/eddiez529/multi-harness/releases) 获取带包名的独立版本标签，或取已核验提交的完整 `skills/<name>/` 目录。
+- **按需单装**：进入对应指南，从 [GitHub Releases](https://github.com/eddiez529/eddiez-multi-harness-kit/releases) 获取带包名的独立版本标签，或取已核验提交的完整 `skills/<name>/` 目录。
 - **整套接入**：按[安装与回退指南](docs/getting-started/README.md)预览各实例差异后应用；发行策略与版本对照见[版本记录](release/README.md)（主分支可能包含尚未正式发版的改动）。
 
 ## 深入了解

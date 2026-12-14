@@ -44,6 +44,6 @@ $use-powershell-safely
 
 ## 安装与核对
 
-在 [发布页](https://github.com/eddiez529/multi-harness/releases) 按 `use-powershell-safely-v` 查找独立包。若还没有目标版本，可选定已核验的仓库提交。源码位于 [`skills/use-powershell-safely/`](../../../skills/use-powershell-safely/)。保留完整目录结构，安装后在新会话中确认能发现并读取 `use-powershell-safely`。
+在 [发布页](https://github.com/eddiez529/eddiez-multi-harness-kit/releases) 按 `use-powershell-safely-v` 查找独立包。若还没有目标版本，可选定已核验的仓库提交。源码位于 [`skills/use-powershell-safely/`](../../../skills/use-powershell-safely/)。保留完整目录结构，安装后在新会话中确认能发现并读取 `use-powershell-safely`。
 
-历史参考 · [v0.3.7](https://github.com/eddiez529/multi-harness/releases/tag/use-powershell-safely-v0.3.7)。当前源文件已包含该版之后的改动。
+历史参考 · [v0.3.7](https://github.com/eddiez529/eddiez-multi-harness-kit/releases/tag/use-powershell-safely-v0.3.7)。当前源文件已包含该版之后的改动。

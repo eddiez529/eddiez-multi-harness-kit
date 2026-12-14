@@ -110,7 +110,7 @@ def build(files, version, commit):
         if slug and not spec["version"]:
             continue
         tag = f"{slug}-v{spec['version']}" if slug else suite
-        title = f"{spec['name']} v{spec['version']}" if slug else f"Multi-Harness v{version}"
+        title = f"{spec['name']} v{spec['version']}" if slug else f"Eddiez Multi-Harness Kit v{version}"
         if slug:
             prefix = f"skills/{slug}/"
             entries = {key.removeprefix("skills/"): data for key, data in files.items() if key.startswith(prefix)}
@@ -118,13 +118,13 @@ def build(files, version, commit):
             path = f"docs/skills/{slug}/"
             usage = f"Install the complete `{slug}/` directory or use `skills/{slug}` at this tag."
         else:
-            entries = {f"multi-harness-{version}/{key}": value for key, value in files.items()}
+            entries = {f"eddiez-multi-harness-kit-{version}/{key}": value for key, value in files.items()}
             path = ""
             usage = "Read the setup guide and preview each target before applying changes."
         data = pack(entries)
         filename = tag + ".zip"
         assets[filename] = data
-        link = f"https://github.com/eddiez529/multi-harness/blob/{commit}/{path}"
+        link = f"https://github.com/eddiez529/eddiez-multi-harness-kit/blob/{commit}/{path}"
         notes = (f"# {title}\n\n{spec['summary']}\n\n{spec['summary_zh']}\n\n{usage}\n\n"
                  f"[English]({link}README.md) · [简体中文]({link}README.zh-CN.md)\n\n"
                  f"Commit `{commit}`  \nSHA-256 of `{filename}` is `{sha(data)}`.\n")

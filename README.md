@@ -1,10 +1,10 @@
-# Multi-Harness
+# Eddiez Multi-Harness Kit
 
 **English** · [简体中文](README.zh-CN.md)　｜　[Setup and rollback](docs/getting-started/README.md) · [Nine Skills](#nine-skills) · [Routing](references/shared/task-routing.md) · [Versions](release/README.md)
 
-An **engineering stack for orchestration, governance, model routing, and deterministic distribution** across multiple coding harnesses—currently centered on T3 Code hosting Codex and Antigravity alongside standalone installations.
+Not another multi-harness wrapper—an **opinionated workflow, Skill, routing, and deterministic distribution kit** designed to run on top of existing orchestrators and harnesses (currently centered on T3 Code hosting Codex and Antigravity alongside standalone installations).
 
-Once AI-assisted development moves past single-turn generation into multi-month, multi-module repositories across several models, the bottleneck shifts to five system-level failures: **blurred ownership and weak verification, local wins masking main-path drift, recurring failures without learning, unmanaged multi-model/quota dispatch, and configuration drift across harness instances**. Multi-Harness turns those failure modes into a reproducible, self-iterating infrastructure layer.
+Once AI-assisted development moves past single-turn generation into multi-month, multi-module repositories across several models, the bottleneck shifts to five system-level failures: **blurred ownership and weak verification, local wins masking main-path drift, recurring failures without learning, unmanaged multi-model/quota dispatch, and configuration drift across harness instances**. Eddiez Multi-Harness Kit turns those failure modes into a reproducible, self-iterating practice layer.
 
 ## Architecture and feedback loop
 
@@ -55,7 +55,7 @@ Stopping a bad loop prevents immediate damage; feeding verified root causes back
 
 ### 4. Deterministic multi-instance distribution, runtime diagnostics, and rollback
 
-Running four installations in parallel (standalone Codex, T3 Codex, standalone Antigravity, and T3 Antigravity) makes manual copying of `AGENTS.md` or Skill folders prone to drift and stale leftovers. Multi-Harness treats instructions and Skills as deterministic release artifacts:
+Running four installations in parallel (standalone Codex, T3 Codex, standalone Antigravity, and T3 Antigravity) makes manual copying of `AGENTS.md` or Skill folders prone to drift and stale leftovers. This kit treats instructions and Skills as deterministic release artifacts:
 
 - **Single-source composition**: [`skill_sources.py`](skill_sources.py) assembles shared guidance, host fragments, and T3 Charter core clauses per host so T3 and standalone instances stay cleanly isolated.
 - **Three-tier source separation**: [`profiles/`](profiles) composes first-party public Skills, optional local private layers, and [external dependencies](external/README.md), blocking installs on duplicate-provider conflicts.
@@ -66,7 +66,7 @@ Running four installations in parallel (standalone Codex, T3 Codex, standalone A
 
 ### 5. Policy-driven model routing and quota balancing
 
-Models evolve much faster than engineering governance. Multi-Harness keeps role accountability in working agreements and isolates harness, model, and reasoning-effort selection in [`routing/policy.toml`](routing/policy.toml), so switching models does not require rewriting nine Skills.
+Models evolve much faster than engineering governance. This kit keeps role accountability in working agreements and isolates harness, model, and reasoning-effort selection in [`routing/policy.toml`](routing/policy.toml), so switching models does not require rewriting nine Skills.
 
 Real dispatches pass T3's `--project-id` to apply per-project quota preferences. Preferences **only reorder interchangeable new tasks**; existing bindings, heterogeneous proposal comparisons, and cross-family reviews follow their own constraints.
 
@@ -98,7 +98,7 @@ The capabilities above are packaged as nine modular Skills that can be adopted i
 | [GPT-6.2 Sol Guidance](docs/skills/gpt-6-2-sol-guidance/README.md) | Optional runtime execution calibration active only when running GPT-6.2 Sol | Suite |
 
 **Adoption**:
-- **Single Skill**: Open its guide and install from the Skill-prefixed tag on [GitHub Releases](https://github.com/eddiez529/multi-harness/releases) or take the full `skills/<name>/` directory from a reviewed commit.
+- **Single Skill**: Open its guide and install from the Skill-prefixed tag on [GitHub Releases](https://github.com/eddiez529/eddiez-multi-harness-kit/releases) or take the full `skills/<name>/` directory from a reviewed commit.
 - **Full suite**: Follow the [setup and rollback guide](docs/getting-started/README.md) to preview per-instance diffs before applying. Check the [version guide](release/README.md) before installing; `main` may contain unreleased changes.
 
 ## Explore

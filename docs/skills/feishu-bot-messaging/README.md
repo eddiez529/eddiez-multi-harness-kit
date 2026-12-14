@@ -49,4 +49,4 @@ Check the app identity, subscriptions, and active long-connection consumer logs,
 
 ## Install and check
 
-Look for `feishu-bot-messaging-v` on the [releases page](https://github.com/eddiez529/multi-harness/releases) or select a reviewed commit if the version you want is not available. Source lives in [`skills/feishu-bot-messaging/`](../../../skills/feishu-bot-messaging/). Keep the whole folder together and confirm that a new session can discover and read `feishu-bot-messaging`.
+Look for `feishu-bot-messaging-v` on the [releases page](https://github.com/eddiez529/eddiez-multi-harness-kit/releases) or select a reviewed commit if the version you want is not available. Source lives in [`skills/feishu-bot-messaging/`](../../../skills/feishu-bot-messaging/). Keep the whole folder together and confirm that a new session can discover and read `feishu-bot-messaging`.

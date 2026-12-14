@@ -37,7 +37,7 @@ class ReleaseSetTests(unittest.TestCase):
             self.assertEqual(rs.sha(data), row["sha256"])
             with ZipFile(io.BytesIO(data)) as archive:
                 if row["latest"]:
-                    expected = {"multi-harness-0.1.0/" + k: v for k, v in self.files.items()}
+                    expected = {"eddiez-multi-harness-kit-0.1.0/" + k: v for k, v in self.files.items()}
                 else:
                     slug = row["tag"].rsplit("-v", 1)[0]
                     expected = {k[len("skills/"):]: v for k, v in self.files.items()

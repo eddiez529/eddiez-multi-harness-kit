@@ -44,6 +44,6 @@ Pinned historical documentation remains available in the original standalone rep
 
 ## Install and check
 
-Look for `use-powershell-safely-v` on the [releases page](https://github.com/eddiez529/multi-harness/releases) or select a reviewed commit if the version you want is not available. Source lives in [`skills/use-powershell-safely/`](../../../skills/use-powershell-safely/). Keep the whole folder together and confirm that a new session can discover and read `use-powershell-safely`.
+Look for `use-powershell-safely-v` on the [releases page](https://github.com/eddiez529/eddiez-multi-harness-kit/releases) or select a reviewed commit if the version you want is not available. Source lives in [`skills/use-powershell-safely/`](../../../skills/use-powershell-safely/). Keep the whole folder together and confirm that a new session can discover and read `use-powershell-safely`.
 
-Historical reference · [v0.3.7](https://github.com/eddiez529/multi-harness/releases/tag/use-powershell-safely-v0.3.7) is an earlier version. The current source includes later changes.
+Historical reference · [v0.3.7](https://github.com/eddiez529/eddiez-multi-harness-kit/releases/tag/use-powershell-safely-v0.3.7) is an earlier version. The current source includes later changes.

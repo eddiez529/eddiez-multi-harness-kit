@@ -60,6 +60,6 @@ The original repository's [design notes](https://github.com/eddiez529/manage-pro
 
 ## Install and check
 
-Look for `manage-project-docs-v` on the [releases page](https://github.com/eddiez529/multi-harness/releases) or select a reviewed commit if the version you want is not available. Source lives in [`skills/manage-project-docs/`](../../../skills/manage-project-docs/). Keep the whole folder together and confirm that a new session can discover and read `manage-project-docs`.
+Look for `manage-project-docs-v` on the [releases page](https://github.com/eddiez529/eddiez-multi-harness-kit/releases) or select a reviewed commit if the version you want is not available. Source lives in [`skills/manage-project-docs/`](../../../skills/manage-project-docs/). Keep the whole folder together and confirm that a new session can discover and read `manage-project-docs`.
 
 Historical reference · [v0.7.0](https://github.com/eddiez529/manage-project-docs/releases/tag/v0.7.0) is an earlier version. The current source includes later changes.
