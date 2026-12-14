@@ -2,7 +2,7 @@
 
 [English](README.md) | **简体中文**
 
-**最新正式版：** [v0.13.1](https://github.com/eddiez529/eddiez-skills/releases/tag/work-charter-v0.13.1) · [设计说明](DESIGN.md) · [当前状态](STATE.md) · [验证范围](VERIFICATION.md)
+**最新正式版：** [v0.13.1](https://github.com/eddiez529/multi-harness/releases/tag/work-charter-v0.13.1) · [设计说明](DESIGN.md) · [当前状态](STATE.md) · [验证范围](VERIFICATION.md)
 
 长期的 AI 编程项目很少卡在第一轮提示词，往往卡在三四轮对话之后——上下文走样、并行分支互相撞车，或者谁来把关、谁来返工说不清楚。
 
@@ -58,7 +58,7 @@ $work-charter
 
 可安装的 Skill 包位于 [`skills/work-charter/`](../../../skills/work-charter)。
 
-如需托管安装、更新或回退，请检出已发布的版本标签（如 [`work-charter-v0.13.1`](https://github.com/eddiez529/eddiez-skills/releases/tag/work-charter-v0.13.1)），使用 [`scripts/manage_install.py`](../../../scripts/manage_install.py)。变更类命令默认只做 dry-run 预演；传入 `--destination`、`--expected-version` 以及从 GitHub Release 独立核对的 package tree 哈希（`--trusted-target-package-tree`），确认计划无误后再加 `--apply` 执行。
+如需托管安装、更新或回退，请检出已发布的版本标签（如 [`work-charter-v0.13.1`](https://github.com/eddiez529/multi-harness/releases/tag/work-charter-v0.13.1)），使用 [`scripts/manage_install.py`](../../../scripts/manage_install.py)。变更类命令默认只做 dry-run 预演；传入 `--destination`、`--expected-version` 以及从 GitHub Release 独立核对的 package tree 哈希（`--trusted-target-package-tree`），确认计划无误后再加 `--apply` 执行。
 
 角色模型配置是可选项——默认直接使用宿主允许的模型设置。如果想按职责指定预设，可参考 [`role-models.default.yaml`](../../../skills/work-charter/assets/role-models.default.yaml)，并在 `~/.config/work-charter/role-models.yaml` 中按需覆盖。
 

@@ -1,0 +1,46 @@
+# 安装、核对与撤回
+
+## 选择范围
+
+单装只需 [Skill 目录](../../skills) 内的一整包。整套预设需要 Python 3.12、稳定的本地源目录和目标宿主已确认的配置根。以下命令均在仓库根运行。工作台使用 Windows 和 Tk，命令行分发还支持通过原生卷检查的 Linux 文件系统。
+
+- `desktop-codex` 选择独立 Charter，`t3-codex` 和 `t3-agy` 选择 T3 Charter。
+- `native-agy` 沿独立 Antigravity 工作方式，使用 CLI 管理。
+- [共同清单](../../profiles/common.toml)列出自有包、可能挂接的本机包、外部依赖及旧名。按 [外部目录](../../external/README.md) 处理缺项。
+- 默认不加载私有层。使用者可以显式指定仓库外的绝对路径 `--private-root` 或环境变量 `MULTI_HARNESS_PRIVATE`。其中的 `local.json` 可从空对象起步。要加载本机包，在 `private` 下按档案名列出允许的包名数组，文件放在该根下的 `skills/<name>/`。可选的 `instances/shared.md` 与 `instances/<profile>.md` 仅加入本机入口。只信任自己核准的来源。
+- 主源与安装目标不得重叠。公共内容不包含账户、私有回执或替使用者作出的授权。
+
+## 先预览
+
+下面用 PowerShell 环境变量表示已核实的绝对位置。MHSKILLS 指向该实例的 Skill 根。MHENTRY 指向同一实例的 AGENTS.md 或 GEMINI.md。使用实际目标值。不要把示例当作已检测的安装位置。
+
+```powershell
+python -B publish_skills.py t3-codex "$env:MHSKILLS"
+python -B publish_instructions.py t3-codex "$env:MHENTRY"
+```
+
+核对档案、实际配置根、安装摘要和来源。指令由共享段、实例段和可选的本机补充组成。只替换一个完整的托管块，保留块外文字。有历史托管工具时先确认写权已移交。未配置该块时会追加，需检查原文是否有冲突。指令引用本仓真实位置，移动主源后需重新预览。
+
+技能旧名只有在前次回执或经核实的本机清单中内容完全一致时才自动列入迁出。第一次迁移其他系统已有的安装时，在仓库外保留副本，核对原始授权和逐文件摘要后，将来源方确认的相对文件名到 SHA-256 映射放在 `local.json` 的 `managed.<profile>.<name>`。未知或冲突的副本先对账。被禁用的旧名须在宿主同步禁用新名。移出档案不会自动卸载。演练勾选和撤回只影响演练区。
+
+## 应用与验证
+
+按单个实例核对变更并取得所需授权。两条预览的摘要各自独立。
+
+```powershell
+python -B publish_skills.py t3-codex "$env:MHSKILLS" --apply-plan "$env:MHSKILLHASH"
+python -B publish_instructions.py t3-codex "$env:MHENTRY" --apply-plan "$env:MHENTRYHASH"
+```
+
+发布器在锁内重算输入。保存返回的事务目录和指令回执。以后更新用 `--baseline` 指定最近成功事务目录中的 plan.json，也可在本机 `receipts.<profile>` 保存该文件的绝对路径。重新预览应无 Skill 差异，入口前后摘要应相同。核实目标会话能实际发现和读取正文，并用[行为情境](../../evals/multi-harness/README.md)核对关键选择。运行中的旧会话需要显式重读，保持已绑定身份、授权、停止项和已消耗次数。
+
+## 单实例恢复
+
+先停止重复写入，核查事务状态。未完成的事务保留备份和现场，先对照每个变更的旧、新摘要。成功应用后可用同目标的回执生成逆向预览。核对后给相同命令追加 `--apply-plan` 和各自的新摘要，按相反顺序恢复，并把本机基线指回适用回执。安装后有其他写入时先解决分歧。
+
+```powershell
+python -B publish_instructions.py t3-codex "$env:MHENTRY" --restore "$env:MHENTRYRECEIPT"
+python -B publish_skills.py t3-codex "$env:MHSKILLS" --restore "$env:MHSKILLRECEIPT"
+```
+
+[工作台](../../workbench/README.md)提供现役 Skill 只读计划与独立演练区。[模型策略说明](../../references/shared/task-routing.md)解释额度池和审查选择。上述命令不改 MCP、模型账号、原有排程或现役业务数据。

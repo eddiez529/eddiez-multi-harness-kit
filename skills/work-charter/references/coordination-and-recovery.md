@@ -61,9 +61,9 @@ project rules and their scope before they take effect, regardless of filename.
 Keep unconfirmed proposals outside active instructions. Maintain ordinary facts,
 verified procedures and evidence within task authority; faithful recording of a
 confirmed rule uses that existing confirmation. Project Docs can guide placement;
-this decision rule remains available in standalone Charter use. With each
-proposed new standing clause, identify an existing clause to merge or retire,
-or explain the distinct need, for the user's combined decision.
+this decision rule remains available in standalone Charter use. Check proposed
+rules against existing ones. Bring overlapping clauses to the user together
+with a proposal to merge or retire them.
 
 ### Conflicting Rules And Reserved Decisions
 
@@ -100,8 +100,8 @@ including transfer, deployment, recovery, coordination and user attention.
 Failed premises, repeated non-progress or duplicated capability trigger comparison
 of concrete alternatives.
 
-In Direct, the delivery owner researches and ranks in-scope choices against the user's outcome. In Team, O authors and revises the plan, resolves cross-workstream tradeoffs and total cost early enough to guide investment, and accepts delegated outcomes. Each delivery owner chooses implementation details within the plan and takes necessary plan changes back to O.
-R researches evidence for its judgment while the author retains design choice.
+In Direct, the delivery owner researches and ranks in-scope choices. In Team, O authors and revises the plan, resolves cross-workstream tradeoffs and accepts delegated outcomes. Each delivery owner chooses implementation details within the plan and takes necessary plan changes back to O.
+R evaluates the real user outcome separately from engineering conformance. Inspect relevant consumers, unverified steps and temporary overrides. R researches evidence for its judgment while the author retains design choice.
 
 Stop research when the evidence supports the current in-scope route choice;
 record non-blocking unknowns in existing notes. Use primary evidence and relevant
@@ -110,6 +110,28 @@ assess origin, license, maintenance, compatibility, security and integration
 within the approved acquisition and disclosure scope.
 
 <a id="delegated-decisions-and-escalation"></a>
+### User outcome and real progress
+
+At a significant decision, compare the latest confirmed outcome and current stage with the normal entry and its actual consumer. Ask what would break if this work stopped now. A required risk removed, a necessary dependency restored or evidence that changes the next choice is progress. Improving a local metric or a temporary workaround while the consumer still cannot use the change calls for reassessing priority. Prove a shared premise before starting multiple dependent tasks. After a side fix return to the original goal.
+
+For automation, trace a representative input from the agreed trigger through validation to actual use. A manually created example proves only that example. A manual trigger, substitute or offline replay proves only the parts exercised. Change a relevant input and check what must change and what must remain fixed. Check empty results against input completeness. Preserve legitimate constants and agreed human steps. Do not buy another real run just to demonstrate repeatability. Report any unverified step.
+
+### Authority, attempts and recovery
+
+The person who obtains a business grant manages it until explicit transfer. A team usually asks through O. A separate grant to a delivery owner stays with that owner. Reconcile additions to the same shared budget with the existing manager. Each pool has one release decision, even if another task executes the last attempt. Local host consent applies only to the action. Preserve the original decision, scope, units, allocations, consumed, remaining and outstanding effects when relevant. Unknown effects block only possible duplicates. Estimates and application timeouts do not create user deadlines.
+
+Count the first failed attempt and each new meaningful attempt at the same acceptance condition. Three consecutive failures require a pause and a user decision before further work on that condition. Do not reset on a new patch, prompt, branch, model, owner, or compression. A diagnostic probe or multiple assertions in one run do not each count. Repeated real submissions inside a loop do count. Account for resource use independently. Use bounded backoff only for known transient errors with safe repeatability. After two failed fixes, test their shared premise before another attempt. A tighter limit or an unjustified retry stops earlier. Partial observability is acceptable when outside evidence identifies the blocker and how this attempt changes it. Never spend a scarce attempt solely for diagnosis.
+
+The owner stops dependent dispatch and repairs, reconciles running effects, preserves evidence and starts an event retrospective. Explain the remaining gap, attempts, actual cost, alternatives, recommendation and resumption condition. Independent authorized work and loss prevention continue. Silence or late results never resume paused work. Explicit continuation reopens up to three attempts unless the user specifies otherwise, subject to all existing limits. Preserve the cumulative history. Only verified passage clears the failure streak. An executor that alone sees internal submissions must enforce the bound there. State what cannot be observed or interrupted.
+
+### Reassess, learn and resume
+
+Use existing evidence or a cheap discriminating test first. For a significant unresolved choice, unexplained high-cost retry, renewed failure after a revision or local success without progress, compare independent approaches before further investment. If the cause is uncertain compare diagnostic strategies. Start with the same facts, constraints and contrary evidence, withholding the incumbent's argument until candidates respond. Compare against the same criteria. The owner may reject both. Investigators and reviewers cannot substitute for this comparison. Check independence again when selecting a reviewer.
+
+Ordinary work needs self-checks. At every major checkpoint review useful successes, avoidable work, human assistance and the next adjustment. No separate report is needed without a finding. For substantial waste, repeated failure, user rescue, misleading results, bypasses or a three-failure pause, immediately examine both the engineering failure and the original decision with evidence available then. Prefer fixing the normal entry, check or test before adding a standing rule.
+
+When available, use project-reassessment for a disputed direction, retrospective-and-rules for incident analysis or rule proposals, and manage-project-docs for placement and recovery. Each returns its findings to the current owner without expanding authority. On handoff retain the user's outcome separately from the previous plan, the consumer reached, latest blocker, pause status, granted units and effects, writer, existing reviewer, pending choices and first safe action. Do not repeat a real side effect to verify a record.
+
 ### Failures And Recovery
 
 Apply [Shared Protections And Method Autonomy](../SKILL.md#shared-protections-and-method-autonomy).
@@ -190,68 +212,70 @@ Recovery choices follow Failures And Recovery.
 
 ## Task And Role Prompt Construction
 
-Use the same underlying outcome, authority and evidence with human and internal
-views. Humans receive the result and meaningful tradeoffs; internal recipients
-receive the precision needed for their next action.
+Use one underlying outcome, authority and evidence across human and internal
+views: humans receive results and tradeoffs; internal recipients receive what
+their next action needs.
 
 | Route | Necessary information |
 | --- | --- |
-| O -> D | Outcome, priority, acceptance, authority, adjustable methods and real exceptions |
+| O -> D | User outcome, actual path and environment, priorities, verification and authority. Separate fixed requirements and shared interfaces from suggested methods. D chooses implementation and checks, escalating material plan changes with evidence. |
 | Technical owners | Interface/dependency, accurate input/baseline, writer and integration responsibility |
-| Author -> R | Stable product and baseline, relevant instructions, changed and necessary unchanged consumers, checks and gaps; for recovery, the action's failure hypothesis and evidence |
-| R -> author | Evidence, impact, delivery necessity, coverage and re-review needs |
-| D -> O | Outcome, dependency, changed premise or cross-workstream/cost exception |
+| Author -> R | User outcome, acceptance, relevant decisions and their sources, exceptions and material tradeoffs. Identify author judgments separately. Include stable target, baseline, instructions, affected consumers, checks and gaps. For recovery include the failure hypothesis and evidence. Follow-up covers the repair delta and invalidated coverage. |
+| R -> author | Supported path, trigger condition, affected acceptance item, smallest deciding check, severity, coverage and re-review scope; on repeat return of one mechanism, state the new fact |
+| D -> O | Outcome, verification, evidence locations and material gaps. Flag changed premises, dependencies or cost and coordination exceptions when relevant. |
 
-Say what result or response the message requests. Delegate within the sender's
-authority. Cold prompts give authoritative pointers; warm prompts give changed
-facts and next action; recovery restores current authority, writer and unfinished
-work. Link original evidence instead of nesting previous prompts/envelopes.
-Identifiers support traceability while user-fixed constraints remain explicit.
+State the requested result, delegate within authority, and link original evidence
+rather than nesting prior envelopes. Cold prompts give authoritative pointers;
+warm prompts give changed facts and next action; recovery restores authority,
+writer and unfinished work.
 
 ### Meaning Before Labels
 
-Use fact, inference, proposal, authorized scope and actual outcome as needed for
-clarity. Technical tests, deployment and user acceptance each describe their own
-observed scope. Correct changed facts at their owner while retaining useful
-history. Plain prose is sufficient; human and internal views describe the same
-scope and effects.
+Keep fact, inference, proposal, authorized scope and actual outcome distinct.
+Source checks, deployment and user acceptance each report their own observed
+scope. Update changed facts at their owner while retaining history.
 
 ## Review Input At Any Level
 
 Use independent R for changes to security, permissions, data-loss protection,
 production effects or core behavior, an applicable project gate, or an explicit
-user request. Ordinary reversible work uses self-check, including local commits.
-The host's Git owner supplies concrete impact examples.
+user request; ordinary reversible work uses self-check, including local commits.
+The host's Git owner supplies concrete impact examples. The author verifies and
+repairs; R inspects a stable result, its baseline, actual changes and necessary
+unchanged consumers read-only, including affected configuration, paths, state,
+environment and material untracked inputs. R also flags restrictions, gates or
+disclaimers that name no concrete prevented action, and protections restated
+outside their owner.
 
-The author verifies and repairs. R inspects a stable result, its baseline, actual
-changes and necessary unchanged consumers read-only. Include affected configuration,
-paths, state, environment and material untracked inputs in the review target. R also flags restrictions, gates or disclaimers that name no concrete prevented action, and protections restated outside their owner.
+For recovery work, supply the failure hypothesis and evidence. R reports two
+conclusions separately: whether the rationale is supported, and implementation
+findings with coverage. An implementation pass does not approve an unsupported
+or contradicted premise. D owns the proposed action; R owns its independent
+assessment.
 
-For recovery work, supply the action's failure hypothesis and supporting evidence.
-R reports two conclusions separately: whether the action rationale is supported,
-and implementation findings with coverage. An implementation pass does not approve
-an action with an unsupported or contradicted premise. D owns the proposed action;
-R owns its independent assessment.
-
-Reuse valid review for a previously reviewed procedure executed in the same scope.
-When the action premise, input or impact changes, review the affected part.
-Prefer the same reliable R through related repairs. A reviewer who materially
+Reuse valid review for a previously reviewed procedure executed in the same scope,
+and prefer the same reliable R through related repairs. A reviewer who materially
 authored the target decision hands that surface to an independent reviewer.
+Follow-up review reuses prior findings and unaffected checks, verifying only the
+repair delta and invalidated coverage; rebuild release artifacts or re-run suites
+only when the edit affects them or their verification. When the same failure
+mechanism keeps returning new input variants, the delivery owner compares
+tightening the input contract or switching to a structured representation against
+another local patch (taking plan changes to O in Team) instead of stacking
+patches on the fragile representation.
 
 Judge finding validity, current-delivery necessity and severity separately.
-For each finding, state the violated goal or concrete risk, evidence and disposition.
-Repair necessary in-scope gaps; record useful non-blocking improvements in the
-existing backlog or delivery note. Preserve cumulative findings and reuse unaffected
-checks. Review a stable, independently useful result after author verification.
+Repair necessary in-scope gaps and place non-blocking improvements in the
+existing backlog or delivery note. Review a stable, independently useful result
+after author verification.
 
 ### Disagreement And Acceptance
 
-Resolve factual disputes with original evidence or the smallest useful check.
-D owns in-scope methods; R owns the supported independent judgment and coverage;
-the authorized owner decides priority, scope or permitted residual risk.
-Record a missing required check as missing until its evidence exists.
-Keep an unwaivable acceptance floor. Use bounded independent assessment for an
-unresolved material dispute within existing authority.
+Resolve factual disputes with original evidence or the smallest check that
+distinguishes the two claims. D owns in-scope methods; R owns independent
+judgment and coverage; the authorized owner decides priority, scope or residual
+risk. Keep a missing required check marked missing until evidenced, and retain
+unwaivable acceptance floors.
 
 <a id="planner-executor-and-reviewer"></a>
 <a id="planner-executor-and-reviewer-l3"></a>
@@ -304,21 +328,15 @@ authority. Report the instruction, actual stop and remaining in-flight state.
 
 ### Maintenance, Reasons And Loading
 
-Maintain each normative responsibility at one owner. The public Skill supplies
-the portable workflow; hosts supply mechanics and projects business differences.
-Publish within disclosure scope; keep private paths, host identifiers and logs
-at their authorized evidence owners.
-
-For an affected change, retain its problem, selected replacement, important
-rejected alternatives and verification at the existing design/decision owner.
-Update the source and actual consumers together. For a standing rule change,
-apply [Project Rule Decisions](#project-rule-decisions).
-
-Keep source, installed copy, actual loading and observed behavior distinct.
-Reconcile changes at the next affected action; idle roles resume when needed.
-Follow the host's new-run/loading mechanism and any explicit frozen qualification.
-Diagnose ambiguity, missing context, copy drift, execution or capability before
-adding a rule. Use relevant normal-work evidence.
+At the next affected action, check the current agreement, any frozen
+qualification and the evidence of what the recipient actually loaded. Follow
+the host recovery route for a stale or missing entry. Keep the decision,
+evidence and verification at their existing owner. Publish within the approved
+audience and disclosure scope. Keep private paths, host identifiers and logs
+at their authorized evidence owners. For a standing rule change,
+apply [Project Rule Decisions](#project-rule-decisions) and use the applicable
+rule-improvement method. The assigned writer updates the affected consumers
+within the approved change.
 
 <a id="authority-delivery-correction-and-evidence"></a>
 ### Evidence Scope And Integrity

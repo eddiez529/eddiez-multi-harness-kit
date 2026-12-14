@@ -1,0 +1,123 @@
+"""Resolve installed profiles without downloading or guessing ownership."""
+from __future__ import annotations
+
+import json
+import os
+import re
+import tomllib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+NAMES = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+TARGETS = ("desktop-codex", "t3-codex", "native-agy", "t3-agy")
+
+
+def config(path):
+    return tomllib.loads((ROOT / path).read_text(encoding="utf-8"))
+
+
+COMMON = config("profiles/common.toml")
+EXTERNAL = config("external/catalog.toml")
+LOCK = config("external/lock.toml")
+
+
+def checked(names):
+    names = tuple(names)
+    if len(set(names)) != len(names) or any(not NAMES.fullmatch(n) for n in names):
+        raise ValueError("Duplicate or invalid Skill name in profile")
+    return names
+
+
+PROFILES = {
+    key: checked(COMMON["skills"] + config(f"profiles/{key}.toml")["skills"])
+    for key in TARGETS
+}
+for group in PROFILES.values():
+    checked([*group, *COMMON["external"], *COMMON["private"], *COMMON["renamed"].values()])
+
+
+def check_location(path):
+    if os.name == "nt" and path.drive.startswith(chr(92) * 2):
+        raise ValueError("A local path is required")
+    if not path.is_absolute() or ".." in path.parts:
+        raise ValueError(f"Expected absolute path: {path}")
+    for part in (path, *path.parents):
+        if part.is_symlink() or part.is_junction():
+            raise ValueError(f"Physical directory required: {part}")
+    return path
+
+
+def private_root(value=None):
+    if value is None:
+        value = os.environ.get("MULTI_HARNESS_PRIVATE")
+    if not value:
+        return None
+    path = check_location(Path(value))
+    if path.is_relative_to(ROOT) or not (path / "local.json").is_file():
+        raise ValueError("Missing or nested private source. Check MULTI_HARNESS_PRIVATE.")
+    return path
+
+
+def local_config(root):
+    if root is None:
+        return {}
+    return json.loads(check_location(root / "local.json").read_bytes())
+
+
+def origins(profile, local=None, cache=None):
+    """Return a unique candidate root for every selected package."""
+    public = PROFILES[profile]
+    local = private_root(local)
+    settings = local_config(local)
+    if cache is None:
+        cache = os.environ.get("MULTI_HARNESS_EXTERNAL")
+    elif not cache:
+        cache = None
+    if cache:
+        cache = check_location(Path(cache))
+        if cache.is_relative_to(ROOT):
+            raise ValueError("Keep external cache outside the distribution checkout")
+    elif local:
+        cache = local / "cache"
+    choices = {n: ("public", ROOT / "skills" / n) for n in public}
+    if local:
+        for name in checked(settings.get("private", {}).get(profile, [])):
+            if name not in COMMON["private"]:
+                raise ValueError(f"Unsupported private source: {name}")
+            choices[name] = ("private", local / "skills" / name)
+    for name in COMMON["external"]:
+        if EXTERNAL[name]["kind"] != "skill":
+            raise ValueError(f"Not a distributable Skill: {name}")
+        choices[name] = ("external", cache / name if cache else None)
+    for name, (source, path) in choices.items():
+        if path is not None:
+            check_location(path)
+        if local and source != "private" and (local / "skills" / name).exists():
+            raise ValueError(f"Multiple providers for {name}")
+        if cache and source != "external" and (cache / name).exists():
+            raise ValueError(f"Unexpected duplicate in cache: {name}")
+    return choices
+
+
+def compose(profile, local=None):
+    """Render portable source references and optionally append an owner's local policy."""
+    if profile not in TARGETS:
+        raise ValueError("Unknown target")
+    local = private_root(local)
+    folder = ROOT / "instructions"
+    def read(p):
+        return p.read_text(encoding="utf-8-sig").strip().replace("](../", "](" + ROOT.as_posix() + "/")
+    shared, specific = read(folder / "shared.md"), read(folder / (profile + ".md"))
+    if "{{T3_CORE}}" in specific:
+        base = ROOT / "skills/work-charter-t3"
+        body = read(base / "SKILL.md")
+        start = body.index("## 选择工作安排")
+        core = body[start:body.index("## 在 T3 执行", start)].strip()
+        core = re.sub(r"\]\(((?:assets|references)/)", lambda m: "](" + base.as_posix() + "/" + m[1], core)
+        specific = specific.replace("{{T3_CORE}}", core)
+    if local:
+        for key in ("shared", profile):
+            extra = check_location(local / "instances" / (key + ".md"))
+            if extra.is_file():
+                specific += "\n\n" + read(extra).replace("{{PRIVATE}}", local.as_posix())
+    return tuple(s.replace("{{ROOT}}", ROOT.as_posix()) for s in (shared, specific))

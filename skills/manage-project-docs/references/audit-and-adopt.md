@@ -21,7 +21,9 @@ Determine whether content earns its maintenance cost and whether it needs a
 separate file. Keep, trim, merge, reference, regenerate or archive according to
 the reader's concrete decision and retention need.
 Use separate files when scope, audience, ownership or lifecycle cannot be expressed
-coherently in the existing container. Different update dates alone can use sections.
+coherently in the existing container. Different update dates alone can use sections,
+and small projects may keep sections on one page; file count is not an acceptance
+criterion.
 
 Before removal, identify the exact content, incoming references, remaining
 responsibility, retention obligation and covering authority. Preserve or archive
@@ -46,9 +48,11 @@ with an accepted contract at its decision owner.
 ## Audit Or Repair
 
 Check current precedence, stale duplicates, missing entry/write routes, applicability
-and next-action authority. A factual link to the established successor can be
-repaired within maintenance scope. A competing owner or uncovered structural choice
-is a concrete proposal. Complete covered repairs and return their checked outcome.
+and next-action authority. For each maintained artifact, verify where the next
+change will land and who or what can detect when it goes stale. A factual link to
+the established successor can be repaired within maintenance scope. A competing
+owner or uncovered structural choice is a concrete proposal. Complete covered
+repairs and return their checked outcome.
 
 ## First Adoption
 

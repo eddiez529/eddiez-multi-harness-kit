@@ -2,7 +2,7 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-**Latest release:** [v0.13.1](https://github.com/eddiez529/eddiez-skills/releases/tag/work-charter-v0.13.1) · [Design](DESIGN.md) · [State](STATE.md) · [Verification](VERIFICATION.md)
+**Latest release:** [v0.13.1](https://github.com/eddiez529/multi-harness/releases/tag/work-charter-v0.13.1) · [Design](DESIGN.md) · [State](STATE.md) · [Verification](VERIFICATION.md)
 
 Long-running coding projects rarely stall on the first prompt—they stall three sessions later, when context drifts, parallel branches collide, or nobody is sure who owns the review.
 
@@ -58,7 +58,7 @@ If you also want structured handoff notes and living runbooks inside the repo, W
 
 The installable Skill package lives in [`skills/work-charter/`](../../../skills/work-charter).
 
-For managed install, update, or rollback, check out a published Release tag (such as [`work-charter-v0.13.1`](https://github.com/eddiez529/eddiez-skills/releases/tag/work-charter-v0.13.1)) and run [`scripts/manage_install.py`](../../../scripts/manage_install.py). All mutating commands run as a dry-run by default; pass `--destination`, `--expected-version`, and the package tree hash verified independently from the GitHub Release (`--trusted-target-package-tree`), then add `--apply` once the plan looks right.
+For managed install, update, or rollback, check out a published Release tag (such as [`work-charter-v0.13.1`](https://github.com/eddiez529/multi-harness/releases/tag/work-charter-v0.13.1)) and run [`scripts/manage_install.py`](../../../scripts/manage_install.py). All mutating commands run as a dry-run by default; pass `--destination`, `--expected-version`, and the package tree hash verified independently from the GitHub Release (`--trusted-target-package-tree`), then add `--apply` once the plan looks right.
 
 Role-model configuration is optional—by default, Work Charter uses whatever model selection your host permits. If you want per-role defaults, see [`role-models.default.yaml`](../../../skills/work-charter/assets/role-models.default.yaml); you can override them in `~/.config/work-charter/role-models.yaml`.
 

@@ -1,0 +1,28 @@
+# Capabilities, not vendored source. Only "skill" entries can be materialized.
+[pdf]
+kind = "skill"
+provider = "OpenAI"
+source = "https://github.com/openai/skills"
+subdirectory = "skills/.curated/pdf"
+license = "Apache-2.0"
+required = false
+check = "Confirm rendering, dependencies and visual review before claiming layout verification."
+
+[zhihu]
+kind = "skill"
+provider = "Zhihu"
+package = "zhihu-cli-skill"
+required = false
+check = "Use the provider's approved channel. Check the CLI separately. Installation does not authorize online checks, login, or uploads."
+
+[skill-creator]
+kind = "builtin"
+provider = "Codex"
+required = false
+check = "Inspect the session skill catalog."
+
+[codegraph]
+kind = "mcp"
+provider = "Host"
+required = false
+check = "Check registration, project identity and read capabilities on the target host."

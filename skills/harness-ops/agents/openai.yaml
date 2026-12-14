@@ -1,0 +1,7 @@
+interface:
+  display_name: "Harness 配置、分发与诊断"
+  short_description: "比较、迁移、验证、发布并恢复多端 Agent Harness 的指令、Skill 与 MCP 配置"
+  default_prompt: "使用 $harness-ops 核对当前 Harness 与托管层实例，规划或验证跨端配置迁移、分发、压缩恢复及回退方案。"
+
+policy:
+  allow_implicit_invocation: true

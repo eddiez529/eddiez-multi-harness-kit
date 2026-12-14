@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 import re
+import shutil
 import stat
 import subprocess
 import sys
@@ -16,9 +17,12 @@ from urllib.parse import quote, unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 PRODUCT = 'work-charter'
+MONOREPO_PRODUCT = 'eddiez-skills'
 BASELINE = '80910a8b2375a11be897e9660c4b00a06d00dd13'
+COLLECTION_BASELINE_COMMIT = 'f3c6c02af3272829eee9c5d8946afbda67afd801'
 EXPECTED_SOURCE_TREE = '2ec2574116a9b2c4e8ec9a1bb4cb2636cb6279af'
 EXPECTED_SOURCE_MAPPING_SHA256 = 'dd3eb91e23a8052c6d39dca8ca5e246a3b1ddb8a92420724084efdeefd0553e6'
+EXPECTED_HISTORICAL_ORIGINS_SHA256 = 'bd81b86dff9e9e97ffa5d3848a5b42d413cfa37b439fbf24643127793e938425'
 EXPECTED_PACKAGE_COUNT = 8
 EXPECTED_CASES = set(['cold-resume.md', 'small-task-stays-flat.md', 'work-charter-entry.md', 'work-charter-midstream.md', 'work-charter-planner-executor.md', 'work-charter-recovery-integrity.md', 'work-charter-role-model-configuration.md', 'work-charter-selection.md', 'work-charter-standard.md'])
 EXPECTED_FIXTURES = set(['cold-resume', 'small-task-stays-flat', 'work-charter-entry', 'work-charter-loop', 'work-charter-recovery-integrity', 'work-charter-standard'])
@@ -30,14 +34,24 @@ EXCLUDED_PARTS = {
     ".codegraph",
     ".code-review-graph",
 }
+FORBIDDEN_MANIFEST_PARTS = EXCLUDED_PARTS | {
+    ".mypy_cache",
+    ".ruff_cache",
+    ".venv",
+    ".codex",
+    ".claude",
+    ".gemini",
+}
+FORBIDDEN_MANIFEST_SUFFIXES = (".pyc", ".pyo", ".swp", ".tmp", ".bak")
+BINARY_ASSET_SUFFIXES = (".png", ".jpg", ".jpeg", ".gif", ".webp", ".ico")
 LINK_PATTERN = re.compile(r"!?\[[^\]]*]\(([^)\n]+)\)")
 SHA1_PATTERN = re.compile(r"[0-9a-f]{40}")
 SHA256_PATTERN = re.compile(r"[0-9a-f]{64}")
 PRIVATE_PATTERNS = {
-    "private source or destination path": re.compile(r"(?i)(?:D:[\\/]GitLib[\\/]|\.codex[\\/]worktrees[\\/])"),
+    "private source or destination path": re.compile(r"(?i)(?:D:[\\/]GitLib[\\/]|\.codex[\\/]worktrees[\\/]|\.t3[\\/]userdata[\\/])"),
     "private Codex data path": re.compile(r"(?i)\.codex[\\/](?:memories|rollouts|sessions)"),
     "UUID-like task identifier": re.compile(r"\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b", re.I),
-    "secret-like token": re.compile(r"(?i)\b(?:gh[pousr]_[A-Za-z0-9]{20,}|sk-(?:proj-)?[A-Za-z0-9_-]{16,})"),
+    "secret-like token": re.compile(r"(?i)\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-(?:proj-|ant-)?[A-Za-z0-9_-]{16,}|AKIA[0-9A-Z]{16})"),
     "private key": re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
 }
 CANONICAL_DEVICE_UNC_PREFIX_PATTERN = re.compile(r"(?i)//[?.]/UNC/")
@@ -104,12 +118,12 @@ def is_link_like(path: Path) -> bool:
     return path.is_symlink() or is_windows_reparse_point(path)
 
 
-def has_link_like_component(path: Path, link_like_function=is_link_like) -> bool:
+def has_link_like_component(path: Path, link_like_function=is_link_like, root: Path = ROOT) -> bool:
     current = path
     while True:
         if link_like_function(current):
             return True
-        if current == ROOT:
+        if current == root:
             return False
         parent = current.parent
         if parent == current:
@@ -139,6 +153,20 @@ def is_safe_repo_path(value: object) -> bool:
         return False
     candidate = PurePosixPath(value)
     return not candidate.is_absolute() and ".." not in candidate.parts and candidate.as_posix() == value
+
+
+def is_forbidden_manifest_path(relative: str) -> str | None:
+    parts = PurePosixPath(relative).parts
+    for part in parts:
+        if part in FORBIDDEN_MANIFEST_PARTS:
+            return f"forbidden cache, index, or harness directory component: {part}"
+    name = parts[-1]
+    lower_name = name.lower()
+    if lower_name.endswith(FORBIDDEN_MANIFEST_SUFFIXES):
+        return f"forbidden transient or bytecode file: {name}"
+    if name.startswith(".") and name.endswith("-install.json"):
+        return f"forbidden local install receipt file: {name}"
+    return None
 
 
 def is_hash(value: object, pattern: re.Pattern[str]) -> bool:
@@ -595,8 +623,59 @@ def source_mapping_sha256(manifest: dict) -> str:
     return sha256(encoded)
 
 
-def validate_manifest_identity(manifest: dict, failures: list[str]) -> None:
-    if manifest.get("schema") != "standalone-skill-provenance/v2":
+def historical_origins_sha256(manifest: dict) -> str:
+    origins: dict[str, object] = {}
+    entries = manifest.get("entries")
+    if isinstance(entries, list):
+        for entry in entries:
+            if not isinstance(entry, dict):
+                continue
+            destination = entry.get("destination")
+            kind = entry.get("kind")
+            if kind == "exact-git-blob":
+                origins[destination] = [
+                    {
+                        "source_blob": entry.get("source_blob"),
+                        "source_normalized_sha256": entry.get("source_sha256"),
+                        "source_path": entry.get("source_path"),
+                    }
+                ]
+            elif kind == "standalone-normalized-text-rewrite":
+                origins[destination] = entry.get("sources")
+    projection = {
+        "manifest_provenance": manifest.get("manifest_provenance"),
+        "origins": origins,
+    }
+    encoded = json.dumps(
+        projection,
+        ensure_ascii=True,
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    return sha256(encoded)
+
+
+def validate_manifest_identity(manifest: dict, failures: list[str]) -> str:
+    schema = manifest.get("schema")
+    if schema == "monorepo-public-candidate-provenance/v3":
+        if (
+            manifest.get("product") != MONOREPO_PRODUCT
+            or manifest.get("legacy_product") != PRODUCT
+            or manifest.get("source_commit") != BASELINE
+            or manifest.get("collection_baseline_commit") != COLLECTION_BASELINE_COMMIT
+        ):
+            failures.append("provenance product or source commit mismatch")
+        if manifest.get("source_tree") != EXPECTED_SOURCE_TREE:
+            failures.append("provenance source tree mismatch")
+        if historical_origins_sha256(manifest) != EXPECTED_HISTORICAL_ORIGINS_SHA256:
+            failures.append("provenance source mapping mismatch")
+        if (
+            manifest.get("stable_skill_catalog") != "release/skills.json"
+            or manifest.get("skill_development_catalog") != "release/skills-development.json"
+        ):
+            failures.append("provenance skill catalog pointer mismatch")
+        return "v3"
+    if schema != "standalone-skill-provenance/v2":
         failures.append("provenance manifest schema mismatch")
     if manifest.get("product") != PRODUCT or manifest.get("source_commit") != BASELINE:
         failures.append("provenance product or source commit mismatch")
@@ -604,6 +683,7 @@ def validate_manifest_identity(manifest: dict, failures: list[str]) -> None:
         failures.append("provenance source tree mismatch")
     if source_mapping_sha256(manifest) != EXPECTED_SOURCE_MAPPING_SHA256:
         failures.append("provenance source mapping mismatch")
+    return "v2" if schema == "standalone-skill-provenance/v2" else "unknown"
 
 
 def validate_rewrite_source(
@@ -1113,6 +1193,18 @@ def check_generic_regression_matrix(failures: list[str]) -> None:
         failures.append(f"{prefix}: linked source-repository ancestor was not rejected")
     if has_link_like_ancestor(source_repository_probe, lambda _: False):
         failures.append(f"{prefix}: ordinary source-repository ancestors were rejected")
+    if is_forbidden_manifest_path(".codegraph/index.db") is None:
+        failures.append(f"{prefix}: forbidden graph index path was not rejected")
+    if is_forbidden_manifest_path("skills/work-charter/.work-charter-install.json") is None:
+        failures.append(f"{prefix}: forbidden local install receipt was not rejected")
+    if is_forbidden_manifest_path("docs/guide.md") is not None:
+        failures.append(f"{prefix}: ordinary public path was rejected")
+    if "private source or destination path" not in private_labels(
+        ".t3" + "/" + "userdata" + "/" + "providers/sample"
+    ):
+        failures.append(f"{prefix}: private harness runtime path was not rejected")
+    if "secret-like token" not in private_labels("github_" + "pat_" + "a" * 24):
+        failures.append(f"{prefix}: fine-grained secret token was not rejected")
 
 
 def write_manifest(path: Path, manifest: dict) -> None:
@@ -1147,52 +1239,83 @@ def run_adversarial_matrix() -> int:
         f"external-link-snapshot-sentinel: {failure}" for failure in sentinel_failures
     )
 
-    def execute_case(name, mutate, expected_failure=None, preserve_suffix=None):
-        with tempfile.TemporaryDirectory(prefix=f"{PRODUCT}-checker-matrix-") as temporary:
-            copy_root = Path(temporary) / "repository"
-            try:
-                materialize_index_snapshot(ROOT, copy_root)
-            except SnapshotError as error:
-                case_results.append({"case": name, "result": "FAIL"})
-                matrix_failures.append(f"{name}: safe Git-index snapshot failed: {error}")
-                return
-            mutate(copy_root)
-            completed = subprocess.run(
-                [sys.executable, "-B", str(copy_root / "scripts" / "check_repository.py"), "--json"],
-                cwd=copy_root,
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                check=False,
-            )
-            try:
-                payload = json.loads(completed.stdout)
-            except json.JSONDecodeError as error:
-                matrix_failures.append(f"{name}: checker did not return structured JSON: {error}")
-                return
-            if not isinstance(payload, dict):
-                matrix_failures.append(f"{name}: checker JSON root was not an object")
-                return
-            observed = "\n".join(payload.get("failures", []))
-            if expected_failure is None:
-                passed = completed.returncode == 0 and payload.get("result") == "PASS"
-            else:
-                passed = completed.returncode != 0 and payload.get("result") == "FAIL" and expected_failure in observed
-            if "Traceback" in completed.stderr:
-                passed = False
-                matrix_failures.append(f"{name}: checker emitted an uncaught traceback")
-            if preserve_suffix is not None:
-                target, suffix = preserve_suffix(copy_root)
-                if not target.read_bytes().endswith(suffix):
-                    passed = False
-                    matrix_failures.append(f"{name}: offending bytes were not preserved")
-            case_results.append({"case": name, "result": "PASS" if passed else "FAIL"})
-            if not passed:
-                matrix_failures.append(f"{name}: expected fail-closed outcome was not observed")
+    with tempfile.TemporaryDirectory(prefix=f"{PRODUCT}-checker-template-") as template_dir:
+        template_root = Path(template_dir) / "repository"
+        try:
+            materialize_index_snapshot(ROOT, template_root)
+        except SnapshotError as error:
+            result = {
+                "product": PRODUCT,
+                "matrix_cases": case_results + [{"case": "template-snapshot", "result": "FAIL"}],
+                "failures": matrix_failures + [f"template-snapshot: safe Git-index snapshot failed: {error}"],
+                "result": "FAIL",
+            }
+            print(json.dumps(result, ensure_ascii=False, sort_keys=True))
+            return 1
 
+        def execute_case(name, mutate, expected_failure=None, preserve_suffix=None):
+            with tempfile.TemporaryDirectory(prefix=f"{PRODUCT}-checker-matrix-") as temporary:
+                copy_root = Path(temporary) / "repository"
+                shutil.copytree(template_root, copy_root)
+                mutate(copy_root)
+                completed = subprocess.run(
+                    [sys.executable, "-B", str(copy_root / "scripts" / "check_repository.py"), "--json"],
+                    cwd=copy_root,
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    check=False,
+                )
+                try:
+                    payload = json.loads(completed.stdout)
+                except json.JSONDecodeError as error:
+                    matrix_failures.append(f"{name}: checker did not return structured JSON: {error}")
+                    return
+                if not isinstance(payload, dict):
+                    matrix_failures.append(f"{name}: checker JSON root was not an object")
+                    return
+                observed = "\n".join(payload.get("failures", []))
+                if expected_failure is None:
+                    passed = completed.returncode == 0 and payload.get("result") == "PASS"
+                else:
+                    passed = completed.returncode != 0 and payload.get("result") == "FAIL" and expected_failure in observed
+                if "Traceback" in completed.stderr:
+                    passed = False
+                    matrix_failures.append(f"{name}: checker emitted an uncaught traceback")
+                if preserve_suffix is not None:
+                    target, suffix = preserve_suffix(copy_root)
+                    if not target.read_bytes().endswith(suffix):
+                        passed = False
+                        matrix_failures.append(f"{name}: offending bytes were not preserved")
+                case_results.append({"case": name, "result": "PASS" if passed else "FAIL"})
+                if not passed:
+                    matrix_failures.append(f"{name}: expected fail-closed outcome was not observed")
+
+        _run_adversarial_cases(execute_case, template_root)
+
+    result = {
+        "product": MONOREPO_PRODUCT if (ROOT / "provenance" / "source-map.json").exists() and '"monorepo-public-candidate-provenance/v3"' in (ROOT / "provenance" / "source-map.json").read_text(encoding="utf-8", errors="replace") else PRODUCT,
+        "matrix_cases": case_results,
+        "failures": matrix_failures,
+        "result": "PASS" if not matrix_failures else "FAIL",
+    }
+    print(json.dumps(result, ensure_ascii=False, sort_keys=True))
+    return 0 if not matrix_failures else 1
+
+
+def _run_adversarial_cases(execute_case, template_root: Path) -> None:
     no_change = lambda _: None
     execute_case("baseline", no_change)
+
+    manifest_schema = "standalone-skill-provenance/v2"
+    try:
+        current_manifest = json.loads((template_root / "provenance" / "source-map.json").read_text(encoding="utf-8"))
+        if isinstance(current_manifest, dict) and isinstance(current_manifest.get("schema"), str):
+            manifest_schema = current_manifest["schema"]
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        pass
+    is_v3 = manifest_schema == "monorepo-public-candidate-provenance/v3"
 
     def append_locator(repo, locator):
         path = repo / "README.md"
@@ -1275,7 +1398,7 @@ def run_adversarial_matrix() -> int:
                 entry for entry in manifest["entries"] if entry.get("kind") == "repository-native"
             ).update({"target_sha256": "0" * 64}),
         ),
-        "provenance source mapping mismatch",
+        "target SHA-256 mismatch" if is_v3 else "provenance source mapping mismatch",
     )
     execute_case(
         "rewrite-source-schema",
@@ -1367,35 +1490,111 @@ def run_adversarial_matrix() -> int:
         lambda repo: (repo / "README.md").unlink(),
         "missing mapped files",
     )
+    if is_v3:
+        def tamper_frozen_release(repo):
+            target = repo / "release" / "work-charter" / "v0.13.1-candidate.json"
+            data = target.read_bytes() + b"\n"
+            target.write_bytes(data)
+            new_digest = sha256(data)
+            mutate_manifest(
+                repo,
+                lambda manifest: next(
+                    entry
+                    for entry in manifest["entries"]
+                    if entry.get("destination") == "release/work-charter/v0.13.1-candidate.json"
+                ).update({"target_sha256": new_digest}),
+            )
 
-    result = {
-        "product": PRODUCT,
-        "matrix_cases": case_results,
-        "failures": matrix_failures,
-        "result": "PASS" if not matrix_failures else "FAIL",
-    }
-    print(json.dumps(result, ensure_ascii=False, sort_keys=True))
-    return 0 if not matrix_failures else 1
+        def downgrade_historical_origin(repo):
+            def _downgrade(manifest):
+                entry = next(
+                    item for item in manifest["entries"] if item.get("destination") == ".gitignore"
+                )
+                entry.clear()
+                entry.update(
+                    {
+                        "destination": ".gitignore",
+                        "kind": "repository-native",
+                        "note": "forged downgrade",
+                        "target_sha256": sha256((repo / ".gitignore").read_bytes()),
+                    }
+                )
+
+            mutate_manifest(repo, _downgrade)
+
+        def inject_forbidden_receipt(repo):
+            receipt = repo / "skills" / "work-charter" / ".work-charter-install.json"
+            raw = b'{"receipt": true}\n'
+            receipt.write_bytes(raw)
+            mutate_manifest(
+                repo,
+                lambda manifest: manifest["entries"].append(
+                    {
+                        "destination": "skills/work-charter/.work-charter-install.json",
+                        "kind": "repository-native",
+                        "note": "forbidden receipt",
+                        "target_sha256": sha256(raw),
+                    }
+                ),
+            )
+
+        def inject_unauthorized_skill(repo):
+            skill_md = repo / "skills" / "unauthorized-skill" / "SKILL.md"
+            skill_md.parent.mkdir(parents=True, exist_ok=True)
+            raw = b"---\nname: unauthorized-skill\n---\n# Unauthorized\n"
+            skill_md.write_bytes(raw)
+            mutate_manifest(
+                repo,
+                lambda manifest: manifest["entries"].append(
+                    {
+                        "destination": "skills/unauthorized-skill/SKILL.md",
+                        "kind": "repository-native",
+                        "note": "unauthorized skill",
+                        "target_sha256": sha256(raw),
+                    }
+                ),
+            )
+
+        execute_case(
+            "frozen-historical-release-tamper",
+            tamper_frozen_release,
+            "frozen historical",
+        )
+        execute_case(
+            "downgraded-historical-origin",
+            downgrade_historical_origin,
+            "provenance source mapping mismatch",
+        )
+        execute_case(
+            "forbidden-manifest-entry",
+            inject_forbidden_receipt,
+            "forbidden local install receipt file",
+        )
+        execute_case(
+            "unauthorized-skill-root",
+            inject_unauthorized_skill,
+            "own 9-skill allowlist",
+        )
 
 
-def files_on_disk(failures: list[str]) -> set[str]:
+def files_on_disk(failures: list[str], root: Path = ROOT) -> set[str]:
     result = set()
-    pending = [ROOT]
+    pending = [root]
     while pending:
         directory = pending.pop()
         try:
             with os.scandir(directory) as iterator:
                 entries = sorted(iterator, key=lambda entry: entry.name)
         except OSError as error:
-            relative = directory.relative_to(ROOT).as_posix() or "."
+            relative = directory.relative_to(root).as_posix() or "."
             failures.append(f"{relative}: directory is unreadable: {error}")
             continue
         for entry in entries:
             path = Path(entry.path)
-            relative = path.relative_to(ROOT)
+            relative = path.relative_to(root)
             if any(part in EXCLUDED_PARTS for part in relative.parts):
                 continue
-            if has_link_like_component(path):
+            if has_link_like_component(path, root=root):
                 failures.append(f"{relative.as_posix()}: symlink or junction path is not allowed")
                 result.add(relative.as_posix())
                 continue
@@ -1409,10 +1608,10 @@ def files_on_disk(failures: list[str]) -> set[str]:
     return result
 
 
-def check_links(relative: str, text: str, failures: list[str]) -> None:
+def check_links(relative: str, text: str, failures: list[str], root: Path = ROOT) -> None:
     if not relative.endswith(".md"):
         return
-    path = ROOT / relative
+    path = root / relative
     for match in LINK_PATTERN.finditer(text):
         target = match.group(1).strip()
         if target.startswith("<") and target.endswith(">"):
@@ -1422,7 +1621,7 @@ def check_links(relative: str, text: str, failures: list[str]) -> None:
         target_path = unquote(target.split("#", 1)[0])
         resolved = (path.parent / target_path).resolve()
         try:
-            resolved.relative_to(ROOT.resolve())
+            resolved.relative_to(root.resolve())
         except ValueError:
             failures.append(f"{relative}: local link leaves repository: {target_path}")
             continue
@@ -1430,18 +1629,17 @@ def check_links(relative: str, text: str, failures: list[str]) -> None:
             failures.append(f"{relative}: missing local link target: {target_path}")
 
 
-
-def reachable_package_markdown(package_root: Path, entry: Path) -> set[Path]:
+def reachable_package_markdown(package_root: Path, entry: Path, root: Path = ROOT) -> set[Path]:
     """Follow local Markdown references so conditional files need one real route."""
     pending = [entry]
     visited: set[Path] = set()
-    root = package_root.resolve()
+    canonical_package = package_root.resolve()
     while pending:
         path = pending.pop()
         canonical = path.resolve()
-        if canonical in visited or not canonical.is_relative_to(root):
+        if canonical in visited or not canonical.is_relative_to(canonical_package):
             continue
-        if has_link_like_component(path) or not path.is_file():
+        if has_link_like_component(path, root=root) or not path.is_file():
             continue
         visited.add(canonical)
         text = path.read_text(encoding="utf-8")
@@ -1455,57 +1653,165 @@ def reachable_package_markdown(package_root: Path, entry: Path) -> set[Path]:
     return {path.resolve() for path in visited}
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--json", action="store_true")
-    parser.add_argument("--adversarial", action="store_true")
-    parser.add_argument("--source-repository", type=Path)
-    args = parser.parse_args()
-    if args.adversarial:
-        return run_adversarial_matrix()
+def verify_frozen_historical_releases(
+    root: Path,
+    entries_by_destination: dict[str, dict],
+    failures: list[str],
+) -> None:
+    from check_skill_packages import FROZEN_RELEASE_FILES, read_json
+
+    for relative, expected_hash in sorted(FROZEN_RELEASE_FILES.items()):
+        if relative not in entries_by_destination:
+            failures.append(f"{relative}: frozen historical release file missing from provenance manifest")
+        path = root / relative
+        if not path.is_file() or has_link_like_component(path, root=root):
+            failures.append(f"{relative}: frozen historical release file missing or link-like")
+            continue
+        if sha256(path.read_bytes()) != expected_hash:
+            failures.append(f"{relative}: frozen historical release file hash mismatch")
+
+    historical_path = root / "release" / "historical-files.json"
+    if not historical_path.is_file() or has_link_like_component(historical_path, root=root):
+        return
+    try:
+        historical = read_json(historical_path)
+    except (OSError, ValueError, TypeError) as error:
+        failures.append(f"release/historical-files.json: unreadable: {error}")
+        return
+    historical_files = historical.get("files")
+    if not isinstance(historical_files, dict) or not historical_files:
+        failures.append("release/historical-files.json: files map is missing or empty")
+        return
+    for relative, expected_hash in sorted(historical_files.items()):
+        if not is_safe_repo_path(relative):
+            failures.append(f"{relative}: unsafe historical release path")
+            continue
+        if relative not in entries_by_destination:
+            failures.append(f"{relative}: frozen historical file missing from provenance manifest")
+        path = root / relative
+        if not path.is_file() or has_link_like_component(path, root=root):
+            failures.append(f"{relative}: frozen historical file missing or link-like")
+            continue
+        if sha256(path.read_bytes()) != expected_hash:
+            failures.append(f"{relative}: frozen historical file hash mismatch")
+
+
+def check_skill_package_structure(
+    root: Path,
+    slug: str,
+    entries: list[dict],
+    failures: list[str],
+    *,
+    strict_package_count: bool,
+) -> None:
+    package_root = root / "skills" / slug
+    package_files = (
+        {
+            path.relative_to(package_root).as_posix()
+            for path in package_root.rglob("*")
+            if path.is_file()
+        }
+        if package_root.is_dir()
+        else set()
+    )
+    prefix = f"skills/{slug}/"
+    mapped_package_files = {
+        entry["destination"].split(prefix, 1)[1]
+        for entry in entries
+        if isinstance(entry.get("destination"), str)
+        and entry["destination"].startswith(prefix)
+    }
+    if package_files != mapped_package_files or (
+        strict_package_count and len(package_files) != EXPECTED_PACKAGE_COUNT
+    ):
+        failures.append(
+            "package path set or file count mismatch"
+            if slug == PRODUCT and strict_package_count
+            else f"skills/{slug}: package path set mismatch with provenance manifest"
+        )
+
+    skill_path = package_root / "SKILL.md"
+    skill_text = ""
+    if skill_path.is_file() and not has_link_like_component(skill_path, root=root):
+        try:
+            skill_text = skill_path.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as error:
+            failures.append(f"skills/{slug}/SKILL.md: unreadable UTF-8 text: {error}")
+    else:
+        failures.append(f"skills/{slug}/SKILL.md: missing regular file")
+    if skill_text and not re.match(r"\A---\n.*?\n---\n", skill_text, re.S):
+        failures.append(
+            "SKILL.md frontmatter missing or malformed"
+            if slug == PRODUCT
+            else f"skills/{slug}/SKILL.md: frontmatter missing or malformed"
+        )
+    references = package_root / "references"
+    reachable = reachable_package_markdown(package_root, skill_path, root=root)
+    if references.exists():
+        if slug == PRODUCT:
+            for reference in sorted(references.iterdir()):
+                if reference.is_file() and reference.resolve() not in reachable:
+                    failures.append(f"reference has no reachable entry from SKILL.md: {reference.name}")
+        else:
+            reachable_corpus = "\n".join(
+                doc.read_text(encoding="utf-8", errors="replace")
+                for doc in sorted(reachable)
+            )
+            for reference in sorted(references.rglob("*.md")):
+                if not reference.is_file():
+                    continue
+                if reference.resolve() in reachable:
+                    continue
+                rel_ref = reference.relative_to(package_root).as_posix()
+                if rel_ref not in reachable_corpus:
+                    failures.append(
+                        f"skills/{slug}: reference has no reachable or routed entry from SKILL.md: {rel_ref}"
+                    )
+
+
+def check_repository(
+    root: Path,
+    source_repository: Path | None = None,
+    *,
+    verify_stable_history: bool = False,
+) -> dict:
     failures: list[str] = []
     check_generic_regression_matrix(failures)
 
-    manifest_path = ROOT / "provenance" / "source-map.json"
-    if has_link_like_component(manifest_path):
-        result = {
+    manifest_path = root / "provenance" / "source-map.json"
+    if has_link_like_component(manifest_path, root=root):
+        return {
             "product": PRODUCT,
             "source_commit": BASELINE,
             "mapped_files": 0,
             "failures": ["provenance/source-map.json: symlink or junction path is not allowed"],
             "result": "FAIL",
         }
-        print(json.dumps(result, ensure_ascii=False, sort_keys=True) if args.json else f"{PRODUCT}: FAIL")
-        return 1
     try:
         manifest_raw = manifest_path.read_bytes()
         manifest_text = manifest_raw.decode("utf-8")
         manifest = json.loads(manifest_text, object_pairs_hook=reject_duplicate_json_keys)
     except (OSError, UnicodeDecodeError, json.JSONDecodeError, DuplicateJsonKeyError) as error:
-        result = {
+        return {
             "product": PRODUCT,
             "source_commit": BASELINE,
             "mapped_files": 0,
             "failures": [f"provenance/source-map.json: unreadable or invalid JSON: {error}"],
             "result": "FAIL",
         }
-        print(json.dumps(result, ensure_ascii=False, sort_keys=True) if args.json else f"{PRODUCT}: FAIL")
-        return 1
     if not isinstance(manifest, dict):
         failures.append("provenance manifest root must be an object")
         manifest = {}
     if contains_unpaired_unicode_surrogate(manifest):
-        result = {
+        return {
             "product": PRODUCT,
             "source_commit": BASELINE,
             "mapped_files": 0,
-            "source_membership_check": "requested" if args.source_repository is not None else "not_requested",
+            "source_membership_check": "requested" if source_repository is not None else "not_requested",
             "failures": ["provenance/source-map.json: unpaired Unicode surrogate is not allowed"],
             "result": "FAIL",
         }
-        print(json.dumps(result, ensure_ascii=False, sort_keys=True) if args.json else f"{PRODUCT}: FAIL")
-        return 1
-    validate_manifest_identity(manifest, failures)
+    schema_version = validate_manifest_identity(manifest, failures)
     validate_manifest_provenance(manifest, failures)
 
     entries_value = manifest.get("entries", [])
@@ -1520,10 +1826,16 @@ def main() -> int:
             else:
                 failures.append(f"provenance entry {index} must be an object")
     destinations = [entry.get("destination") for entry in entries]
+    entries_by_destination: dict[str, dict] = {}
     for entry in entries:
         relative = entry.get("destination")
         if not is_safe_repo_path(relative):
             failures.append(f"unsafe provenance destination: {relative!r}")
+        else:
+            entries_by_destination[relative] = entry
+            forbidden_reason = is_forbidden_manifest_path(relative)
+            if forbidden_reason is not None:
+                failures.append(f"{relative}: {forbidden_reason}")
         if not is_hash(entry.get("target_sha256"), SHA256_PATTERN):
             failures.append(f"{relative}: invalid or missing target_sha256")
         kind = entry.get("kind")
@@ -1548,13 +1860,13 @@ def main() -> int:
                 failures.append(f"{relative}: repository-native entry requires a note")
         else:
             failures.append(f"{relative}: unknown provenance kind")
-    if args.source_repository is not None:
-        verify_source_object_membership(args.source_repository, manifest, failures)
+    if source_repository is not None:
+        verify_source_object_membership(source_repository, manifest, failures)
     valid_destinations = [value for value in destinations if isinstance(value, str)]
     if len(valid_destinations) != len(set(valid_destinations)):
         failures.append("duplicate provenance destination")
     expected_files = {value for value in valid_destinations if is_safe_repo_path(value)} | {"provenance/source-map.json"}
-    actual_files = files_on_disk(failures)
+    actual_files = files_on_disk(failures, root=root)
     missing, extra = inventory_differences(expected_files, actual_files)
     if missing:
         failures.append(f"missing mapped files: {missing}")
@@ -1565,8 +1877,8 @@ def main() -> int:
         relative = entry.get("destination")
         if not is_safe_repo_path(relative):
             continue
-        path = ROOT / relative
-        if has_link_like_component(path):
+        path = root / relative
+        if has_link_like_component(path, root=root):
             failures.append(f"{relative}: symlink or junction path is not allowed")
             continue
         if not path.is_file():
@@ -1589,6 +1901,8 @@ def main() -> int:
                     f"(expected {entry.get('target_normalized_sha256')}, got {normalized_digest})"
                 )
 
+        if entry.get("kind") == "repository-native" and relative.lower().endswith(BINARY_ASSET_SUFFIXES):
+            continue
         try:
             text = raw.decode("utf-8")
         except UnicodeDecodeError:
@@ -1599,7 +1913,7 @@ def main() -> int:
         for number, line in enumerate(text.splitlines(), start=1):
             if line.endswith((" ", "\t")):
                 failures.append(f"{relative}:{number}: trailing whitespace")
-        check_links(relative, text, failures)
+        check_links(relative, text, failures, root=root)
         for label in private_labels(text):
             failures.append(f"{relative}: {label}")
 
@@ -1614,73 +1928,159 @@ def main() -> int:
     for label in sorted(manifest_private_labels):
         failures.append(f"provenance/source-map.json: {label}")
 
-    package_root = ROOT / "skills" / PRODUCT
-    package_files = {
-        path.relative_to(package_root).as_posix()
-        for path in package_root.rglob("*") if path.is_file()
-    }
-    mapped_package_files = {
-        entry["destination"].split(f"skills/{PRODUCT}/", 1)[1]
-        for entry in entries
-        if isinstance(entry.get("destination"), str)
-        and entry["destination"].startswith(f"skills/{PRODUCT}/")
-    }
-    if package_files != mapped_package_files or len(package_files) != EXPECTED_PACKAGE_COUNT:
-        failures.append("package path set or file count mismatch")
-    skills_root = ROOT / "skills"
-    skills = {path.name for path in skills_root.iterdir() if path.is_dir()} if skills_root.is_dir() else set()
-    from check_skill_packages import check_packages, read_json
+    from check_skill_packages import (
+        DEVELOPMENT_CATALOG_PATH,
+        OWN_SKILL_SLUGS,
+        check_packages,
+        read_json,
+    )
 
+    if schema_version == "v3":
+        verify_frozen_historical_releases(root, entries_by_destination, failures)
+        if DEVELOPMENT_CATALOG_PATH not in entries_by_destination:
+            failures.append(f"{DEVELOPMENT_CATALOG_PATH}: missing from provenance manifest")
+
+    skills_root = root / "skills"
+    skills = {path.name for path in skills_root.iterdir() if path.is_dir()} if skills_root.is_dir() else set()
     try:
-        catalog = read_json(ROOT / "release" / "skills.json")
-        if skills != set(catalog):
-            failures.append(f"unexpected Skill roots: {sorted(skills)}")
-        failures.extend(check_packages(ROOT, catalog=catalog))
+        catalog = read_json(root / "release" / "skills.json")
+        if schema_version == "v3":
+            dev_path = root / DEVELOPMENT_CATALOG_PATH
+            if not dev_path.is_file() or has_link_like_component(dev_path, root=root):
+                failures.append(f"{DEVELOPMENT_CATALOG_PATH}: missing or link-like")
+            else:
+                dev_catalog = read_json(dev_path)
+                unauthorized = sorted(skills - OWN_SKILL_SLUGS)
+                if unauthorized:
+                    failures.append(f"unexpected Skill roots outside own 9-skill allowlist: {unauthorized}")
+                failures.extend(
+                    check_packages(
+                        root,
+                        catalog=catalog,
+                        dev_catalog=dev_catalog,
+                        verify_stable_history=verify_stable_history,
+                    )
+                )
+        else:
+            if skills != set(catalog):
+                failures.append(f"unexpected Skill roots: {sorted(skills)}")
+            failures.extend(
+                check_packages(
+                    root,
+                    catalog=catalog,
+                    frozen_only=True,
+                    verify_stable_history=verify_stable_history,
+                )
+            )
     except (OSError, ValueError, TypeError) as error:
         failures.append(f"Skill catalog unreadable: {error}")
 
-    cases_root = ROOT / "evals" / "cases"
-    fixtures_root = ROOT / "evals" / "fixtures"
+    if schema_version == "v3":
+        for slug in sorted(skills & OWN_SKILL_SLUGS):
+            check_skill_package_structure(
+                root,
+                slug,
+                entries,
+                failures,
+                strict_package_count=False,
+            )
+    else:
+        check_skill_package_structure(
+            root,
+            PRODUCT,
+            entries,
+            failures,
+            strict_package_count=True,
+        )
+
+    cases_root = root / "evals" / "cases"
+    fixtures_root = root / "evals" / "fixtures"
     cases = {path.name for path in cases_root.glob("*.md")} if cases_root.is_dir() else set()
     fixtures = {path.name for path in fixtures_root.iterdir() if path.is_dir()} if fixtures_root.is_dir() else set()
-    if cases != EXPECTED_CASES:
-        failures.append(f"case set mismatch: {sorted(cases)}")
-    if fixtures != EXPECTED_FIXTURES:
-        failures.append(f"fixture set mismatch: {sorted(fixtures)}")
-
-    skill_path = package_root / "SKILL.md"
-    skill_text = ""
-    if skill_path.is_file() and not has_link_like_component(skill_path):
-        try:
-            skill_text = skill_path.read_text(encoding="utf-8")
-        except (OSError, UnicodeDecodeError) as error:
-            failures.append(f"skills/{PRODUCT}/SKILL.md: unreadable UTF-8 text: {error}")
+    if schema_version == "v3":
+        missing_cases = sorted(EXPECTED_CASES - cases)
+        missing_fixtures = sorted(EXPECTED_FIXTURES - fixtures)
+        if missing_cases:
+            failures.append(f"missing historical eval cases: {missing_cases}")
+        if missing_fixtures:
+            failures.append(f"missing historical eval fixtures: {missing_fixtures}")
     else:
-        failures.append(f"skills/{PRODUCT}/SKILL.md: missing regular file")
-    if skill_text and not re.match(r"\A---\n.*?\n---\n", skill_text, re.S):
-        failures.append("SKILL.md frontmatter missing or malformed")
-    references = package_root / "references"
-    reachable = reachable_package_markdown(package_root, skill_path)
-    if references.exists():
-        for reference in references.iterdir():
-            if reference.is_file() and reference.resolve() not in reachable:
-                failures.append(f"reference has no reachable entry from SKILL.md: {reference.name}")
+        if cases != EXPECTED_CASES:
+            failures.append(f"case set mismatch: {sorted(cases)}")
+        if fixtures != EXPECTED_FIXTURES:
+            failures.append(f"fixture set mismatch: {sorted(fixtures)}")
 
-    result = {
-        "product": PRODUCT,
+    return {
+        "product": MONOREPO_PRODUCT if schema_version == "v3" else PRODUCT,
+        "schema": manifest.get("schema"),
+        "mode": "monorepo-v3" if schema_version == "v3" else "standalone-v2",
         "source_commit": BASELINE,
         "mapped_files": len(entries),
-        "source_membership_check": "requested" if args.source_repository is not None else "not_requested",
+        "source_membership_check": "requested" if source_repository is not None else "not_requested",
         "failures": failures,
         "result": "PASS" if not failures else "FAIL",
     }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--json", action="store_true")
+    parser.add_argument("--adversarial", action="store_true")
+    parser.add_argument("--index", action="store_true")
+    parser.add_argument("--verify-stable-history", action="store_true")
+    parser.add_argument("--source-repository", type=Path)
+    parser.add_argument("--root", type=Path)
+    args = parser.parse_args()
+    if args.adversarial:
+        return run_adversarial_matrix()
+
+    target_root = args.root.resolve() if args.root is not None else ROOT
+    if args.index:
+        with tempfile.TemporaryDirectory(prefix=f"{MONOREPO_PRODUCT}-index-check-") as temporary:
+            snapshot_root = Path(temporary) / "repository"
+            try:
+                materialize_index_snapshot(target_root, snapshot_root)
+            except SnapshotError as error:
+                result = {
+                    "product": MONOREPO_PRODUCT,
+                    "source_commit": BASELINE,
+                    "mapped_files": 0,
+                    "failures": [f"Git index snapshot failed: {error}"],
+                    "result": "FAIL",
+                }
+            else:
+                result = check_repository(
+                    snapshot_root,
+                    source_repository=args.source_repository,
+                    verify_stable_history=False,
+                )
+                result["checked_scope"] = "git-index"
+                if args.verify_stable_history:
+                    from check_skill_packages import inspect_packages
+
+                    hist_failures, _ = inspect_packages(
+                        target_root,
+                        verify_stable_history=True,
+                        history_only=True,
+                    )
+                    if hist_failures:
+                        result["failures"].extend(hist_failures)
+                        result["result"] = "FAIL"
+    else:
+        result = check_repository(
+            target_root,
+            source_repository=args.source_repository,
+            verify_stable_history=args.verify_stable_history,
+        )
+        result["checked_scope"] = "working-tree"
+
     if args.json:
         print(json.dumps(result, ensure_ascii=False, sort_keys=True))
     else:
-        print(f"{PRODUCT}: {result['result']} ({len(entries)} mapped files)")
-        for failure in failures:
+        print(f"{result['product']}: {result['result']} ({result['mapped_files']} mapped files)")
+        for failure in result["failures"]:
             print(f"- {failure}")
-    return 0 if not failures else 1
+    return 0 if result["result"] == "PASS" else 1
 
 
 if __name__ == "__main__":

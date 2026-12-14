@@ -1,0 +1,7 @@
+interface:
+  display_name: "飞书机器人消息与互动"
+  short_description: "处理飞书机器人私聊与群聊收发、图片附件、长连接与 HTTP 回调、互动卡片及送达核验"
+  default_prompt: "使用 $feishu-bot-messaging 确认飞书机器人会话身份与入口，诊断长连接或回调，并核验消息、附件与互动卡片的送达结果。"
+
+policy:
+  allow_implicit_invocation: true

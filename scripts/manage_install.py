@@ -13,6 +13,7 @@ import zipfile
 from pathlib import Path, PurePosixPath, PureWindowsPath
 
 
+ROOT = Path(__file__).resolve().parents[1]
 RECEIPT_NAME = ".work-charter-install.json"
 RECEIPT_SCHEMA = "work-charter-install-receipt/v1"
 LEGACY_PACKAGE_FILES = frozenset({
@@ -31,7 +32,23 @@ ALLOWED_PACKAGE_FILE_SETS = frozenset({LEGACY_PACKAGE_FILES, V06_PACKAGE_FILES, 
 TRUSTED_PACKAGE_TREES = {
     "0.3.0": "0ac3cbb0f1fa8fa51d8f832c8127eabc9863ec9e",
 }
-SELF_TEST_SOURCE_VERSION = "0.12.1"
+SELF_TEST_SOURCE_VERSION = "0.13.1"
+FROZEN_STABLE_TAG = "work-charter-v0.13.1"
+FROZEN_STABLE_TREE = "6cab22c47c37d399e9aa7162365d41e86f3b2443"
+DEVELOPMENT_VERSION = "development"
+DEVELOPMENT_CATALOG_SCHEMA = "monorepo-skill-development-catalog/v1"
+DEVELOPMENT_RELEASE_STATES = frozenset({
+    "UNPUBLISHED_DEVELOPMENT_CANDIDATE",
+    "MATCHES_FROZEN_STABLE",
+})
+FORBIDDEN_PACKAGE_PARTS = frozenset({
+    ".git",
+    "__pycache__",
+    ".pytest_cache",
+    ".codegraph",
+    ".code-review-graph",
+    ".eval-runs",
+})
 
 
 class LifecycleError(RuntimeError):
@@ -535,7 +552,26 @@ def package_directories(files):
     }
 
 
-def validate_package_file_set(values, label):
+def reject_duplicate_json_keys(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise LifecycleError(f"duplicate JSON key: {key!r}")
+        result[key] = value
+    return result
+
+
+def isolated_git_environment():
+    environment = {
+        key: value
+        for key, value in os.environ.items()
+        if not key.casefold().startswith("git_")
+    }
+    environment["GIT_OPTIONAL_LOCKS"] = "0"
+    return environment
+
+
+def validate_safe_package_paths(values, label):
     if not isinstance(values, (list, tuple, set, frozenset)):
         raise LifecycleError(f"{label} must be a path list")
     if any(not isinstance(value, str) for value in values):
@@ -554,8 +590,30 @@ def validate_package_file_set(values, label):
             or any(part in {"", ".", ".."} for part in relative.parts)
         ):
             raise LifecycleError(f"{label} contains an unsafe path")
+    return files
+
+
+def validate_package_file_set(values, label):
+    files = validate_safe_package_paths(values, label)
     if files not in ALLOWED_PACKAGE_FILE_SETS:
         raise LifecycleError(f"{label} is not an allowed package path set")
+    return files
+
+
+def validate_development_file_set(values, label):
+    files = validate_safe_package_paths(values, label)
+    if "SKILL.md" not in files:
+        raise LifecycleError(f"{label} must include SKILL.md")
+    for value in files:
+        parts = PurePosixPath(value).parts
+        name = parts[-1]
+        if (
+            any(part in FORBIDDEN_PACKAGE_PARTS for part in parts)
+            or name == RECEIPT_NAME
+            or (name.startswith(".") and name.endswith("-install.json"))
+            or name.endswith((".pyc", ".pyo"))
+        ):
+            raise LifecycleError(f"{label} contains a forbidden package file: {value}")
     return files
 
 
@@ -564,7 +622,11 @@ def candidate_file_set(metadata):
     if package.get("path") != "skills/work-charter":
         raise LifecycleError("candidate package path mismatch")
     declared = package.get("files")
-    if declared is None:
+    if metadata.get("version") == DEVELOPMENT_VERSION:
+        if declared is None:
+            raise LifecycleError("development candidate requires explicit package files")
+        files = validate_development_file_set(declared, "development candidate package files")
+    elif declared is None:
         files = LEGACY_PACKAGE_FILES
     else:
         files = validate_package_file_set(declared, "candidate package files")
@@ -573,10 +635,13 @@ def candidate_file_set(metadata):
     return files
 
 
-def receipt_file_set(files):
+def receipt_file_set(files, allow_development=False):
     if not isinstance(files, dict):
         raise LifecycleError("receipt files must be an object")
-    result = validate_package_file_set(list(files), "receipt file set")
+    if allow_development:
+        result = validate_development_file_set(list(files), "receipt file set")
+    else:
+        result = validate_package_file_set(list(files), "receipt file set")
     if any(
         not isinstance(digest, str)
         or len(digest) != 64
@@ -587,8 +652,66 @@ def receipt_file_set(files):
     return result
 
 
+def development_candidate_metadata(source):
+    path = resolved(source) / "release" / "skills-development.json"
+    try:
+        raw = path.read_bytes()
+        catalog = json.loads(raw.decode("utf-8"), object_pairs_hook=reject_duplicate_json_keys)
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise LifecycleError(f"development skill catalog is unreadable: {error}") from error
+    if (
+        not isinstance(catalog, dict)
+        or catalog.get("schema") != DEVELOPMENT_CATALOG_SCHEMA
+        or catalog.get("catalog_role") != "UNPUBLISHED_MONOREPO_DEVELOPMENT_CANDIDATES"
+        or not isinstance(catalog.get("skills"), dict)
+    ):
+        raise LifecycleError("development skill catalog schema mismatch")
+    entry = catalog["skills"].get("work-charter")
+    if not isinstance(entry, dict):
+        raise LifecycleError("work-charter is absent from development skill catalog")
+    release_state = entry.get("release_state")
+    tree = entry.get("tree")
+    digest = entry.get("package_sha256")
+    files = entry.get("files")
+    if (
+        entry.get("package_path") != "skills/work-charter"
+        or release_state not in DEVELOPMENT_RELEASE_STATES
+        or not isinstance(tree, str)
+        or len(tree) != 40
+        or any(character not in "0123456789abcdef" for character in tree)
+        or not isinstance(digest, str)
+        or len(digest) != 64
+        or any(character not in "0123456789abcdef" for character in digest)
+        or not isinstance(files, dict)
+        or not isinstance(entry.get("file_count"), int)
+        or entry.get("file_count") != len(files)
+    ):
+        raise LifecycleError("development candidate descriptor identity mismatch")
+    receipt_file_set(files, allow_development=True)
+    metadata = {
+        "based_on_stable": entry.get("based_on_stable"),
+        "package": {
+            "file_count": entry["file_count"],
+            "file_hashes": dict(files),
+            "files": sorted(files),
+            "path": "skills/work-charter",
+            "sha256": digest,
+            "tree": tree,
+        },
+        "product": "work-charter",
+        "public_identity": "eddiez529/work-charter",
+        "release_state": release_state,
+        "schema": DEVELOPMENT_CATALOG_SCHEMA,
+        "version": DEVELOPMENT_VERSION,
+    }
+    candidate_file_set(metadata)
+    return metadata
+
+
 def candidate_metadata(source, expected_version):
     source = resolved(source)
+    if expected_version == DEVELOPMENT_VERSION:
+        return development_candidate_metadata(source)
     name = f"v{expected_version}-candidate.json"
     scoped = source / "release" / "work-charter" / name
     path = scoped if scoped.exists() else source / "release" / name
@@ -716,6 +839,9 @@ def package_files(source, metadata, expected_tree):
         raise LifecycleError("candidate package digest is invalid")
     elif package_record["sha256"] != actual_digest:
         raise LifecycleError("candidate package digest mismatch")
+    declared_hashes = package_record.get("file_hashes")
+    if declared_hashes is not None and declared_hashes != files:
+        raise LifecycleError("candidate package file hash mismatch")
     return package, files, tree
 
 
@@ -759,14 +885,16 @@ def current_state(destination, trusted_tree=None):
         return {"state": "DRIFTED", "reason": str(error)}
     if receipt is None:
         return {"state": "FOREIGN_COPY", "reason": "management receipt is absent"}
-    expected = receipt.get("files")
-    try:
-        expected_files = receipt_file_set(expected)
-    except LifecycleError as error:
-        return {"state": "DRIFTED", "reason": str(error)}
     version = receipt.get("version")
     if not isinstance(version, str):
         return {"state": "DRIFTED", "reason": "receipt version is invalid"}
+    if version == DEVELOPMENT_VERSION and receipt.get("release_state") not in DEVELOPMENT_RELEASE_STATES:
+        return {"state": "DRIFTED", "reason": "development receipt release_state is invalid"}
+    expected = receipt.get("files")
+    try:
+        expected_files = receipt_file_set(expected, allow_development=(version == DEVELOPMENT_VERSION))
+    except LifecycleError as error:
+        return {"state": "DRIFTED", "reason": str(error)}
     trusted_tree = TRUSTED_PACKAGE_TREES.get(version) or trusted_tree
     if trusted_tree is None or receipt.get("package_tree") != trusted_tree:
         return {"state": "FOREIGN_COPY", "reason": "receipt is not bound to a trusted package tree"}
@@ -800,12 +928,15 @@ def current_state(destination, trusted_tree=None):
         return {"state": "DRIFTED", "reason": "managed package digest mismatch"}
     if git_tree_hash(destination, {RECEIPT_NAME}) != trusted_tree:
         return {"state": "DRIFTED", "reason": "managed package tree mismatch"}
-    return {
+    state = {
         "state": "MANAGED",
         "version": version,
         "package_sha256": receipt.get("package_sha256"),
         "package_tree": receipt.get("package_tree"),
     }
+    if "release_state" in receipt:
+        state["release_state"] = receipt["release_state"]
+    return state
 
 
 def write_receipt(destination, metadata, files, receipt_destination=None):
@@ -820,6 +951,8 @@ def write_receipt(destination, metadata, files, receipt_destination=None):
         "schema": RECEIPT_SCHEMA,
         "version": metadata["version"],
     }
+    if metadata.get("version") == DEVELOPMENT_VERSION:
+        receipt["release_state"] = metadata.get("release_state", "UNPUBLISHED_DEVELOPMENT_CANDIDATE")
     text = json.dumps(receipt, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
     (destination / RECEIPT_NAME).write_text(text, encoding="utf-8", newline="\n")
 
@@ -1156,7 +1289,11 @@ def capture_permission_context(path, snapshot, expected_digest):
     parent = capture_parent_context(path)
     shape = package_path_shape(path)
     files = {name for name, kind in shape.items() if kind == "file"}
-    package = validate_package_file_set(files - {RECEIPT_NAME}, "DACL context package")
+    receipt = read_receipt(path) if RECEIPT_NAME in files else None
+    if isinstance(receipt, dict) and receipt.get("version") == DEVELOPMENT_VERSION:
+        package = validate_development_file_set(files - {RECEIPT_NAME}, "DACL context package")
+    else:
+        package = validate_package_file_set(files - {RECEIPT_NAME}, "DACL context package")
     if files != package | {RECEIPT_NAME} or {
         name for name, kind in shape.items() if kind == "directory"
     } != package_directories(package):
@@ -1422,6 +1559,8 @@ def synchronize(
         "version": metadata.get("version"),
         "package_tree": tree,
     }
+    if metadata.get("release_state"):
+        plan["release_state"] = metadata["release_state"]
     validated_transaction_root = None
     remove_transaction_root = False
     if transaction_root is not None:
@@ -1686,7 +1825,22 @@ def recovery_archive_members(archive):
     if len(names) != len(set(names)):
         raise LifecycleError("uninstall recovery archive has duplicate paths")
     files = {member.filename for member in members if not member.is_dir()}
-    package = validate_package_file_set(files - {RECEIPT_NAME}, "recovery archive package")
+    allow_development = False
+    if RECEIPT_NAME in files:
+        try:
+            archived_receipt = json.loads(archive.read(RECEIPT_NAME).decode("utf-8"))
+        except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+            archived_receipt = None
+        if (
+            isinstance(archived_receipt, dict)
+            and archived_receipt.get("version") == DEVELOPMENT_VERSION
+            and archived_receipt.get("release_state") in DEVELOPMENT_RELEASE_STATES
+        ):
+            allow_development = True
+    if allow_development:
+        package = validate_development_file_set(files - {RECEIPT_NAME}, "recovery archive package")
+    else:
+        package = validate_package_file_set(files - {RECEIPT_NAME}, "recovery archive package")
     directories = package_directories(package)
     if files != package | {RECEIPT_NAME} or any(
         member.filename not in files | {name + "/" for name in directories}
@@ -2216,15 +2370,140 @@ def self_test_inherited_permissions(root, legacy_source, other_legacy_source, cu
     return "PASS"
 
 
+def materialize_git_tag_source(repository, tag_name, destination):
+    exact_repository = resolved(repository)
+    env = isolated_git_environment()
+    tree_completed = subprocess.run(
+        [
+            "git",
+            "-c",
+            f"safe.directory={exact_repository}",
+            "-C",
+            str(exact_repository),
+            "ls-tree",
+            "-r",
+            "-z",
+            tag_name,
+            "--",
+            "skills/work-charter",
+            "release",
+        ],
+        env=env,
+        stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        check=False,
+    )
+    if tree_completed.returncode != 0:
+        raise LifecycleError(f"cannot read frozen Git tag {tag_name}")
+    destination.mkdir(parents=True, exist_ok=False)
+    for record in tree_completed.stdout.split(b"\0"):
+        if not record:
+            continue
+        metadata_part, path_bytes = record.split(b"\t", 1)
+        mode, kind, object_id = metadata_part.decode("ascii").split()
+        if kind != "blob" or mode not in {"100644", "100755"}:
+            raise LifecycleError(f"unexpected Git object in frozen tag {tag_name}")
+        relative = path_bytes.decode("utf-8")
+        blob_completed = subprocess.run(
+            [
+                "git",
+                "-c",
+                f"safe.directory={exact_repository}",
+                "-C",
+                str(exact_repository),
+                "cat-file",
+                "blob",
+                object_id,
+            ],
+            env=env,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            check=False,
+        )
+        if blob_completed.returncode != 0:
+            raise LifecycleError(f"cannot read blob {object_id} from frozen tag {tag_name}")
+        target = destination / relative
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(blob_completed.stdout)
+    return destination
+
+
+def self_test_development_candidate(root, raw_source, new_transaction_root):
+    dev_metadata = candidate_metadata(raw_source, DEVELOPMENT_VERSION)
+    dev_tree = dev_metadata["package"]["tree"]
+    _, _, verified_tree = package_files(raw_source, dev_metadata, dev_tree)
+    assert verified_tree == dev_tree
+    try:
+        synchronize(
+            "install",
+            raw_source,
+            root / "spoofed-frozen" / "work-charter",
+            SELF_TEST_SOURCE_VERSION,
+            False,
+            trusted_target_tree=FROZEN_STABLE_TREE,
+        )
+    except LifecycleError:
+        pass
+    else:
+        raise AssertionError("diverged development source was accepted under frozen version label")
+    dev_dest = root / "development-managed" / "work-charter"
+    dry_plan = synchronize(
+        "install",
+        raw_source,
+        dev_dest,
+        DEVELOPMENT_VERSION,
+        False,
+        trusted_target_tree=dev_tree,
+        transaction_root=new_transaction_root("dev-dry"),
+    )
+    assert dry_plan["effect"] == "DRY_RUN" and not dev_dest.exists()
+    assert dry_plan["release_state"] == dev_metadata["release_state"]
+    applied = synchronize(
+        "install",
+        raw_source,
+        dev_dest,
+        DEVELOPMENT_VERSION,
+        True,
+        trusted_target_tree=dev_tree,
+        transaction_root=new_transaction_root("dev-install"),
+    )
+    assert applied["result"] == "MANAGED"
+    state = current_state(dev_dest, dev_tree)
+    assert state["state"] == "MANAGED"
+    assert state["version"] == DEVELOPMENT_VERSION
+    assert state["release_state"] == dev_metadata["release_state"]
+    uninstall(
+        dev_dest,
+        True,
+        trusted_tree=dev_tree,
+        transaction_root=new_transaction_root("dev-uninstall"),
+    )
+    assert current_state(dev_dest)["state"] == "ABSENT"
+    return "PASS"
+
+
 def self_test(source=None):
+    raw_source = resolved(source) if source is not None else ROOT
     candidate_tree = None
-    if source is not None:
-        metadata = candidate_metadata(source, SELF_TEST_SOURCE_VERSION)
+    frozen_source_origin = "working-tree"
+    development_self_test = "NOT_APPLICABLE"
+    use_frozen_tag = False
+    try:
+        metadata = candidate_metadata(raw_source, SELF_TEST_SOURCE_VERSION)
         _package, _files, candidate_tree = package_files(
-            source,
+            raw_source,
             metadata,
             metadata["package"]["tree"],
         )
+    except LifecycleError:
+        dev_metadata = candidate_metadata(raw_source, DEVELOPMENT_VERSION)
+        based_on = dev_metadata.get("based_on_stable")
+        if not isinstance(based_on, dict) or not based_on.get("diverged_from_stable"):
+            raise
+        use_frozen_tag = True
+        frozen_source_origin = f"git-tag:{FROZEN_STABLE_TAG}"
     with tempfile.TemporaryDirectory(prefix="work-charter-lifecycle-") as temporary:
         root = Path(temporary).resolve(strict=True)
         transaction_parent = root / "external-transactions"
@@ -2234,6 +2513,26 @@ def self_test(source=None):
             path = transaction_parent / name
             path.mkdir()
             return path
+
+        if use_frozen_tag:
+            source_a = materialize_git_tag_source(
+                raw_source,
+                FROZEN_STABLE_TAG,
+                root / "frozen-tag-source",
+            )
+            frozen_metadata = candidate_metadata(source_a, SELF_TEST_SOURCE_VERSION)
+            _package, _files, candidate_tree = package_files(
+                source_a,
+                frozen_metadata,
+                FROZEN_STABLE_TREE,
+            )
+            development_self_test = self_test_development_candidate(
+                root,
+                raw_source,
+                new_transaction_root,
+            )
+        else:
+            source_a = raw_source
 
         def assert_permission_handoff(result):
             if os.name != "nt":
@@ -2276,7 +2575,6 @@ def self_test(source=None):
             pass
         else:
             raise AssertionError("non-object candidate descriptor was not refused")
-        source_a = resolved(source) if source is not None else ROOT
         source_b = create_test_source(root, "0.4.2", "b")
         source_c = create_test_source(root, "0.4.3", "c")
         source_bad = create_test_source(root, "0.4.9", "bad")
@@ -3394,6 +3692,9 @@ def self_test(source=None):
             "unreceipted/wrong-tree/uninstall"
         ),
         "persistent_effect": False,
+        "source_version": SELF_TEST_SOURCE_VERSION,
+        "frozen_source_origin": frozen_source_origin,
+        "development_candidate_self_test": development_self_test,
         "source_package_tree": candidate_tree,
         "destination_permission_handoff": (
             "PRESERVED_OR_INHERITED_BY_ACTION" if os.name == "nt" else "PLATFORM_DEFAULT"

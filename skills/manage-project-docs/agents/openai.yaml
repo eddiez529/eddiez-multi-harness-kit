@@ -1,7 +1,7 @@
 interface:
-  display_name: "Project Docs"
-  short_description: "Maintain useful, findable project knowledge"
-  default_prompt: "Use $manage-project-docs to decide what project knowledge needs preserving, update the right existing owners within my request and authorization, and make the result usable by later work."
+  display_name: "Project Knowledge & Docs"
+  short_description: "Maintain project knowledge, rule ownership, docs, and handoffs"
+  default_prompt: "Use $manage-project-docs to decide what project knowledge needs preserving, align rules, implementation, and docs at their right owners, and keep handoffs usable by later work."
 
 policy:
   allow_implicit_invocation: true

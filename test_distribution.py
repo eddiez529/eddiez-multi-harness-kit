@@ -1,0 +1,188 @@
+"""Black-box and rollback checks. No live host, user config or network needed."""
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import publish_skills as pub
+import publish_instructions as entries
+import skill_sources as sources
+from workbench import core
+
+
+class Distribution(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name).resolve()
+        self.local = self.root / "owner"
+        self.local.mkdir()
+        self.options = dict(private={}, managed={})
+        self.set_config()
+        env = patch.dict(os.environ, MULTI_HARNESS_PRIVATE="", MULTI_HARNESS_EXTERNAL="")
+        env.start()
+        self.addCleanup(env.stop)
+        self.target = self.root / "skills"
+        self.key = "t3-codex"
+        self.instance = core.Instance(self.key, "Codex", self.root, "AGENTS.md", "config.toml")
+
+    def set_config(self):
+        (self.local / "local.json").write_text(json.dumps(self.options))
+
+    def fixture(self, path, text="fixture"):
+        path.mkdir(parents=True)
+        (path / "SKILL.md").write_text(text)
+        return pub.manifest(path)
+
+    def test_cli_workbench_cold_and_restore(self):
+        for profile in sources.TARGETS:
+            root = self.root / profile
+            root.mkdir()
+            target = root / "skills"
+            instance = core.Instance(profile, profile, root, "entry", "mcp")
+            def run(*params):
+                result = subprocess.run([sys.executable, "-B", str(sources.ROOT / "publish_skills.py"),
+                                         profile, str(target), *params], capture_output=True, check=True)
+                return json.loads(result.stdout.splitlines()[0])
+            preview = run()
+            self.assertIn(preview["plan_sha256"], core.production_preview(instance))
+            self.assertFalse(target.exists())
+            self.assertEqual(preview["inventory"]["pdf"]["state"], "optional-missing")
+            run("--apply-plan", preview["plan_sha256"])
+            self.assertEqual(run()["changes"], [])
+            self.assertEqual(set(p.name for p in target.iterdir()), set(sources.PROFILES[profile]))
+            receipt = next(root.glob("skill-publish-*/plan.json"))
+            restore = ("--restore", str(receipt))
+            run(*restore, "--apply-plan", run(*restore)["plan_sha256"])
+            self.assertEqual(list(target.iterdir()), [])
+
+    def test_approved_rename_and_restore(self):
+        before = {}
+        for old in sources.COMMON["renamed"].values():
+            before[old] = self.fixture(self.target / old)
+        self.fixture(self.target / "unrelated")
+        self.options["managed"][self.key] = before
+        self.set_config()
+        build = lambda: pub.profile_plan(self.target, self.key, self.local)
+        plan = build()
+        receipt = pub.publish(self.target, (), plan, build) / "plan.json"
+        self.assertFalse(build()["changes"])
+        for new, old in sources.COMMON["renamed"].items():
+            self.assertFalse((self.target / old).exists())
+            self.assertTrue((self.target / new / "SKILL.md").exists())
+        reverse = lambda: pub.restore_plan(self.target, self.key, receipt)
+        file = self.target / "harness-ops/SKILL.md"
+        data = file.read_bytes()
+        file.write_text("manual")
+        with self.assertRaises(ValueError):
+            reverse()
+        file.write_bytes(data)
+        pub.publish(self.target, (), reverse(), reverse)
+        self.assertEqual(before, {n:pub.manifest(self.target/n) for n in before})
+        self.assertTrue((self.target / "unrelated/SKILL.md").exists())
+
+    def test_disabled_old_name_never_becomes_enabled(self):
+        old = self.target / "feishu"
+        self.options["managed"][self.key] = {"feishu": self.fixture(old)}
+        self.set_config()
+        def disable(folder):
+            return f'[[skills.config]]\npath = "{folder.as_posix()}/SKILL.md"\nenabled = false\n'
+        config = self.root / "config.toml"
+        config.write_text(disable(old), encoding="utf8")
+        with self.assertRaisesRegex(ValueError, "Disabled Skill"):
+            pub.profile_plan(self.target, self.key, self.local)
+        config.write_text(disable(old) + disable(self.target / "feishu-bot-messaging"), encoding="utf8")
+        plan = pub.profile_plan(self.target, self.key, self.local)
+        self.assertEqual(plan["inventory"]["feishu-bot-messaging"]["loaded"], "disabled")
+
+    def test_refuse_unowned_changed_or_dual(self):
+        old = self.target / "feishu"
+        self.fixture(old)
+        build = lambda: pub.profile_plan(self.target, self.key, self.local)
+        with self.assertRaises(ValueError):
+            build()
+        self.options["managed"][self.key] = {"feishu": pub.manifest(old)}
+        self.set_config()
+        shutil.copytree(sources.ROOT / "skills/feishu-bot-messaging", self.target / "feishu-bot-messaging")
+        with self.assertRaisesRegex(ValueError, "Both names"):
+            build()
+
+    def test_external_and_private(self):
+        self.fixture(self.target / "pdf")
+        self.fixture(self.local / "skills/personal-infra-ops")
+        self.options["private"][self.key] = ["personal-infra-ops"]
+        self.set_config()
+        build = lambda: pub.profile_plan(self.target, self.key, self.local)
+        without = build()
+        self.assertNotIn("pdf", without["changes"])
+        self.assertEqual(without["inventory"]["personal-infra-ops"]["source"], "private")
+        self.options["required_external"] = ["pdf"]
+        self.set_config()
+        with self.assertRaisesRegex(ValueError, "Required external"):
+            build()
+        cache = self.local / "cache"
+        approved = self.fixture(cache / "pdf")
+        (cache / "verified.json").write_text(json.dumps({"pdf":dict(pin=sources.LOCK["pdf"], files=approved)}))
+        self.assertEqual(build()["inventory"]["pdf"]["state"], "current")
+        (cache / "pdf/SKILL.md").write_text("unknown changes")
+        with self.assertRaisesRegex(ValueError, "External source changed"):
+            build()
+
+    def test_instruction_preserves_surroundings_and_restore(self):
+        path = self.root / "AGENTS.md"
+        original = b"\xef\xbb\xbfuser text\r\n<!-- multi-harness:begin -->\r\nold\r\n<!-- multi-harness:end -->\r\nafter"
+        path.write_bytes(original)
+        check = lambda **kwargs: entries.execute(self.key, path, self.local, **kwargs)
+        plan = check()
+        self.assertEqual(path.read_bytes(), original)
+        result = check(apply_plan=plan["plan_sha256"])
+        self.assertTrue(path.read_bytes().startswith(original[:13]))
+        self.assertTrue(path.read_bytes().endswith(b"\r\nafter"))
+        self.assertIn("三次", path.read_text("utf-8"))
+        self.assertNotIn("{{", path.read_text("utf-8"))
+        with self.assertRaises(ValueError):
+            check(apply_plan=plan["plan_sha256"])
+        receipt = result["receipt"]
+        check(restore=receipt, apply_plan=check(restore=receipt)["plan_sha256"])
+        self.assertEqual(path.read_bytes(), original)
+
+    def test_rehearsal_scope_and_unreadable_mcp(self):
+        (self.root / "config.toml").write_bytes(b"broken = [")
+        demo = core.Rehearsal(self.root / "demo", core.Instance(self.key, "", self.root / "host", "AGENTS.md", "config.toml"))
+        demo.instance.root.mkdir()
+        (self.root / "config.toml").rename(demo.instance.root / "config.toml")
+        demo.seed()
+        with self.assertRaises(ValueError):
+            demo.skill_plan(["work-charter"])
+        self.assertIn("work-charter-t3", demo.skill_plan(["work-charter-t3"]))
+
+    def test_receipt_only_from_opted_in_local_layer(self):
+        agy = core.Instance("t3-agy", "", self.root, "GEMINI.md", "config.json")
+        (self.root / agy.mcp).write_text("invalid")
+        self.assertIsNone(core.codegraph_evidence(agy))
+        records = self.local / "records"
+        records.mkdir()
+        payload = dict(RECEIPT="local proof", ACCEPTED="synthetic", DETAILS=["example observation"])
+        (records / "codegraph.json").write_text(json.dumps(payload))
+        with patch.dict(os.environ, MULTI_HARNESS_PRIVATE=str(self.local)):
+            status, proof, details = core.codegraph_evidence(agy)
+            self.assertIn("不可读", status)
+            self.assertEqual((proof, details), ("local proof", ["example observation"]))
+        app = (sources.ROOT / "workbench/app.pyw").read_text(encoding="utf8")
+        import re
+        self.assertIsNone(re.search(r"tests/[^ ]+[.]py:\d+|线程活动第 [0-9]+ 项", app))
+        compile(app, "app.pyw", "exec")
+
+    def test_duplicate_source_is_not_order_dependent(self):
+        self.fixture(self.local / "skills/manage-project-docs")
+        with self.assertRaisesRegex(ValueError, "Multiple providers"):
+            sources.origins(self.key, self.local)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,9 +1,9 @@
 ---
 name: manage-project-docs
-description: "Distill reusable project lessons, choose their maintenance location, and assess documentation or recovery. Use for retention, reuse and governance questions, including read-only audits of sufficient projects. Skip ordinary edits with clear routing and no such question."
+description: "Distill reusable project lessons, choose rule and documentation owners, align contracts with implementation and guides, and assess documentation or recovery handoffs. Use for retention, reuse, governance and continuity questions, including read-only audits of sufficient projects. Skip ordinary edits with clear routing and no such question."
 ---
 
-# Manage Project Docs
+# Project Knowledge & Docs
 
 Keep useful project knowledge at one canonical owner, with a usable entry for its
 next reader. Preserve a sufficient existing layout.
@@ -19,7 +19,7 @@ An explicit read-only audit remains an audit even when it finds no change needed
 
 | Need | Route |
 |---|---|
-| A known fact and owner | Maintain that owner; use [Maintain And Recover](references/maintain-and-recover.md) for lifecycle or recovery detail |
+| A known fact, owner, or rule/implementation/guide boundary | Maintain the canonical owner; use [Maintain And Recover](references/maintain-and-recover.md) for lifecycle, change-propagation, or recovery detail |
 | A correction, method or failure precedent worth reusing | [Learn And Reuse](references/learn-and-reuse.md) |
 | Conflicting or missing responsibility, scope or entry | [Audit And Adopt](references/audit-and-adopt.md) |
 | Pause, handoff or cold recovery | [Maintain And Recover](references/maintain-and-recover.md#recover) |
@@ -55,8 +55,8 @@ runbooks. General maintenance authority or an O/P/R disposition is insufficient.
 Keep unconfirmed proposals outside active instructions. Present the reason,
 concrete change, future effect and intended owner. Faithfully recording the same
 user-confirmed rule and meaning-preserving corrections use the existing decision.
-Maintain ordinary documents within task authority. When proposing a new clause,
-also propose a clause to merge/retire or explain the distinct need.
+Maintain ordinary documents within task authority. Check proposed rules for
+overlap and propose merging or retiring clauses that cover the same decision.
 
 When drafting rules, keep a restriction only when removing it would let a concrete wrong action proceed; state it positively at its owner and link elsewhere.
 
@@ -72,6 +72,10 @@ owner performs the work under the existing project routes.
 
 Revise current facts at their owner; preserve frozen records and add a successor
 with the affected scope. Edit generated views at their true source.
+Separate expected-behavior contracts, implementing code or configuration, and
+user explanations with one canonical source per mutable fact; generate derived
+views where possible, check affected entries, tests, examples and docs on change,
+and keep standalone-package constraints self-contained and semantically aligned.
 Current status/recovery documents use [Current Entry](references/maintain-and-recover.md#current-entry):
 a short human summary followed by a coherent current snapshot and historical links.
 Record supported premises and conditions that would change a retained conclusion.

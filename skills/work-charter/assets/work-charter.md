@@ -5,7 +5,7 @@
 
 ## Outcome And Acceptance
 
-<Final user result, earliest useful result, remaining outcomes and acceptance floor.>
+<Final user result, earliest useful result, remaining outcomes and acceptance floor. For automation include the normal trigger and consumer.>
 
 ## Scope, Authority And Reserved Decisions
 
@@ -28,7 +28,7 @@ Ordinary implementation and same-scope repairs use the existing authorization.>
 
 ## Evidence And Recovery
 
-<Current checkpoint, necessary evidence, findings, in-flight effects and next action.
+<Current checkpoint, necessary evidence, findings, in-flight effects and next action. When limited or paused, link the grant manager, units, attempts, remaining and resumption decision.
 For recovery, include the failure hypothesis and proposed action's basis.>
 
 ## Optional Contract Metadata

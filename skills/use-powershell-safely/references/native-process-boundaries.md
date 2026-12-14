@@ -525,6 +525,15 @@ window, check the relevant child launch and visible-window outcome before
 calling it windowless. Do not weaken permissions or change system-wide
 terminal settings to hide the symptom.
 
+For an existing `Invoke-CimMethod` call to `Win32_Process.Create`, the returned
+object carries the method result. `ReturnValue = 0` means Windows created the
+process and returned its `ProcessId`. A normal cmdlet return can also carry
+`ReturnValue = 21` (invalid parameter), even with `-ErrorAction Stop`.
+`$LASTEXITCODE` belongs to the last native program or PowerShell script.
+A service probe establishes readiness separately. A zero `MainWindowHandle`
+describes the sampled process at inspection time and cannot establish that the
+whole launch was windowless. [Create return values](https://learn.microsoft.com/en-us/windows/win32/cimwin32prov/create-method-in-class-win32-process#return-value) · [PowerShell automatic variables](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/about/about_automatic_variables#lastexitcode) · [MainWindowHandle](https://learn.microsoft.com/en-us/dotnet/api/system.diagnostics.process.mainwindowhandle)
+
 `Start-Process -ArgumentList` joins array elements into one command-line string.
 It is not a structured argument API for complex quotes, empty strings, JSON, or
 regular expressions. `ProcessStartInfo.ArgumentList` is available on the modern

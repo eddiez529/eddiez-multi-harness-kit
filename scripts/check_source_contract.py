@@ -137,22 +137,49 @@ def assess(spec, component, root, witness):
             "checks": checks, "failures": failures, "pending": pending,
             "scope": "Source-bound semantic assessment; no deployment or runtime-effect proof"}
 
-def package_identity():
+def package_identity(root=None):
     # Reuse the already maintained package/path validator; no installation calls.
+    target_root = Path(root) if root is not None else ROOT
     spec = importlib.util.spec_from_file_location("core_install_identity", ROOT / "scripts/manage_install.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    pointer = load_json(ROOT / "release/current.json")
-    metadata = module.candidate_metadata(ROOT, pointer["version"])
-    module.package_files(ROOT, metadata, metadata["package"]["tree"])
+    pointer = load_json(safe_file(target_root, "release/current.json"))
+    metadata = module.candidate_metadata(target_root, pointer["version"])
     if pointer["candidate"] != "release/v" + pointer["version"] + "-candidate.json":
         raise ValueError("candidate pointer mismatch")
-    historical = load_json(ROOT / "release/historical-files.json")
+    historical = load_json(safe_file(target_root, "release/historical-files.json"))
     for relative, expected in historical["files"].items():
-        if digest(safe_file(ROOT, relative).read_bytes()) != expected:
+        if digest(safe_file(target_root, relative).read_bytes()) != expected:
             raise ValueError("historical release changed: " + relative)
-    return {"version": pointer["version"], "file_count": metadata["package"]["file_count"],
-            "tree": metadata["package"]["tree"], "historical_files_checked": len(historical["files"])}
+
+    dev_catalog_path = target_root / "release" / "skills-development.json"
+    if dev_catalog_path.exists():
+        dev_catalog = load_json(safe_file(target_root, "release/skills-development.json"))
+        dev_entry = dev_catalog.get("skills", {}).get("work-charter")
+        based_on = dev_entry.get("based_on_stable") if isinstance(dev_entry, dict) else None
+        if isinstance(based_on, dict) and based_on.get("diverged_from_stable"):
+            dev_metadata = module.candidate_metadata(target_root, "development")
+            module.package_files(target_root, dev_metadata, dev_metadata["package"]["tree"])
+            return {
+                "mode": "monorepo-development",
+                "release_state": dev_metadata["release_state"],
+                "based_on_version": pointer["version"],
+                "based_on_tree": metadata["package"]["tree"],
+                "version": "development",
+                "file_count": dev_metadata["package"]["file_count"],
+                "tree": dev_metadata["package"]["tree"],
+                "package_sha256": dev_metadata["package"]["sha256"],
+                "historical_files_checked": len(historical["files"]),
+            }
+
+    module.package_files(target_root, metadata, metadata["package"]["tree"])
+    return {
+        "mode": "frozen-stable",
+        "version": pointer["version"],
+        "file_count": metadata["package"]["file_count"],
+        "tree": metadata["package"]["tree"],
+        "historical_files_checked": len(historical["files"]),
+    }
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -181,8 +208,8 @@ def main():
         try:
             result = assess(spec, args.component, root, load_json(witness_path))
             if args.component == "charter":
-                result["package_identity"] = package_identity()
-        except (OSError, ValueError, KeyError, TypeError) as error:
+                result["package_identity"] = package_identity(root)
+        except (OSError, ValueError, KeyError, TypeError, RuntimeError) as error:
             result = {"result": "FAIL", "failures": [str(error)], "pending": []}
     print(json.dumps(result, ensure_ascii=False, indent=2) if args.json else
           f"core protections: {result['result']}")

@@ -1,0 +1,5 @@
+[pdf]
+revision = "49f948faa9258a0c61caceaf225e179651397431"
+[zhihu]
+version = "0.5.0"
+cli_minimum = "0.5.0"

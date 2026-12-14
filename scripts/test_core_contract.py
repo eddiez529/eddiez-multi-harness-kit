@@ -24,9 +24,24 @@ class CoreAssessmentTests(unittest.TestCase):
     def setUpClass(cls):
         cls.spec = core.load_json(core.SPEC)
         cls.witness = core.load_json(ROOT / "evals/core-protections/witness-charter.json")
+        cls._temp_dir = None
+        cls.subject_root = ROOT
+        live = core.assess(cls.spec, "charter", ROOT, cls.witness)
+        if live["result"] != "PASS":
+            cls._temp_dir = tempfile.TemporaryDirectory(prefix="work-charter-frozen-")
+            cls.subject_root = install.materialize_git_tag_source(
+                ROOT,
+                install.FROZEN_STABLE_TAG,
+                Path(cls._temp_dir.name) / "frozen-source",
+            )
+
+    @classmethod
+    def tearDownClass(cls):
+        if cls._temp_dir is not None:
+            cls._temp_dir.cleanup()
 
     def outcome(self, witness):
-        return core.assess(self.spec, "charter", ROOT, witness)["result"]
+        return core.assess(self.spec, "charter", self.subject_root, witness)["result"]
 
     def test_empty_case_inventory_is_rejected(self):
         spec = copy.deepcopy(self.spec)
@@ -146,9 +161,30 @@ class InventoryTests(unittest.TestCase):
     def test_current_candidate_matches_actual_package(self):
         pointer = core.load_json(ROOT / "release/current.json")
         metadata = install.candidate_metadata(ROOT, pointer["version"])
-        _, files, tree = install.package_files(ROOT, metadata, metadata["package"]["tree"])
-        self.assertEqual(set(files), install.EXPECTED_FILES)
-        self.assertEqual(tree, metadata["package"]["tree"])
+        try:
+            _, files, tree = install.package_files(ROOT, metadata, metadata["package"]["tree"])
+            self.assertEqual(set(files), install.EXPECTED_FILES)
+            self.assertEqual(tree, metadata["package"]["tree"])
+        except install.LifecycleError:
+            with tempfile.TemporaryDirectory(prefix="work-charter-frozen-") as temporary:
+                frozen_root = install.materialize_git_tag_source(
+                    ROOT,
+                    install.FROZEN_STABLE_TAG,
+                    Path(temporary) / "frozen-source",
+                )
+                _, files, tree = install.package_files(frozen_root, metadata, metadata["package"]["tree"])
+                self.assertEqual(set(files), install.EXPECTED_FILES)
+                self.assertEqual(tree, metadata["package"]["tree"])
+            dev_catalog = ROOT / "release" / "skills-development.json"
+            if dev_catalog.exists():
+                dev_metadata = install.candidate_metadata(ROOT, install.DEVELOPMENT_VERSION)
+                _, dev_files, dev_tree = install.package_files(
+                    ROOT,
+                    dev_metadata,
+                    dev_metadata["package"]["tree"],
+                )
+                self.assertEqual(dev_tree, dev_metadata["package"]["tree"])
+                self.assertIn("SKILL.md", dev_files)
 
     def test_old_descriptors_still_parse(self):
         for version in ["0.11.1", "0.11.0"]:

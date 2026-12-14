@@ -1,5 +1,54 @@
 # Provenance And Transformation Boundary
 
+## Monorepo development candidate provenance boundary
+
+This monorepo extends the `eddiez-skills` collection baseline at commit
+`f3c6c02af3272829eee9c5d8946afbda67afd801` while keeping the three historically
+published Skill packages and their frozen descriptors intact:
+
+- `work-charter` `v0.13.1` (tag `work-charter-v0.13.1`, tree
+  `6cab22c47c37d399e9aa7162365d41e86f3b2443`, frozen descriptors in
+  `release/work-charter/v0.13.1-candidate.json` and `release/v0.13.1-candidate.json`)
+- `use-powershell-safely` `v0.3.7` (tag `use-powershell-safely-v0.3.7`, tree
+  `30a33221ee2da12dbb9e51867e8edb037e64db57`, frozen descriptor in
+  `release/use-powershell-safely/v0.3.7-candidate.json`)
+- `manage-project-docs` `v0.7.0` (imported at commit
+  `f1ca9b08a2843172660db41bd0e61c4f5de3757a`, tree
+  `ab5dd190b1f647b620e635d2a010a8cdfa69aa9b`, frozen descriptor in
+  `release/manage-project-docs/v0.7.0-candidate.json`)
+
+The frozen catalog `release/skills.json`, `release/current.json`,
+`release/historical-files.json`, and all pinned historical release descriptors
+and receipts remain immutable and hash-verified.
+
+Reproducible monorepo candidate manifests are generated from the staged Git
+index via `python -B scripts/build_source_map.py`:
+
+- `provenance/source-map.json` (`monorepo-public-candidate-provenance/v3`)
+  preserves every baseline origin attribution from commit
+  `80910a8b2375a11be897e9660c4b00a06d00dd13` (transitioning edited exact blobs
+  to `standalone-normalized-text-rewrite` without dropping origin records) and
+  binds all current public repository files without recording private paths,
+  credentials, Git internals, code-graph indexes, caches, or host install
+  receipts.
+- `release/skills-development.json` (`monorepo-skill-development-catalog/v1`)
+  records the nine repository-owned Skills (`work-charter`, `work-charter-t3`,
+  `use-powershell-safely`, `manage-project-docs`, `harness-ops`,
+  `feishu-bot-messaging`, `gpt-6-2-sol-guidance`, `project-reassessment`,
+  `retrospective-and-rules`) and explicitly distinguishes `MATCHES_FROZEN_STABLE`
+  from `UNPUBLISHED_DEVELOPMENT_CANDIDATE`. Modified or new development
+  candidates never claim prior stable tags, historical approval, or publication.
+
+Historical verification runs against the immutable Git tags and frozen
+descriptors (`python -B scripts/check_skill_packages.py --verify-stable-history --history-only`,
+or by checking out a published tag such as `work-charter-v0.13.1` or
+`use-powershell-safely-v0.3.7`). Managed installation of published releases
+continues to require the exact published version and independently verified
+package tree from that tag checkout; installing an unpublished monorepo
+development candidate requires explicit `--expected-version development` and
+`--trusted-target-package-tree <dev-tree>` and records `"version": "development"`
+and `"release_state"` in its local receipt.
+
 ## v0.13.1 source follow-up
 
 The [source candidate](release/v0.13.1-candidate.json) derives from public

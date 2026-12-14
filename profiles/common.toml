@@ -1,0 +1,8 @@
+skills = ["feishu-bot-messaging", "gpt-6-2-sol-guidance", "manage-project-docs", "project-reassessment", "retrospective-and-rules", "use-powershell-safely"]
+external = ["pdf", "zhihu"]
+private = ["personal-infra-ops", "workstation-toolchain"]
+
+[renamed]
+harness-ops = "multi-harness"
+feishu-bot-messaging = "feishu"
+gpt-6-2-sol-guidance = "gpt-family-corrections"

@@ -1,0 +1,62 @@
+# 完整组合由本表统一维护。Codex 与 Antigravity 使用各自的参数名。
+[options]
+codex = "reasoningEffort"
+antigravity = "thought_level"
+
+[models]
+terra     = ["codex", "gpt-6.1-terra", "max"]
+terra_fast = ["codex", "gpt-6.1-terra", "xhigh"]
+medium    = ["codex", "gpt-6.3-astra", "medium"]
+high      = ["codex", "gpt-6.3-astra", "high"]
+xhigh     = ["codex", "gpt-6.3-astra", "xhigh"]
+hydrogen  = ["antigravity", "gemini-4-hydrogen", "high"]
+neon_xhigh = ["antigravity", "gemini-4-neon", "xhigh"]
+neon      = ["antigravity", "gemini-4-neon", "high"]
+opus      = ["antigravity", "claude-opus-5-5", "high"]
+
+# 跨端候选仅适用于获准的 T3 新派发。只有 swap 为真才按额度偏好对调。
+[t3]
+evidence     = { label = "代码阅读、文件盘点、历史取证", primary = "terra", fallback = "hydrogen", swap = true }
+research     = { label = "公开检索、明确事实核对", primary = "hydrogen", fallback = "terra", swap = true }
+summary      = { label = "复杂材料、研究总结、历史交接", primary = "terra", fallback = "neon", swap = false, same_pool = "medium" }
+ui_operation = { label = "界面操作、结果核验", primary = "hydrogen", fallback = "terra", swap = true }
+ui_design    = { label = "界面设计、布局与交互方案", primary = "neon", fallback = "xhigh", swap = false }
+implementation = { label = "局部修改、简单修复及随附测试", primary = "medium", fallback = "neon", swap = true }
+testing      = { label = "独立补测试、回归与边界验证", primary = "neon", fallback = "medium", swap = true }
+batch        = { label = "批量、相互独立的常规实施", primary = "neon", fallback = "medium", swap = true }
+delivery     = { label = "跨模块实施、复杂修复、完整交付", primary = "neon", fallback = "high", swap = true }
+stateful     = { label = "状态继承、持久化、兼容性敏感修复", primary = "high", fallback = "neon", swap = false }
+analysis     = { label = "专项分析、复杂根因、架构与技术决策", primary = "xhigh", fallback = "neon", swap = false }
+coordination = { label = "新 O 的日常统筹、监督与纠偏", primary = "neon", fallback = "high", swap = true }
+complex_coordination = { label = "新 O 持续承担复杂技术决策", primary = "xhigh", fallback = "neon", swap = false }
+
+# 独立实例沿用原配置。外部合同、已有绑定、指定型号优先于默认表。
+[codex]
+evidence = "medium"
+ui_operation = "medium"
+implementation = "high"
+analysis = "xhigh"
+ui_design = "xhigh"
+coordination = "xhigh"
+review = "xhigh"
+
+[antigravity]
+evidence = "hydrogen"
+ui_operation = "hydrogen"
+implementation = "neon"
+analysis = "neon"
+ui_design = "neon"
+coordination = "neon"
+review = "neon"
+
+# 主导家族 → 审查端。mixed 限已确认无法判主导的竞争方案。
+[review]
+gpt = "antigravity"
+gemini = "codex"
+claude = "codex"
+mixed = "codex"
+
+# 竞争候选不继承普通分析、审查或额度偏好。
+[proposals]
+codex = "xhigh"
+antigravity = "neon_xhigh"

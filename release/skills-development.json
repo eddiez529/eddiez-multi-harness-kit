@@ -1,0 +1,193 @@
+{
+  "catalog_role": "UNPUBLISHED_MONOREPO_DEVELOPMENT_CANDIDATES",
+  "frozen_stable_catalog": "release/skills.json",
+  "own_skill_allowlist": [
+    "feishu-bot-messaging",
+    "gpt-6-2-sol-guidance",
+    "harness-ops",
+    "manage-project-docs",
+    "project-reassessment",
+    "retrospective-and-rules",
+    "use-powershell-safely",
+    "work-charter",
+    "work-charter-t3"
+  ],
+  "schema": "monorepo-skill-development-catalog/v1",
+  "skills": {
+    "feishu-bot-messaging": {
+      "approval_state": "UNAPPROVED_DEVELOPMENT_CANDIDATE",
+      "based_on_stable": null,
+      "file_count": 2,
+      "files": {
+        "SKILL.md": "cbfd82ed9afcea5af0ae20f3d010fcd04645420899d7dc4eabfec54d29f95981",
+        "agents/openai.yaml": "de4683a4b3681e3e01300c6b1289d1ca82c6defb32a7ad113e77a290a870656f"
+      },
+      "package_path": "skills/feishu-bot-messaging",
+      "package_sha256": "2ab3612cd8f23b87a6981f55b9acd7b31f13f300990ae12be8d399694ec673d6",
+      "publication": "NOT_PERFORMED",
+      "release_state": "UNPUBLISHED_DEVELOPMENT_CANDIDATE",
+      "tree": "4cc0fdb5d86f42afb17ac22a35e1d7e39a1c2d16"
+    },
+    "gpt-6-2-sol-guidance": {
+      "approval_state": "UNAPPROVED_DEVELOPMENT_CANDIDATE",
+      "based_on_stable": null,
+      "file_count": 2,
+      "files": {
+        "SKILL.md": "809834fb07ca2586dd7f42951e921a6dd46e32d4aeea71b123af03f560a762bc",
+        "agents/openai.yaml": "451e40800bb286afeb87216ab2506aac7a1139f1f62baac7baff45430ab861f6"
+      },
+      "package_path": "skills/gpt-6-2-sol-guidance",
+      "package_sha256": "09ffdd94707ae00a2cd728769744f9101ab6e4574cd2b707bc3da38221f572ed",
+      "publication": "NOT_PERFORMED",
+      "release_state": "UNPUBLISHED_DEVELOPMENT_CANDIDATE",
+      "tree": "d05fa256811ed50fff0bfa37cf22f8c296a27ae2"
+    },
+    "harness-ops": {
+      "approval_state": "UNAPPROVED_DEVELOPMENT_CANDIDATE",
+      "based_on_stable": null,
+      "file_count": 5,
+      "files": {
+        "SKILL.md": "fa9cb55f526dca66eeb74e588c87b53e49fda07ac660e2afe0cc9971e02eb85e",
+        "agents/openai.yaml": "f9cf19fdb2c8f6f588e45b26980ec77362600b87db184d9efe1c8c133b257510",
+        "references/compaction-recovery.md": "14f35ddd98a488cc5d7c4ccb5c207faee4d4614e92de45a2d3fe848778c26620",
+        "references/migration-and-distribution.md": "6535863b6db940426b28c34124953dafed17968b3eb02104f1f258f48273697d",
+        "references/runtime-verification.md": "4f8b6eda628f1fdb84d9ce7a974732690775250f30812e3d079545743aeb5918"
+      },
+      "package_path": "skills/harness-ops",
+      "package_sha256": "31f0ecc1e1a92b60d38014776688eaf781528daf38e097bfeb2fd2e6d136c556",
+      "publication": "NOT_PERFORMED",
+      "release_state": "UNPUBLISHED_DEVELOPMENT_CANDIDATE",
+      "tree": "e0474e3f06c884dcbd5efd8cf1c997b6169ec8c6"
+    },
+    "manage-project-docs": {
+      "approval_state": "UNAPPROVED_DEVELOPMENT_CANDIDATE",
+      "based_on_stable": {
+        "candidate": "release/manage-project-docs/v0.7.0-candidate.json",
+        "commit": "f8b431c52ab46b6085fae36f645eda3983de95ee",
+        "diverged_from_stable": true,
+        "ref": "v0.7.0",
+        "repository": "eddiez529/manage-project-docs",
+        "tree": "ab5dd190b1f647b620e635d2a010a8cdfa69aa9b"
+      },
+      "file_count": 7,
+      "files": {
+        "SKILL.md": "b2b3abd2f42e441c9d837e87f9bd31f88e8cdfe16cd511ee6911b50a301fdadb",
+        "agents/openai.yaml": "2d985ec27c8f8774a6ef11a89ce04b979f8281f624fabe8a2e8154b737c85a53",
+        "assets/templates/continuity-anchor.md": "cf91ec32a6f8a21c749db191deb118ea745c1c5d59edf81f0dacea24690d264e",
+        "assets/templates/project-doc-starter.md": "a4d9e4ab8280f744b90640f3e4caa318ebe76c8f452b18d54fdcb4fe166ec87b",
+        "references/audit-and-adopt.md": "094712a37042532e37c1e1372be3c1af17cb0ce67f13fe76a0ef9440210edf5e",
+        "references/learn-and-reuse.md": "8a833f080357b5d001ad09be464efa61dd8fa57a25942591f1be805bc1499262",
+        "references/maintain-and-recover.md": "9e64a3a7c56a871a6d6a8de7cc7d4cf2233e8e809eed3f04404428a7e0cae354"
+      },
+      "package_path": "skills/manage-project-docs",
+      "package_sha256": "7fcec56c9176dfedc940ef3c0814c1663dc9824bea889014243361cae8fb3129",
+      "publication": "NOT_PERFORMED",
+      "release_state": "UNPUBLISHED_DEVELOPMENT_CANDIDATE",
+      "tree": "264d684f1fd4b398618e0ca9894a0c153c46d7c6"
+    },
+    "project-reassessment": {
+      "approval_state": "UNAPPROVED_DEVELOPMENT_CANDIDATE",
+      "based_on_stable": null,
+      "file_count": 3,
+      "files": {
+        "SKILL.md": "a7fa95562df77b854b5b6fa5ce8fa2b6207e64aef3cc759974db36b26446b208",
+        "agents/openai.yaml": "9aab321e356f7e7df0bede4a55b571e1088379845b91b39a7f70987e626655be",
+        "references/independent-comparison.md": "82bb854c95d17da2638c1f6253fb6ad30bd8e4dcf12d221eed8bbd11aded1e4d"
+      },
+      "package_path": "skills/project-reassessment",
+      "package_sha256": "ed79af15783a55ceb6da59b13d608abb9ab8e91665aa9346a0a97c8df6ee1316",
+      "publication": "NOT_PERFORMED",
+      "release_state": "UNPUBLISHED_DEVELOPMENT_CANDIDATE",
+      "tree": "9b10ab1a50a1ad51eafee47f45e8ec2b93a3c502"
+    },
+    "retrospective-and-rules": {
+      "approval_state": "UNAPPROVED_DEVELOPMENT_CANDIDATE",
+      "based_on_stable": null,
+      "file_count": 4,
+      "files": {
+        "SKILL.md": "cef7770d21e326248bfac3461b21ac29baca4ec39f15aba63f3d8a216dd70e5f",
+        "agents/openai.yaml": "fa08913e776e4eeaa11d0714e04143984ed9a2d969a2e8ba8379d78c43bf1f86",
+        "references/change-rules.md": "b09f3775e9333607e382658472e82bc69859fa84e8819e3342ab128eeecdda29",
+        "references/retrospect.md": "4b7ff41f37aa2415548b344e27f009d9b0b94bcf5d183904abc07257345d9594"
+      },
+      "package_path": "skills/retrospective-and-rules",
+      "package_sha256": "ecf8547a2a1adbecb9c7794cfb2fae721534b7b32dfb29811c6192909736e6a5",
+      "publication": "NOT_PERFORMED",
+      "release_state": "UNPUBLISHED_DEVELOPMENT_CANDIDATE",
+      "tree": "c273de335cf5ae4aa32a5ed43327b97af7d23409"
+    },
+    "use-powershell-safely": {
+      "approval_state": "UNAPPROVED_DEVELOPMENT_CANDIDATE",
+      "based_on_stable": {
+        "candidate": "release/use-powershell-safely/v0.3.7-candidate.json",
+        "commit": "6a094837dde4276c4affade135fee5c433c672f7",
+        "diverged_from_stable": true,
+        "ref": "use-powershell-safely-v0.3.7",
+        "repository": "eddiez529/eddiez-skills",
+        "tree": "30a33221ee2da12dbb9e51867e8edb037e64db57"
+      },
+      "file_count": 5,
+      "files": {
+        "SKILL.md": "a15e27fff249231b1e71267ce20b90b7d68ab0c3b62c50ee3b58599aac3ed1e7",
+        "agents/openai.yaml": "7f2f49c8ff74ea64c70098b4cb0a6689eef5f5e9e37d68a1dab389a309c56c9b",
+        "references/native-process-boundaries.md": "1db0214b4a43db744663b096de5e16cd082633d55c3f9b59451236cec177fb5d",
+        "references/text-encoding-boundaries.md": "513e17e974e60b9cc8c2af3529aa92566f76139d56f75f39b1e6fc9111d70c19",
+        "references/windows-wsl-boundaries.md": "a492416e56d669fca71a5d3f3d94e744301959eda45780913091f489360e55fa"
+      },
+      "package_path": "skills/use-powershell-safely",
+      "package_sha256": "4b010ecf65b42d856c9492876d33e6d4b1ae42946abde2ec1b717d7578c08b51",
+      "publication": "NOT_PERFORMED",
+      "release_state": "UNPUBLISHED_DEVELOPMENT_CANDIDATE",
+      "tree": "5c11b5e42648f323b0d1c51f9a3d00917c7fe6ac"
+    },
+    "work-charter": {
+      "approval_state": "UNAPPROVED_DEVELOPMENT_CANDIDATE",
+      "based_on_stable": {
+        "candidate": "release/work-charter/v0.13.1-candidate.json",
+        "commit": "f1ca9b08a2843172660db41bd0e61c4f5de3757a",
+        "diverged_from_stable": true,
+        "ref": "work-charter-v0.13.1",
+        "repository": "eddiez529/eddiez-skills",
+        "tree": "6cab22c47c37d399e9aa7162365d41e86f3b2443"
+      },
+      "file_count": 8,
+      "files": {
+        "SKILL.md": "378edca48125686b90d7e8c1ed088f093b3b56d8616ecb36ec4491621af7f9ac",
+        "agents/openai.yaml": "73ccba46a34c528724f5990b45943703b89dba96854a04845cc49f8825f2410c",
+        "assets/role-models.default.yaml": "d6febe65590edc44a16d3d1c9462394a5c624b0ec28e0a5c66ed553f0dceb17c",
+        "assets/work-charter.md": "c181f2e1e07da8640d05fc29c77aa680859c7859f5a046b5356a4250962681d7",
+        "references/coordination-and-recovery.md": "b742cbb162df66709c1a667be813868ab516489f4f8cc093077bb4e97293e6ce",
+        "references/legacy-agreements.md": "d021fa0c7dfeff522cfab22c9c5891816526fddbeef17fe1c6d4dd103491bc3a",
+        "references/role-model-configuration.md": "0c8fa0271c44ae5dfc97d3912d7bb716b3130a45ff6178b5c239dd9a8aa14243",
+        "references/standard-ope.md": "b46a56b0351fa7f7c76d93bad19adbd67a8c9bd4572ce727f6e2fa5e7edf8e31"
+      },
+      "package_path": "skills/work-charter",
+      "package_sha256": "95809784e81ff7641bd2240b20fd04bc0231d280656754f1bf8fe3cee730769b",
+      "publication": "NOT_PERFORMED",
+      "release_state": "UNPUBLISHED_DEVELOPMENT_CANDIDATE",
+      "tree": "0cedc2f27d318bd2b8f4bd3c54f586a9e43f37df"
+    },
+    "work-charter-t3": {
+      "approval_state": "UNAPPROVED_DEVELOPMENT_CANDIDATE",
+      "based_on_stable": null,
+      "file_count": 10,
+      "files": {
+        "LICENSE": "42a9bc89d4a9211a97ed82563b70a6a0b6160d7d709b0f83f0a659c9c570a647",
+        "SKILL.md": "ec44639c8a4a59e61e83650a9a817921999a21f3ca964a96c017df5c508274de",
+        "agents/openai.yaml": "89762e1e46256e346cc25ddf8d03f38a050973032d8ee24804942dbf5649d775",
+        "assets/role-models.default.yaml": "d6febe65590edc44a16d3d1c9462394a5c624b0ec28e0a5c66ed553f0dceb17c",
+        "assets/work-charter.md": "e84b68998fa24f09b29bd8ed759cc6e7839261859ea1dc5bbd828139ed9405bf",
+        "references/coordination-and-recovery.md": "8cea49132432432e0c395f3c1ae6a3ef800b2c3bde288d8217fdc656beda5013",
+        "references/legacy-agreements.md": "b59ced7cada97107a7545f7d31d52f1996ee129223af373193b52c5a87595305",
+        "references/role-model-configuration.md": "de577c41f0bafdd4a6d2df6f52c45d917046e2ae53efbff409f8448e5a930338",
+        "references/standard-ope.md": "a760aaef7956c221f575d226243a2bdab41f7d02cd827822f83ba99ed3ea8a20",
+        "references/t3-sessions.md": "a0c16fcb61aaf40232bd71dc75bfe99447a67c126abe0b22ff6d68c812d4a53c"
+      },
+      "package_path": "skills/work-charter-t3",
+      "package_sha256": "1f7c8d89542a9aff7e55628ba51ab8ce86eccfd026e71c058ad99ac6e0669777",
+      "publication": "NOT_PERFORMED",
+      "release_state": "UNPUBLISHED_DEVELOPMENT_CANDIDATE",
+      "tree": "8f8d931a8dbff24e1172bb5c50d8fda700b33a18"
+    }
+  }
+}

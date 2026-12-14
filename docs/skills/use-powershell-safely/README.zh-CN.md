@@ -2,7 +2,7 @@
 
 [English](README.md) | **简体中文**
 
-**最新正式版：** [v0.3.7](https://github.com/eddiez529/eddiez-skills/releases/tag/use-powershell-safely-v0.3.7) · [全部发布](https://github.com/eddiez529/eddiez-skills/releases) · [设计说明](https://github.com/eddiez529/use-powershell-safely/blob/2f706f427340a976619cd60da6695af7a4e2f59e/docs/skills/use-powershell-safely/DESIGN.md) · [当前状态](https://github.com/eddiez529/use-powershell-safely/blob/2f706f427340a976619cd60da6695af7a4e2f59e/docs/skills/use-powershell-safely/STATE.md)
+**最新正式版：** [v0.3.7](https://github.com/eddiez529/multi-harness/releases/tag/use-powershell-safely-v0.3.7) · [全部发布](https://github.com/eddiez529/multi-harness/releases) · [设计说明](https://github.com/eddiez529/use-powershell-safely/blob/2f706f427340a976619cd60da6695af7a4e2f59e/docs/skills/use-powershell-safely/DESIGN.md) · [当前状态](https://github.com/eddiez529/use-powershell-safely/blob/2f706f427340a976619cd60da6695af7a4e2f59e/docs/skills/use-powershell-safely/STATE.md)
 
 **帮助 AI 在 Windows 上把命令执行对。**
 
@@ -52,7 +52,7 @@ $use-powershell-safely
 
 可安装的 Skill 包位于 [`skills/use-powershell-safely/`](../../../skills/use-powershell-safely)。
 
-检出已发布的版本标签（如 [`use-powershell-safely-v0.3.7`](https://github.com/eddiez529/eddiez-skills/releases/tag/use-powershell-safely-v0.3.7)）并核对提交后，使用 [`scripts/use-powershell-safely/manage_install.py`](https://github.com/eddiez529/eddiez-skills/blob/use-powershell-safely-v0.3.7/scripts/use-powershell-safely/manage_install.py) 安装。变更类命令默认只做 dry-run 预演；确认版本、目标路径以及从 GitHub Release 独立核对的 package tree 无误后，再在命令末尾加上 `--apply` 执行：
+检出已发布的版本标签（如 [`use-powershell-safely-v0.3.7`](https://github.com/eddiez529/multi-harness/releases/tag/use-powershell-safely-v0.3.7)）并核对提交后，使用 [`scripts/use-powershell-safely/manage_install.py`](https://github.com/eddiez529/multi-harness/blob/use-powershell-safely-v0.3.7/scripts/use-powershell-safely/manage_install.py) 安装。变更类命令默认只做 dry-run 预演；确认版本、目标路径以及从 GitHub Release 独立核对的 package tree 无误后，再在命令末尾加上 `--apply` 执行：
 
 ```text
 python -B scripts/use-powershell-safely/manage_install.py install --source . --destination "<destination>" --expected-version 0.3.7 --trusted-target-package-tree <verified-release-package-tree>

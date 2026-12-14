@@ -1,0 +1,35 @@
+schema_version: 2
+roles:
+  orchestrator:
+    provider: openai
+    model: gpt-6-astra
+    parameters:
+      reasoning_effort: high
+  planner:
+    provider: openai
+    model: gpt-6.1-sol
+    parameters:
+      reasoning_effort: xhigh
+  executor:
+    provider: openai
+    model: gpt-6.1-sol
+    parameters:
+      reasoning_effort: xhigh
+  reviewer:
+    provider: openai
+    model: gpt-6-astra
+    parameters:
+      reasoning_effort: medium
+arrangement_overrides:
+  direct:
+    primary:
+      provider: openai
+      model: gpt-6-astra
+      parameters:
+        reasoning_effort: high
+  team:
+    planner:
+      provider: openai
+      model: gpt-6-astra
+      parameters:
+        reasoning_effort: high

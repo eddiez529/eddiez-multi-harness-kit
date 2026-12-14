@@ -74,6 +74,10 @@ remain outside the Skill even within a larger workflow that selected it.
   artifact or state. A later successful command or outer exit `0` does not
   erase a non-terminating cmdlet error. `$LASTEXITCODE` belongs to a native
   process contract, not a cmdlet failure contract.
+- For before/after cleanup or migration snapshots, capture live properties from
+  `Get-PSDrive` or `Get-Process` as scalars at sampling time (for example,
+  `[int64]$d.Free`); retaining a `PSDriveInfo` reference for later
+  `ConvertTo-Json` can replace the before value with a later reading.
 - Before execution, check variable-name boundaries such as `${name}:`, use a
   non-interpolating representation when regex must contain literal `$env:` or
   `$script:`, do not reuse automatic `$Matches` for an application collection,

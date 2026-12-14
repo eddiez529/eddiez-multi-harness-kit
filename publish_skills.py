@@ -1,0 +1,437 @@
+from __future__ import annotations
+
+import argparse
+import ctypes
+import errno
+import hashlib
+import json
+import os
+import re
+import shutil
+import stat
+import sys
+import tempfile
+import tomllib
+from contextlib import contextmanager
+from pathlib import Path, PurePosixPath
+
+
+import skill_sources as sources
+
+PROFILES = dict(sources.PROFILES)
+SOURCE = Path(__file__).resolve().parent / 'skills'
+LINUX_FILESYSTEMS = {'ext4': 0xEF53, 'xfs': 0x58465342, 'btrfs': 0x9123683E,
+                     'tmpfs': 0x01021994}
+
+
+def is_windows_network_path(path: Path) -> bool:
+    # Reject UNC and device namespaces before probing or canonicalizing them.
+    return str(path).replace('/', '\\').startswith('\\\\')
+
+
+def verify_windows_volume(parent: Path, kernel32) -> None:
+    def require_local_device(name: str) -> str:
+        device = ctypes.create_unicode_buffer(32768)
+        if (not kernel32.QueryDosDeviceW(name, device, len(device))
+                or not re.fullmatch(re.escape('\\'.join(('', 'Device', 'HarddiskVolume'))) + r'[0-9]+', device.value, re.I)):
+            raise ValueError(f'Cannot confirm a native Windows device for {parent}')
+        return device.value.casefold()
+
+    volume = ctypes.create_unicode_buffer(32768)
+    if (is_windows_network_path(parent)
+            or not kernel32.GetVolumePathNameW(str(parent), volume, len(volume))
+            or is_windows_network_path(volume.value)
+            or kernel32.GetDriveTypeW(volume.value) != 3):  # DRIVE_FIXED
+        raise ValueError(f'Target parent must be on a native Windows fixed volume: {parent}')
+    drive_device = require_local_device(parent.drive)
+    # Verify the containing volume as well as the drive letter. A mount point
+    # can place the target on a different volume than that of the drive root.
+    guid = ctypes.create_unicode_buffer(64)
+    if not kernel32.GetVolumeNameForVolumeMountPointW(volume.value, guid, len(guid)):
+        raise ValueError(f'Cannot identify the target volume for {parent}')
+    match = re.fullmatch(re.escape('\\' * 2 + '?\\') + r'(Volume\{[0-9a-f-]+\})' + re.escape('\\'), guid.value, re.I)
+    if not match:
+        raise ValueError(f'Cannot identify the target volume for {parent}')
+    if require_local_device(match[1]) != drive_device:
+        raise ValueError(f'Cross-volume mount is not a Skill distribution target: {parent}')
+
+
+def linux_mount_type(parent: Path, mounts: str) -> str:
+    candidates = []
+    for line in mounts.splitlines():
+        fields = line.split()
+        if len(fields) != 6:
+            raise ValueError('Invalid /proc/mounts record')
+        point = PurePosixPath(re.sub(r'\\([0-7]{3})', lambda m: chr(int(m[1], 8)), fields[1]))
+        if not point.is_absolute():
+            raise ValueError('Invalid /proc/mounts mount point')
+        if parent.is_relative_to(point):
+            candidates.append((len(point.parts), fields[2]))
+    if candidates:
+        depth = max(depth for depth, _ in candidates)
+        types = {kind for length, kind in candidates if length == depth}
+        if len(types) == 1:
+            return types.pop()
+    raise ValueError(f'Cannot identify an unambiguous Linux mount for {parent}')
+
+
+def linux_statfs_type(parent: Path) -> int:
+    # Linux struct statfs starts with the filesystem magic in a native word.
+    # Leave aligned space for the rest of the libc structure.
+    info = (ctypes.c_ulong * 64)()
+    statfs = ctypes.CDLL(None, use_errno=True).statfs
+    statfs.argtypes = (ctypes.c_char_p, ctypes.c_void_p)
+    statfs.restype = ctypes.c_int
+    if statfs(os.fsencode(parent), ctypes.byref(info)):
+        code = ctypes.get_errno()
+        raise OSError(code, os.strerror(code), str(parent))
+    return info[0]
+
+
+def verify_linux_volume(parent: Path, mounts: str) -> None:
+    kind = linux_mount_type(parent, mounts)
+    if kind not in LINUX_FILESYSTEMS or linux_statfs_type(parent) != LINUX_FILESYSTEMS[kind]:
+        raise ValueError(f'Target parent must be on a native Linux filesystem: {parent} ({kind})')
+
+
+def verify_native_volume(parent: Path) -> None:
+    if os.name == 'nt':
+        verify_windows_volume(parent, ctypes.windll.kernel32)
+    elif os.name == 'posix' and sys.platform == 'linux':
+        verify_linux_volume(parent, Path('/proc/mounts').read_text(encoding='utf-8'))
+    else:
+        raise ValueError(f'Cannot establish native filesystem ownership on {sys.platform}')
+
+
+def verify_lock_path(path: Path) -> None:
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return
+    if (not stat.S_ISREG(info.st_mode)
+            or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT
+            or info.st_nlink != 1):
+        raise ValueError(f'Expected a regular, unlinked-to publish lock file: {path}')
+
+
+@contextmanager
+def publish_lock(parent: Path):
+    path = parent / '.skill-publish.lock'
+    verify_lock_path(path)
+    flags = os.O_RDWR | os.O_CREAT | getattr(os, 'O_NOFOLLOW', 0)
+    fd = os.open(path, flags, 0o600)
+    try:
+        verify_lock_path(path)
+        opened = os.fstat(fd)
+        named = path.lstat()
+        if not stat.S_ISREG(opened.st_mode) or not os.path.samestat(opened, named):
+            raise ValueError(f'Publish lock path changed while opening: {path}')
+        try:
+            if os.name == 'nt':
+                import msvcrt
+                msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as error:
+            if error.errno in (errno.EACCES, errno.EAGAIN, errno.EDEADLK):
+                raise ValueError(f'SKILL_PUBLISH_LOCK_BUSY: {path}') from error
+            raise
+        yield
+    finally:
+        # Keep the directory entry so the next process locks the same file.
+        os.close(fd)
+
+
+def manifest(folder: Path) -> dict[str, str] | None:
+    if folder.is_symlink() or folder.is_junction():
+        raise ValueError(f'Skill link requires explicit migration: {folder}')
+    if not folder.exists():
+        return None
+    if not folder.is_dir():
+        raise ValueError(f'Expected Skill directory: {folder}')
+    result = {}
+    def fail(error):
+        raise error
+    for root, directories, files in folder.walk(on_error=fail):
+        for name in (*directories, *files):
+            item = root / name
+            if item.is_symlink() or item.is_junction():
+                raise ValueError(f'Unresolved Skill link: {item}')
+        for name in files:
+            item = root / name
+            result[item.relative_to(folder).as_posix()] = hashlib.sha256(item.read_bytes()).hexdigest()
+    return result
+
+
+def get_plan(target: Path, names: tuple[str, ...]) -> dict:
+    plan = {'target': str(target), 'changes': {}}
+    for name in names:
+        old, new = manifest(target / name), manifest(SOURCE / name)
+        if new is None or 'SKILL.md' not in new:
+            raise ValueError(f'Missing canonical Skill: {SOURCE / name}')
+        if old != new:
+            plan['changes'][name] = {'old': old, 'new': new}
+    return plan
+
+
+def disabled_paths(profile, target):
+    if not profile.endswith("codex"):
+        return set()
+    settings = sources.check_location(target.parent / "config.toml")
+    if not settings.is_file():
+        return set()
+    data = tomllib.loads(settings.read_text(encoding="utf-8-sig"))
+    paths = set()
+    for row in data.get("skills", {}).get("config", []):
+        if row.get("path") and row.get("enabled") is False:
+            path = Path(row["path"]).expanduser()
+            paths.add(path if path.name.casefold() == "skill.md" else path / "SKILL.md")
+    return paths
+
+
+def profile_plan(target, profile, local=None, cache=None, baseline=None):
+    """Build one immutable view for CLI, workbench and audit. Never install on preview."""
+    target = sources.check_location(Path(target)).resolve()
+    if target.is_relative_to(SOURCE.parent):
+        raise ValueError('Cannot publish into the distribution checkout')
+    root = sources.private_root(local)
+    owner = sources.local_config(root)
+    known = owner.get('managed', {}).get(profile, {})
+    if not baseline:
+        baseline = owner.get('receipts', {}).get(profile)
+    if baseline:
+        previous = json.loads(sources.check_location(Path(baseline)).read_bytes())
+        plan = previous.get('plan', {})
+        if (previous.get('status') != 'applied' or plan.get('target') != str(target)
+                or plan.get('profile') != profile):
+            raise ValueError('Baseline must be the applied receipt for this target and profile')
+        known = plan['managed']
+    disabled = disabled_paths(profile, target)
+    choices = sources.origins(profile, root, cache)
+    result = dict(profile=profile, target=str(target), changes={}, inventory={}, managed={})
+    for name, (kind, folder) in choices.items():
+        old = manifest(target / name)
+        new = manifest(folder) if folder else None
+        item = dict(source=kind, path=str(folder) if folder else None,
+                    installed=old is not None, loaded='disabled' if target/name/'SKILL.md' in disabled else 'unverified',
+                    required=kind != 'external' or sources.EXTERNAL[name]['required']
+                             or name in owner.get('required_external', []),
+                    installed_sha256=digest(old) if old else None,
+                    source_sha256=digest(new) if new else None,
+                    actual_source='matching-content' if old and old == new else
+                                  'managed' if old and old == known.get(name) else
+                                  'unverified' if old else 'absent',
+                    last_verified=owner.get('verification', {}).get(profile, {}).get(name))
+        result['inventory'][name] = item
+        if kind == 'external':
+            item['pin'] = sources.LOCK[name]
+            if new is None:
+                if item['required']:
+                    raise ValueError(f'Required external package unavailable: {name}')
+                item['state'] = 'unverified-installed' if old is not None else 'optional-missing'
+                continue
+            approval = sources.check_location(folder.parent / 'verified.json')
+            if not approval.is_file():
+                raise ValueError(f'Missing external provenance: {name}')
+            record = json.loads(approval.read_bytes()).get(name, {})
+            if record.get('pin') != item['pin'] or record.get('files') != new:
+                raise ValueError(f'External source changed or not approved: {name}')
+            item['adapted'] = bool(record.get('adapted'))
+        if not new or 'SKILL.md' not in new:
+            raise ValueError(f'Missing canonical Skill: {name}')
+        if folder.is_relative_to(target) or target.is_relative_to(folder):
+            raise ValueError('Source and target cannot overlap')
+        if old is not None and old != new and old != known.get(name):
+            raise ValueError(f'Unmanaged or changed installation: {name}, installed {digest(old)}, expected {digest(new)}')
+        result['managed'][name] = new
+        retired = sources.COMMON['renamed'].get(name)
+        if retired:
+            prior = manifest(target / retired)
+            if prior is not None:
+                if target / retired / "SKILL.md" in disabled and target / name / "SKILL.md" not in disabled:
+                    raise ValueError(f'Disabled Skill needs explicit disablement under the new name: {retired}')
+                if old is not None:
+                    raise ValueError(f'Both names installed: {retired}, {name}')
+                if prior != known.get(retired):
+                    raise ValueError(f'Unmanaged or changed previous name: {retired}')
+                result['changes'][retired] = dict(old=prior, new=None)
+                item['retire'] = retired
+        item['state'] = ('current' if old == new else
+                         'rename' if 'retire' in item else 'update' if old else 'install')
+        if old != new:
+            result['changes'][name] = dict(old=old, new=new)
+    return result
+
+
+def restore_plan(target, profile, receipt):
+    target = sources.check_location(Path(target)).resolve()
+    path = sources.check_location(Path(receipt)).resolve()
+    transaction = path.parent
+    if (path.name != 'plan.json' or transaction.parent != target.parent
+            or not transaction.name.startswith("skill-publish-")):
+        raise ValueError('Restore requires a local sibling transaction')
+    record = json.loads(path.read_bytes())
+    prev = record['plan']
+    if (record['status'] != 'applied' or prev.get('profile') != profile
+            or prev['target'] != str(target) or prev.get('restore')):
+        raise ValueError('Not a matching applied receipt')
+    changes, inventory = {}, {}
+    managed = dict(prev['managed'])
+    valid = set(sources.PROFILES[profile]) | set(sources.COMMON['renamed'].values())
+    valid.update(sources.COMMON['private'] + sources.COMMON['external'])
+    for name, delta in reversed(list(prev['changes'].items())):
+        if name not in valid or manifest(target / name) != delta['new']:
+            raise ValueError(f'Cannot restore changed target: {name}')
+        folder = sources.check_location(transaction / 'backup' / name)
+        if manifest(folder) != delta['old']:
+            raise ValueError(f'Backup changed: {name}')
+        changes[name] = dict(old=delta['new'], new=delta['old'])
+        inventory[name] = dict(source='backup', path=str(folder), state='restore')
+        if delta['old'] is None:
+            managed.pop(name, None)
+        else:
+            managed[name] = delta['old']
+    return dict(profile=profile, target=str(target), changes=changes, managed=managed,
+                inventory=inventory, restore=str(path))
+
+
+def digest(plan: dict) -> str:
+    return hashlib.sha256(json.dumps(plan, sort_keys=True).encode()).hexdigest()
+
+
+def write_receipt(transaction: Path, receipt: dict) -> None:
+    pending = transaction / 'plan.json.tmp'
+    with pending.open('w', encoding='utf-8') as stream:
+        json.dump(receipt, stream, indent=2)
+        stream.flush()
+        os.fsync(stream.fileno())
+    pending.replace(transaction / 'plan.json')
+
+
+def publish(target: Path, names: tuple[str, ...], plan: dict, rebuild=None) -> Path:
+    transaction = Path(tempfile.mkdtemp(prefix='skill-publish-', dir=target.parent))
+    stage = transaction / 'incoming'
+    backups = transaction / 'backup'
+    stage.mkdir()
+    backups.mkdir()
+    for name, entry in plan['changes'].items():
+        if entry['new'] is None:
+            continue
+        folder = Path(plan['inventory'][name]['path']) if 'inventory' in plan else SOURCE / name
+        shutil.copytree(folder, stage / name)
+        if manifest(stage / name) != entry['new']:
+            raise RuntimeError(f'Source changed during staging: {name}')
+    if (rebuild() if rebuild else get_plan(target, names)) != plan:
+        raise RuntimeError('Publish inputs changed after preview')
+    receipt = {'status': 'applying', 'backup_dir': str(backups), 'plan': plan}
+    write_receipt(transaction, receipt)
+    target_existed = target.exists()
+    target.mkdir(exist_ok=True)
+    touched = []
+    installed = set()
+    try:
+        for name, entry in plan['changes'].items():
+            current = target / name
+            if manifest(current) != entry['old']:
+                raise RuntimeError(f'Target changed during publish: {current}')
+            if current.exists():
+                current.rename(backups / name)
+            touched.append((name, entry))
+            if entry['new'] is not None:
+                (stage / name).rename(current)
+                installed.add(name)
+            if manifest(current) != entry['new']:
+                raise RuntimeError(f'Readback failed: {current}')
+        write_receipt(transaction, {**receipt, 'status': 'applied'})
+    except Exception as error:
+        failures = []
+        for name, entry in reversed(touched):
+            current = target / name
+            try:
+                if name in installed and current.exists():
+                    if manifest(current) != entry['new']:
+                        raise RuntimeError(f'Concurrent change during rollback: {current}')
+                    current.rename(stage / name)
+                if (backups / name).exists():
+                    if current.exists():
+                        raise RuntimeError(f'Concurrent installation during rollback: {current}')
+                    (backups / name).rename(current)
+                if manifest(current) != entry['old']:
+                    raise RuntimeError(f'Rollback readback failed: {current}')
+            except Exception as rollback_error:
+                failures.append(str(rollback_error))
+        if not target_existed and not failures:
+            try:
+                target.rmdir()
+            except OSError as rollback_error:
+                failures.append(str(rollback_error))
+        status = 'recovery_needed' if failures else 'rolled_back'
+        try:
+            write_receipt(transaction, {**receipt, 'status': status})
+        except OSError:
+            pass  # The initial applying receipt still identifies the transaction.
+        if failures:
+            raise RuntimeError(f'Recovery needed at {transaction} (backups: {backups}): '
+                               + '; '.join(failures)) from error
+        raise
+    return transaction
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description='Publish the selected Skill allowlist from this checkout.')
+    parser.add_argument('profile', choices=PROFILES)
+    parser.add_argument('target', type=Path, help='Absolute Skill directory')
+    parser.add_argument('--apply-plan', help='Apply only the unchanged preview digest')
+    parser.add_argument('--private-root', type=Path)
+    parser.add_argument('--external-root', type=Path)
+    parser.add_argument('--baseline', type=Path, help='Previously applied plan.json')
+    parser.add_argument('--restore', type=Path, help='Reverse an applied transaction with a fresh preview')
+    args = parser.parse_args()
+    target = args.target
+    if os.name == 'nt' and is_windows_network_path(target):
+        parser.error('UNC and device paths cannot be Skill distribution targets')
+    if not target.is_absolute() or target.name != 'skills' or '..' in target.parts or not target.parent.is_dir():
+        parser.error('target must be an absolute skills path with an existing parent')
+    for folder in (target, *target.parents):
+        try:
+            info = folder.lstat()
+        except FileNotFoundError:
+            continue
+        if (stat.S_ISLNK(info.st_mode)
+                or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
+            parser.error(f'target is below a link or reparse point: {folder}')
+    target = target.resolve()
+    if target == SOURCE or target.is_relative_to(SOURCE.parent):
+        parser.error('the checked-out source cannot be a distribution target')
+    names = PROFILES[args.profile]
+    def build():
+        if args.restore:
+            return restore_plan(target, args.profile, args.restore)
+        if args.profile not in sources.PROFILES:
+            return get_plan(target, names)
+        return profile_plan(target, args.profile, args.private_root, args.external_root, args.baseline)
+
+    def show(plan):
+        print(json.dumps(dict(profile=args.profile, target=str(target), changes=list(plan["changes"]),
+                              inventory={n:{k:v for k,v in item.items() if k != "path"}
+                                         for n,item in plan.get("inventory",{}).items()},
+                              plan_sha256=digest(plan)), ensure_ascii=False))
+    try:
+        verify_native_volume(target.parent)
+        if args.apply_plan is None:
+            show(build())
+            return
+        with publish_lock(target.parent):
+            locked = build()
+            if digest(locked) != args.apply_plan:
+                parser.error("preview no longer matches current inputs under the publish lock")
+            show(locked)
+            if locked["changes"]:
+                print(f"Backup and applied manifest: {publish(target, names, locked, build)}")
+    except (OSError, ValueError, RuntimeError) as error:
+        parser.error(str(error))
+
+
+if __name__ == '__main__':
+    main()

@@ -15,6 +15,29 @@ and link them from the current entry. Use short identifiers in narrative and ful
 hashes in linked receipts. Update the snapshot when the outcome, blocker or next
 action changes.
 
+## Separate Rules, Implementation, And User Guidance
+
+For the same subject, separately identify the contract that defines expected
+behavior, the code or configuration that implements actual behavior, and the
+explanation that tells users or maintainers its purpose, limits and override
+conditions. Assign one canonical maintenance source to each mutable fact. Split
+files only when scope, audience or update mode requires it; small projects may
+use sections on one page rather than separate files.
+
+Prefer generating content derivable from code or configuration; link or quote
+only the needed summary elsewhere. When any layer changes, inspect affected
+execution entries, tests, examples and user guides. When layers disagree,
+separate what is approved, implemented, deployed and verified before fixing the
+responsible owner. Retain constraints that a standalone package needs to operate
+independently, and verify that repeated clauses stay semantically consistent.
+
+Example: when a policy updates how tasks select targets or modes, the policy
+source owns the parameters, the resolver and regression tests enforce behavior
+and invariants, user guides explain rationale and derive tables from the policy
+source, and live verification records actual request, acceptance and runtime
+evidence. Editing a summary table or passing a manual override does not prove
+that the default policy changed in production.
+
 ## Maintain Existing Owners
 
 For an affected fact, locate the rule/method/state/evidence owner and its actual
@@ -22,6 +45,12 @@ consumers, including necessary unchanged ones. Use task authority for ordinary
 updates and [rule confirmation](../SKILL.md#project-rule-confirmation) for standing
 rules. Reuse valid checks, update owner and links together, and verify changed
 meaning, applicability and the next reader's route.
+
+For recurring deliverables, keep a real-entry verification guide recording
+representative inputs, expected changes versus invariants, verifiable results,
+cleanup and proof that the check catches the prior defect. When a verification
+case fails, distinguish stale documentation, test-tool gap and product defect;
+maintaining a verification guide does not authorize changing the tested product.
 
 ## Learning And Reuse Events
 
@@ -45,8 +74,10 @@ implementation and verification remain distinct facts.
 
 README can contain usage, current rules and historical notes with different update
 modes. STATE holds the current snapshot; evidence and decisions retain dated
-records. HANDOFF links current recovery and historical proof. Published release
-records stay frozen while current provenance is updated for a new candidate.
+records. HANDOFF links current recovery and historical proof. Runbooks and
+handoffs cite script paths and parameters instead of embedding large executable
+code copies. Published release records stay frozen while current provenance is
+updated for a new candidate.
 
 ## Keep Recovery State Coherent
 
@@ -56,23 +87,28 @@ action. Report the precise continuity gap if authority or evidence is missing.
 
 ## Maintain The Continuity Anchor
 
-Maintain concrete start/recovery/method routes and genuine local exceptions in
-the project's existing entry. Refresh broken links to the same owner directly;
+Maintain concrete start/recovery/method routes, decided items, open dependencies,
+authoritative sources and genuine local exceptions in the project's existing
+entry. Leave why superseded architectures were rejected and what evidence would
+reopen them in decision records. Refresh broken links to the same owner directly;
 a different ownership or authority choice follows its decision.
 Report continuity as strong only when the entry, evidence and required owners
 support the actual next step; otherwise identify the weak link.
 
 ## Pause And Handoff
 
-At the authorized current owner preserve the goal, completed/remaining work,
-workspace/writer state, evidence, blocker and next action. Keep the full history
-at its original location and link it from the short entry.
+At the authorized current owner preserve the original goal, latest decisions,
+verified and remaining work, workspace/writer state, in-flight effects, evidence,
+blocker and next action. Keep the full history at its original location and link
+it from the short entry.
 
 ## Recover
 
 Read the project's current entry and necessary sources. Check scope, actual
 checkout/baseline, dirty ownership and the last relevant checkpoint against live
-state. Resume the covered next action and preserve still-unresolved effects.
+state. Recheck only facts that could alter conclusions, and do not rerun
+completed formal attempts merely because of a handoff. Resume the covered next
+action and preserve still-unresolved effects.
 
 ## Completion Report
 
