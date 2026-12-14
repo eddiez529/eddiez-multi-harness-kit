@@ -4,7 +4,7 @@
 
 压缩恢复、T3 专属规则快照或已装 Skill 发现异常时，先读 `{{ROOT}}/references/t3-antigravity/context-recovery.md`。
 
-查询已有且新鲜的代码图索引时，优先使用本实例的只读 MCP（`codegraph_search`、`codegraph_explore`，以及实际暴露时的 `codegraph_status`）；工具或索引不可用时读取源码。仅当前承担已获准开发写入的作者（非只读调查、非独立审查 R、非只读子代理），在目标 checkout、单写者维护入口及后台进程权限均受授权覆盖时，按 `{{ROOT}}/references/shared/git-workspace-lifecycle.md` §4.3 执行已配置的 `ensure`。
+查询已有且新鲜的代码图索引时，优先使用本实例的只读 MCP（`codegraph_search`、`codegraph_explore`，以及实际暴露时的 `codegraph_status`）；工具或索引不可用时读取源码。仅当前承担已获准开发写入的作者（非只读调查、非独立审查 R、非只读子代理），在目标 checkout、单写者维护入口及后台进程权限均受授权覆盖时，按 `{{ROOT}}/references/shared/git-workspace-lifecycle.md` §4.3 与 `{{ROOT}}/references/antigravity/host-operations.md` 执行已配置的 `ensure`（Antigravity 普通命令退出时会回收子进程，需会话内持续监听时用 `IsDaemon=true` 以前台模式运行维护入口）。
 
 # T3 Work Charter
 

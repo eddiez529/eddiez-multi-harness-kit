@@ -191,6 +191,8 @@ class Distribution(unittest.TestCase):
             self.assertNotIn("Codex writes and maintains code graph indexes", joined)
             self.assertNotIn("Shell** (always works)", joined)
             self.assertNotIn("code-review-graph", joined.lower())
+            if profile == "t3-agy":
+                self.assertIn("IsDaemon=true", specific)
         (self.local / "instances").mkdir(parents=True)
         (self.local / "instances/shared.md").write_text("local single-writer {{ROOT}} {{PRIVATE}}", encoding="utf8")
         (self.local / "mcp").mkdir()

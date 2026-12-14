@@ -890,7 +890,7 @@
       "destination": "instructions/t3-agy.md",
       "kind": "repository-native",
       "note": "Monorepo public instruction source.",
-      "target_sha256": "daa4d3e00dddba0dbbf98c2d473d6a66725a3af37861845245078b4f4ad3057b"
+      "target_sha256": "8b56d6b5729aaab92ee8d63bc4afaa998e29340115b4055cf46571c70157b6b8"
     },
     {
       "destination": "instructions/t3-codex.md",
@@ -962,7 +962,7 @@
       "destination": "references/antigravity/host-operations.md",
       "kind": "repository-native",
       "note": "Monorepo public reference documentation.",
-      "target_sha256": "9efdf02a41642134b6de74c9ad988184cdc100f33c430e4c3890bc221c80d81b"
+      "target_sha256": "73346bb34629ec6e716f1fabe19105575dd7af36c92a3872387c80f2afe6886d"
     },
     {
       "destination": "references/archive/retired-routing.md",
@@ -1735,7 +1735,7 @@
       "destination": "test_distribution.py",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "ff1cfa672a95049ed2355966768bfa6eb09adb68264924c0d9f7231c88ea4621"
+      "target_sha256": "e7a1f3a8ab16a167a35b01e8e9a2e151ef0fe270e54626d814fadc9024d76530"
     },
     {
       "destination": "test_publish_skills.py",
