@@ -60,7 +60,7 @@ python -B -X utf8 routing/resolve.py <任务键> --current <派发端> --project
 | `coordination` | gpt-6.3-astra / xhigh | gemini-4-neon / high |
 | `review` | gpt-6.3-astra / xhigh | gemini-4-neon / high |
 
-T3 普通独立审查沿用相应端的 review 组合。高价值且复杂的竞争方案专用 antigravity / claude-opus-5-5 / high。
+T3 常规独立审查：Codex 端默认 codex / gpt-6.3-astra / high（复杂或核心架构审查加 `--complex` 用 codex / gpt-6.3-astra / xhigh，深度融合竞争方案用 codex / gpt-6.3-astra / xhigh），Antigravity 端用 antigravity / gemini-4-neon / high。高价值且复杂的竞争方案专用 antigravity / claude-opus-5-5 / high。
 
 T3 独立方案候选（不随额度对调）为 codex / gpt-6.3-astra / xhigh 与 antigravity / gemini-4-neon / xhigh。
 <!-- routing:end -->
@@ -70,14 +70,14 @@ T3 独立方案候选（不随额度对调）为 codex / gpt-6.3-astra / xhigh �
 - 明确事实按资料来源选 `evidence` 或 `research`，对应 `evidence_reader` 和 `web_researcher`。明确目标的界面操作用 `ui_operation`，对应 `ui_operator`。这些是职责名。Desktop 的三个原生配置沿用本端表。独立小任务按收益委派，负责人核对影响结论的原文和已获准的外部操作。
 - 多份材料有不同版本或需区分决策与建议时选 `summary`。保留分母、样本范围、条件、时间及决定状态。仅 Terra 不可用且 ChatGPT 仍充足，可明确选同池 Astra Medium。Neon 摘要尚未做同题对照，跨池须单独选择。不能让 Hydrogen 的摘录代替复杂摘要。
 - 重大技术取舍或复杂根因先按 `analysis`。方案明确后，实施先识别继承、持久化与兼容风险，再分跨模块、批量或局部。涉及配置时按影响核对连续修改、保存值、生效值、来源、临时重合解除后的后备、新任务解析与旧任务保留。D 按主要交付选一次，原 D 负责测试、修复及复核回应。独立补测试才选 `testing`。
-- 操作前核实目标、允许的动作和能力。界面布局或交互方案用 `ui_design`。新 O 通常按 `coordination`，持续承担高难度决策才用 `complex_coordination`。已有 O 保持选型，偶发难题可另派分析。O 保留集成与纠偏责任。
+- 操作前核实目标、允许的动作和能力。界面布局或交互方案用 `ui_design`。新 O 或进入长期实施阶段的日常 O 通常按 `coordination`（结合项目整体额度结构评估），持续承担高难度决策才用 `complex_coordination`。运行中的已有 O 未经用户确认保持原选型，偶发难题可另派 `analysis` 或双旗舰竞争；但为新项目、新工作约定或下一阶段设计团队配置时，不得把当前 O 的 Harness、模型或推理档位预设为固定前提，应一并评估是否换用日常 O 交接。O 保留集成与纠偏责任。
 - 非正式检查只核事实时沿取证配置。要求审查意见按相应端的 review 组合，不代替正式 R。正常交付回传结果、验证、差额和证据位置，阻塞或重大分歧及时说明。
 
 ## 方案竞争
 
 Team O 或 Direct 负责人在权限、数据与费用许可内组织只读比较。全面重评默认双旗舰。重大路线仍存疑、首败原因未明且下一步稀缺或昂贵、修订后同一目标再败且旧解释不足、局部持续成功却与整体交付脱节时，默认在追加投入前比较。便宜的确定性验证可先做。明确偏差可直接改，已知瞬态故障按获准策略处理。已有有效同题独立判断可复用。不得以普通取证、局部实施或 R 通过代替独立比较。
 
-以本页工具表的 proposals 解析专用候选，不按额度偏好对调。当前合适的旗舰负责人出一案，只另派异组。其他负责人可在获准后征集两案。按实际模型家族和可用能力核对，子任务不继承 Persistent。用户的单方限制优先，缺少一方时说明缺口，不暗降档；用户要求双案齐备时暂停依赖结论。
+以本页工具表的 `proposals` 解析专用候选（当前负责人使用旗舰型号时须传入实际推理档位 `--leader-effort`，其他型号可选），不按额度偏好对调。仅当前负责人本身已运行在对应旗舰型号与旗舰推理档位（XHigh）时才自出一案、只另派异组；处于常规推理档位（如 Neon High、Astra High）或其他型号的负责人，在获准后分别征集双旗舰两案，不以常规档位顶替旗舰。按实际模型家族和可用能力核对，子任务不继承 Persistent。用户的单方限制优先，缺少一方时说明缺口，不暗降档；用户要求双案齐备时暂停依赖结论。
 
 先确定统一验收标准，给各方相同目标、约束、反例和可披露证据，先不提供前任方案的辩护。要求独立回答真正障碍、继续或放弃的理由、最小对照和推翻判断的证据。原因不明时比较诊断策略，禁止以诊断名义消耗最后一次机会。两案相似时可再分别考察最小迁移成本与从零恢复能力。取舍时核实实质分歧，可全部不采纳。记录主导家族和依据。比较不能代替授权或 R；即使双方同意，也先验证共同前提再扩展。
 
@@ -88,7 +88,7 @@ Team O 或 Direct 负责人在权限、数据与费用许可内组织只读比�
 T3 正式审查按待审对象分配。用实际型号认定 GPT、Gemini、Claude 家族，同端也能异组。按最终采用的核心路线、关键假设、接口和实质整合判断主导方。采纳他人起草的核心方案按其实际贡献归属，单纯取证、提供反例或最后整理不决定归属。方案、实现和集成分别判断。任何参与候选设计、编写或融合的线程都不能担任该项独立 R。
 
 - **优先的限量例外**。已开展方案竞争，且被审方案同时高价值、复杂时，使用上表的 Opus 独立审查。高价值看选错会否造成显著业务损失或高昂返工，复杂看是否存在相互制约的重大技术取舍。记录依据，核实可用额度及已授权的投入。常规审查、普通竞争、单纯耗时长或仅仅调用重评 Skill 均不自动使用 Opus。若 Claude 已主导该成果或所需额度、权限、独立性无法满足，交用户决定，不自动改派。
-- **常规选择**。GPT 主导用 Gemini，Gemini 或 Claude 主导用 GPT。竞争后的单一方案确实深度融合、无法区分主导方时，用独立 Astra XHigh，允许与部分作者同家族。缺少作者信息不代表深度融合，先补证据。
+- **常规选择**。GPT 主导用 Gemini（`Neon High`），Gemini 或 Claude 主导用 GPT（T3 普通审查默认 `Astra High`，复杂或核心架构审查加 `--complex` 用 `Astra XHigh`）。竞争后的单一方案确实深度融合、无法区分主导方时，用独立 `Astra XHigh`，允许与部分作者同家族。缺少作者信息不代表深度融合，先补证据。
 - **多项成果**。可拆分时按各自作者分别送审，适用条件相同的工作复用合适的 R。多位 R 共用集成版本和接口证据，集成项的 R 覆盖整体影响，其他 R 核查各自范围及尚未覆盖的依赖。Team 的 O 明确分工并收齐裁定。其他未归组、无合规路线或约定冲突的情况交用户决定。
 
 GPT 主导时，如 Antigravity 无可用审查路线，可提请用户指定独立 OpenCode Gemini 4 Neon High，核实当次授权、型号、档位和能力，不能假定有独立额度。其他普通 R 缺失时仅考虑获准的同规格独立路线，无法满足时等待或交用户决定。
@@ -101,8 +101,8 @@ GPT 主导时，如 Antigravity 无可用审查路线，可提请用户指定独
 |---|---|
 | 普通派单 | `delivery --current codex --project-id <ID> --cross --details`。省略 `--details` 仅返回首选组合 |
 | 明确指定 Terra | 取证、摘要、操作加 `--terra`。用户明确要求快速机械摘录时给 `evidence` 加 `--terra-xhigh` |
-| 列出尚需征集的候选 | `proposals --current codex --leader-model gpt-6.3-astra --cross`，传负责人实际型号 |
-| T3 常规 R | `review --current codex --author gpt --cross`。作者用 `gpt`、`gemini`、`claude` 或对应型号。旧式 `codex`、`antigravity` 仅兼容原 GPT、Gemini 两组的普通审查 |
+| 列出尚需征集的候选 | `proposals --current codex --leader-model gpt-6.3-astra --leader-effort xhigh --cross`，传负责人实际型号与推理档位；日常 O 处于 `high` 等非旗舰档位时返回完整双旗舰候选 |
+| T3 常规 R | `review --current codex --author gemini --cross`（普通审查默认 `Astra High`，复杂或核心架构审查加 `--complex` 用 `Astra XHigh`）。作者用 `gpt`、`gemini`、`claude` 或对应型号。旧式 `codex`、`antigravity` 仅兼容原 GPT、Gemini 两组的普通审查 |
 | 竞争方案的 R | `review --current codex --author mixed --competition --cross`。有主导方时用实际家族替换 `mixed`。同时高价值且复杂时加 `--high-value --complex` |
 | 独立实例获准的本端审查 | `review --current codex --standalone` 或对应的 Antigravity 命令。T3 不用此选项 |
 

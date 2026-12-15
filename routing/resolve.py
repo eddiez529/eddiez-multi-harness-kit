@@ -46,15 +46,27 @@ def model_family(model):
     return family
 
 
-def proposal_targets(current, leader_model, *, cross=False):
-    """只列需要另行征集的独立方案。当前旗舰负责人自己提交一案。"""
+def proposal_targets(current, leader_model, *, leader_effort=None, cross=False):
+    """只列需要另行征集的独立方案。仅当负责人同时满足旗舰型号与推理档位时自出一案。"""
     if current not in HARNESSES or not leader_model:
         raise ValueError("需要实际派发端和当前负责人的型号")
+    if leader_effort is not None and (not isinstance(leader_effort, str) or not leader_effort.strip()):
+        raise ValueError("负责人推理档位须为非空字符串")
+    effort = leader_effort.strip().lower() if isinstance(leader_effort, str) else None
     candidates = [combination(POLICY["proposals"][h]) for h in HARNESSES]
     if len({model_family(c["model"]) for c in candidates}) != len(candidates):
         raise ValueError("方案竞争需要不同模型家族")
+    if effort is None and any(c["model"] == leader_model for c in candidates):
+        raise ValueError("当前负责人使用旗舰型号时，须提供 --leader-effort 核实是否已达旗舰推理档位")
+
+    def matches_leader(candidate):
+        required_effort = next(iter(candidate["options"].values())).lower()
+        return (candidate["providerInstanceId"] == current
+                and candidate["model"] == leader_model
+                and effort == required_effort)
+
     return [_checked_target(current, cross, None, c) for c in candidates
-            if c["model"] != leader_model]
+            if not matches_leader(c)]
 
 
 def pool(candidate):
@@ -126,8 +138,14 @@ def resolve(task, current, *, cross=False, harness=None, complex_work=False, aut
         family = "mixed" if author == "mixed" and competition else model_family(author)
         if competition and high_value and complex_work:
             result = combination("opus")
+        elif family == "mixed":
+            result = combination(POLICY["t3_review"]["mixed"])
         else:
-            result = target(POLICY["review"][family], "review")
+            provider = POLICY["review"][family]
+            if provider == "codex" and complex_work:
+                result = combination(POLICY["t3_review"]["codex_complex"])
+            else:
+                result = combination(POLICY["t3_review"][provider])
         if family == model_family(result["model"]):
             raise ValueError("不得选择与主导方同家族的 R")
         return fixed(result)
@@ -156,7 +174,12 @@ def matrix():
     for key in POLICY["codex"]:
         names = [" / ".join(POLICY["models"][POLICY[h][key]][1:]) for h in HARNESSES]
         lines.append(f"| `{key}` | {names[0]} | {names[1]} |")
-    lines += ["", f"T3 普通独立审查沿用相应端的 review 组合。高价值且复杂的竞争方案专用 {label('opus')}。"]
+    t3r = POLICY["t3_review"]
+    lines += ["", (f"T3 常规独立审查：Codex 端默认 {label(t3r['codex'])}"
+                   f"（复杂或核心架构审查加 `--complex` 用 {label(t3r['codex_complex'])}，"
+                   f"深度融合竞争方案用 {label(t3r['mixed'])}），"
+                   f"Antigravity 端用 {label(t3r['antigravity'])}。"
+                   f"高价值且复杂的竞争方案专用 {label('opus')}。")]
     lines += ["", "T3 独立方案候选（不随额度对调）为 " +
               " 与 ".join(label(POLICY["proposals"][h]) for h in HARNESSES) + "。"]
     return "\n".join(lines)
@@ -174,6 +197,7 @@ def main():
     parser.add_argument("--terra-xhigh", action="store_true", help="用户指定的快速批量机械摘录")
     parser.add_argument("--author", help="主导家族 gpt、gemini、claude 或实际型号，竞争融合无主导用 mixed")
     parser.add_argument("--leader-model", help="方案竞争的当前负责人实际型号")
+    parser.add_argument("--leader-effort", help="方案竞争的当前负责人实际推理档位（如 high、xhigh）")
     parser.add_argument("--competition", action="store_true", help="审查已完成竞争的方案")
     parser.add_argument("--high-value", action="store_true", help="竞争方案具有高价值")
     parser.add_argument("--terra", action="store_true", help="已选用低成本 Terra 路线")
@@ -189,13 +213,14 @@ def main():
         if args.task == "proposals":
             if (args.project_id is not None or args.harness or args.author or args.standalone or args.complex
                     or args.competition or args.high_value or args.terra or args.terra_xhigh or args.details):
-                parser.error("方案征集仅使用 --current、--leader-model 和可选的 --cross、--exclude-pool")
-            result = proposal_targets(args.current, args.leader_model, cross=args.cross)
+                parser.error("方案征集仅使用 --current、--leader-model、--leader-effort 和可选的 --cross、--exclude-pool")
+            result = proposal_targets(args.current, args.leader_model,
+                                      leader_effort=args.leader_effort, cross=args.cross)
             if any(pool(t) == args.exclude_pool for t in result):
                 parser.error("禁用范围与独立方案组合冲突")
         else:
-            if args.leader_model:
-                parser.error("--leader-model 只用于 proposals")
+            if args.leader_model or args.leader_effort is not None:
+                parser.error("--leader-model 与 --leader-effort 只用于 proposals")
             result = resolve(args.task, args.current, harness=args.harness, cross=args.cross,
                              author=args.author, complex_work=args.complex, standalone=args.standalone,
                              competition=args.competition, high_value=args.high_value, terra=args.terra,

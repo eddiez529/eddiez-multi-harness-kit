@@ -49,12 +49,18 @@ ui_design = "neon"
 coordination = "neon"
 review = "neon"
 
-# 主导家族 → 审查端。mixed 限已确认无法判主导的竞争方案。
+# 主导家族 → T3 常规审查端。
 [review]
 gpt = "antigravity"
 gemini = "codex"
 claude = "codex"
-mixed = "codex"
+
+# T3 审查默认档位：Codex 常规审查用 high，复杂或核心架构审查（--complex）及深度融合竞争方案（mixed）用 xhigh。
+[t3_review]
+codex = "high"
+codex_complex = "xhigh"
+antigravity = "neon"
+mixed = "xhigh"
 
 # 竞争候选不继承普通分析、审查或额度偏好。
 [proposals]

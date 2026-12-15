@@ -154,9 +154,12 @@ class PreferenceTests(unittest.TestCase):
         self.assertEqual(resolve("coordination", "antigravity", complex_work=True, **opts), XHIGH)
         self.assertEqual(resolve("evidence", "antigravity", terra=True, **opts), TERRA)
         self.assertEqual(resolve("evidence", "codex", terra_xhigh=True, **opts), codex("xhigh", "gpt-6.1-terra"))
-        self.assertEqual(resolve("review", "codex", author="gemini", **opts), XHIGH)
+        self.assertEqual(resolve("review", "codex", author="gemini", **opts), HIGH)
+        self.assertEqual(resolve("review", "codex", author="gemini", complex_work=True, **opts), XHIGH)
         self.assertEqual(resolve("review", "codex", author="gpt", **opts), NEON)
-        self.assertEqual(proposal_targets("antigravity", NEON["model"], cross=True), [XHIGH])
+        self.assertEqual(proposal_targets("antigravity", NEON["model"], leader_effort="xhigh", cross=True), [XHIGH])
+        self.assertEqual(proposal_targets("antigravity", NEON["model"], leader_effort="high", cross=True),
+                         [XHIGH, {**NEON, "options": {"thought_level": "xhigh"}}])
         for task, args in [
             ("research", dict(harness="codex", exclude="chatgpt")),
             ("evidence", dict(terra=True, exclude="chatgpt")),
@@ -177,10 +180,14 @@ class PreferenceTests(unittest.TestCase):
             self.assertEqual(p.returncode, 2 if bad else 0, p.stderr)
             if not bad:
                 return json.loads(p.stdout)
-        proposals = ("proposals", "--current", "codex", "--cross", "--leader-model", "gpt-6.3-astra")
+        proposals = ("proposals", "--current", "codex", "--cross", "--leader-model", "gpt-6.3-astra", "--leader-effort", "xhigh")
+        cli("resolve", "proposals", "--current", "codex", "--cross", "--leader-model", "gpt-6.3-astra", bad=True)
         cli("resolve", *proposals, "--project-id", "", bad=True)
         cli("resolve", *proposals, "--exclude-pool", "gemini", bad=True)
         self.assertEqual(cli("resolve", *proposals), [{**NEON, "options": {"thought_level": "xhigh"}}])
+        neon_high_proposals = ("proposals", "--current", "antigravity", "--cross", "--leader-model", "gemini-4-neon", "--leader-effort", "high")
+        self.assertEqual(cli("resolve", *neon_high_proposals), [XHIGH, {**NEON, "options": {"thought_level": "xhigh"}}])
+        cli("resolve", "delivery", "--current", "codex", "--cross", "--leader-effort", "high", bad=True)
         cli("preferences", "--set", "gemini", bad=True)
         cli("preferences", "--global", "--project-id", "p", "--set", "gemini", bad=True)
         cli("preferences", "--global", "--set", "chatgpt")
