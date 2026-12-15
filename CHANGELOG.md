@@ -1,5 +1,12 @@
 # Changelog
 
+## Multi-Harness · suite 0.1.1
+
+- Release `suite-v0.1.1` and `work-charter-t3-v0.1.1` (other Skills unchanged). [Version guide](release/README.md) · [Release inputs](release/series/suite-v0.1.1.toml).
+- Retire CRG, unify single-writer CodeGraph maintenance across Codex and Antigravity (`ensure --foreground` under `IsDaemon=true`), and harden the read-only CodeGraph MCP adapter.
+- Decouple new workflow and phase redesign from an existing O's current harness, model, or effort; require explicit leader effort checks in `routing/resolve.py proposals`; and default T3 Codex routine reviews to `high` effort (`--complex` uses `xhigh`).
+- Synchronize authorized `origin/main` pushes with GitHub Releases and verify the latest release series descriptor in `scripts/test_release_set.py`.
+
 ## Multi-Harness · suite 0.1.0 release line
 
 - Introduce a suite and seven independently versioned Skills. [Version guide](release/README.md) · [Release inputs](release/series/suite-v0.1.0.toml).

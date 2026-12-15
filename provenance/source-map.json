@@ -53,15 +53,15 @@
           "source_path": "AGENTS.md"
         }
       ],
-      "target_normalized_sha256": "a303d8544b0c9897025e7106f97b7d3e3a21161d1ae0184617ca274b0ac360b3",
-      "target_sha256": "a303d8544b0c9897025e7106f97b7d3e3a21161d1ae0184617ca274b0ac360b3",
+      "target_normalized_sha256": "30649520f42ade3c4d686bd869e617127958067ac99c38b29d8daa68df19fdb0",
+      "target_sha256": "30649520f42ade3c4d686bd869e617127958067ac99c38b29d8daa68df19fdb0",
       "transform": "Collection migration; original source attribution retained."
     },
     {
       "destination": "CHANGELOG.md",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "8be1bb46ba1c266695da151ce32d6c5a229124d2fe534b66424f84d3ab6ae109"
+      "target_sha256": "a25d8030607a2883474e26ef2219085615382424ad18fb7eb643da6e70072040"
     },
     {
       "destination": "LICENSE",
@@ -73,7 +73,7 @@
       "destination": "PROVENANCE.md",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "afcdb25c5693ab81a8373f39d47ea20b39361674035276f53fa649abee9ae36d"
+      "target_sha256": "dc74d445e9dfe283baa78567612ab91fd571b9c0446e22f913585e9772aa2d5f"
     },
     {
       "destination": "README.md",
@@ -1040,7 +1040,7 @@
       "destination": "release/README.md",
       "kind": "repository-native",
       "note": "Monorepo release metadata.",
-      "target_sha256": "c395f0b0f6856fde4ccd841a14b878eef7663c623a38742b14b2fd3d63ca0ee1"
+      "target_sha256": "0070cec76d75b1260ddb51d10f30439f33d018abc23ffc474929aba834fd45ce"
     },
     {
       "destination": "release/current.json",
@@ -1065,6 +1065,12 @@
       "kind": "repository-native",
       "note": "Monorepo release metadata.",
       "target_sha256": "b78528d38baf3e45f8faf6dc6e837fc9a78db3a5c1137935d1cdb794d2101306"
+    },
+    {
+      "destination": "release/series/suite-v0.1.1.toml",
+      "kind": "repository-native",
+      "note": "Monorepo release metadata.",
+      "target_sha256": "47a1bec148017f87f5ef6cce6cce3d361f5649b415f2e2523d403e64aa210df9"
     },
     {
       "destination": "release/skills-development.json",
@@ -1432,7 +1438,7 @@
       "destination": "scripts/test_release_set.py",
       "kind": "repository-native",
       "note": "Monorepo public tooling or verification script.",
-      "target_sha256": "802aac43528f04fcd4d59a7ed192261c53bfb4f4935a5043f9122b0f9dac54a0"
+      "target_sha256": "3e6e39ae64ada64d99c276e6b2ebc14fd69dd7bc9745800c8ad90ea56a6e7400"
     },
     {
       "destination": "scripts/use-powershell-safely/manage_install.py",

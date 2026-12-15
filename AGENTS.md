@@ -26,6 +26,11 @@ For changes to the suite use [Scope](SCOPE.md), the [setup guide](docs/getting-s
 - Do not add an implicit dependency on another Skill repository.
 - Keep one repository writer and preserve unrelated dirty work.
 - A commit does not authorize a remote, push, tag, release, installation, or publication.
+- When pushing reviewed changes to `origin/main` is authorized, synchronize the corresponding GitHub Release in the same operation unless the user explicitly asks for a branch-only push:
+  1. Compare `release/skills-development.json` against the latest `release/series/suite-v*.toml` to determine the suite bump and only the first-party Skills whose package contents changed (leave unchanged Skills at `version = ""` so duplicate Skill releases are not published).
+  2. Keep all previous `release/series/suite-v*.toml` descriptors intact; add the new `release/series/suite-v<X.Y.Z>.toml`, update `release/README.md`, `CHANGELOG.md` and `PROVENANCE.md` where applicable, refresh `provenance/source-map.json`, run all verification checks, and commit the release-prep snapshot.
+  3. Build and byte-verify the release artifacts outside the checkout via `scripts/release_set.py --suite <X.Y.Z> --commit <HEAD>` (`--output` then `--verify`).
+  4. After confirming the version numbers and GitHub API credential route (`gh auth status` or an authorized token), push `origin/main` and the new tags together, publish the GitHub Releases (marking only `suite-v<X.Y.Z>` as Latest and attaching ZIPs/`SHA256SUMS`/`release-set.json`), verify remote state, and record the receipt outside this checkout.
 
 ## Verification
 
@@ -47,6 +52,7 @@ Run the affected distribution checks with Python 3.12. For a release candidate, 
 
 ```sh
 python -B -m unittest test_publish_skills test_distribution routing.test_routing routing.test_preferences
+python -B scripts/test_release_set.py
 python -B scripts/build_source_map.py
 python -B scripts/build_source_map.py --check
 python -B scripts/check_skill_packages.py --verify-stable-history

@@ -3,41 +3,65 @@ import copy
 import io
 import json
 from pathlib import Path
+import re
 import tempfile
+import tomllib
 import unittest
 from zipfile import ZipFile
 
 import release_set as rs
+
+SERIES_NAME = re.compile(r"suite-v(\d+)\.(\d+)\.(\d+)\.toml", re.ASCII)
+
+
+def latest_series_version(root: Path) -> str:
+    candidates = []
+    for path in (root / "release" / "series").glob("suite-v*.toml"):
+        match = SERIES_NAME.fullmatch(path.name)
+        if match:
+            version = ".".join(match.groups())
+            candidates.append((tuple(int(part) for part in match.groups()), version))
+    if not candidates:
+        raise ValueError("No suite release series descriptors found")
+    candidates.sort()
+    return candidates[-1][1]
 
 
 class ReleaseSetTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         root = rs.ROOT
-        names = ["LICENSE", "release/series/suite-v0.1.0.toml", "release/skills-development.json"]
+        cls.version = latest_series_version(root)
+        series_rel = f"release/series/suite-v{cls.version}.toml"
+        names = ["LICENSE", series_rel, "release/skills-development.json"]
         cls.files = {name: (root / name).read_bytes() for name in names}
+        cls.plan = tomllib.loads(cls.files[series_rel].decode())
         for base in ["skills", "docs/skills"]:
             for item in (root / base).rglob("*"):
                 if item.is_file():
                     cls.files[item.relative_to(root).as_posix()] = item.read_bytes()
         cls.commit = "a" * 40
 
-    def build(self, files=None):
-        return rs.build(files or self.files, "0.1.0", self.commit)
+    def build(self, files=None, version=None):
+        return rs.build(files or self.files, version or self.version, self.commit)
 
     def test_two_levels_and_exact_skill_payloads(self):
         assets = self.build()
         rows = json.loads(assets["release-set.json"])["releases"]
-        self.assertEqual(len(rows), 8)
-        self.assertEqual([r["tag"] for r in rows if r["latest"]], ["suite-v0.1.0"])
-        self.assertIn("feishu-bot-messaging-v0.1.0.zip", assets)
-        self.assertFalse(any(name.startswith(("gpt-6-2-sol-guidance-", "harness-ops-")) for name in assets))
+        versioned = {slug: spec["version"] for slug, spec in self.plan["skills"].items() if spec["version"]}
+        suite_only = {slug for slug, spec in self.plan["skills"].items() if not spec["version"]}
+        self.assertEqual(len(rows), 1 + len(versioned))
+        self.assertEqual([r["tag"] for r in rows if r["latest"]], [f"suite-v{self.version}"])
+        for slug, ver in versioned.items():
+            self.assertIn(f"{slug}-v{ver}.zip", assets)
+        for slug in suite_only:
+            self.assertFalse(any(name.startswith(f"{slug}-v") for name in assets))
         for row in rows:
             data = assets[row["asset"]]
             self.assertEqual(rs.sha(data), row["sha256"])
             with ZipFile(io.BytesIO(data)) as archive:
                 if row["latest"]:
-                    expected = {"eddiez-multi-harness-kit-0.1.0/" + k: v for k, v in self.files.items()}
+                    expected = {f"eddiez-multi-harness-kit-{self.version}/" + k: v for k, v in self.files.items()}
                 else:
                     slug = row["tag"].rsplit("-v", 1)[0]
                     expected = {k[len("skills/"):]: v for k, v in self.files.items()
@@ -75,7 +99,7 @@ class ReleaseSetTests(unittest.TestCase):
             rs.verify(out, second)
             with self.assertRaises(ValueError):
                 rs.write_new(out, first)
-            (out / "suite-v0.1.0.zip").write_bytes(b"changed")
+            (out / f"suite-v{self.version}.zip").write_bytes(b"changed")
             with self.assertRaises(ValueError):
                 rs.verify(out, first)
 
