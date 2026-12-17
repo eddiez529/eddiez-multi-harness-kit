@@ -31,6 +31,8 @@ python -B routing/quota.py observe go weekly --remaining 24 --demand 30 --until 
 
 ## 登记已通过验证的路线
 
+局部实施统一用 `implementation`。既有能力清单或额度保留名单中的旧名 `batch` 在读取时忽略，其他角色原样生效。仅允许旧名的保留池仍处于保留状态，核实适用范围后才能显式加入 `implementation`。历史预占和结算记录不改写。
+
 与偏好库同目录的 `routing-local.toml` 仅留本机。没有该文件时使用公开默认值。应用前检查文件归属，受管 Provider ID 必须唯一。示例仅演示格式。
 
 ```toml

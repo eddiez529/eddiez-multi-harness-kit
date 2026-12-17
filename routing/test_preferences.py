@@ -31,7 +31,7 @@ NX = {**NEON, "options":{"thought_level":"xhigh"}}
 EXPECTED = {
     "evidence": (TERRA, DS), "research": (TERRA, DS), "summary": (TERRA, MEDIUM),
     "ui_operation": (TERRA, DS), "ui_design": (NEON, XHIGH),
-    "implementation": (DS, MEDIUM), "testing": (DS, MEDIUM), "batch": (DS, MEDIUM),
+    "implementation": (DS, MEDIUM), "testing": (DS, MEDIUM),
     "delivery": (DM, HIGH), "stateful": (HIGH,), "backend": (HIGH,),
     "analysis": (XHIGH, NX), "coordination": (NEON, HIGH), "complex_coordination": (XHIGH, NX),
 }
@@ -195,11 +195,18 @@ class PreferenceTests(unittest.TestCase):
         cli("preferences", "--global", "--project-id", "p", "--set", "gemini", bad=True)
         cli("preferences", "--global", "--set", "chatgpt")
         (self.root / "MultiHarnessWorkbench/routing-local.toml").write_text(
-            '[verified]\nopencode=["delivery","testing"]')
+            '[verified]\nopencode=["delivery","testing","implementation"]')
+        old = ("batch", "--current", "codex", "--cross", "--project-id", "p", "--details")
+        self.assertEqual(cli("resolve", *old)["target"], MEDIUM)
+        cli("resolve", "batch", "--current", "codex", bad=True)
         args = ("delivery", "--current", "antigravity", "--cross", "--project-id", "p")
         self.assertEqual(cli("resolve", *args), HIGH)
         cli("preferences", "--project-id", "p", "--set", "go")
         self.assertEqual(cli("resolve", *args), DM)
+        info = cli("resolve", *old)
+        self.assertEqual(info["task"], "implementation")
+        self.assertEqual(info["target"], DS)
+        self.assertEqual(info["alternatives"], [MEDIUM])
         self.assertEqual(cli("resolve", "testing", "--current", "codex", "--cross", "--project-id", "p"), DS)
         cli("preferences", "--project-id", "p", "--set", "inherit")
         info = cli("resolve", *args, "--details")

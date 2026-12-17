@@ -43,9 +43,8 @@ research = {label="公开资料研究、事实核对", choices=["terra","ds"]}
 summary = {label="复杂材料与历史交接", choices=["terra","medium"]}
 ui_operation = {label="界面操作与核验", choices=["terra","ds"]}
 ui_design = {label="界面设计", choices=["neon","xhigh"]}
-implementation = {label="已定方案的局部实现、前端及常规数据处理", choices=["ds","medium"]}
+implementation = {label="已定方案的局部实施（含可独立验收的批量工作）、前端及常规数据处理", choices=["ds","medium"]}
 testing = {label="独立补测、回归与简单修复", choices=["ds","medium"]}
-batch = {label="批量独立实施", choices=["ds","medium"]}
 delivery = {label="已定方案的跨模块交付", choices=["ds_max","high"]}
 stateful = {label="状态、持久化与兼容性", choices=["high"], upgrade="xhigh"}
 backend = {label="后端模块", choices=["high"], upgrade="xhigh"}

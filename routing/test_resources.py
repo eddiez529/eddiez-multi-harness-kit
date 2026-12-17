@@ -37,6 +37,55 @@ class Resources(unittest.TestCase):
         self.assertEqual(self.pick("research")["providerInstanceId"], "codex")
         self.assertEqual(self.pick("backend")["providerInstanceId"], "codex")
 
+    def test_batch_requests_use_implementation_without_expanding_old_grants(self):
+        self.local('[verified]\nopencode=["batch","testing"]')
+        self.assertEqual(self.pick("testing")["providerInstanceId"], "opencode")
+        for task in ("batch", "implementation"):
+            self.assertEqual(self.pick(task)["providerInstanceId"], "codex")
+        self.local('[verified]\nopencode=["implementation"]')
+        self.assertEqual(self.pick("batch", details=True), self.pick("implementation", details=True))
+        self.assertEqual(self.pick("batch")["options"], {"variant": "high"})
+        self.assertEqual(self.pick("batch", exclude="go")["providerInstanceId"], "codex")
+
+        with quota.transaction() as db:
+            db.execute("INSERT INTO pool_rule VALUES(?,?,?,?,NULL)",
+                       ("p", "go", "reserved", '["batch","testing"]'))
+        before = preferences.STORE.read_bytes()
+        self.assertEqual(self.pick("batch")["providerInstanceId"], "codex")
+        self.assertEqual(self.pick("implementation")["providerInstanceId"], "codex")
+        self.assertEqual(quota.snapshot("p")["go"][0]["roles"], ["testing"])
+        self.assertEqual(preferences.STORE.read_bytes(), before)
+        with self.assertRaises(ValueError):
+            quota.set_rule("go", "p", "reserved", ["batch"])
+        quota.set_rule("go", "p", "reserved", ["implementation"])
+        self.assertEqual(self.pick("batch")["providerInstanceId"], "opencode")
+
+    def test_retired_only_reservation_blocks_and_unknown_names_still_fail(self):
+        self.local('[verified]\nopencode=["implementation","testing","batch"]')
+        with quota.transaction() as db:
+            db.execute("INSERT INTO pool_rule VALUES(?,?,?,?,NULL)",
+                       ("", "go", "reserved", '["batch"]'))
+        for task in ("implementation", "batch", "testing"):
+            self.assertEqual(self.pick(task)["providerInstanceId"], "codex")
+        self.local('[verified]\nopencode=["batch","typo"]')
+        with self.assertRaises(ValueError):
+            self.pick("implementation")
+
+    def test_old_batch_hold_counts_until_settled_by_original_request(self):
+        self.local('[routes.backup]\npool="cash"\nharness="codex"\nverified=["implementation"]\n'
+                   'models=["medium"]\nbilling="metered"')
+        quota.authorize("cash", "p", 10, UNTIL)
+        with quota.transaction() as db:
+            db.execute("INSERT INTO spending VALUES(?,?,?,?,?,?,NULL)",
+                       ("old", "p", "cash", "batch", "backup", 7))
+        with self.assertRaisesRegex(ValueError, "Budget exceeded"):
+            self.pick("implementation", harness="backup", request="new", bound=4)
+        quota.settle("cash", "p", "old", 6)
+        self.pick("batch", harness="backup", request="new", bound=4)
+        with quota.transaction() as db:
+            rows = db.execute("SELECT request,role,actual FROM spending ORDER BY request").fetchall()
+        self.assertEqual(rows, [("new", "implementation", None), ("old", "batch", 6)])
+
     def test_project_and_global_intersect_for_all_routes(self):
         quota.set_rule("gemini", None, "reserved", ["coordination"])
         quota.set_rule("gemini", "p", "normal")

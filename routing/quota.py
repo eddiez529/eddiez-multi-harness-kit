@@ -7,10 +7,10 @@ import sqlite3
 
 if __package__:
     from . import preferences as prefs
-    from .catalog import ROLES, routes
+    from .catalog import ROLES, routes, stored_roles
 else:
     import preferences as prefs
-    from catalog import ROLES, routes
+    from catalog import ROLES, routes, stored_roles
 
 STATES = ("normal", "tight", "reserved", "disabled", "exhausted", "unknown")
 SCHEMA = (
@@ -94,9 +94,9 @@ def snapshot(project, db=None):
                 "SELECT * FROM pool_rule WHERE project IN ('',?) ORDER BY project", (project,)):
             if expiry and prefs.deadline(expiry) <= now:
                 continue
-            allowed = json.loads(roles)
-            if state not in STATES or not isinstance(allowed, list) or set(allowed) - ROLES:
+            if state not in STATES:
                 raise ValueError("Invalid pool state")
+            allowed = stored_roles(json.loads(roles))
             out.setdefault(pool, []).append(dict(scope=scope or "global", state=state, roles=allowed, until=expiry))
     if "observation" in tables:
         for pool, window, remaining, demand, expiry in db.execute("SELECT * FROM observation"):

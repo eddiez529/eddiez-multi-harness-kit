@@ -5,11 +5,11 @@ import sqlite3
 
 if __package__:
     from . import preferences, quota
-    from .catalog import POLICY, routes
+    from .catalog import POLICY, TASK_ALIASES, routes
 else:
     import preferences
     import quota
-    from catalog import POLICY, routes
+    from catalog import POLICY, TASK_ALIASES, routes
 
 TASKS = POLICY["t3"]
 HARNESSES = tuple(POLICY["options"])
@@ -97,6 +97,7 @@ def resolve(task, current, *, cross=False, harness=None, complex_work=False, aut
         raise ValueError("未知实例")
     if project_id is None:
         raise ValueError("T3 派发需要项目 ID")
+    task = TASK_ALIASES.get(task, task)
     excluded = _exclusions(access, exclude)
     if terra and terra_xhigh or upgrade and (terra or terra_xhigh or review):
         raise ValueError("选型参数冲突")
@@ -207,7 +208,8 @@ def matrix():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("task", choices=[*TASKS, "review", "proposals", "matrix"])
+    tasks = [*TASKS, "review", "proposals", "matrix"]
+    parser.add_argument("task", choices=[*tasks, *TASK_ALIASES], metavar="{" + ",".join(tasks) + "}")
     parser.add_argument("--current")
     parser.add_argument("--harness")
     parser.add_argument("--cross", action="store_true", help="调用方已确认可跨端选型")

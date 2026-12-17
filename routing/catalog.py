@@ -5,6 +5,7 @@ import tomllib
 
 POLICY = tomllib.loads(Path(__file__).with_name("policy.toml").read_text(encoding="utf-8"))
 ROLES = {*POLICY["t3"], "review", "proposals"}
+TASK_ALIASES = {"batch": "implementation"}
 RESERVED = {"default", "inherit"}
 
 
@@ -12,6 +13,14 @@ def identifier(value):
     if not isinstance(value, str) or not re.fullmatch(r"[a-z][a-z0-9_-]*", value) or value in RESERVED:
         raise ValueError("Invalid resource identifier")
     return value
+
+
+def stored_roles(values):
+    """Retired task names in saved grants never confer their replacement's scope."""
+    if not isinstance(values, list) or any(
+            not isinstance(v, str) or (v not in ROLES and v not in TASK_ALIASES) for v in values):
+        raise ValueError("Unknown stored role")
+    return [v for v in values if v in ROLES]
 
 
 def routes(store):
@@ -43,9 +52,7 @@ def routes(store):
         result[name] = entry
     kinds = {}
     for entry in result.values():
-        roles = entry["verified"]
-        if not isinstance(roles, list) or not set(roles) <= ROLES:
-            raise ValueError("Unknown verification scope")
+        entry["verified"] = stored_roles(entry["verified"])
         pool = identifier(entry["pool"])
         if kinds.setdefault(pool, entry["billing"]) != entry["billing"]:
             raise ValueError("Inconsistent billing within a single pool")
