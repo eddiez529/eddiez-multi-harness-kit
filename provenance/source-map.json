@@ -1046,7 +1046,7 @@
       "destination": "references/shared/task-routing.md",
       "kind": "repository-native",
       "note": "Monorepo public reference documentation.",
-      "target_sha256": "2994d7fcef93684053b4294a41579c2269fa8dc02039a6818980ef970f70d680"
+      "target_sha256": "49b3371dadecfe973b58138a9b13e7f6f94ba9fae37c5f03b90186ca4ce18334"
     },
     {
       "destination": "references/t3-antigravity/context-recovery.md",
@@ -1376,7 +1376,7 @@
       "destination": "routing/policy.toml",
       "kind": "repository-native",
       "note": "Monorepo public routing asset or logic.",
-      "target_sha256": "be1a95c586bf1d6def60c4ccca5dc9bbdfd1b3db5059d93f71c3c07f53643666"
+      "target_sha256": "606ca1620ea7400ebdffb0ed1c9ff6e99c3729e47efe39375c36afc358a55bd8"
     },
     {
       "destination": "routing/preferences.py",
@@ -1400,13 +1400,13 @@
       "destination": "routing/test_preferences.py",
       "kind": "repository-native",
       "note": "Monorepo public routing asset or logic.",
-      "target_sha256": "210e8617a16a3ed089b51c2d84c9c54d8d23511845ccf31b7ddd22dc85d79fbb"
+      "target_sha256": "66491920183d4e948d32020ab87a3b77afb4ba936890b7c931a045edf726ed34"
     },
     {
       "destination": "routing/test_resources.py",
       "kind": "repository-native",
       "note": "Monorepo public routing asset or logic.",
-      "target_sha256": "3aba8e8f3111754cfa17ece2b391c3fe1092fb8f9d74fad8f87e22813689d7f8"
+      "target_sha256": "c19f8d66b08f6e8e95afbd825e02186c6012910b1277cd4eb4fa549be6203027"
     },
     {
       "destination": "routing/test_routing.py",

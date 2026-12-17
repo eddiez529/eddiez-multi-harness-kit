@@ -29,7 +29,7 @@ DS = dict(providerInstanceId="opencode", model="opencode-go/deepseek-v4.1-flash"
 DM = {**DS, "options":{"variant":"max"}}
 NX = {**NEON, "options":{"thought_level":"xhigh"}}
 EXPECTED = {
-    "evidence": (DS, TERRA), "research": (TERRA, DS), "summary": (TERRA, MEDIUM),
+    "evidence": (DS, TERRA), "research": (DS, TERRA), "summary": (TERRA, MEDIUM),
     "ui_operation": (TERRA, DS), "ui_design": (NEON, XHIGH),
     "implementation": (DS, MEDIUM), "testing": (DS, MEDIUM),
     "delivery": (DM, HIGH), "stateful": (HIGH,), "backend": (HIGH,),

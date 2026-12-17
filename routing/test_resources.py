@@ -53,6 +53,19 @@ class Resources(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.pick("evidence", harness="opencode")
 
+    def test_research_and_ui_have_opposite_defaults_and_separate_verification(self):
+        self.local('[verified]\nopencode=["research"]')
+        terra = self.pick("research", terra=True)
+        deepseek = self.pick("research", harness="opencode")
+        self.assertEqual(self.pick("research"), deepseek)
+        self.assertEqual(self.pick("ui_operation", details=True)["alternatives"], [])
+        self.local('[verified]\nopencode=["research","ui_operation"]')
+        ui = self.pick("ui_operation", details=True)
+        self.assertEqual((ui["target"], ui["alternatives"]), (terra, [deepseek]))
+        self.assertEqual(self.pick("research", details=True)["alternatives"], [terra])
+        self.assertEqual(self.pick("ui_operation", exclude="chatgpt"), deepseek)
+        self.assertEqual(self.pick("research", exclude="go"), terra)
+
     def test_batch_requests_use_implementation_without_expanding_old_grants(self):
         self.local('[verified]\nopencode=["batch","testing"]')
         self.assertEqual(self.pick("testing")["providerInstanceId"], "opencode")
