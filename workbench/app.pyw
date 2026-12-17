@@ -11,7 +11,7 @@ from queue import Empty, Queue
 from tkinter import filedialog, messagebox, ttk
 
 from core import (
-    REPO, packages, production_preview, STATE, Rehearsal, atomic_write, clean_path, codegraph_evidence,
+    REPO, packages, production_preview, opencode_preview, STATE, Rehearsal, atomic_write, clean_path, codegraph_evidence,
     instances, instruction_sources, local_skills, mcp_inventory, read, read_source,
     reference_catalog, render_instruction, render_server, servers,
 )
@@ -145,6 +145,7 @@ class Workbench(tk.Tk):
         self.toolbar(page, [("预览矩阵变更", self.preview_skills), ("应用预览", self.apply),
                             ("全部演练分发项", self.show_all_skill_options),
                             ("现役计划（只读）", self.preview_production),
+                            ("OpenCode 只读预览", self.preview_opencode),
                             ("审查新 Skill", lambda: self.open_review("Skill"))])
         headings = ttk.Frame(page)
         headings.pack(fill="x", pady=(2, 3))
@@ -361,6 +362,10 @@ class Workbench(tk.Tk):
         self.exclusive.configure(state="normal")
         self.set_text(self.exclusive, "\n".join(rows) if rows else "无专有 Skill")
         self.exclusive.configure(state="disabled")
+
+    def preview_opencode(self):
+        self.plan = None
+        self.show_preview(opencode_preview(), "T3 OpenCode · 仅预览公开档案")
 
     def preview_production(self):
         self.plan = None

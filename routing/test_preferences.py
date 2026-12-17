@@ -24,20 +24,16 @@ def gemini(model):
 
 TERRA, HYDROGEN, NEON = codex("max", "gpt-6.1-terra"), gemini("hydrogen"), gemini("neon")
 MEDIUM, HIGH, XHIGH = map(codex, ("medium", "high", "xhigh"))
+DS = dict(providerInstanceId="opencode", model="opencode-go/deepseek-v4.1-flash",
+          options={"variant":"high"})
+DM = {**DS, "options":{"variant":"max"}}
+NX = {**NEON, "options":{"thought_level":"xhigh"}}
 EXPECTED = {
-    "evidence": (TERRA, HYDROGEN, True),
-    "research": (HYDROGEN, TERRA, True),
-    "summary": (TERRA, NEON, False),
-    "ui_operation": (HYDROGEN, TERRA, True),
-    "ui_design": (NEON, XHIGH, False),
-    "implementation": (MEDIUM, NEON, True),
-    "testing": (NEON, MEDIUM, True),
-    "batch": (NEON, MEDIUM, True),
-    "delivery": (NEON, HIGH, True),
-    "stateful": (HIGH, NEON, False),
-    "analysis": (XHIGH, NEON, False),
-    "coordination": (NEON, HIGH, True),
-    "complex_coordination": (XHIGH, NEON, False),
+    "evidence": (TERRA, DS), "research": (TERRA, DS), "summary": (TERRA, MEDIUM),
+    "ui_operation": (TERRA, DS), "ui_design": (NEON, XHIGH),
+    "implementation": (DS, MEDIUM), "testing": (DS, MEDIUM), "batch": (DS, MEDIUM),
+    "delivery": (DM, HIGH), "stateful": (HIGH,), "backend": (HIGH,),
+    "analysis": (XHIGH, NX), "coordination": (NEON, HIGH), "complex_coordination": (XHIGH, NX),
 }
 
 
@@ -48,47 +44,50 @@ class PreferenceTests(unittest.TestCase):
         self.root = Path(folder.name)
         self.enterContext(patch.object(preferences, "STORE", self.root / "test.db"))
 
+    def verify_go(self):
+        (self.root / "routing-local.toml").write_text('[verified]\nopencode=' + json.dumps(list(TASKS)))
+
     def test_every_role_on_both_hosts_and_all_preferences(self):
+        self.verify_go()
         self.assertEqual(EXPECTED.keys(), TASKS.keys())
-        for global_mode in ("chatgpt", "gemini", "default"):
+        for global_mode in ("chatgpt", "go", "gemini", "default"):
             set_preference(project_id=None, mode=global_mode)
-            for local in ("chatgpt", "gemini", "default", "inherit"):
+            for local in ("chatgpt", "go", "gemini", "default", "inherit"):
                 actual = set_preference(project_id="p", mode=local)
                 effective = global_mode if local == "inherit" else local
                 self.assertEqual(actual["effective"], effective)
-                for task, (first, other, swap) in EXPECTED.items():
-                    preferred = {"chatgpt": "codex", "gemini": "antigravity"}.get(effective)
-                    if swap and other["providerInstanceId"] == preferred:
-                        first, other = other, first
+                for task, choices in EXPECTED.items():
+                    preferred = {"chatgpt":"codex", "gemini":"antigravity", "go":"opencode"}.get(effective)
+                    ordered = sorted(choices, key=lambda t:t["providerInstanceId"] != preferred)
                     for current in HARNESSES:
                         with self.subTest(task=task, current=current, global_mode=global_mode, local=local):
                             plan = resolve(task, current, cross=True, project_id="p", details=True)
-                            self.assertEqual(plan["target"], first)
-                            self.assertEqual(plan["alternatives"], [MEDIUM, other] if task == "summary" else [other])
-                            self.assertEqual(plan["swappable"], swap)
+                            self.assertEqual([plan["target"], *plan["alternatives"]], ordered)
+                            self.assertEqual(plan["swappable"], len(choices)>1)
                             self.assertEqual(plan["preference"], actual)
 
     def test_project_reset_fixed_default_and_reread(self):
+        self.verify_go()
         def choose(project):
             return resolve("implementation", "codex", cross=True, project_id=project)
-        self.assertEqual(choose("A"), MEDIUM)
+        self.assertEqual(choose("A"), DS)
         self.assertFalse(preferences.STORE.exists())
         for _ in range(2):
-            set_preference(project_id=None, mode="gemini")
-            self.assertEqual(choose("A"), NEON)
+            set_preference(project_id=None, mode="chatgpt")
+            self.assertEqual(choose("A"), MEDIUM)
         set_preference(project_id="A", mode="default")
-        self.assertEqual(choose("A"), MEDIUM)
-        self.assertEqual(choose("B"), NEON)
+        self.assertEqual(choose("A"), DS)
+        self.assertEqual(choose("B"), MEDIUM)
         set_preference(project_id=None, mode="chatgpt")
         self.assertEqual(read_preference("A")["source"], "project")
-        set_preference(project_id="A", mode="gemini")
+        set_preference(project_id="A", mode="chatgpt")
         set_preference(project_id=None, mode="default")
-        self.assertEqual(choose("A"), NEON)
-        self.assertEqual(choose("B"), MEDIUM)
-        set_preference(project_id="A", mode="inherit")
         self.assertEqual(choose("A"), MEDIUM)
-        set_preference(project_id=None, mode="gemini")
-        self.assertEqual(choose("A"), NEON)
+        self.assertEqual(choose("B"), DS)
+        set_preference(project_id="A", mode="inherit")
+        self.assertEqual(choose("A"), DS)
+        set_preference(project_id=None, mode="chatgpt")
+        self.assertEqual(choose("A"), MEDIUM)
         self.assertEqual(read_preference("A")["source"], "global")
 
     def test_expiry_and_invalid_scope(self):
@@ -144,29 +143,30 @@ class PreferenceTests(unittest.TestCase):
     def test_bounds_and_explicit_selections(self):
         set_preference(project_id=None, mode="gemini")
         opts = dict(cross=True, project_id="p")
-        self.assertEqual(resolve("evidence", "codex", **opts), HYDROGEN)
+        self.assertEqual(resolve("evidence", "codex", **opts), TERRA)
         self.assertEqual(resolve("evidence", "codex", harness="codex", **opts), TERRA)
         self.assertEqual(resolve("evidence", "codex", project_id="p"), TERRA)
         self.assertEqual(resolve("implementation", "antigravity", exclude="gemini", **opts), MEDIUM)
         with self.assertRaises(ValueError):
             resolve("summary", "antigravity", project_id="p")
-        self.assertEqual(resolve("summary", "antigravity", harness="antigravity", **opts), NEON)
-        self.assertEqual(resolve("coordination", "antigravity", complex_work=True, **opts), XHIGH)
+        with self.assertRaises(ValueError):
+            resolve("summary", "antigravity", harness="antigravity", **opts)
+        self.assertEqual(resolve("coordination", "antigravity", complex_work=True, **opts), NX)
         self.assertEqual(resolve("evidence", "antigravity", terra=True, **opts), TERRA)
         self.assertEqual(resolve("evidence", "codex", terra_xhigh=True, **opts), codex("xhigh", "gpt-6.1-terra"))
         self.assertEqual(resolve("review", "codex", author="gemini", **opts), HIGH)
         self.assertEqual(resolve("review", "codex", author="gemini", complex_work=True, **opts), XHIGH)
         self.assertEqual(resolve("review", "codex", author="gpt", **opts), NEON)
-        self.assertEqual(proposal_targets("antigravity", NEON["model"], leader_effort="xhigh", cross=True), [XHIGH])
-        self.assertEqual(proposal_targets("antigravity", NEON["model"], leader_effort="high", cross=True),
+        self.assertEqual(proposal_targets("antigravity", NEON["model"], leader_effort="xhigh", project_id="p", cross=True), [XHIGH])
+        self.assertEqual(proposal_targets("antigravity", NEON["model"], leader_effort="high", project_id="p", cross=True),
                          [XHIGH, {**NEON, "options": {"thought_level": "xhigh"}}])
         for task, args in [
             ("research", dict(harness="codex", exclude="chatgpt")),
             ("evidence", dict(terra=True, exclude="chatgpt")),
             ("delivery", dict(terra_xhigh=True)),
-            ("review", dict(author="gpt", exclude="gemini")),
+            ("review", dict(author="gpt", different_family=True, exclude="gemini")),
             ("summary", dict(exclude="chatgpt")),
-            ("ui_design", dict(exclude="gemini")),
+            ("ui_design", dict(harness="antigravity", exclude="gemini")),
         ]:
             with self.assertRaises(ValueError):
                 resolve(task, "codex", **opts, **args)
@@ -183,19 +183,24 @@ class PreferenceTests(unittest.TestCase):
         proposals = ("proposals", "--current", "codex", "--cross", "--leader-model", "gpt-6.3-astra", "--leader-effort", "xhigh")
         cli("resolve", "proposals", "--current", "codex", "--cross", "--leader-model", "gpt-6.3-astra", bad=True)
         cli("resolve", *proposals, "--project-id", "", bad=True)
-        cli("resolve", *proposals, "--exclude-pool", "gemini", bad=True)
-        self.assertEqual(cli("resolve", *proposals), [{**NEON, "options": {"thought_level": "xhigh"}}])
+        cli("resolve", *proposals, "--project-id", "p", "--exclude-pool", "gemini", bad=True)
+        self.assertEqual(cli("resolve", *proposals, "--project-id", "p"), [{**NEON, "options": {"thought_level": "xhigh"}}])
         neon_high_proposals = ("proposals", "--current", "antigravity", "--cross", "--leader-model", "gemini-4-neon", "--leader-effort", "high")
-        self.assertEqual(cli("resolve", *neon_high_proposals), [XHIGH, {**NEON, "options": {"thought_level": "xhigh"}}])
+        self.assertEqual(cli("resolve", *neon_high_proposals, "--project-id", "p"), [XHIGH, {**NEON, "options": {"thought_level": "xhigh"}}])
         cli("resolve", "delivery", "--current", "codex", "--cross", "--leader-effort", "high", bad=True)
+        cli("resolve", "evidence", "--current", "codex", "--project-id", "p", "--cross",
+            "--exclude-pool", "chatgpt", "--exclude-pool", "go", bad=True)
+        cli("resolve", *proposals, "--project-id", "p", "--exclude-pool", "", bad=True)
         cli("preferences", "--set", "gemini", bad=True)
         cli("preferences", "--global", "--project-id", "p", "--set", "gemini", bad=True)
         cli("preferences", "--global", "--set", "chatgpt")
+        (self.root / "MultiHarnessWorkbench/routing-local.toml").write_text(
+            '[verified]\nopencode=["delivery","testing"]')
         args = ("delivery", "--current", "antigravity", "--cross", "--project-id", "p")
         self.assertEqual(cli("resolve", *args), HIGH)
-        cli("preferences", "--project-id", "p", "--set", "gemini")
-        self.assertEqual(cli("resolve", *args), NEON)
-        self.assertEqual(cli("resolve", "testing", "--current", "codex", "--cross", "--project-id", "p"), NEON)
+        cli("preferences", "--project-id", "p", "--set", "go")
+        self.assertEqual(cli("resolve", *args), DM)
+        self.assertEqual(cli("resolve", "testing", "--current", "codex", "--cross", "--project-id", "p"), DS)
         cli("preferences", "--project-id", "p", "--set", "inherit")
         info = cli("resolve", *args, "--details")
         self.assertEqual(info["target"], HIGH)

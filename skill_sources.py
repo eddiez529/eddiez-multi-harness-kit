@@ -9,7 +9,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 NAMES = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
-TARGETS = ("desktop-codex", "t3-codex", "native-agy", "t3-agy")
+TARGETS = ("desktop-codex", "t3-codex", "native-agy", "t3-agy", "t3-opencode")
 
 
 def config(path):
@@ -67,6 +67,8 @@ def local_config(root):
 def origins(profile, local=None, cache=None):
     """Return a unique candidate root for every selected package."""
     public = PROFILES[profile]
+    if profile == "t3-opencode":
+        return {n: ("public", ROOT / "skills" / n) for n in public}
     local = private_root(local)
     settings = local_config(local)
     if cache is None:
@@ -99,21 +101,40 @@ def origins(profile, local=None, cache=None):
     return choices
 
 
+def resident_core(shared):
+    base = ROOT / "skills/work-charter-t3"
+    body = (base / "SKILL.md").read_text(encoding="utf-8-sig").strip()
+    start, end = "<!-- resident:begin -->", "<!-- resident:end -->"
+    if body.count(start) != 1 or body.count(end) != 1 or body.index(start) >= body.index(end):
+        raise ValueError("Invalid resident markers")
+    core = body.split(start)[1].split(end)[0].strip()
+    for term in ("**Direct**", "**Team**", "**独立审查 R**", "未参与被审成果",
+                 "T3 额度偏好", "单模型", "一名 O", "一个负责人", "稳定目标", "长期项目规则"):
+        if term not in core:
+            raise ValueError(f"Missing resident requirement: {term}")
+    for prefix in ("先核对用户最新目标", "同一验收条件连续三次", "谁向用户取得", "全面重评默认双旗舰"):
+        paragraphs = [line[2:] for line in body.splitlines() if line.startswith("- " + prefix)]
+        if (len(paragraphs) != 1 or core.count(prefix) or shared.splitlines().count(paragraphs[0]) != 1):
+            raise ValueError(f"Missing or inconsistent protection: {prefix}")
+    if "内层业务重试、并行派单共用同一个上限" not in shared:
+        raise ValueError("Missing retry protection")
+    core = re.sub(r"\]\(((?:assets|references)/)", lambda m: "](" + base.as_posix() + "/" + m[1], core)
+    return core
+
+
 def compose(profile, local=None):
     """Render portable source references and optionally append an owner's local policy."""
     if profile not in TARGETS:
         raise ValueError("Unknown target")
-    local = private_root(local)
+    local = None if profile == "t3-opencode" else private_root(local)
     folder = ROOT / "instructions"
     def read(p):
         return p.read_text(encoding="utf-8-sig").strip().replace("](../", "](" + ROOT.as_posix() + "/")
     shared, specific = read(folder / "shared.md"), read(folder / (profile + ".md"))
-    if "{{T3_CORE}}" in specific:
-        base = ROOT / "skills/work-charter-t3"
-        body = read(base / "SKILL.md")
-        start = body.index("## 选择工作安排")
-        core = body[start:body.index("## 在 T3 执行", start)].strip()
-        core = re.sub(r"\]\(((?:assets|references)/)", lambda m: "](" + base.as_posix() + "/" + m[1], core)
+    if specific.count("{{T3_CORE}}") != int(profile.startswith("t3-")):
+        raise ValueError("Missing or unexpected Charter marker")
+    if profile.startswith("t3-"):
+        core = resident_core(shared)
         specific = specific.replace("{{T3_CORE}}", core)
     if local:
         for key in ("shared", profile):

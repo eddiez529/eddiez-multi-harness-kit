@@ -10,7 +10,7 @@
 
 ```mermaid
 flowchart TB
-    CP["控制面 · T3 Code / 独立 Harness"] --> GOV["编排与治理 · Direct / Team · 异构提案 · 跨家族 R"]
+    CP["控制面 · T3 Code / 独立 Harness"] --> GOV["编排与治理 · Direct / Team · 异构提案 · 独立 R"]
     GOV --> COR["纠偏与熔断 · 主动重评 · 双旗舰比较 · 三次失败暂停"]
     COR --> RET["分级复盘与自迭代 · 根因审计 · 文档/规则分流"]
     RET -->|已审规则更新| SRC["单一主源 · Shared / Charter / Profiles / Routing"]
@@ -23,14 +23,14 @@ flowchart TB
 
 ## 核心能力与设计取舍
 
-### 1. 编排分工、异构提案与跨家族验收
+### 1. 编排分工、异构提案与独立验收
 
 将任务按复杂度分成两种运行形态：单线闭环改动走 **Direct**（单一交付负责人调查、实施、自验并交付）；多条并行工作线走 **Team**（统筹者 O 定义验收与集成，执行者 D 负责实现、测试与修复）。两种模式下均维护单一写入面与明确的交接边界，并用真实输入与约定入口做验收，不接受人工补件或代理指标替代通过。
 
 关键设计在于把两类容易混淆的跨模型协作拆开：
 
 - **决策前的异构提案比较**：面对重大架构取舍，给不同家族模型相同事实与约束，各自独立输出方案；若两边结论一致，先排查是否隐含了同一条未经验证的共同前提。比较本身不授予执行权，允许全盘不采纳。
-- **稳定版本后的跨家族只读审查（R）**：参与设计、融合或实施的线程不得审查同一成果。在综合能源测算软件开发中，跨家族独立审查拦住了“替换政策文件后界面仍显示已核适用”的状态残留，并顺势拆出另一条隐式边界——**即使政策文件未变，项目地区或交易主体变更同样会让原结论失效**。代码改动记在 Git 里，协作与文档机制要留住的是这类判断前提。
+- **稳定版本后的独立只读审查（R）**：参与设计、融合或实施的线程不得审查同一成果。在综合能源测算软件开发中，跨家族独立审查拦住了“替换政策文件后界面仍显示已核适用”的状态残留，并顺势拆出另一条隐式边界——**即使政策文件未变，项目地区或交易主体变更同样会让原结论失效**。代码改动记在 Git 里，协作与文档机制要留住的是这类判断前提。
 
 [Work Charter T3](docs/skills/work-charter-t3/README.zh-CN.md) · [日常工作流](docs/workflows/README.md) · [项目知识与文档](docs/skills/manage-project-docs/README.zh-CN.md)
 
@@ -55,7 +55,7 @@ flowchart TB
 
 ### 4. 跨实例统一分发、运行态诊断与可回滚运维
 
-同时维护独立 Codex、T3 Codex、独立 Antigravity 与 T3 Antigravity 四个实例时，手工复制 `AGENTS.md` 或 Skill 目录必然带来漂移与残留。本套件把规则和 Skill 当作确定性发布件来管理：
+同时维护独立 Codex、T3 Codex、独立 Antigravity、T3 Antigravity 和 T3 OpenCode 五个实例时，手工复制 `AGENTS.md` 或 Skill 目录必然带来漂移与残留。本套件把规则和 Skill 当作确定性发布件来管理：
 
 - **单一主源组装**：[`skill_sources.py`](skill_sources.py) 按目标宿主组合共享指令、宿主片段与 T3 Charter 核心条款，使 T3 与独立实例各用其入口而互不污染。
 - **三层来源隔离**：[`profiles/`](profiles) 分别管理公开自有包、可选本机私有层与[第三方外部依赖](external/README.md)，同名来源冲突先阻断再安装。
@@ -68,16 +68,16 @@ flowchart TB
 
 模型迭代频率远高于工作流协议。本套件把“谁对结果负责”留在工作约定里，把“该任务派给哪个 Harness、模型与推理档位”收口在 [`routing/policy.toml`](routing/policy.toml)，切换模型或调整档位无需逐一修改九份 Skill。
 
-实际派发时传入 T3 的 `--project-id` 读取项目级额度偏好，且额度偏好**仅调整可互换新任务的优先级**；已有角色绑定、异构方案比较与跨家族独立审查仍严格遵循各自约束。
+实际派发时传入 T3 的 `--project-id` 读取项目级额度偏好，且额度偏好**仅调整可互换新任务的优先级**；已有角色绑定、异构方案比较与独立审查仍严格遵循各自约束。
 
 在仓库根目录用 Python 3.12 运行两条只读命令即可验证解析行为（不启动模型，不修改状态）：
 
 ```sh
 python -B -X utf8 routing/resolve.py matrix
-python -B -X utf8 routing/resolve.py delivery --current codex --cross --details
+python -B -X utf8 routing/resolve.py delivery --current codex --cross --project-id PROJECT --details
 ```
 
-第二条从 Codex 视角解析一项跨模块交付任务：未指定 `--project-id` 时按全局偏好解析，默认策略返回 Antigravity 上的 Gemini 作为 `target`，并将 Codex 上的 GPT 列入 `alternatives`。策略表反映本机工作负载与订阅池结构，建议结合[评估方法](docs/evaluations/README.md)按自身项目实测调整。
+把 PROJECT 换为真实项目 ID。第二条展示跨模块交付的合格候选和排除理由。OpenCode 通过[分项验收](references/shared/resource-routing.md)后才可派发。
 
 [角色与模型选型](references/shared/task-routing.md) · [路由设计取舍](docs/decisions/t3-coordination-and-routing.md)
 

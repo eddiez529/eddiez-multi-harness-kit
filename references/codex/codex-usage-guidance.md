@@ -293,7 +293,7 @@ assume Desktop's named profiles are installed in T3.
 
 For an authorized local review in standalone Codex, including §7.1–7.2,
 use an independent reviewer with the Codex review configuration in the shared
-table. The T3 cross-group rule applies in T3. Keep a required external or
+table. In T3 require an independent reviewer. Resource allocation takes precedence over a different model family unless explicitly required. Keep a required external or
 frozen review route.
 
 Standalone Desktop uses the following adapters for evidence and UI tasks.

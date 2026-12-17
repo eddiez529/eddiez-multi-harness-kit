@@ -27,9 +27,6 @@ RECORD_COMMAND = 'python -B "{path}" record {id} --version {version} --conclusio
 RULE_LINK = re.compile(r"\]\(<?([^\s>)]+)>?\)|`((?:[A-Za-z]:/|/)[^\s`]+\.md)`", re.I)
 OLD_ROUTE = re.compile(r"\x2ecodex[/\\]+reference[/\\]+[\w./\\-]+", re.I)
 REPO_ROUTE = re.compile(r"(?<![\w/])references/(?:shared|codex|antigravity|t3-antigravity)/[\w.-]+\.md")
-CHARTER_CORE = re.compile(
-    r"^## 选择工作安排\n.*?^## 授权与交付\n.*?(?=^## 在 T3 执行|^这份常驻指令)", re.M | re.S
-)
 
 
 def digest(value):
@@ -145,10 +142,9 @@ def collect(targets, *, mcp_key=None):
                 flag("entry-drift", entry, name, "现役指令与 Git 源不一致", [text, body])
             if name.startswith("t3-"):
                 canonical = core.SOURCE / "work-charter-t3/SKILL.md"
-                expected = CHARTER_CORE.search(document(canonical, name, "Charter 主源") or "")
-                actual = CHARTER_CORE.search(text)
-                normalize = lambda m: re.sub(r"\]\([^)]*\)", "]()", m[0]).strip() if m else None
-                if expected is None or actual is None or normalize(expected) != normalize(actual):
+                document(canonical, name, "Charter 主源")
+                expected = core.sources.resident_core(core.instruction_sources(target)[0])
+                if not block or block[1].count(expected) != 1:
                     flag("charter-drift", entry, name, "常驻 T3 Charter 核心与主源不一致", [text, documents[canonical]],
                          SCENARIOS["team-binding"] + SCENARIOS["reviewer"])
         for group in core.reference_catalog(target):

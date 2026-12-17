@@ -19,3 +19,5 @@ T3 Antigravity 实例页还可查看 CodeGraph 的历史会话验收回执，并
 从仓库根目录运行 `python -B workbench/rule_review.py list` 只读查询待办，`scan` 主动复扫。Agent 经用户指定事项后，使用 `record <id> --version <version> --conclusion <结论> --evidence <证据>` 回填，已确认结项时加 `--close`。扫描器只读现役配置，MCP 工具发现依据本机可用的宿主缓存，模型语义判断和真实会话验证由现有 Harness 接续。[实施设计](rule-review-design.md)
 
 三个纳管实例均发布并扫描 `harness-ops`。MCP 扫描覆盖仓库目录与适配器、现役已启用服务的启动命令和参数，以及可见的工具缓存。参数值以本机密钥生成指纹，待办保存路径、服务名和指纹。MCP 配置是否已被真实会话加载仍依据宿主证据。
+
+在 Skills 页选择 OpenCode 只读预览可核对第五档案的入口和公开包。该实例不接入其他端的私有演练矩阵或 MCP 编辑器。

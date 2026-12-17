@@ -9,7 +9,14 @@ import sqlite3
 import tempfile
 
 
-MODES = ("default", "chatgpt", "gemini")
+if __package__:
+    from .catalog import routes
+else:
+    from catalog import routes
+
+
+def modes():
+    return {"default", *(v["pool"] for v in routes(STORE).values())}
 
 
 def _store_path():
@@ -44,7 +51,7 @@ def _snapshot(db, project_id, now):
         for key, mode, until in db.execute(
                 "SELECT project, mode, until_utc FROM preference WHERE project IN ('', ?)",
                 (project_id,)):
-            if mode not in MODES:
+            if mode not in modes():
                 raise ValueError("偏好记录中的模式无效")
             if until is None or deadline(until) > now:
                 active[key] = (mode, until)
@@ -99,7 +106,7 @@ def set_preference(*, project_id, mode, until=None):
     if mode == "inherit":
         if project_id is None or until is not None:
             raise ValueError("只有项目可跟随全局，清除覆盖不能指定截止时间")
-    elif mode not in MODES:
+    elif mode not in modes():
         raise ValueError("未知额度偏好")
     expires = deadline(until)
     if expires is not None and expires <= datetime.now(timezone.utc):
@@ -124,7 +131,7 @@ def main():
     scope = parser.add_mutually_exclusive_group(required=True)
     scope.add_argument("--global", dest="global_scope", action="store_true")
     scope.add_argument("--project-id", help="宿主确认的 T3 projectId")
-    parser.add_argument("--set", dest="mode", choices=(*MODES, "inherit"))
+    parser.add_argument("--set", dest="mode")
     parser.add_argument("--until", help="明确指定的 ISO 8601 截止时刻，带时区")
     args = parser.parse_args()
     try:

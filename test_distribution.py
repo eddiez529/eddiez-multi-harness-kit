@@ -52,7 +52,10 @@ class Distribution(unittest.TestCase):
             preview = run()
             self.assertIn(preview["plan_sha256"], core.production_preview(instance))
             self.assertFalse(target.exists())
-            self.assertEqual(preview["inventory"]["pdf"]["state"], "optional-missing")
+            if profile == "t3-opencode":
+                self.assertFalse(set(preview["inventory"]) & {"pdf", "zhihu"})
+            else:
+                self.assertEqual(preview["inventory"]["pdf"]["state"], "optional-missing")
             run("--apply-plan", preview["plan_sha256"])
             self.assertEqual(run()["changes"], [])
             self.assertEqual(set(p.name for p in target.iterdir()), set(sources.PROFILES[profile]))
@@ -60,6 +63,49 @@ class Distribution(unittest.TestCase):
             restore = ("--restore", str(receipt))
             run(*restore, "--apply-plan", run(*restore)["plan_sha256"])
             self.assertEqual(list(target.iterdir()), [])
+
+    @unittest.skipUnless(os.name == "nt", "Windows workbench")
+    def test_workbench_compares_rendered_resident_core(self):
+        with patch.dict(sys.modules, {"core": core}):
+            from workbench import rule_review
+        for profile in ("t3-codex", "t3-agy"):
+            host = core.Instance(profile, profile, self.root, "entry.md", "mcp.json")
+            entry = self.root / host.instruction
+            text = core.render_instruction("", "\n\n".join(sources.compose(profile)))
+            for drift in (False, True):
+                data = text.replace("**独立审查 R**", "R") if drift else text
+                entry.write_text(data, encoding="utf-8")
+                _, findings = rule_review.collect([host])
+                self.assertEqual(any(k.startswith("charter-drift:") for k in findings), drift)
+
+    def test_open_isolation_and_rollback(self):
+        key = "t3-opencode"
+        (self.local / "instances").mkdir()
+        for name in ("shared",key):
+            (self.local / "instances" / (name+".md")).write_text("private-only")
+        self.options["private"][key] = ["personal-infra-ops"]
+        self.set_config()
+        self.assertEqual(set(sources.origins(key,self.local)),set(sources.PROFILES[key]))
+        target = self.root / "AGENTS.md"
+        plan = entries.execute(key,target,self.local)
+        result = entries.execute(key,target,self.local,apply_plan=plan["plan_sha256"])
+        data = target.read_text(encoding="utf-8")
+        self.assertNotIn("private-only",data)
+        self.assertNotIn("{{",data)
+        self.assertEqual(data.count("同一验收条件连续三次"),1)
+        self.assertIn("工作安排", data)
+        restore = entries.execute(key,target,restore=result["receipt"])
+        entries.execute(key,target,restore=result["receipt"], apply_plan=restore["plan_sha256"])
+        self.assertFalse(target.exists())
+
+    def test_incomplete_core_rejected(self):
+        real = Path.read_text
+        for term in ("<!-- resident:end -->","同一验收条件连续三次","**独立审查 R**"):
+            def missing(p, *args, **kwargs):
+                body = real(p,*args,**kwargs)
+                return body.replace(term,"") if p.name == "SKILL.md" else body
+            with patch.object(Path,"read_text",missing), self.assertRaises(ValueError):
+                sources.compose("t3-opencode")
 
     def test_approved_rename_and_restore(self):
         before = {}
@@ -199,7 +245,7 @@ class Distribution(unittest.TestCase):
         (self.local / "mcp/catalog.json").write_text('["codegraph"]\n', encoding="utf8")
         for profile in sources.TARGETS:
             _, specific = sources.compose(profile, self.local)
-            self.assertIn("local single-writer", specific)
+            self.assertEqual("local single-writer" in specific, profile != "t3-opencode")
             self.assertNotIn("{{ROOT}}", specific)
             self.assertNotIn("{{PRIVATE}}", specific)
         with patch.dict(os.environ, MULTI_HARNESS_PRIVATE=str(self.local)):

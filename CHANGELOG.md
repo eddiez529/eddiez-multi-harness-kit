@@ -1,5 +1,10 @@
 # Changelog
 
+## Multi-Harness · suite 0.2.0 (candidate)
+
+- Add a public-only T3 OpenCode profile, scoped quota rules and explicit access routes. Require project identity for T3 dispatch. Preserve original standalone profiles.
+- [Work Charter T3](skills/work-charter-t3/SKILL.md) keeps reviewer independence and separates quota, family preference and explicit review agreements. [Release inputs](release/series/suite-v0.2.0.toml).
+
 ## Multi-Harness · suite 0.1.1
 
 - Release `suite-v0.1.1` and `work-charter-t3-v0.1.1` (other Skills unchanged). [Version guide](release/README.md) · [Release inputs](release/series/suite-v0.1.1.toml).

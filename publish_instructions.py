@@ -16,7 +16,7 @@ def sha(data):
 
 def prepare(profile, target, local=None, restore=None):
     target = sources.check_location(target).resolve()
-    expected = "AGENTS.md" if profile.endswith("codex") else "GEMINI.md"
+    expected = "AGENTS.md" if profile.endswith(("codex", "opencode")) else "GEMINI.md"
     if target.name != expected or target.is_relative_to(sources.ROOT) or not target.parent.is_dir():
         raise ValueError(f"Choose the existing host directory and its {expected}")
     if target.exists() and target.stat().st_nlink != 1:

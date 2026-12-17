@@ -1,6 +1,6 @@
 # Eddiez Multi-Harness Kit versions · 版本与安装
 
-[GitHub Releases](https://github.com/eddiez529/eddiez-multi-harness-kit/releases) · [Release plan](series/suite-v0.1.1.toml) · [Development inventory](skills-development.json) · [Earlier releases](skills.json)
+[GitHub Releases](https://github.com/eddiez529/eddiez-multi-harness-kit/releases) · [Release plan](series/suite-v0.2.0.toml) · [Development inventory](skills-development.json) · [Earlier releases](skills.json)
 
 ## 选择版本
 
@@ -24,8 +24,8 @@ The suite includes nine first-party Skills. Extract it to a stable location and 
 From a clean checkout with the historical tags available, pass an exact commit and a new directory outside the checkout. Python 3.12 is required. The second command rebuilds in memory and compares every output byte.
 
 ```sh
-python -B scripts/release_set.py --suite 0.1.1 --commit <full-commit> --output <new-absolute-folder>
-python -B scripts/release_set.py --suite 0.1.1 --commit <full-commit> --verify <same-folder>
+python -B scripts/release_set.py --suite 0.2.0 --commit <full-commit> --output <new-absolute-folder>
+python -B scripts/release_set.py --suite 0.2.0 --commit <full-commit> --verify <same-folder>
 ```
 
 The builder creates ZIPs, bilingual notes, a checksums file and a release index. It never pushes, creates tags or publishes releases. The suite is the only entry designated for GitHub's Latest marker. Keep historical descriptors intact and add a separate series file for another suite (leave unchanged Skills at `version = ""` so only changed Skills receive new standalone tags). Authorized pushes to `origin/main` are synchronized with building, verifying, tagging and publishing the corresponding GitHub Releases (e.g. via `gh release create`) unless a branch-only push is explicitly requested. Before publishing, verify which tags already exist and reconcile previous attempts. The checkout includes historical installer tools that expect Git metadata. Use the setup guide for an extracted suite.

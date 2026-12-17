@@ -18,6 +18,7 @@ class CurrentProfileTests(unittest.TestCase):
             "desktop-codex": {"work-charter"},
             "t3-codex": {"work-charter-t3"},
             "t3-agy": {"work-charter-t3"},
+            "t3-opencode": {"work-charter-t3"},
             "native-agy": set(),
         }
         with tempfile.TemporaryDirectory() as td:

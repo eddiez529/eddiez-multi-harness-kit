@@ -1,0 +1,62 @@
+# 本地额度和能力登记
+
+在仓库根执行示例，把 PROJECT 换成实际项目 ID。工具只做决策支持，不会登录账号、修改 Provider 或启动任何模型。T3 的场景先区分普通工作、独立方案和正式审查，再按[角色表](task-routing.md)及已有授权操作。
+
+## 每次派发
+
+1. 确认目标、写面、现有绑定、预算、可披露数据与必需工具。解析器无法替你核实人的决定、登录主体、线程贡献史或当前运行时的实际能力。明确指定的路线不可用时说明差额。
+2. 本地状态读取全局和项目两层，项目的普通偏好覆盖全局偏好。两个范围的禁用、用尽和保留条件取交集。实时读数独立生效。不要用偏好解除限制。修改只影响下一次新派，不重新绑定在途工作。
+3. 普通任务按紧张程度、有效偏好、角色候选顺序排序。R 不随普通偏好变化，按实际限制、额度和审查能力顺序选择，普通与复杂 R 各档内视为胜任条件相近，同等额度压力时异组优先。强制异组、限定同一审查者或特定协议另按原约定核对。方案征集只核验两条旗舰路线含负责人自出的一案，不因为接入新实例增加方案，也不因额度不足静默改为单案。
+4. 核对返回的 `target` 与宿主目录。派给 T3 时仅传已确认的完整组合，不能自动继承不适用的参数。无可用组合时报告缺口。由实际执行者检查在途状态和消耗。发起后遇到不确定结果须先对账。
+
+## 人工状态和用量快照
+
+```sh
+python -B routing/preferences.py --project-id PROJECT --set go
+python -B routing/quota.py set gemini reserved --allow coordination complex_coordination --global
+python -B routing/quota.py set chatgpt tight --project-id PROJECT
+python -B routing/quota.py show --project-id PROJECT
+python -B routing/quota.py set gemini normal --global
+```
+
+池名来自登记。只有明确全局要求才使用 `--global`。保留项 `--allow` 用实际任务键，审查和方案比较分别为 `review` 和 `proposals`。若只保留给 O，双案不能借 O 身份使用该池。状态包括 normal、tight、reserved、disabled、exhausted、unknown。紧张仅后移，缺读数仍按已有策略，不推断余额。手动设置替换同一范围同一池的旧设置，可加带时区的 `--until`，过期后不再参与。已有 preferences 数据库沿用，首次写额度时才添加独立表。回滚前保留数据库，旧程序不识别新池或硬限制，恢复旧程序时暂停派发并人工核实所有约束。
+
+有可信读数时，按实际计量池和窗口写入一次快照。以下时间和数值仅为演示。
+
+```sh
+python -B routing/quota.py observe go weekly --remaining 24 --demand 30 --until 2099-01-01T00:00:00Z
+```
+
+每个窗口使用相同单位的剩余值和到下次重置前的需求预测。根据近期消耗速度、剩余时长、尚未计入的在途任务和预留职责估计需求。单窗口剩余为零则排除，剩余不超过预测则后移。多个窗口取最严格结果。更新同名窗口会替换旧观测，失效时间不晚于重置时间。过期降为未知，不取消人工限制。没有后台抓取订阅账户。无新数据时保留原偏好，不能用未知状态开通付费。
+
+## 登记已通过验证的路线
+
+与偏好库同目录的 `routing-local.toml` 仅留本机。没有该文件时使用公开默认值。应用前检查文件归属，受管 Provider ID 必须唯一。示例仅演示格式。
+
+```toml
+[verified]
+opencode = ["implementation", "testing"]
+
+[routes.extra]
+harness = "codex"
+models = ["high", "xhigh"]
+verified = ["backend"]
+pool = "second"
+billing = "subscription"
+```
+
+`extra` 是独立且已验证的 T3 Provider 实例 ID。models 使用策略中的组合键，家族由完整型号登记，同一 Harness 的独立实例必须显式列出合格组合。若共用同一份计量，务必填写同一个 pool。不能把同一 Provider 实例背后的多个账号视作可自动切换的入口。新增不同 Harness 还须适配参数、工具、权限与分发。禁止写凭据。撤销登记前先结清在途费用并清除引用该池的偏好。
+
+OpenCode 初始不开放任何目标角色。逐项核实公开资料授权、工作区继承、冷启动、压缩恢复、模型与 variant、必要工具和相同任务行为，再按实际通过的职责登记。改版本或失效后撤下受影响角色。仅支持推理档位不代表具有浏览器或搜索工具。工作台预览仅证明文件计划。
+
+## 有界按量调用
+
+默认排除 metered。必须有明确的项目、额度和费用授权，且实际执行端能保证单次费用上界。不能界定时不派单。示例假定 extra 登记为 metered，池为 second，具有独立服务端限额。整数字段使用该池一致的最小计费单位。不能把订阅溢出自动转余额。
+
+```sh
+python -B routing/quota.py authorize second --project-id PROJECT --cap 100 --until 2099-01-01T00:00:00Z
+python -B routing/resolve.py backend --current codex --cross --harness extra --project-id PROJECT --request UNIQUE --bound 12
+python -B routing/quota.py settle second --project-id PROJECT --request UNIQUE --actual 8
+```
+
+每池一次仅绑定一个获准项目和累计上限。重新授权不冲销已花费或预占。普通查询不写入，显式预占使用串行事务与唯一业务请求号。回执或调用效果未明时保留占用，禁止换号重提。核实未调用可按零结算，超出上界记录实际费用并撤销后续授权。此账本只约束通过本入口的预占，不拦截外部直接调用。

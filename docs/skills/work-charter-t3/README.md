@@ -4,7 +4,7 @@
 
 An alert service needs a backend retry, a console status and a test proving that a timeout cannot send a duplicate. Each agent could pass its own tests. Who verifies that the reader gets exactly one notification?
 
-**Work Charter for T3 Code** names that owner and defines what each thread can change, where to take disagreements and how to return results. Use it in a T3-hosted session, including Codex or Antigravity inside T3. For standalone Codex, use [Work Charter](../work-charter/README.md).
+**Work Charter for T3 Code** names that owner and defines what each thread can change, where to take disagreements and how to return results. Use it in a T3-hosted session, including Codex, Antigravity and verified OpenCode instances inside T3. For standalone Codex, use [Work Charter](../work-charter/README.md).
 
 ## Start with one request
 
@@ -50,3 +50,5 @@ A standalone installation uses approved host choices. The [T3 profiles](../../ge
 ## Install and check
 
 Look for `work-charter-t3-v` on the [releases page](https://github.com/eddiez529/eddiez-multi-harness-kit/releases) or select a reviewed commit if the version you want is not available. Source lives in [`skills/work-charter-t3/`](../../../skills/work-charter-t3/). Keep the whole folder together and confirm that a new session can discover and read `work-charter-t3`.
+
+Reviewers must not have designed, written or integrated the target. Subject to explicit bindings and required review routes, prioritize quota and fitness, preferring a different family when comparable.

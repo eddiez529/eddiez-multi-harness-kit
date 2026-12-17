@@ -30,13 +30,6 @@ and follow actual instruction priority and host permissions.
 Codex usage §6 covers native tools and profiles. Use [shared task routing](../references/shared/task-routing.md) for new assignments and preserve selected contract policies.
 Use the current Direct or Team arrangement for new work. Consult older Team, Phased, Flat or Standard routes only for an agreement that uses them.
 
-At an authorized development-session start, recovery, checkout creation or switch,
-or when a previously deferred empty checkout first receives supported source files,
-and when configured and authorized, run the existing per-root graph ensure procedure
-in `references/shared/git-workspace-lifecycle.md` §4.3 (with Codex details in
-`references/codex/git-workspace-codex.md` §4.3). Read-only investigations and
-independent reviews use an existing reliable read-only index or read source directly.
-
 常规工具调用按工具契约处理。结果明确且无上述专项条件时，直接使用结果。Codex usage §2 负责失败恢复。
 
 Apply the [shared browser interaction preference](#browser-interaction-preference).
@@ -46,14 +39,13 @@ by the current host. Respect the user's browser, tab and interaction constraints
 <!-- CODEGRAPH_START -->
 ## CodeGraph
 
-In repositories with a reliable `.codegraph/` index, prefer a configured read-only CodeGraph MCP tool BEFORE grep/find or reading files when you need to understand or locate code:
+For code lookup with a reliable index, first use trusted read-only CodeGraph MCP
+(`codegraph_explore` with file or symbol, discover if deferred). Otherwise read
+source. No write-capable CLI in read-only work or review.
 
-- **MCP tool** (when available): `codegraph_explore` answers most code questions in one call — the relevant symbols' verbatim source plus the call paths between them, including dynamic-dispatch hops grep can't follow. Name a file or symbol in the query to read its current line-numbered source. If it's listed but deferred, load it by name via tool search.
-- **Read-only boundary**: Do not rely on write-capable `codegraph` CLI commands for strictly read-only investigations or independent reviews; when no trusted read-only MCP entry or reliable index is available, read source files directly.
-
-Use CodeGraph queries only when a usable project index exists. If no index exists,
-authorized development authors use the §4.3 single-writer ensure procedure for initial
-indexing; read-only work uses source files directly.
+Authorized developers run the configured single-writer ensure at start, recovery,
+checkout creation or switch and on the first supported source after deferral.
+See `references/shared/git-workspace-lifecycle.md` and `references/codex/git-workspace-codex.md` §4.3.
 <!-- CODEGRAPH_END -->
 
 

@@ -173,7 +173,7 @@
       "file_count": 10,
       "files": {
         "LICENSE": "42a9bc89d4a9211a97ed82563b70a6a0b6160d7d709b0f83f0a659c9c570a647",
-        "SKILL.md": "38392ddc669a177f959d6ca3c461f075c59fee3675d4559e5ba3b96f84ba65bd",
+        "SKILL.md": "fb43aa488864260295d43701940d3b94d7abf4ad4bb60b3f10d25604dafbc830",
         "agents/openai.yaml": "89762e1e46256e346cc25ddf8d03f38a050973032d8ee24804942dbf5649d775",
         "assets/role-models.default.yaml": "d6febe65590edc44a16d3d1c9462394a5c624b0ec28e0a5c66ed553f0dceb17c",
         "assets/work-charter.md": "e84b68998fa24f09b29bd8ed759cc6e7839261859ea1dc5bbd828139ed9405bf",
@@ -181,13 +181,13 @@
         "references/legacy-agreements.md": "b59ced7cada97107a7545f7d31d52f1996ee129223af373193b52c5a87595305",
         "references/role-model-configuration.md": "de577c41f0bafdd4a6d2df6f52c45d917046e2ae53efbff409f8448e5a930338",
         "references/standard-ope.md": "a760aaef7956c221f575d226243a2bdab41f7d02cd827822f83ba99ed3ea8a20",
-        "references/t3-sessions.md": "70ecbdd9feddd6ced524c12d15cccd5a01e9e93da14c64ac2d7a795b42f5eb13"
+        "references/t3-sessions.md": "20a6d25d7ebf172b7cb3d7a06b0580d6365fb4e20ec7a4d6cbf12c35e6455aa4"
       },
       "package_path": "skills/work-charter-t3",
-      "package_sha256": "12547a2e684563752b63471afdfb82e7cb5809f8ad537a5678cf3a5d3c7dc637",
+      "package_sha256": "37959cb40932b99e9a0199d760f1206a5776f7c901aed0a56074f2a8eae8c665",
       "publication": "NOT_PERFORMED",
       "release_state": "UNPUBLISHED_DEVELOPMENT_CANDIDATE",
-      "tree": "2327f81b8e16366ef8c59e39c07d1d7e17ba3f28"
+      "tree": "d7aac97158387eef29748a544b9ab5d5ca6b085d"
     }
   }
 }

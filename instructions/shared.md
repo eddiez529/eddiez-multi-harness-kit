@@ -36,6 +36,8 @@ Handle errors at real boundaries and surface unexpected failures.
 Allow design improvements for concrete, foreseeable needs when the expected
 benefit justifies the added complexity.
 
+根据任务要求选择具备相应能力的模型与 Harness 组合，在授权范围内结合实际可用额度、成本和既有角色绑定动态调整优先级。优先保障关键职责，允许胜任的替代组合承接常规工作。额度调配优先于异组偏好，不降低必要的交付与验收标准。
+
 ### 基础工作自主委派
 
 用户已授予基础工作的持续委派权时，Codex 和 Antigravity 的交付或统筹主代理按收益自行派发 Subagent，完成基础代码阅读、调用链梳理、文件盘点、历史调查、公开资料搜集和独立只读检查，无需逐次征求许可。结合任务独立性、上下文、等待与返工成本自主决定数量，遵守用户限制、宿主容量和本次禁止派发等明确要求。独立 R 和子代理须经本次任务明确允许才可继续委派。主代理负责综合判断并沿用约定的交付与验收分工，正式独立审查另按适用规则执行。派发前读[任务与模型选择](../references/shared/task-routing.md)，遵守实际宿主、权限和数据边界。
@@ -163,8 +165,7 @@ Reference files and routes to named sections still follow the table.
 Paths in the table point to the Git source. Use only readable, authorized
 routes and report any required route that is blocked.
 
-After context compaction, reread the shared guidance at
-`{{ROOT}}/instructions/shared.md` if the host has not reinjected it.
+压缩后若未完整回注，先在当前实例的实际配置根重读合成后的常驻入口（Codex、OpenCode 用 AGENTS.md，Antigravity 用 GEMINI.md），核对本端规则与授权。缺失时按可读且获准的主源补齐共享、实例、Charter 和适用的本机补充，报告缺口。仅有 `{{ROOT}}/instructions/shared.md` 模板不足以恢复授权。
 Before the next affected action, reload the applicable Skill instructions or
 reference section if they are no longer available in context. Use the same
 route selection and avoid duplicate reads.
@@ -194,7 +195,7 @@ For a rule change, follow the shared instruction through its method owner and pr
 | Developing a LangGraph or LangChain application | `{{ROOT}}/references/shared/langgraph-application-guidance.md` |
 | Handing work to or from another harness | Shared Protections for writer transfer; `{{ROOT}}/references/shared/multi-harness-coordination.md` §4 for the handoff content |
 | Diagnosing a Harness or hosted instance's rule loading, recovery or tool behavior, comparing Harnesses, or changing instruction, Reference, Skill or MCP distribution and release | Use the native `harness-ops` Skill. If unlisted, read `{{ROOT}}/skills/harness-ops/SKILL.md`. |
-| Choosing a recovery action after a failure, closing an uncertain effect, or reviewing another actor's work | `{{ROOT}}/skills/work-charter/references/coordination-and-recovery.md`: Failures And Recovery, Evidence Scope And Integrity, Review Input At Any Level; read only the section matching the action without selecting a Charter workflow; D/E denotes the delivery owner and R the independent reviewer when required |
+| Recovery, uncertain effects or review outside T3 (in T3 use the matching work-charter-t3 sections) | `{{ROOT}}/skills/work-charter/references/coordination-and-recovery.md`: Failures And Recovery, Evidence Scope And Integrity, Review Input At Any Level; read only the section matching the action without selecting a Charter workflow; D/E denotes the delivery owner and R the independent reviewer when required |
 | 当前运行型号为 GPT-6.2 Sol | `{{ROOT}}/skills/gpt-6-2-sol-guidance/SKILL.md`，每次运行首次输出前按原生优先读取一次 |
 
 Authorized development sessions initialize and maintain local code graph indexes

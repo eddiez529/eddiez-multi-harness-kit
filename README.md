@@ -10,7 +10,7 @@ Once AI-assisted development moves past single-turn generation into multi-month,
 
 ```mermaid
 flowchart TB
-    CP["Control Plane · T3 Code / Standalone Harnesses"] --> GOV["Orchestration & Review · Direct / Team · Proposals · Cross-Family R"]
+    CP["Control Plane · T3 Code / Standalone Harnesses"] --> GOV["Orchestration & Review · Direct / Team · Proposals · Independent R"]
     GOV --> COR["Course Correction & Circuit Breakers · Reassessment · 3-Strike Pause"]
     COR --> RET["Tiered Retrospectives & Self-Iteration · Root Cause · Doc/Rule Routing"]
     RET -->|Reviewed rule updates| SRC["Single Source of Truth · Shared / Charter / Profiles / Routing"]
@@ -23,14 +23,14 @@ Rather than a static prompt pack, the stack operates as a closed engineering loo
 
 ## Core capabilities and design trade-offs
 
-### 1. Orchestration, heterogeneous proposals, and cross-family verification
+### 1. Orchestration, heterogeneous proposals, and independent verification
 
 Work runs in two explicit modes: **Direct** for single-owner changes (one agent investigates, implements, verifies, and delivers) and **Team** for parallel workstreams (an orchestrator O owns acceptance and integration; delivery owners D implement, test, and repair). Both modes enforce one writer per overlapping surface, explicit handoffs, and acceptance against real entry points rather than hand-patched outputs or proxy metrics.
 
 Two cross-model patterns that are often conflated stay strictly separated:
 
 - **Heterogeneous proposals before commitment**: For consequential design choices, models from different families receive identical facts and constraints and produce independent proposals. If both converge immediately, inspect the shared untested premise first. Comparison grants no execution authority and either proposal can be rejected.
-- **Read-only cross-family review (R) on stable revisions**: Any thread that designed, merged, or implemented a change cannot review it. In an energy modelling application, independent review caught a stale “verified as applicable” state after swapping policy document versions—and surfaced the deeper invariant that **changing the project region or market participant invalidates prior verification even when the document itself is unchanged**. Git preserves the diff; governance and docs exist to preserve the premises behind it.
+- **Read-only independent review (R) on stable revisions**: Any thread that designed, merged, or implemented a change cannot review it. In an energy modelling application, independent review caught a stale “verified as applicable” state after swapping policy document versions—and surfaced the deeper invariant that **changing the project region or market participant invalidates prior verification even when the document itself is unchanged**. Git preserves the diff; governance and docs exist to preserve the premises behind it.
 
 [Work Charter for T3](docs/skills/work-charter-t3/README.md) · [Daily workflow](docs/workflows/README.md) · [Project Knowledge & Docs](docs/skills/manage-project-docs/README.md)
 
@@ -55,7 +55,7 @@ Stopping a bad loop prevents immediate damage; feeding verified root causes back
 
 ### 4. Deterministic multi-instance distribution, runtime diagnostics, and rollback
 
-Running four installations in parallel (standalone Codex, T3 Codex, standalone Antigravity, and T3 Antigravity) makes manual copying of `AGENTS.md` or Skill folders prone to drift and stale leftovers. This kit treats instructions and Skills as deterministic release artifacts:
+Running five installations in parallel (standalone Codex, T3 Codex, standalone Antigravity, T3 Antigravity, and T3 OpenCode) makes manual copying of `AGENTS.md` or Skill folders prone to drift and stale leftovers. This kit treats instructions and Skills as deterministic release artifacts:
 
 - **Single-source composition**: [`skill_sources.py`](skill_sources.py) assembles shared guidance, host fragments, and T3 Charter core clauses per host so T3 and standalone instances stay cleanly isolated.
 - **Three-tier source separation**: [`profiles/`](profiles) composes first-party public Skills, optional local private layers, and [external dependencies](external/README.md), blocking installs on duplicate-provider conflicts.
@@ -68,16 +68,16 @@ Running four installations in parallel (standalone Codex, T3 Codex, standalone A
 
 Models evolve much faster than engineering governance. This kit keeps role accountability in working agreements and isolates harness, model, and reasoning-effort selection in [`routing/policy.toml`](routing/policy.toml), so switching models does not require rewriting nine Skills.
 
-Real dispatches pass T3's `--project-id` to apply per-project quota preferences. Preferences **only reorder interchangeable new tasks**; existing bindings, heterogeneous proposal comparisons, and cross-family reviews follow their own constraints.
+Real dispatches pass T3's `--project-id` to apply per-project quota preferences. Preferences **only reorder interchangeable new tasks**; existing bindings, heterogeneous proposal comparisons, and independent reviews follow their own constraints.
 
 Run these read-only commands from the repository root with Python 3.12 (no model calls, no state changes):
 
 ```sh
 python -B -X utf8 routing/resolve.py matrix
-python -B -X utf8 routing/resolve.py delivery --current codex --cross --details
+python -B -X utf8 routing/resolve.py delivery --current codex --cross --project-id PROJECT --details
 ```
 
-The second command resolves a cross-module delivery task from Codex's perspective. Without `--project-id` it reads the global preference, returning Gemini on Antigravity as `target` with GPT on Codex in `alternatives`. Because the policy reflects one workload and two subscription pools, calibrate it against your own tasks using the [evaluation guide](docs/evaluations/README.md).
+Replace PROJECT with the actual project ID. The second command shows eligible delivery candidates and exclusions. Enable OpenCode only after [role verification](references/shared/resource-routing.md).
 
 [Routing table](references/shared/task-routing.md) · [Routing trade-offs](docs/decisions/t3-coordination-and-routing.md)
 

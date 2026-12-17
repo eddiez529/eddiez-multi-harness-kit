@@ -17,6 +17,7 @@ from urllib.request import HTTPRedirectHandler, build_opener
 
 REPO = Path(os.environ.get("MULTI_HARNESS_REPO", Path(__file__).resolve().parents[1])).resolve()
 HOME = Path.home()
+T3_HOME = HOME / ".t3/userdata"
 STATE = Path(os.environ.get("LOCALAPPDATA", HOME)) / "MultiHarnessWorkbench"
 sys.path.insert(0, str(REPO))
 import skill_sources as sources
@@ -42,7 +43,7 @@ class Instance:
 
 
 def instances() -> tuple[Instance, ...]:
-    t3 = HOME / ".t3/userdata"
+    t3 = T3_HOME
     settings = json.loads((t3 / "settings.json").read_bytes())
     home = Path(settings["providerInstances"]["codex"]["config"]["homePath"])
     profile = hashlib.sha256(b"antigravity").hexdigest()
@@ -97,6 +98,23 @@ def instruction_sources(instance: Instance) -> tuple[str, str]:
 def packages(profile):
     return {name: path for name, (_, path) in sources.origins(profile).items()
             if path is not None and (path / "SKILL.md").is_file()}
+
+
+def opencode_preview():
+    """Only preview. No shared MCP editor or private rehearsal matrix."""
+    config = json.loads((T3_HOME / "settings.json").read_bytes())
+    provider = config["providerInstances"]["opencode"]
+    roots = [Path(e["value"]) for e in provider.get("environment", [])
+             if e["name"] == "XDG_CONFIG_HOME"]
+    if len(roots) != 1:
+        raise ValueError("请先核对 OpenCode 独立配置根")
+    root = sources.check_location(roots[0] / "opencode")
+    if not root.is_dir() or not root.is_relative_to(T3_HOME):
+        raise ValueError("未确认 T3 独立配置根")
+    instance = Instance("t3-opencode", "T3 OpenCode", root, "AGENTS.md", "")
+    import publish_instructions
+    plan = publish_instructions.execute(instance.name, root / instance.instruction)
+    return json.dumps(plan, ensure_ascii=False, indent=2) + "\n" + production_preview(instance)
 
 
 def production_preview(instance):

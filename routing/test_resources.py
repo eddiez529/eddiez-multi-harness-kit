@@ -1,0 +1,133 @@
+import json
+import sqlite3
+import tempfile
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from unittest.mock import patch
+
+from routing import preferences, quota
+from routing.resolve import resolve, proposal_targets
+
+UNTIL = "2099-05-01T00:00:00Z"
+
+
+class Resources(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory()))
+        self.enterContext(patch.object(preferences, "STORE", self.root/"db"))
+
+    def pick(self, task, **kwargs):
+        return resolve(task, "codex", project_id="p", cross=True, **kwargs)
+
+    def local(self, text):
+        (self.root/"routing-local.toml").write_text(text, encoding="utf8")
+
+    def test_unverified_does_not_route_and_roles_are_specific(self):
+        self.assertEqual(self.pick("implementation")["model"], "gpt-6.3-astra")
+        self.local('[verified]\nopencode=["implementation","evidence"]')
+        for t in ("research", "evidence", "ui_operation", "summary"):
+            self.assertEqual(self.pick(t)["options"], {"reasoningEffort":"max"})
+        self.assertEqual(self.pick("implementation")["options"], {"variant":"high"})
+        self.assertEqual(self.pick("backend")["options"], {"reasoningEffort":"high"})
+        self.assertEqual(self.pick("backend", upgrade=True)["options"], {"reasoningEffort":"xhigh"})
+        self.assertEqual(self.pick("analysis", upgrade=True)["options"], {"reasoningEffort":"max"})
+        quota.set_rule("chatgpt", None, "tight")
+        self.assertEqual(self.pick("evidence")["providerInstanceId"], "opencode")
+        self.assertEqual(self.pick("research")["providerInstanceId"], "codex")
+        self.assertEqual(self.pick("backend")["providerInstanceId"], "codex")
+
+    def test_project_and_global_intersect_for_all_routes(self):
+        quota.set_rule("gemini", None, "reserved", ["coordination"])
+        quota.set_rule("gemini", "p", "normal")
+        self.assertEqual(self.pick("coordination")["providerInstanceId"], "antigravity")
+        self.assertEqual(self.pick("ui_design")["providerInstanceId"], "codex")
+        with self.assertRaises(ValueError):
+            self.pick("review", author="gpt", different_family=True)
+        quota.set_rule("gemini", None, "normal")
+        quota.set_rule("gemini", "p", "disabled")
+        for current in ("codex", "antigravity"):
+            with self.assertRaises(ValueError):
+                proposal_targets(current, "gemini-4-neon", leader_effort="xhigh", cross=True, project_id="p")
+        self.assertEqual(len(proposal_targets("codex", "gpt-6.3-astra", leader_effort="max",
+                                             cross=True, project_id="b")), 1)
+        self.assertEqual(len(proposal_targets("opencode", "opencode-go/deepseek-v4.1-flash",
+                                             leader_effort="max", cross=True, project_id="b")), 2)
+        quota.set_rule("chatgpt", "p", "exhausted")
+        for t, args in [("review",dict(author="gpt")), ("research",dict(terra=True)), ("backend",{})]:
+            with self.assertRaises(ValueError):
+                self.pick(t, **args)
+
+    def test_independence_and_special_tiers(self):
+        for author in ("deepseek", "opencode-go/deepseek-v4.1-flash"):
+            r = self.pick("review", author=author, reviewer="r", participants=["o","d"])
+            self.assertEqual(r["options"], {"reasoningEffort":"high"})
+        with self.assertRaises(ValueError):
+            self.pick("review", author="gpt", reviewer="r", participants=["r"])
+        self.assertEqual(self.pick("review", author="gpt", different_family=True)["model"], "gemini-4-neon")
+        self.assertEqual(self.pick("review", author="gpt", critical=True)["options"], {"reasoningEffort":"max"})
+        quota.set_rule("chatgpt", None, "tight")
+        self.assertEqual(self.pick("review", author="gemini")["model"], "gemini-4-neon")
+        quota.set_rule("gemini", "p", "disabled")
+        with self.assertRaises(ValueError):
+            self.pick("review", author="gpt", competition=True, complex_work=True, high_value=True)
+
+    def extra(self, pool, billing="subscription"):
+        self.local(f'[routes.backup]\npool="{pool}"\nharness="codex"\nverified=["backend"]\n'
+                   f'models=["high"]\nbilling="{billing}"')
+
+    def test_distinct_routes_and_shared_meter(self):
+        self.extra("chatgpt")
+        quota.observe("chatgpt","short",1,5,UNTIL)
+        quota.observe("chatgpt","week",0,2,UNTIL)
+        with self.assertRaises(ValueError):
+            self.pick("backend")
+        self.extra("second")
+        self.assertEqual(self.pick("backend")["providerInstanceId"], "backup")
+        quota.observe("chatgpt","week",9,2,UNTIL)
+        self.assertEqual(self.pick("backend")["providerInstanceId"], "backup")
+        quota.observe("chatgpt","short",10,5,UNTIL)
+        self.assertEqual(self.pick("backend")["providerInstanceId"], "codex")
+
+    def test_constraints_cannot_be_omitted_or_overwritten(self):
+        with self.assertRaises(ValueError):
+            resolve("review", "codex", author="gpt", cross=True)
+        with self.assertRaises(ValueError):
+            proposal_targets("codex","gpt-6.3-astra",leader_effort="max",cross=True)
+        with self.assertRaises(ValueError):
+            self.pick("research", exclude=["chatgpt","go"])
+        with self.assertRaises(ValueError):
+            self.pick("research", exclude="")
+        quota.set_rule("gemini",None,"tight")
+        self.assertEqual(self.pick("review",author="gpt")["providerInstanceId"],"codex")
+        quota.set_rule("chatgpt",None,"tight")
+        self.assertEqual(self.pick("review",author="gpt")["providerInstanceId"],"antigravity")
+
+    def test_ledger(self):
+        self.extra("cash","metered")
+        self.assertNotIn("backup",str(self.pick("backend",details=True)["alternatives"]))
+        def claim(i):
+            return self.pick("backend", harness="backup", request=str(i), bound=6)
+        with self.assertRaises(ValueError):
+            claim(1)
+        quota.authorize("cash","p",10,UNTIL)
+        with ThreadPoolExecutor(max_workers=4) as executor:
+            futures = [executor.submit(claim,i) for i in range(5)]
+        accepted = [f.result()["reservation"] for f in futures if not f.exception()]
+        self.assertEqual(len(accepted),1)
+        req = accepted[0]["request"]
+        quota.settle("cash","p",req,4)
+        with self.assertRaises(sqlite3.IntegrityError):
+            claim(req)
+        claim(7)
+        self.assertTrue(quota.settle("cash","p","7",7)["overrun"])
+        with self.assertRaises(ValueError):
+            claim(9)
+
+    def test_v1_state_non_destructive(self):
+        preferences.set_preference(project_id="p", mode="gemini")
+        before = preferences.STORE.read_bytes()
+        self.assertEqual(quota.snapshot("p"),{})
+        self.assertEqual(preferences.STORE.read_bytes(),before)
+        quota.set_rule("go","p","tight")
+        self.assertEqual(preferences.read_preference("p")["effective"],"gemini")

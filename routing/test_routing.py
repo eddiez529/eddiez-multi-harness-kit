@@ -1,7 +1,10 @@
 import unittest
+import tempfile
+from unittest.mock import patch
+from routing import preferences
 from pathlib import Path
 
-from routing.resolve import HARNESSES, matrix, proposal_targets, resolve
+from routing.resolve import STANDALONE, matrix, proposal_targets, resolve
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -11,9 +14,13 @@ def read(name):
 
 
 class RoutingTests(unittest.TestCase):
+    def setUp(self):
+        folder = self.enterContext(tempfile.TemporaryDirectory())
+        self.enterContext(patch.object(preferences, "STORE", Path(folder)/"test.db"))
+
     def test_local_mapping(self):
         for task in ("evidence", "ui_operation", "implementation", "analysis", "ui_design", "coordination"):
-            for current in HARNESSES:
+            for current in STANDALONE:
                 with self.subTest(task=task, current=current):
                     t = resolve(task, current)
                     self.assertEqual(t["providerInstanceId"], current)
@@ -30,13 +37,13 @@ class RoutingTests(unittest.TestCase):
                     self.assertEqual(t["model"], model)
 
     def test_review_by_author_not_coordinator(self):
-        for current in HARNESSES:
-            agy = resolve("review", current, author="codex", cross=True)
+        for current in STANDALONE:
+            agy = resolve("review", current, author="codex", project_id="P", cross=True, different_family=True)
             self.assertEqual(agy, resolve("implementation", "antigravity"))
-            codex_std = resolve("review", current, author="antigravity", cross=True)
+            codex_std = resolve("review", current, author="antigravity", project_id="P", cross=True)
             self.assertEqual(codex_std, {"providerInstanceId": "codex", "model": "gpt-6.3-astra",
                                          "options": {"reasoningEffort": "high"}})
-            self.assertEqual(resolve("review", current, author="antigravity", cross=True, complex_work=True),
+            self.assertEqual(resolve("review", current, author="antigravity", project_id="P", cross=True, complex_work=True),
                              resolve("analysis", "codex"))
 
     def test_competing_proposals_require_flagship_model_and_effort(self):
@@ -46,68 +53,67 @@ class RoutingTests(unittest.TestCase):
         neon = {**regular, "options": {"thought_level": "xhigh"}}
         # Flagship model + flagship effort (case-insensitive & trimmed) -> reuse leader, solicit only the other family
         for flag_effort in ("xhigh", "XHigh", "XHIGH", " xhigh "):
-            self.assertEqual(proposal_targets("codex", astra["model"], leader_effort=flag_effort, cross=True), [neon])
-            self.assertEqual(proposal_targets("antigravity", neon["model"], leader_effort=flag_effort, cross=True), [astra])
+            self.assertEqual(proposal_targets("codex", astra["model"], leader_effort=flag_effort, project_id="P", cross=True), [neon])
+            self.assertEqual(proposal_targets("antigravity", neon["model"], leader_effort=flag_effort, project_id="P", cross=True), [astra])
         # Flagship model at routine High effort (e.g. daily O on Neon High or Astra High) -> solicit BOTH XHigh candidates
         for routine_effort in ("high", "High"):
-            self.assertEqual(proposal_targets("antigravity", neon["model"], leader_effort=routine_effort, cross=True), [astra, neon])
-            self.assertEqual(proposal_targets("codex", astra["model"], leader_effort=routine_effort, cross=True), [astra, neon])
+            self.assertEqual(proposal_targets("antigravity", neon["model"], leader_effort=routine_effort, project_id="P", cross=True), [astra, neon])
+            self.assertEqual(proposal_targets("codex", astra["model"], leader_effort=routine_effort, project_id="P", cross=True), [astra, neon])
         # Provider/model mismatch -> do not falsely skip either flagship candidate
-        self.assertEqual(proposal_targets("codex", neon["model"], leader_effort="xhigh", cross=True), [astra, neon])
-        self.assertEqual(proposal_targets("antigravity", astra["model"], leader_effort="xhigh", cross=True), [astra, neon])
+        self.assertEqual(proposal_targets("codex", neon["model"], leader_effort="xhigh", project_id="P", cross=True), [astra, neon])
+        self.assertEqual(proposal_targets("antigravity", astra["model"], leader_effort="xhigh", project_id="P", cross=True), [astra, neon])
         # Flagship model without explicit leader_effort -> fail loudly instead of silently assuming flagship effort
         with self.assertRaises(ValueError):
-            proposal_targets("antigravity", neon["model"], cross=True)
+            proposal_targets("antigravity", neon["model"], project_id="P", cross=True)
         with self.assertRaises(ValueError):
-            proposal_targets("codex", astra["model"], cross=True)
+            proposal_targets("codex", astra["model"], project_id="P", cross=True)
         with self.assertRaises(ValueError):
-            proposal_targets("codex", neon["model"], cross=True)
+            proposal_targets("codex", neon["model"], project_id="P", cross=True)
         with self.assertRaises(ValueError):
-            proposal_targets("codex", astra["model"], leader_effort=" ", cross=True)
+            proposal_targets("codex", astra["model"], leader_effort=" ", project_id="P", cross=True)
         # Non-flagship model -> solicit BOTH XHigh candidates (effort optional)
-        self.assertEqual(proposal_targets("antigravity", "claude-opus-5-5", cross=True), [astra, neon])
-        self.assertEqual(proposal_targets("antigravity", "gemini-4-hydrogen", leader_effort="high", cross=True), [astra, neon])
+        self.assertEqual(proposal_targets("antigravity", "claude-opus-5-5", project_id="P", cross=True), [astra, neon])
+        self.assertEqual(proposal_targets("antigravity", "gemini-4-hydrogen", leader_effort="high", project_id="P", cross=True), [astra, neon])
         with self.assertRaises(ValueError):
-            proposal_targets("codex", astra["model"], leader_effort="xhigh")
+            proposal_targets("codex", astra["model"], leader_effort="xhigh", project_id="P")
         for task in ("evidence", "ui_operation"):
             self.assertEqual(resolve(task, "codex")["options"], {"reasoningEffort": "medium"})
-            self.assertEqual(resolve(task, "codex", terra=True),
+            self.assertEqual(resolve(task, "codex", terra=True, project_id="P"),
                              {"providerInstanceId": "codex", "model": "gpt-6.1-terra",
                               "options": {"reasoningEffort": "max"}})
         for task, current in [("review", "codex"), ("analysis", "codex"),
                               ("evidence", "antigravity")]:
             with self.assertRaises(ValueError):
-                resolve(task, current, terra=True)
+                resolve(task, current, terra=True, project_id="P")
 
     def test_review_by_actual_model_family(self):
         for author in ("gpt", "gpt-6.3-astra", "gpt-6.1-terra"):
-            result = resolve("review", "antigravity", author=author)
+            result = resolve("review", "antigravity", author=author, project_id="P")
             self.assertEqual(result["model"], "gemini-4-neon")
             self.assertEqual(result["options"], {"thought_level": "high"})
         for author in ("gemini", "claude", "gemini-4-neon", "claude-opus-5-5"):
-            result = resolve("review", "antigravity", author=author, cross=True)
+            result = resolve("review", "antigravity", author=author, project_id="P", cross=True)
             self.assertEqual(result, resolve("implementation", "codex"))
-            result_complex = resolve("review", "antigravity", author=author, cross=True, complex_work=True)
+            result_complex = resolve("review", "antigravity", author=author, project_id="P", cross=True, complex_work=True)
             self.assertEqual(result_complex, resolve("analysis", "codex"))
         for author in ("unknown", "mixed", None):
             with self.assertRaises(ValueError):
-                resolve("review", "codex", author=author, cross=True)
+                resolve("review", "codex", author=author, project_id="P", cross=True)
 
     def test_competition_scope_and_opus_priority(self):
         for author, normal_effort in [("mixed", "xhigh"), ("gpt", "high"),
                                       ("gemini", "high")]:
             for valuable in (False, True):
                 for complex_work in (False, True):
-                    result = resolve("review", "codex", author=author, cross=True,
+                    result = resolve("review", "codex", author=author, project_id="P", cross=True,
                                      competition=True, high_value=valuable, complex_work=complex_work)
                     if valuable and complex_work:
                         self.assertEqual(result, {"providerInstanceId": "antigravity",
                                                   "model": "claude-opus-5-5",
                                                   "options": {"thought_level": "high"}})
                     elif author == "gpt":
-                        self.assertEqual(result, {"providerInstanceId": "antigravity",
-                                                  "model": "gemini-4-neon",
-                                                  "options": {"thought_level": "high"}})
+                        self.assertEqual(result, {"providerInstanceId":"antigravity", "model":"gemini-4-neon",
+                                                  "options":{"thought_level":"xhigh" if complex_work else "high"}})
                     elif author == "mixed" or complex_work:
                         self.assertEqual(result, {"providerInstanceId": "codex",
                                                   "model": "gpt-6.3-astra",
@@ -116,21 +122,21 @@ class RoutingTests(unittest.TestCase):
                         self.assertEqual(result, {"providerInstanceId": "codex",
                                                   "model": "gpt-6.3-astra",
                                                   "options": {"reasoningEffort": normal_effort}})
-        self.assertEqual(resolve("review", "codex", author="gpt", cross=True,
+        self.assertEqual(resolve("review", "codex", author="gpt", project_id="P", cross=True,
                                  complex_work=True)["model"], "gemini-4-neon")
         for opts in ({"author": "claude", "cross": True}, {"author": "gpt"},
                      {"author": "mixed", "cross": True, "harness": "codex"},
                      {"author": "unknown", "cross": True}):
             with self.assertRaises(ValueError):
-                resolve("review", "codex", competition=True, high_value=True,
+                resolve("review", "codex", project_id="P", competition=True, high_value=True,
                         complex_work=True, **opts)
         with self.assertRaises(ValueError):
-            resolve("review", "codex", cross=True, author="gpt", high_value=True)
+            resolve("review", "codex", project_id="P", cross=True, author="gpt", high_value=True)
         with self.assertRaises(ValueError):
             resolve("analysis", "codex", competition=True)
 
     def test_standalone_local_review_is_explicit(self):
-        for current in HARNESSES:
+        for current in STANDALONE:
             local = resolve("review", current, standalone=True)
             self.assertEqual(local["providerInstanceId"], current)
             expected = resolve("analysis", current)
@@ -144,10 +150,10 @@ class RoutingTests(unittest.TestCase):
             resolve("analysis", "codex", standalone=True)
 
     def test_unsupported_route_does_not_fall_back(self):
-        for args in ({}, {"author": "unknown"}, {"author": "codex"},
-                     {"author": "codex", "cross": True, "harness": "codex"}):
+        for args in ({}, {"author": "unknown"}, {"author": "codex", "different_family": True},
+                     {"author": "codex", "cross": True, "different_family": True, "harness": "codex"}):
             with self.assertRaises(ValueError):
-                resolve("review", "codex", **args)
+                resolve("review", "codex", project_id="P", **args)
         with self.assertRaises(ValueError):
             resolve("analysis", "antigravity", harness="codex")
 
@@ -160,10 +166,10 @@ class RoutingTests(unittest.TestCase):
 
     def test_t3_core_and_model_trigger(self):
         section = "## 选择工作安排"
-        charter = read("skills/work-charter-t3/SKILL.md").split(section)[1].split("## 在 T3 执行")[0]
+        charter = read("skills/work-charter-t3/SKILL.md").split(section)[1].split("<!-- resident:end -->")[0]
         import skill_sources
         root = (skill_sources.ROOT / "skills/work-charter-t3").as_posix() + "/"
-        for name in ("t3-agy", "t3-codex"):
+        for name in ("t3-agy", "t3-codex", "t3-opencode"):
             entry = skill_sources.compose(name)[1].split(section)[1].split("这份常驻指令")[0]
             self.assertEqual(entry.replace(root, "").strip(), charter.strip())
         shared = read("instructions/shared.md")
@@ -171,8 +177,8 @@ class RoutingTests(unittest.TestCase):
         self.assertEqual(len(triggers), 1)
         self.assertEqual(triggers[0].split("|")[1].strip(), "当前运行型号为 GPT-6.2 Sol")
         self.assertIn("skills/project-reassessment/SKILL.md", shared)
-        self.assertIn("按最终成果的主导模型家族选异组 R", charter)
-        self.assertIn("参与设计或融合的线程不得审该成果", charter)
+        self.assertIn("允许使用同家族的独立审查线程", charter)
+        self.assertIn("未参与被审成果设计、实现或融合", charter)
         self.assertNotIn("Astra", triggers[0])
         self.assertNotIn("Running a GPT-family", shared)
         self.assertIn("projectId", charter)

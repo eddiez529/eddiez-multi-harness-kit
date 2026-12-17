@@ -57,7 +57,7 @@ compaction recovery and tool-specific mechanics.
 
 #### Native Skill Loading And Context Recovery
 
-The [profile inventory](../../profiles/common.toml) selects public, local and external sources. The [publisher](../../publish_skills.py) manages four physical targets. The workbench supports three of them and excludes standalone Antigravity.
+The [profile inventory](../../profiles/common.toml) selects public, local and external sources. The [publisher](../../publish_skills.py) manages five profiles. The workbench has three rehearsal targets and a separate read-only OpenCode preview. Standalone Antigravity uses the CLI.
 
 | Instance | Native Skill directory | Managed Charter |
 |---|---|---|
@@ -65,6 +65,7 @@ The [profile inventory](../../profiles/common.toml) selects public, local and ex
 | T3 Codex | `skills/ in the configured Codex home` | `work-charter-t3` |
 | Standalone Antigravity | `~/.gemini/config/skills/` | — |
 | T3 Antigravity | `config/skills/` under the active `antigravity` provider profile | `work-charter-t3` |
+| T3 OpenCode | `skills/` in the verified isolated OpenCode config directory | `work-charter-t3` |
 
 The native list decides how to reach a whole Skill. A same-name match uses
 the native path once. Git-source fallbacks follow the current instance's
