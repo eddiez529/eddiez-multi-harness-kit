@@ -25,8 +25,9 @@ class Resources(unittest.TestCase):
 
     def test_unverified_does_not_route_and_roles_are_specific(self):
         self.assertEqual(self.pick("implementation")["model"], "gpt-6.3-astra")
+        self.assertEqual(self.pick("evidence")["model"], "gpt-6.1-terra")
         self.local('[verified]\nopencode=["implementation","evidence"]')
-        for t in ("research", "evidence", "ui_operation", "summary"):
+        for t in ("research", "ui_operation", "summary"):
             self.assertEqual(self.pick(t)["options"], {"reasoningEffort":"max"})
         self.assertEqual(self.pick("implementation")["options"], {"variant":"high"})
         self.assertEqual(self.pick("backend")["options"], {"reasoningEffort":"high"})
@@ -36,6 +37,21 @@ class Resources(unittest.TestCase):
         self.assertEqual(self.pick("evidence")["providerInstanceId"], "opencode")
         self.assertEqual(self.pick("research")["providerInstanceId"], "codex")
         self.assertEqual(self.pick("backend")["providerInstanceId"], "codex")
+
+    def test_evidence_prefers_verified_go_and_respects_eligibility(self):
+        self.local('[verified]\nopencode=["evidence"]')
+        plan = self.pick("evidence", details=True)
+        self.assertEqual(plan["target"]["providerInstanceId"], "opencode")
+        self.assertEqual(plan["target"]["options"], {"variant": "high"})
+        terra = self.pick("evidence", terra=True)
+        self.assertEqual(plan["alternatives"], [terra])
+        self.assertEqual(self.pick("evidence", exclude="go"), terra)
+        self.assertEqual(self.pick("implementation")["providerInstanceId"], "codex")
+        quota.set_rule("go", None, "tight")
+        self.assertEqual(self.pick("evidence"), terra)
+        quota.set_rule("go", "p", "disabled")
+        with self.assertRaises(ValueError):
+            self.pick("evidence", harness="opencode")
 
     def test_batch_requests_use_implementation_without_expanding_old_grants(self):
         self.local('[verified]\nopencode=["batch","testing"]')

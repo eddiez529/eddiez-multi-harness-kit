@@ -34,7 +34,7 @@ python -B -X utf8 routing/resolve.py <任务键> --current <派发端> --project
 <!-- routing:begin -->
 | T3 职责 | 按通常顺序列出候选 | 显式升级 |
 |---|---|---|
-| `evidence` 基础代码阅读、历史取证、文件盘点 | codex / gpt-6.1-terra / max → opencode / opencode-go/deepseek-v4.1-flash / high | — |
+| `evidence` 基础代码阅读、历史取证、文件盘点 | opencode / opencode-go/deepseek-v4.1-flash / high → codex / gpt-6.1-terra / max | — |
 | `research` 公开资料研究、事实核对 | codex / gpt-6.1-terra / max → opencode / opencode-go/deepseek-v4.1-flash / high | — |
 | `summary` 复杂材料与历史交接 | codex / gpt-6.1-terra / max → codex / gpt-6.3-astra / medium | — |
 | `ui_operation` 界面操作与核验 | codex / gpt-6.1-terra / max → opencode / opencode-go/deepseek-v4.1-flash / high | — |
@@ -72,6 +72,7 @@ python -B -X utf8 routing/resolve.py <任务键> --current <派发端> --project
 ## 如何分工
 
 - 明确事实按资料来源选 `evidence` 或 `research`，对应 `evidence_reader` 和 `web_researcher`。明确目标的界面操作用 `ui_operation`，对应 `ui_operator`。这些是职责名。Desktop 的三个原生配置沿用本端表。独立小任务按收益委派，负责人核对影响结论的原文和已获准的外部操作。
+- 只允许读取指定文件时，列出准确路径和可用工具。例如，让接收方直接读取列出的文件，引用原文位置，缺证据时报告缺口，避免全仓搜索。需要技术隔离时先核实宿主的实际可读范围。
 - 多份材料有不同版本或需区分决策与建议时选 `summary`。保留分母、样本范围、条件、时间及决定状态。仅 Terra 不可用且 ChatGPT 仍充足，可明确选同池 Astra Medium。
 - 重大技术取舍或复杂根因先按 `analysis`。方案明确后，先识别继承、持久化与兼容风险 `stateful`，再识别后端模块 `backend`。需要跨模块联动验收的交付用 `delivery`，能独立验收的常规局部实施用 `implementation`。显式提高 `analysis`、`stateful`、`backend` 档位用 `--upgrade`，同池升级不解决额度不足。涉及配置时按影响核对连续修改、保存值、生效值、来源、临时重合解除后的后备、新任务解析与旧任务保留。
 - 批量工作按每项实际职责选型。例如按同一规范分别修改多个可独立验收的页面，每项都用 `implementation`。Team 由 O 决定如何拆分、并行和集成，Direct 由交付负责人安排。原 D 负责自验、修复及复核回应，独立补测才另选 `testing`。T3 旧派单名 `batch` 按 `implementation` 解析，[旧能力和额度记录](resource-routing.md#登记已通过验证的路线)不自动扩权。
