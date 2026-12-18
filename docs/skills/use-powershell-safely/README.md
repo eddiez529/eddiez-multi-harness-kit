@@ -34,12 +34,12 @@ Reproduce with harmless arguments. Check arguments, encoding and exit status. Wh
 
 Current package files include [`SKILL.md`](../../../skills/use-powershell-safely/SKILL.md), [`native-process-boundaries.md`](../../../skills/use-powershell-safely/references/native-process-boundaries.md), [`text-encoding-boundaries.md`](../../../skills/use-powershell-safely/references/text-encoding-boundaries.md), and [`windows-wsl-boundaries.md`](../../../skills/use-powershell-safely/references/windows-wsl-boundaries.md).
 
-Pinned historical documentation remains available in the original standalone repository.
+The [standalone archive](../../../archive/standalone/README.md) preserves the documents at the original pinned commit.
 
-- [Design](https://github.com/eddiez529/use-powershell-safely/blob/2f706f427340a976619cd60da6695af7a4e2f59e/docs/skills/use-powershell-safely/DESIGN.md)
-- [State & release history](https://github.com/eddiez529/use-powershell-safely/blob/2f706f427340a976619cd60da6695af7a4e2f59e/docs/skills/use-powershell-safely/STATE.md)
-- [Verification scope](https://github.com/eddiez529/use-powershell-safely/blob/2f706f427340a976619cd60da6695af7a4e2f59e/docs/skills/use-powershell-safely/VERIFICATION.md)
-- [Evaluation scenarios](https://github.com/eddiez529/use-powershell-safely/blob/2f706f427340a976619cd60da6695af7a4e2f59e/evals/cases/powershell-boundary.md) · [Changelog](https://github.com/eddiez529/use-powershell-safely/blob/2f706f427340a976619cd60da6695af7a4e2f59e/CHANGELOG.md) · [Provenance](https://github.com/eddiez529/use-powershell-safely/blob/2f706f427340a976619cd60da6695af7a4e2f59e/PROVENANCE.md)
+- [Design](../../../archive/standalone/use-powershell-safely/DESIGN.md)
+- [State & release history](../../../archive/standalone/use-powershell-safely/STATE.md)
+- [Verification scope](../../../archive/standalone/use-powershell-safely/VERIFICATION.md)
+- [Evaluation scenarios](../../../archive/standalone/use-powershell-safely/powershell-boundary.md) · [Changelog](../../../archive/standalone/use-powershell-safely/CHANGELOG.md) · [Provenance](../../../archive/standalone/use-powershell-safely/PROVENANCE.md)
 - [Stable release history](../../../release/skills.json) · [Development inventory](../../../release/skills-development.json)
 
 ## Install and check

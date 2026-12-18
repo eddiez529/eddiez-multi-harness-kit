@@ -52,10 +52,10 @@ $manage-project-docs
 
 反复失败的原因和规则调整由[工作复盘](../retrospective-and-rules/README.zh-CN.md)分析。涉及路线和继续投入的取舍时，可使用[项目重评](../project-reassessment/README.zh-CN.md)。
 
-原独立仓的 [设计记录](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/docs/skills/manage-project-docs/DESIGN.md) 和 [验证记录](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/docs/skills/manage-project-docs/VERIFICATION.md) 保留了早期版本的取舍。
+原独立仓的 [设计记录](../../../archive/standalone/manage-project-docs/DESIGN.md) 和 [验证记录](../../../archive/standalone/manage-project-docs/VERIFICATION.md) 保留了早期版本的取舍。
 
 ## 安装与核对
 
 在 [发布页](https://github.com/eddiez529/eddiez-multi-harness-kit/releases) 按 `manage-project-docs-v` 查找独立包。若还没有目标版本，可选定已核验的仓库提交。源码位于 [`skills/manage-project-docs/`](../../../skills/manage-project-docs/)。保留完整目录结构，安装后在新会话中确认能发现并读取 `manage-project-docs`。
 
-历史参考 · [v0.7.0](https://github.com/eddiez529/manage-project-docs/releases/tag/v0.7.0)。当前源文件已包含该版之后的改动。
+历史参考 · [v0.7.0](../../../archive/standalone/manage-project-docs/v0.7.0.md)。当前源文件已包含该版之后的改动。

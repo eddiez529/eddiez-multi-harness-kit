@@ -53,10 +53,10 @@ Keep an adequate existing structure. Propose any standing rule changes before ap
 
 Use [Retrospective and Rules](../retrospective-and-rules/README.md) to investigate recurring failures and policy changes. Use [Project Reassessment](../project-reassessment/README.md) for questions about direction and further investment.
 
-The original repository's [design notes](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/docs/skills/manage-project-docs/DESIGN.md) and [verification record](https://github.com/eddiez529/manage-project-docs/blob/f8b431c52ab46b6085fae36f645eda3983de95ee/docs/skills/manage-project-docs/VERIFICATION.md) explain choices made in the earlier release.
+The original repository's [design notes](../../../archive/standalone/manage-project-docs/DESIGN.md) and [verification record](../../../archive/standalone/manage-project-docs/VERIFICATION.md) explain choices made in the earlier release.
 
 ## Install and check
 
 Look for `manage-project-docs-v` on the [releases page](https://github.com/eddiez529/eddiez-multi-harness-kit/releases) or select a reviewed commit if the version you want is not available. Source lives in [`skills/manage-project-docs/`](../../../skills/manage-project-docs/). Keep the whole folder together and confirm that a new session can discover and read `manage-project-docs`.
 
-Historical reference · [v0.7.0](https://github.com/eddiez529/manage-project-docs/releases/tag/v0.7.0) is an earlier version. The current source includes later changes.
+Historical reference · [v0.7.0](../../../archive/standalone/manage-project-docs/v0.7.0.md) is an earlier version. The current source includes later changes.

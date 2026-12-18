@@ -34,12 +34,12 @@ $use-powershell-safely
 
 当前包内文件包括 [`SKILL.md`](../../../skills/use-powershell-safely/SKILL.md)、[`native-process-boundaries.md`](../../../skills/use-powershell-safely/references/native-process-boundaries.md)、[`text-encoding-boundaries.md`](../../../skills/use-powershell-safely/references/text-encoding-boundaries.md) 与 [`windows-wsl-boundaries.md`](../../../skills/use-powershell-safely/references/windows-wsl-boundaries.md)。
 
-稳定历史资料继续保留在原独立仓库固定提交下，方便对照历史演进。
+[独立仓历史资料](../../../archive/standalone/README.md)保留了原固定提交对应的文档及发行记录。
 
-- [设计说明](https://github.com/eddiez529/use-powershell-safely/blob/2f706f427340a976619cd60da6695af7a4e2f59e/docs/skills/use-powershell-safely/DESIGN.md)
-- [当前状态与版本记录](https://github.com/eddiez529/use-powershell-safely/blob/2f706f427340a976619cd60da6695af7a4e2f59e/docs/skills/use-powershell-safely/STATE.md)
-- [验证范围](https://github.com/eddiez529/use-powershell-safely/blob/2f706f427340a976619cd60da6695af7a4e2f59e/docs/skills/use-powershell-safely/VERIFICATION.md)
-- [评估场景](https://github.com/eddiez529/use-powershell-safely/blob/2f706f427340a976619cd60da6695af7a4e2f59e/evals/cases/powershell-boundary.md) · [更新日志](https://github.com/eddiez529/use-powershell-safely/blob/2f706f427340a976619cd60da6695af7a4e2f59e/CHANGELOG.md) · [来源映射](https://github.com/eddiez529/use-powershell-safely/blob/2f706f427340a976619cd60da6695af7a4e2f59e/PROVENANCE.md)
+- [设计说明](../../../archive/standalone/use-powershell-safely/DESIGN.md)
+- [当前状态与版本记录](../../../archive/standalone/use-powershell-safely/STATE.md)
+- [验证范围](../../../archive/standalone/use-powershell-safely/VERIFICATION.md)
+- [评估场景](../../../archive/standalone/use-powershell-safely/powershell-boundary.md) · [更新日志](../../../archive/standalone/use-powershell-safely/CHANGELOG.md) · [来源映射](../../../archive/standalone/use-powershell-safely/PROVENANCE.md)
 - [历史发行清单](../../../release/skills.json) · [开发包清单](../../../release/skills-development.json)
 
 ## 安装与核对

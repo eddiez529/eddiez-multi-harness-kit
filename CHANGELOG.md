@@ -1,5 +1,10 @@
 # Changelog
 
+## Multi-Harness · suite 0.5.2
+
+- Preserved twelve historical documents and nine release records from Project Docs and Use PowerShell Safely in the [standalone archive](archive/standalone/README.md). Updated the English and Chinese guides to use local references.
+- Documentation only. The nine Skill packages, runtime defaults, and historical installer identities are unchanged. [Release inputs](release/series/suite-v0.5.2.toml).
+
 ## Multi-Harness · suite 0.5.1
 
 - Revised the English and Simplified Chinese homepages and six Skill guides. Added English editions of the [architecture](docs/architecture/README.en.md), [workflow](docs/workflows/README.en.md), and [design notes](docs/decisions/README.en.md).

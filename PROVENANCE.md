@@ -1,8 +1,12 @@
 # Provenance And Transformation Boundary
 
+## Historical standalone records
+
+[Archive index](archive/standalone/README.md) lists the two original repositories, file digests, and release commits. Frozen manifests and installer receipts retain the original repository identifiers for compatibility. Treat these as historical identifiers. Download current packages from the [release guide](release/README.md).
+
 ## Multi-Harness release sets
 
-[Release series](release/series/suite-v0.5.1.toml) bind intended versions to the content digests of all nine packages. The independent ZIPs contain the original package directories and the project license. The suite contains the committed public tree. A [local build](release/README.md) records the exact source commit, proposed tags and archive checksums. Published status must be verified separately against the repository release and tag.
+[Release series](release/series/suite-v0.5.2.toml) bind intended versions to the content digests of all nine packages. The independent ZIPs contain the original package directories and the project license. The suite contains the committed public tree. A [local build](release/README.md) records the exact source commit, proposed tags and archive checksums. Published status must be verified separately against the repository release and tag.
 
 The historical manifests below remain frozen. The generated development inventory compares source with that historical baseline only. Its approval and publication fields do not track the separate suite release process.
 
