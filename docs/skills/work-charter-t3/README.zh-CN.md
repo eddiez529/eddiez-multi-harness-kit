@@ -4,7 +4,7 @@
 
 一条定时告警要改三个地方。后端要补发失败的通知，控制台要展示状态，测试还得证明超时后不会重复发。三个 Agent 都能把自己负责的测试跑绿，谁来确认用户最终只收到一次？
 
-**Work Charter T3** 把这件事交给一位明确的负责人，并让其他线程知道各自能改什么、遇到分歧找谁、怎样交回结果。适用于 T3 Code 托管的会话，包括通过 T3 使用的 Codex、Antigravity 和已验收的 OpenCode。独立运行 Codex 时请用 [Work Charter](../work-charter/README.zh-CN.md)。
+**Work Charter T3** 把这件事交给一位明确的负责人，并让其他线程知道各自能改什么、遇到分歧找谁、怎样交回结果。适用于 T3 Code 托管的会话，包括通过 T3 使用的 Codex、Antigravity、Claude Code 和 OpenCode。独立运行 Codex 时请用 [Work Charter](../work-charter/README.zh-CN.md)。
 
 ## 从一条任务开始
 

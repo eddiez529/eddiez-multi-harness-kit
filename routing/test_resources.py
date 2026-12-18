@@ -26,23 +26,23 @@ class Resources(unittest.TestCase):
     def test_unverified_does_not_route_and_roles_are_specific(self):
         self.assertEqual(self.pick("implementation")["model"], "gpt-6.3-astra")
         self.assertEqual(self.pick("evidence")["model"], "gpt-6.1-terra")
-        self.local('[verified]\nopencode=["implementation","evidence"]')
+        self.local('[verified]\nclaudeAgent=["implementation","evidence"]')
         for t in ("research", "ui_operation", "summary"):
             self.assertEqual(self.pick(t)["options"], {"reasoningEffort":"max"})
-        self.assertEqual(self.pick("implementation")["options"], {"variant":"high"})
+        self.assertEqual(self.pick("implementation")["options"], {"effort":"high"})
         self.assertEqual(self.pick("backend")["options"], {"reasoningEffort":"high"})
         self.assertEqual(self.pick("backend", upgrade=True)["options"], {"reasoningEffort":"xhigh"})
         self.assertEqual(self.pick("analysis", upgrade=True)["options"], {"reasoningEffort":"max"})
         quota.set_rule("chatgpt", None, "tight")
-        self.assertEqual(self.pick("evidence")["providerInstanceId"], "opencode")
+        self.assertEqual(self.pick("evidence")["providerInstanceId"], "claudeAgent")
         self.assertEqual(self.pick("research")["providerInstanceId"], "codex")
         self.assertEqual(self.pick("backend")["providerInstanceId"], "codex")
 
     def test_evidence_prefers_verified_go_and_respects_eligibility(self):
-        self.local('[verified]\nopencode=["evidence"]')
+        self.local('[verified]\nclaudeAgent=["evidence"]')
         plan = self.pick("evidence", details=True)
-        self.assertEqual(plan["target"]["providerInstanceId"], "opencode")
-        self.assertEqual(plan["target"]["options"], {"variant": "high"})
+        self.assertEqual(plan["target"]["providerInstanceId"], "claudeAgent")
+        self.assertEqual(plan["target"]["options"], {"effort": "high"})
         terra = self.pick("evidence", terra=True)
         self.assertEqual(plan["alternatives"], [terra])
         self.assertEqual(self.pick("evidence", exclude="go"), terra)
@@ -51,20 +51,45 @@ class Resources(unittest.TestCase):
         self.assertEqual(self.pick("evidence"), terra)
         quota.set_rule("go", "p", "disabled")
         with self.assertRaises(ValueError):
-            self.pick("evidence", harness="opencode")
+            self.pick("evidence", harness="claudeAgent")
 
     def test_research_and_ui_have_opposite_defaults_and_separate_verification(self):
-        self.local('[verified]\nopencode=["research"]')
+        self.local('[verified]\nclaudeAgent=["research"]')
         terra = self.pick("research", terra=True)
-        deepseek = self.pick("research", harness="opencode")
+        deepseek = self.pick("research", harness="claudeAgent")
         self.assertEqual(self.pick("research"), deepseek)
         self.assertEqual(self.pick("ui_operation", details=True)["alternatives"], [])
-        self.local('[verified]\nopencode=["research","ui_operation"]')
+        self.local('[verified]\nclaudeAgent=["research","ui_operation"]')
         ui = self.pick("ui_operation", details=True)
         self.assertEqual((ui["target"], ui["alternatives"]), (terra, [deepseek]))
         self.assertEqual(self.pick("research", details=True)["alternatives"], [terra])
         self.assertEqual(self.pick("ui_operation", exclude="chatgpt"), deepseek)
         self.assertEqual(self.pick("research", exclude="go"), terra)
+
+    def test_opencode_requires_explicit_selection_even_with_go_preference(self):
+        tasks = ["evidence", "research", "ui_operation", "implementation", "testing"]
+        old = '[verified]\nopencode=' + json.dumps(tasks)
+        preferences.set_preference(project_id="p", mode="go")
+        for enabled in (False, True):
+            self.local(old + ('\nclaudeAgent=' + json.dumps(tasks) if enabled else ''))
+            for task in [*tasks, "batch"]:
+                with self.subTest(task=task, enabled=enabled):
+                    plan = resolve(task, "opencode", project_id="p", cross=True, details=True)
+                    self.assertEqual(plan["target"]["providerInstanceId"], "claudeAgent" if enabled else "codex")
+                    self.assertNotIn("opencode", [t["providerInstanceId"] for t in plan["alternatives"]])
+                    legacy = self.pick(task, harness="opencode", details=True)
+                    self.assertEqual(legacy["target"], dict(providerInstanceId="opencode",
+                        model="opencode-go/deepseek-v4.1-flash", options={"variant": "high"}))
+                    self.assertEqual(legacy["alternatives"], [])
+                    with self.assertRaises(ValueError):
+                        resolve(task, "opencode", project_id="p")
+                    with self.assertRaises(ValueError):
+                        self.pick(task, harness="opencode", exclude="go")
+        self.local(old)
+        with self.assertRaises(ValueError):
+            self.pick("implementation", exclude="chatgpt")
+        with self.assertRaises(ValueError):
+            self.pick("evidence", harness="opencode", terra=True)
 
     def test_claude_agent_has_own_verification_and_shares_go(self):
         from routing.resolve import model_family
@@ -77,7 +102,7 @@ class Resources(unittest.TestCase):
         self.assertEqual(route["target"], dict(providerInstanceId="claudeAgent",
             model="opencode-go/deepseek-v4.1-flash", options={"effort": "high"}))
         self.assertEqual(model_family(route["target"]["model"]), "deepseek")
-        self.assertEqual(self.pick("evidence")["providerInstanceId"], "opencode")
+        self.assertEqual(self.pick("evidence")["providerInstanceId"], "claudeAgent")
         with self.assertRaises(ValueError):
             self.pick("delivery", harness="claudeAgent")
         with self.assertRaises(ValueError):
@@ -91,13 +116,13 @@ class Resources(unittest.TestCase):
                 self.pick("evidence", harness=provider)
 
     def test_batch_requests_use_implementation_without_expanding_old_grants(self):
-        self.local('[verified]\nopencode=["batch","testing"]')
-        self.assertEqual(self.pick("testing")["providerInstanceId"], "opencode")
+        self.local('[verified]\nclaudeAgent=["batch","testing"]')
+        self.assertEqual(self.pick("testing")["providerInstanceId"], "claudeAgent")
         for task in ("batch", "implementation"):
             self.assertEqual(self.pick(task)["providerInstanceId"], "codex")
-        self.local('[verified]\nopencode=["implementation"]')
+        self.local('[verified]\nclaudeAgent=["implementation"]')
         self.assertEqual(self.pick("batch", details=True), self.pick("implementation", details=True))
-        self.assertEqual(self.pick("batch")["options"], {"variant": "high"})
+        self.assertEqual(self.pick("batch")["options"], {"effort": "high"})
         self.assertEqual(self.pick("batch", exclude="go")["providerInstanceId"], "codex")
 
         with quota.transaction() as db:
@@ -111,16 +136,16 @@ class Resources(unittest.TestCase):
         with self.assertRaises(ValueError):
             quota.set_rule("go", "p", "reserved", ["batch"])
         quota.set_rule("go", "p", "reserved", ["implementation"])
-        self.assertEqual(self.pick("batch")["providerInstanceId"], "opencode")
+        self.assertEqual(self.pick("batch")["providerInstanceId"], "claudeAgent")
 
     def test_retired_only_reservation_blocks_and_unknown_names_still_fail(self):
-        self.local('[verified]\nopencode=["implementation","testing","batch"]')
+        self.local('[verified]\nclaudeAgent=["implementation","testing","batch"]')
         with quota.transaction() as db:
             db.execute("INSERT INTO pool_rule VALUES(?,?,?,?,NULL)",
                        ("", "go", "reserved", '["batch"]'))
         for task in ("implementation", "batch", "testing"):
             self.assertEqual(self.pick(task)["providerInstanceId"], "codex")
-        self.local('[verified]\nopencode=["batch","typo"]')
+        self.local('[verified]\nclaudeAgent=["batch","typo"]')
         with self.assertRaises(ValueError):
             self.pick("implementation")
 
@@ -161,7 +186,7 @@ class Resources(unittest.TestCase):
                 self.pick(t, **args)
 
     def test_independence_and_special_tiers(self):
-        for author in ("deepseek", "opencode-go/deepseek-v4.1-flash"):
+        for author in ("deepseek", "deepseek-v4.1-flash", "opencode-go/deepseek-v4.1-flash"):
             r = self.pick("review", author=author, reviewer="r", participants=["o","d"])
             self.assertEqual(r["options"], {"reasoningEffort":"high"})
         with self.assertRaises(ValueError):

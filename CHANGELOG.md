@@ -1,5 +1,9 @@
 # Changelog
 
+## Multi-Harness · suite 0.2.1 (candidate)
+
+- Use Claude Code for new DeepSeek assignments. Preserve existing OpenCode bindings and explicit selection under the same Go quota. [Release inputs](release/series/suite-v0.2.1.toml).
+
 ## Multi-Harness · suite 0.2.0 (candidate)
 
 - Add a public-only T3 OpenCode profile, scoped quota rules and explicit access routes. Require project identity for T3 dispatch. Preserve original standalone profiles.

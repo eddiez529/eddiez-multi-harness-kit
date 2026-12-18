@@ -1,0 +1,52 @@
+# Version targets, not proof of publication. An empty version means suite only.
+schema = 1
+suite = "0.2.1"
+summary = "Route new DeepSeek tasks through Claude Code by default and keep OpenCode available by explicit request on the same Go subscription."
+summary_zh = "DeepSeek 新派默认使用 Claude Code。OpenCode 保留原有绑定和显式指定入口，两个入口共用 Go 额度。"
+
+[skills.work-charter-t3]
+name = "Work Charter for T3 Code"
+version = "0.2.1"
+sha256 = "186785dba569362f050b5566e5abfb540db19de719ed18a96bb957a0bcb23732"
+summary = "Match effort options to each host and keep manual routes out of automatic fallback."
+summary_zh = "区分各端的推理档位参数，自动回退排除仅限手动指定的入口。"
+
+[skills.work-charter]
+name = "Work Charter"
+version = ""
+sha256 = "95809784e81ff7641bd2240b20fd04bc0231d280656754f1bf8fe3cee730769b"
+
+[skills.manage-project-docs]
+name = "Project Knowledge & Docs"
+version = ""
+sha256 = "7fcec56c9176dfedc940ef3c0814c1663dc9824bea889014243361cae8fb3129"
+
+[skills.project-reassessment]
+name = "Project Reassessment"
+version = ""
+sha256 = "ed79af15783a55ceb6da59b13d608abb9ab8e91665aa9346a0a97c8df6ee1316"
+
+[skills.retrospective-and-rules]
+name = "Retrospective and Rules"
+version = ""
+sha256 = "ecf8547a2a1adbecb9c7794cfb2fae721534b7b32dfb29811c6192909736e6a5"
+
+[skills.feishu-bot-messaging]
+name = "Feishu Bot Messaging"
+version = ""
+sha256 = "2ab3612cd8f23b87a6981f55b9acd7b31f13f300990ae12be8d399694ec673d6"
+
+[skills.use-powershell-safely]
+name = "Use PowerShell Safely"
+version = ""
+sha256 = "4b010ecf65b42d856c9492876d33e6d4b1ae42946abde2ec1b717d7578c08b51"
+
+[skills.harness-ops]
+name = "Harness Ops"
+version = ""
+sha256 = "31f0ecc1e1a92b60d38014776688eaf781528daf38e097bfeb2fd2e6d136c556"
+
+[skills.gpt-6-2-sol-guidance]
+name = "GPT-6.2 Sol Guidance"
+version = ""
+sha256 = "09ffdd94707ae00a2cd728769744f9101ab6e4574cd2b707bc3da38221f572ed"

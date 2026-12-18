@@ -42,7 +42,7 @@
 
 新建角色沿用已授权的运行权限，以当前宿主实际允许的权限为限。遇到权限、模型或参数无法满足时报告具体差额，暂停依赖该选择的绑定或派发，并继续独立获准事项。R 在已绑定的审查范围内只读取证。技术上需强制只读时核对实际沙箱。
 
-当前线程首次调用 `delegate_task` 前通过 `orchestrator_capabilities` 查实际实例、模型、参数名和许可模式；按宿主约定仅在错误或用户改选 provider 后刷新。T3 委派用 `target.providerInstanceId`、`target.model` 和该实例支持的 `target.options`，顶层线程用该工具自己的 `modelSelection`。OpenCode 须确认当前实例的选型、工具、数据和分发范围，按实际 variant 选型。跨 provider 时处理会继承的参数，按所需完整组合映射或清除不适用的参数。约定要求的值若无法准确传递，报告具体差额。工具或模型不可用时保持原选择，交决定人处理。
+当前线程首次调用 `delegate_task` 前通过 `orchestrator_capabilities` 查实际实例、模型、参数名和许可模式；按宿主约定仅在错误或用户改选 provider 后刷新。T3 委派用 `target.providerInstanceId`、`target.model` 和该实例支持的 `target.options`，顶层线程用该工具自己的 `modelSelection`。使用 Claude Code 或 OpenCode 时，核对实际模型、工具、数据与分发范围。Claude Code 用 `effort`，OpenCode 用 `variant`，以实例能力目录为准。共用订阅时按同一池核对额度。已有任务沿用原绑定，新派按选型表区分自动候选与仅限明确指定的入口，不能用后者自动回退。跨 provider 时处理会继承的参数，按所需完整组合映射或清除不适用的参数。约定要求的值若无法准确传递，报告具体差额。工具或模型不可用时保持原选择，交决定人处理。
 
 解析出默认组合或用户指定组合后，以能力目录核实对应实例、模型和参数。能力目录、派单受理、运行时报告的模型、返回的实际产物分别作证；运行时没有暴露的身份字段保留未知。
 

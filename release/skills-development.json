@@ -181,13 +181,13 @@
         "references/legacy-agreements.md": "b59ced7cada97107a7545f7d31d52f1996ee129223af373193b52c5a87595305",
         "references/role-model-configuration.md": "de577c41f0bafdd4a6d2df6f52c45d917046e2ae53efbff409f8448e5a930338",
         "references/standard-ope.md": "a760aaef7956c221f575d226243a2bdab41f7d02cd827822f83ba99ed3ea8a20",
-        "references/t3-sessions.md": "20a6d25d7ebf172b7cb3d7a06b0580d6365fb4e20ec7a4d6cbf12c35e6455aa4"
+        "references/t3-sessions.md": "812c9d03f4cd3b84caf95b59932dc8635b438d11af4e86f91fc53f7cea5b9444"
       },
       "package_path": "skills/work-charter-t3",
-      "package_sha256": "37959cb40932b99e9a0199d760f1206a5776f7c901aed0a56074f2a8eae8c665",
+      "package_sha256": "186785dba569362f050b5566e5abfb540db19de719ed18a96bb957a0bcb23732",
       "publication": "NOT_PERFORMED",
       "release_state": "UNPUBLISHED_DEVELOPMENT_CANDIDATE",
-      "tree": "d7aac97158387eef29748a544b9ab5d5ca6b085d"
+      "tree": "d1e0e1dda0697ad1bfffe7849dcb9916720d4b00"
     }
   }
 }

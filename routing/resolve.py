@@ -134,7 +134,11 @@ def resolve(task, current, *, cross=False, harness=None, complex_work=False, aut
             task = "complex_coordination"
         if task not in TASKS or (upgrade and "upgrade" not in TASKS[task]):
             raise ValueError("无此任务或升级档位")
-        choices = [TASKS[task]["upgrade"]] if upgrade else TASKS[task]["choices"]
+        row = TASKS[task]
+        choices = [row["upgrade"]] if upgrade else row["choices"]
+        if harness and not upgrade:
+            # An explicit target still goes through the usual scope and quota checks.
+            choices = [*choices, *row.get("manual", ())]
 
     metered = request is not None or bound is not None
     if metered and (not harness or not request or bound is None or not project_id
@@ -190,11 +194,12 @@ def matrix():
     def label(key):
         return " / ".join(POLICY["models"][key])
 
-    lines = ["| T3 职责 | 按通常顺序列出候选 | 显式升级 |", "|---|---|---|"]
+    lines = ["| T3 职责 | 按通常顺序列出候选 | 显式升级 | 仅限明确指定实例 |", "|---|---|---|---|"]
     for key, row in TASKS.items():
         ordered = " → ".join(map(label, row["choices"]))
         extra = label(row["upgrade"]) if "upgrade" in row else "—"
-        lines.append(f"| `{key}` {row['label']} | {ordered} | {extra} |")
+        manual = "、".join(map(label, row.get("manual", ()))) or "—"
+        lines.append(f"| `{key}` {row['label']} | {ordered} | {extra} | {manual} |")
     lines.extend(["", "| 审查 | 通常顺序 |", "|---|---|"])
     for key, choices in POLICY["t3_review"].items():
         lines.append(f"| `{key}` | {' → '.join(map(label, choices))} |")

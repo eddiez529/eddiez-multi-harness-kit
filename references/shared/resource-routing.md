@@ -37,7 +37,7 @@ python -B routing/quota.py observe go weekly --remaining 24 --demand 30 --until 
 
 ```toml
 [verified]
-opencode = ["implementation", "testing"]
+claudeAgent = ["implementation", "testing"]
 
 [routes.extra]
 harness = "codex"
@@ -49,7 +49,9 @@ billing = "subscription"
 
 `extra` 是独立且已验证的 T3 Provider 实例 ID。models 使用策略中的组合键，家族由完整型号登记，同一 Harness 的独立实例必须显式列出合格组合。若共用同一份计量，务必填写同一个 pool。不能把同一 Provider 实例背后的多个账号视作可自动切换的入口。新增不同 Harness 还须适配参数、工具、权限与分发。禁止写凭据。撤销登记前先结清在途费用并清除引用该池的偏好。
 
-OpenCode 和 Claude Code 初始均不开放任何目标角色。同一个 Go 订阅下，`opencode` 和 `claudeAgent` 共用 `go` 池，分别用 `variant` 和 `effort` 指定档位。以实际模型识别家族，逐实例登记 `[verified]`，不跨入口复用验收。Claude Code 仅预留基础取证候选。逐项核实公开资料授权、工作区继承、冷启动、压缩恢复、实际型号与档位、必要工具和相同任务行为，再按实际通过的职责登记。改版本或失效后撤下受影响角色。仅支持推理档位不代表具有浏览器或搜索工具。工作台预览仅证明文件计划。
+OpenCode 和 Claude Code 初始均不开放任何目标角色。同一个 Go 订阅下，`opencode` 和 `claudeAgent` 共用 `go` 池，分别用 `variant` 和 `effort` 指定档位。以实际模型识别家族，逐实例登记 `[verified]`。该清单记录允许派发的职责。新派 DeepSeek 使用 Claude Code，OpenCode 保留既有绑定及显式指定入口。优先 Go 不会启用手动入口。
+
+逐项核实公开资料授权、工作区继承、冷启动、压缩恢复、实际型号与档位、必要工具和相同任务行为，再按实际通过的职责登记。迁移时如用户明确批准特定职责沿用已有证据，应在本机分列本端实测和授权沿用的范围，不能把后者标成新端实测。改版本或失效后撤下受影响角色。仅支持推理档位不代表具有浏览器或搜索工具。工作台预览仅证明文件计划。
 
 ## 有界按量调用
 

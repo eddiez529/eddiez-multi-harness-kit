@@ -24,8 +24,8 @@ def gemini(model):
 
 TERRA, HYDROGEN, NEON = codex("max", "gpt-6.1-terra"), gemini("hydrogen"), gemini("neon")
 MEDIUM, HIGH, XHIGH = map(codex, ("medium", "high", "xhigh"))
-DS = dict(providerInstanceId="opencode", model="opencode-go/deepseek-v4.1-flash",
-          options={"variant":"high"})
+DS = dict(providerInstanceId="claudeAgent", model="opencode-go/deepseek-v4.1-flash",
+          options={"effort":"high"})
 NX = {**NEON, "options":{"thought_level":"xhigh"}}
 EXPECTED = {
     "evidence": (DS, TERRA), "research": (DS, TERRA), "summary": (TERRA, MEDIUM),
@@ -44,9 +44,11 @@ class PreferenceTests(unittest.TestCase):
         self.enterContext(patch.object(preferences, "STORE", self.root / "test.db"))
 
     def verify_go(self):
-        (self.root / "routing-local.toml").write_text('[verified]\nopencode=' + json.dumps(list(TASKS)))
+        roles = json.dumps(list(TASKS))
+        (self.root / "routing-local.toml").write_text(
+            f'[verified]\nopencode={roles}\nclaudeAgent={roles}')
 
-    def test_every_role_on_both_hosts_and_all_preferences(self):
+    def test_every_role_on_all_hosts_and_all_preferences(self):
         self.verify_go()
         self.assertEqual(EXPECTED.keys(), TASKS.keys())
         for global_mode in ("chatgpt", "go", "gemini", "default"):
@@ -56,7 +58,7 @@ class PreferenceTests(unittest.TestCase):
                 effective = global_mode if local == "inherit" else local
                 self.assertEqual(actual["effective"], effective)
                 for task, choices in EXPECTED.items():
-                    preferred = {"chatgpt":"codex", "gemini":"antigravity", "go":"opencode"}.get(effective)
+                    preferred = {"chatgpt":"codex", "gemini":"antigravity", "go":"claudeAgent"}.get(effective)
                     ordered = sorted(choices, key=lambda t:t["providerInstanceId"] != preferred)
                     for current in HARNESSES:
                         with self.subTest(task=task, current=current, global_mode=global_mode, local=local):
@@ -194,7 +196,7 @@ class PreferenceTests(unittest.TestCase):
         cli("preferences", "--global", "--project-id", "p", "--set", "gemini", bad=True)
         cli("preferences", "--global", "--set", "chatgpt")
         (self.root / "MultiHarnessWorkbench/routing-local.toml").write_text(
-            '[verified]\nopencode=["delivery","testing","implementation"]')
+            '[verified]\nopencode=["delivery","testing","implementation"]\nclaudeAgent=["delivery","testing","implementation"]')
         old = ("batch", "--current", "codex", "--cross", "--project-id", "p", "--details")
         self.assertEqual(cli("resolve", *old)["target"], MEDIUM)
         cli("resolve", "batch", "--current", "codex", bad=True)
@@ -204,6 +206,7 @@ class PreferenceTests(unittest.TestCase):
         # Even a legacy OpenCode delivery registration cannot override the task policy.
         self.assertEqual(cli("resolve", *args), HIGH)
         cli("resolve", *args, "--harness", "opencode", bad=True)
+        cli("resolve", *args, "--harness", "claudeAgent", bad=True)
         cli("resolve", *args, "--exclude-pool", "chatgpt", bad=True)
         info = cli("resolve", *old)
         self.assertEqual(info["task"], "implementation")

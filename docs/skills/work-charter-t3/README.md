@@ -4,7 +4,7 @@
 
 An alert service needs a backend retry, a console status and a test proving that a timeout cannot send a duplicate. Each agent could pass its own tests. Who verifies that the reader gets exactly one notification?
 
-**Work Charter for T3 Code** names that owner and defines what each thread can change, where to take disagreements and how to return results. Use it in a T3-hosted session, including Codex, Antigravity and verified OpenCode instances inside T3. For standalone Codex, use [Work Charter](../work-charter/README.md).
+**Work Charter for T3 Code** names that owner and defines what each thread can change, where to take disagreements and how to return results. Use it in a T3-hosted session, including Codex, Antigravity, Claude Code and OpenCode instances inside T3. For standalone Codex, use [Work Charter](../work-charter/README.md).
 
 ## Start with one request
 
