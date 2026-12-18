@@ -51,7 +51,7 @@ opus      = ["antigravity", "claude-opus-5-5", "high"]
 [t3]
 evidence = {label="基础代码阅读、历史取证、文件盘点", choices=["claude_ds","terra"], manual=["ds"], extend=true}
 research = {label="公开资料研究、事实核对", choices=["claude_ds","terra"], manual=["ds"], extend=true}
-summary = {label="复杂材料与历史交接", choices=["terra","medium"]}
+summary = {label="复杂材料与历史交接", choices=["terra","medium"], extend=["high"]}
 ui_operation = {label="界面操作与核验", choices=["terra","claude_ds"], manual=["ds"], extend=true}
 ui_design = {label="界面设计", choices=["neon","xhigh"]}
 implementation = {label="已定方案的局部实施（含可独立验收的批量工作）、前端及常规数据处理", choices=["claude_ds","medium"], manual=["ds"], extend=true}

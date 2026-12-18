@@ -88,6 +88,42 @@ class LivePolicyTests(unittest.TestCase):
         self.persist(CHANGE)
         self.assertEqual(self.choose()["revision"],2)
 
+    def test_summary_has_one_opt_in_extension_and_keeps_bound_models(self):
+        source = 'schema=1\n[choices]\nsummary=["high","terra","medium"]'
+        options = dict(cross=True, project_id="A")
+        old = resolve("summary", "codex", details=True, **options)
+        with self.assertRaises(ValueError):
+            strategy.change(source)
+        self.registration.write_text(LOCAL + '[eligible]\nsummary=["high"]\n')
+        self.assertEqual(resolve("summary", "codex", **options), old["target"])
+        self.persist(source)
+        for current in ("codex", "antigravity", "claudeAgent", "opencode"):
+            route = resolve("summary", current, mode="launch", **options)
+            self.assertEqual(route["modelSelection"], {
+                "instanceId":"codex", "model":"gpt-6.3-astra", "options":{"reasoningEffort":"high"}})
+            self.assertEqual(route["alternatives"], [old["target"], *old["alternatives"]])
+            for target in [route["target"], *route["alternatives"]]:
+                bound = resolve("summary", current, mode="continue", thread="handoff",
+                                harness="codex", model=target["model"],
+                                effort=target["options"]["reasoningEffort"], **options)
+                self.assertEqual(bound["target"], target)
+        quota.set_rule("chatgpt", None, "disabled")
+        with self.assertRaises(ValueError):
+            resolve("summary", "codex", **options)
+        quota.set_rule("chatgpt", None, "normal")
+        self.registration.write_text(LOCAL)
+        self.assertIn("summary", strategy.change()["blocked_current"])
+        with self.assertRaises(ValueError):
+            resolve("summary", "codex", **options)
+        self.assertEqual(self.choose()["target"]["providerInstanceId"], "claudeAgent")
+
+    def test_summary_extension_rejects_unapproved_candidates(self):
+        for invalid in (["neon"], ["xhigh"], ["high","medium"], ["ds"], ["opus"], "high"):
+            with self.subTest(invalid=invalid):
+                self.registration.write_text(LOCAL + '[eligible]\nsummary=' + json.dumps(invalid))
+                with self.assertRaises(ValueError):
+                    strategy.change()
+
     def test_legacy_continue_never_rebinds(self):
         binding = dict(mode="continue", thread="D", harness="opencode", model=DS, effort="high")
         self.persist('schema=1\n[choices]\nimplementation=["medium"]')

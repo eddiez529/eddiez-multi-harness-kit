@@ -39,9 +39,13 @@ def routes(store, grants=None):
         if not isinstance(local.get(section, {}), dict):
             raise ValueError("Expected a registration table")
     for task, keys in local.get("eligible", {}).items():
-        if (not POLICY["t3"].get(task, {}).get("extend") or not isinstance(keys, list)
-                or any(not isinstance(k, str) or k not in POLICY["models"]
-                       or POLICY["models"][k][0] == "opencode" or k == "opus" for k in keys)):
+        # A list permits only the named extra combinations. Never treat it as True.
+        extension = POLICY["t3"].get(task, {}).get("extend")
+        if not isinstance(keys, list) or not (extension is True or isinstance(extension, list)):
+            raise ValueError("Invalid additional qualification")
+        if any(not isinstance(k, str) or k not in POLICY["models"]
+               or (extension is not True and k not in extension)
+               or POLICY["models"][k][0] == "opencode" or k == "opus" for k in keys):
             raise ValueError("Invalid additional qualification")
         if grants is not None:
             grants[task] = keys
