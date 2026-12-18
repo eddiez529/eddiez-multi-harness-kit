@@ -25,6 +25,7 @@ require_verification = true
 [models]
 max = ["codex", "gpt-6.3-astra", "max"]
 ds = ["opencode", "opencode-go/deepseek-v4.1-flash", "high"]
+# 兼容已引用此组合的本机实例清单。任务候选由下方职责表单独指定。
 ds_max = ["opencode", "opencode-go/deepseek-v4.1-flash", "max"]
 terra     = ["codex", "gpt-6.1-terra", "max"]
 terra_fast = ["codex", "gpt-6.1-terra", "xhigh"]
@@ -45,7 +46,7 @@ ui_operation = {label="界面操作与核验", choices=["terra","ds"]}
 ui_design = {label="界面设计", choices=["neon","xhigh"]}
 implementation = {label="已定方案的局部实施（含可独立验收的批量工作）、前端及常规数据处理", choices=["ds","medium"]}
 testing = {label="独立补测、回归与简单修复", choices=["ds","medium"]}
-delivery = {label="已定方案的跨模块交付", choices=["ds_max","high"]}
+delivery = {label="已定方案的跨模块交付", choices=["high"]}
 stateful = {label="状态、持久化与兼容性", choices=["high"], upgrade="xhigh"}
 backend = {label="后端模块", choices=["high"], upgrade="xhigh"}
 analysis = {label="架构与复杂根因", choices=["xhigh","neon_xhigh"], upgrade="max"}

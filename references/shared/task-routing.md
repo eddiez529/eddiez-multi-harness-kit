@@ -41,7 +41,7 @@ python -B -X utf8 routing/resolve.py <任务键> --current <派发端> --project
 | `ui_design` 界面设计 | antigravity / gemini-4-neon / high → codex / gpt-6.3-astra / xhigh | — |
 | `implementation` 已定方案的局部实施（含可独立验收的批量工作）、前端及常规数据处理 | opencode / opencode-go/deepseek-v4.1-flash / high → codex / gpt-6.3-astra / medium | — |
 | `testing` 独立补测、回归与简单修复 | opencode / opencode-go/deepseek-v4.1-flash / high → codex / gpt-6.3-astra / medium | — |
-| `delivery` 已定方案的跨模块交付 | opencode / opencode-go/deepseek-v4.1-flash / max → codex / gpt-6.3-astra / high | — |
+| `delivery` 已定方案的跨模块交付 | codex / gpt-6.3-astra / high | — |
 | `stateful` 状态、持久化与兼容性 | codex / gpt-6.3-astra / high | codex / gpt-6.3-astra / xhigh |
 | `backend` 后端模块 | codex / gpt-6.3-astra / high | codex / gpt-6.3-astra / xhigh |
 | `analysis` 架构与复杂根因 | codex / gpt-6.3-astra / xhigh → antigravity / gemini-4-neon / xhigh | codex / gpt-6.3-astra / max |
@@ -75,7 +75,7 @@ python -B -X utf8 routing/resolve.py <任务键> --current <派发端> --project
 - 只允许读取指定文件时，列出准确路径和可用工具。例如，让接收方直接读取列出的文件，引用原文位置，缺证据时报告缺口，避免全仓搜索。需要技术隔离时先核实宿主的实际可读范围。
 - 公开研究只发送可公开的检索词，关键术语和数字回查原文。界面操作按授权限定页签和控件。例如核对日期时，直接读取日期控件的值和选中状态，避免遍历表单或读取无关隐藏字段。
 - 多份材料有不同版本或需区分决策与建议时选 `summary`。保留分母、样本范围、条件、时间及决定状态。仅 Terra 不可用且 ChatGPT 仍充足，可明确选同池 Astra Medium。
-- 重大技术取舍或复杂根因先按 `analysis`。方案明确后，先识别继承、持久化与兼容风险 `stateful`，再识别后端模块 `backend`。需要跨模块联动验收的交付用 `delivery`，能独立验收的常规局部实施用 `implementation`。显式提高 `analysis`、`stateful`、`backend` 档位用 `--upgrade`，同池升级不解决额度不足。涉及配置时按影响核对连续修改、保存值、生效值、来源、临时重合解除后的后备、新任务解析与旧任务保留。
+- 重大技术取舍或复杂根因先按 `analysis`。方案明确后，先识别继承、持久化与兼容风险 `stateful`，再识别后端模块 `backend`。需要跨模块联动验收的交付用 `delivery`，拆成多个步骤仍按跨模块交付选型。只有能独立验收的常规局部实施才用 `implementation`。显式提高 `analysis`、`stateful`、`backend` 档位用 `--upgrade`，同池升级不解决额度不足。涉及配置时按影响核对连续修改、保存值、生效值、来源、临时重合解除后的后备、新任务解析与旧任务保留。
 - 批量工作按每项实际职责选型。例如按同一规范分别修改多个可独立验收的页面，每项都用 `implementation`。Team 由 O 决定如何拆分、并行和集成，Direct 由交付负责人安排。原 D 负责自验、修复及复核回应，独立补测才另选 `testing`。T3 旧派单名 `batch` 按 `implementation` 解析，[旧能力和额度记录](resource-routing.md#登记已通过验证的路线)不自动扩权。
 - 操作前核实目标、允许的动作和能力。界面布局或交互方案用 `ui_design`。新 O 或进入长期实施阶段的日常 O 通常按 `coordination`（结合项目整体额度结构评估），持续承担高难度决策才用 `complex_coordination`。运行中的已有 O 未经用户确认保持原选型，偶发难题可另派 `analysis` 或双旗舰竞争；但为新项目、新工作约定或下一阶段设计团队配置时，不得把当前 O 的 Harness、模型或推理档位预设为固定前提，应一并评估是否换用日常 O 交接。O 保留集成与纠偏责任。
 - 非正式检查只核事实时沿取证配置。要求审查意见按相应端的 review 组合，不代替正式 R。正常交付回传结果、验证、差额和证据位置，阻塞或重大分歧及时说明。

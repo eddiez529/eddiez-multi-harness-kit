@@ -26,13 +26,12 @@ TERRA, HYDROGEN, NEON = codex("max", "gpt-6.1-terra"), gemini("hydrogen"), gemin
 MEDIUM, HIGH, XHIGH = map(codex, ("medium", "high", "xhigh"))
 DS = dict(providerInstanceId="opencode", model="opencode-go/deepseek-v4.1-flash",
           options={"variant":"high"})
-DM = {**DS, "options":{"variant":"max"}}
 NX = {**NEON, "options":{"thought_level":"xhigh"}}
 EXPECTED = {
     "evidence": (DS, TERRA), "research": (DS, TERRA), "summary": (TERRA, MEDIUM),
     "ui_operation": (TERRA, DS), "ui_design": (NEON, XHIGH),
     "implementation": (DS, MEDIUM), "testing": (DS, MEDIUM),
-    "delivery": (DM, HIGH), "stateful": (HIGH,), "backend": (HIGH,),
+    "delivery": (HIGH,), "stateful": (HIGH,), "backend": (HIGH,),
     "analysis": (XHIGH, NX), "coordination": (NEON, HIGH), "complex_coordination": (XHIGH, NX),
 }
 
@@ -202,7 +201,10 @@ class PreferenceTests(unittest.TestCase):
         args = ("delivery", "--current", "antigravity", "--cross", "--project-id", "p")
         self.assertEqual(cli("resolve", *args), HIGH)
         cli("preferences", "--project-id", "p", "--set", "go")
-        self.assertEqual(cli("resolve", *args), DM)
+        # Even a legacy OpenCode delivery registration cannot override the task policy.
+        self.assertEqual(cli("resolve", *args), HIGH)
+        cli("resolve", *args, "--harness", "opencode", bad=True)
+        cli("resolve", *args, "--exclude-pool", "chatgpt", bad=True)
         info = cli("resolve", *old)
         self.assertEqual(info["task"], "implementation")
         self.assertEqual(info["target"], DS)
