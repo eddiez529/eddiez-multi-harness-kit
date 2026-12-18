@@ -55,7 +55,7 @@ flowchart TB
 
 ### 4. 跨实例统一分发、运行态诊断与可回滚运维
 
-同时维护独立 Codex、T3 Codex、独立 Antigravity、T3 Antigravity 和 T3 OpenCode 五个实例时，手工复制 `AGENTS.md` 或 Skill 目录必然带来漂移与残留。本套件把规则和 Skill 当作确定性发布件来管理：
+同时维护独立 Codex、T3 Codex、独立 Antigravity、T3 Antigravity、T3 OpenCode 和 T3 Claude Code 六个实例时，手工复制 `AGENTS.md` 或 Skill 目录必然带来漂移与残留。本套件把规则和 Skill 当作确定性发布件来管理：
 
 - **单一主源组装**：[`skill_sources.py`](skill_sources.py) 按目标宿主组合共享指令、宿主片段与 T3 Charter 核心条款，使 T3 与独立实例各用其入口而互不污染。
 - **三层来源隔离**：[`profiles/`](profiles) 分别管理公开自有包、可选本机私有层与[第三方外部依赖](external/README.md)，同名来源冲突先阻断再安装。
@@ -77,7 +77,7 @@ python -B -X utf8 routing/resolve.py matrix
 python -B -X utf8 routing/resolve.py delivery --current codex --cross --project-id PROJECT --details
 ```
 
-把 PROJECT 换为真实项目 ID。第二条展示跨模块交付的合格候选和排除理由。OpenCode 通过[分项验收](references/shared/resource-routing.md)后才可派发。
+把 PROJECT 换为真实项目 ID。第二条展示跨模块交付的合格候选和排除理由。OpenCode 与 Claude Code 分别通过[分项验收](references/shared/resource-routing.md)后才可派发。
 
 [角色与模型选型](references/shared/task-routing.md) · [路由设计取舍](docs/decisions/t3-coordination-and-routing.md)
 

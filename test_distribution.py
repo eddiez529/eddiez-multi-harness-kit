@@ -52,7 +52,7 @@ class Distribution(unittest.TestCase):
             preview = run()
             self.assertIn(preview["plan_sha256"], core.production_preview(instance))
             self.assertFalse(target.exists())
-            if profile == "t3-opencode":
+            if profile in ("t3-opencode", "t3-claude"):
                 self.assertFalse(set(preview["inventory"]) & {"pdf", "zhihu"})
             else:
                 self.assertEqual(preview["inventory"]["pdf"]["state"], "optional-missing")
@@ -79,14 +79,18 @@ class Distribution(unittest.TestCase):
                 self.assertEqual(any(k.startswith("charter-drift:") for k in findings), drift)
 
     def test_open_isolation_and_rollback(self):
-        key = "t3-opencode"
-        (self.local / "instances").mkdir()
+        for key, filename in (("t3-opencode", "AGENTS.md"), ("t3-claude", "CLAUDE.md")):
+            with self.subTest(profile=key):
+                self.check_public_profile(key, filename)
+
+    def check_public_profile(self, key, filename):
+        (self.local / "instances").mkdir(exist_ok=True)
         for name in ("shared",key):
             (self.local / "instances" / (name+".md")).write_text("private-only")
         self.options["private"][key] = ["personal-infra-ops"]
         self.set_config()
         self.assertEqual(set(sources.origins(key,self.local)),set(sources.PROFILES[key]))
-        target = self.root / "AGENTS.md"
+        target = self.root / filename
         plan = entries.execute(key,target,self.local)
         result = entries.execute(key,target,self.local,apply_plan=plan["plan_sha256"])
         data = target.read_text(encoding="utf-8")
@@ -97,6 +101,31 @@ class Distribution(unittest.TestCase):
         restore = entries.execute(key,target,restore=result["receipt"])
         entries.execute(key,target,restore=result["receipt"], apply_plan=restore["plan_sha256"])
         self.assertFalse(target.exists())
+
+    def test_claude_preview_isolated_from_private_sources_and_other_homes(self):
+        home = self.root / "claude-homes" / "sample"
+        home.mkdir(parents=True)
+        settings = home / "settings.json"
+        settings.write_text('{"hooks": {}}')
+        config = self.root / "settings.json"
+        def choose(path):
+            config.write_text(json.dumps({"providerInstances": {
+                "claudeAgent": {"config": {"homePath": str(path)}}}}))
+        with patch.object(core, "T3_HOME", self.root), patch.dict(os.environ, {
+                "MULTI_HARNESS_PRIVATE": "not-valid", "MULTI_HARNESS_EXTERNAL": "not-valid"}):
+            choose(self.root)
+            with self.assertRaises(ValueError):
+                core.claude_preview()
+            choose(home)
+            preview = core.claude_preview()
+            self.assertIn("CLAUDE.md", preview)
+            self.assertIn("work-charter-t3", preview)
+            self.assertNotIn("personal-infra-ops", preview)
+            self.assertEqual(list(home.iterdir()), [settings])
+            self.assertEqual(settings.read_text(), '{"hooks": {}}')
+            self.assertEqual(sources.PROFILES["t3-claude"], sources.PROFILES["t3-opencode"])
+            with self.assertRaises(ValueError):
+                entries.execute("t3-claude", home / "AGENTS.md")
 
     def test_incomplete_core_rejected(self):
         real = Path.read_text
@@ -245,7 +274,7 @@ class Distribution(unittest.TestCase):
         (self.local / "mcp/catalog.json").write_text('["codegraph"]\n', encoding="utf8")
         for profile in sources.TARGETS:
             _, specific = sources.compose(profile, self.local)
-            self.assertEqual("local single-writer" in specific, profile != "t3-opencode")
+            self.assertEqual("local single-writer" in specific, profile not in ("t3-opencode", "t3-claude"))
             self.assertNotIn("{{ROOT}}", specific)
             self.assertNotIn("{{PRIVATE}}", specific)
         with patch.dict(os.environ, MULTI_HARNESS_PRIVATE=str(self.local)):

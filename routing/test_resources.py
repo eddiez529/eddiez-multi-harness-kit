@@ -66,6 +66,30 @@ class Resources(unittest.TestCase):
         self.assertEqual(self.pick("ui_operation", exclude="chatgpt"), deepseek)
         self.assertEqual(self.pick("research", exclude="go"), terra)
 
+    def test_claude_agent_has_own_verification_and_shares_go(self):
+        from routing.resolve import model_family
+        self.local('[verified]\nopencode=["evidence"]')
+        with self.assertRaises(ValueError):
+            self.pick("evidence", harness="claudeAgent")
+        self.local('[verified]\nopencode=["evidence"]\nclaudeAgent=["evidence"]')
+        route = self.pick("evidence", harness="claudeAgent", details=True)
+        self.assertEqual(route["pool"], "go")
+        self.assertEqual(route["target"], dict(providerInstanceId="claudeAgent",
+            model="opencode-go/deepseek-v4.1-flash", options={"effort": "high"}))
+        self.assertEqual(model_family(route["target"]["model"]), "deepseek")
+        self.assertEqual(self.pick("evidence")["providerInstanceId"], "opencode")
+        with self.assertRaises(ValueError):
+            self.pick("delivery", harness="claudeAgent")
+        with self.assertRaises(ValueError):
+            resolve("evidence", "claudeAgent")
+        self.assertEqual(len(proposal_targets("claudeAgent", route["target"]["model"],
+            leader_effort="high", project_id="p", cross=True)), 2)
+        quota.set_rule("go", "p", "disabled")
+        self.assertEqual(self.pick("evidence")["providerInstanceId"], "codex")
+        for provider in ("claudeAgent", "opencode"):
+            with self.assertRaises(ValueError):
+                self.pick("evidence", harness=provider)
+
     def test_batch_requests_use_implementation_without_expanding_old_grants(self):
         self.local('[verified]\nopencode=["batch","testing"]')
         self.assertEqual(self.pick("testing")["providerInstanceId"], "opencode")

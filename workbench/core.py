@@ -111,7 +111,23 @@ def opencode_preview():
     root = sources.check_location(roots[0] / "opencode")
     if not root.is_dir() or not root.is_relative_to(T3_HOME):
         raise ValueError("未确认 T3 独立配置根")
-    instance = Instance("t3-opencode", "T3 OpenCode", root, "AGENTS.md", "")
+    return public_preview("t3-opencode", "T3 OpenCode", root)
+
+
+def claude_preview():
+    """Only read the configured T3 Claude home, never the standalone default."""
+    config = json.loads((T3_HOME / "settings.json").read_bytes())
+    value = config.get("providerInstances", {}).get("claudeAgent", {}).get("config", {}).get("homePath")
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError("请先核对 Claude Code 独立配置根")
+    root = sources.check_location(Path(value))
+    if root.parent != T3_HOME / "claude-homes" or not root.is_dir():
+        raise ValueError("未确认 T3 Claude Code 独立配置根")
+    return public_preview("t3-claude", "T3 Claude Code", root)
+
+
+def public_preview(profile, title, root):
+    instance = Instance(profile, title, root, sources.ENTRY_NAMES[profile], "")
     import publish_instructions
     plan = publish_instructions.execute(instance.name, root / instance.instruction)
     return json.dumps(plan, ensure_ascii=False, indent=2) + "\n" + production_preview(instance)

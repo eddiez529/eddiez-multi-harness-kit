@@ -10,6 +10,7 @@
 
 - `desktop-codex` 选择独立 Charter，`t3-codex` 和 `t3-agy` 选择 T3 Charter。
 - `t3-opencode` 只投放公开自有包与 T3 适配，忽略私人补充、私人包和外部缓存。按 T3 实际独立 XDG_CONFIG_HOME 核对其 opencode 子目录下的 AGENTS.md 与 skills。先查宿主可能继承的全局和项目规则、兼容入口与工具，不把账户登录当成授权。隔离演练与真实加载分开核实，按[能力登记](../../references/shared/resource-routing.md)逐项启用。
+- `t3-claude` 也只投放公开自有包。先核对 T3 的 `claudeAgent` 独立 `homePath` 与进程 `CLAUDE_CONFIG_DIR`，分别向该目录的 `CLAUDE.md` 和 `skills/` 预览及应用。不要回退到独立 Claude 的配置目录。保留登录、模型映射、授权助手和 Console Hooks。检查工作目录及祖先规则、项目 MCP 和工具权限，在新会话核对注入内容。项目约定未自动加载时，按授权读取项目 AGENTS.md。
 - `native-agy` 沿独立 Antigravity 工作方式，使用 CLI 管理。
 - [共同清单](../../profiles/common.toml)列出自有包、可能挂接的本机包、外部依赖及旧名。按 [外部目录](../../external/README.md) 处理缺项。
 - 默认不加载私有层。使用者可以显式指定仓库外的绝对路径 `--private-root` 或环境变量 `MULTI_HARNESS_PRIVATE`。其中的 `local.json` 可从空对象起步。要加载本机包，在 `private` 下按档案名列出允许的包名数组，文件放在该根下的 `skills/<name>/`。可选的 `instances/shared.md` 与 `instances/<profile>.md` 仅加入本机入口。只信任自己核准的来源。
@@ -17,7 +18,7 @@
 
 ## 先预览
 
-下面用 PowerShell 环境变量表示已核实的绝对位置。MHSKILLS 指向该实例的 Skill 根。MHENTRY 指向同一实例的 AGENTS.md 或 GEMINI.md。使用实际目标值。不要把示例当作已检测的安装位置。
+下面用 PowerShell 环境变量表示已核实的绝对位置。MHSKILLS 指向该实例的 Skill 根。MHENTRY 指向同一实例的 AGENTS.md、GEMINI.md 或 CLAUDE.md。使用实际目标值。不要把示例当作已检测的安装位置。
 
 ```powershell
 python -B publish_skills.py t3-codex "$env:MHSKILLS"

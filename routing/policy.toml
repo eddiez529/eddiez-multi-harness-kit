@@ -4,6 +4,7 @@ codex = "reasoningEffort"
 antigravity = "thought_level"
 
 opencode = "variant"
+claudeAgent = "effort"
 
 [family]
 "gpt-6.1-terra" = "gpt"
@@ -12,6 +13,9 @@ opencode = "variant"
 "gemini-4-neon" = "gemini"
 "claude-opus-5-5" = "claude"
 "opencode-go/deepseek-v4.1-flash" = "deepseek"
+"opencode-go/glm-5.3" = "glm"
+"opencode-go/kimi-k3.1-pro" = "kimi"
+"opencode-go/hy4-flash" = "hunyuan"
 
 # 逻辑计量池。绑定同一订阅的不同入口须共用同一池名。
 [access.codex]
@@ -21,10 +25,14 @@ pool = "gemini"
 [access.opencode]
 pool = "go"
 require_verification = true
+[access.claudeAgent]
+pool = "go"
+require_verification = true
 
 [models]
 max = ["codex", "gpt-6.3-astra", "max"]
 ds = ["opencode", "opencode-go/deepseek-v4.1-flash", "high"]
+claude_ds = ["claudeAgent", "opencode-go/deepseek-v4.1-flash", "high"]
 # 兼容已引用此组合的本机实例清单。任务候选由下方职责表单独指定。
 ds_max = ["opencode", "opencode-go/deepseek-v4.1-flash", "max"]
 terra     = ["codex", "gpt-6.1-terra", "max"]
@@ -39,7 +47,7 @@ opus      = ["antigravity", "claude-opus-5-5", "high"]
 
 # 有序候选。升级须显式选择，不能靠切换同池档位绕过限制。
 [t3]
-evidence = {label="基础代码阅读、历史取证、文件盘点", choices=["ds","terra"]}
+evidence = {label="基础代码阅读、历史取证、文件盘点", choices=["ds","terra","claude_ds"]}
 research = {label="公开资料研究、事实核对", choices=["ds","terra"]}
 summary = {label="复杂材料与历史交接", choices=["terra","medium"]}
 ui_operation = {label="界面操作与核验", choices=["terra","ds"]}

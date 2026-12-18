@@ -55,7 +55,7 @@ Stopping a bad loop prevents immediate damage; feeding verified root causes back
 
 ### 4. Deterministic multi-instance distribution, runtime diagnostics, and rollback
 
-Running five installations in parallel (standalone Codex, T3 Codex, standalone Antigravity, T3 Antigravity, and T3 OpenCode) makes manual copying of `AGENTS.md` or Skill folders prone to drift and stale leftovers. This kit treats instructions and Skills as deterministic release artifacts:
+Running six installations in parallel (standalone Codex, T3 Codex, standalone Antigravity, T3 Antigravity, T3 OpenCode, and T3 Claude Code) makes manual copying of `AGENTS.md` or Skill folders prone to drift and stale leftovers. This kit treats instructions and Skills as deterministic release artifacts:
 
 - **Single-source composition**: [`skill_sources.py`](skill_sources.py) assembles shared guidance, host fragments, and T3 Charter core clauses per host so T3 and standalone instances stay cleanly isolated.
 - **Three-tier source separation**: [`profiles/`](profiles) composes first-party public Skills, optional local private layers, and [external dependencies](external/README.md), blocking installs on duplicate-provider conflicts.
@@ -77,7 +77,7 @@ python -B -X utf8 routing/resolve.py matrix
 python -B -X utf8 routing/resolve.py delivery --current codex --cross --project-id PROJECT --details
 ```
 
-Replace PROJECT with the actual project ID. The second command shows eligible delivery candidates and exclusions. Enable OpenCode only after [role verification](references/shared/resource-routing.md).
+Replace PROJECT with the actual project ID. The second command shows eligible delivery candidates and exclusions. Enable each OpenCode and Claude Code role separately after [role verification](references/shared/resource-routing.md).
 
 [Routing table](references/shared/task-routing.md) · [Routing trade-offs](docs/decisions/t3-coordination-and-routing.md)
 

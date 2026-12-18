@@ -1,6 +1,6 @@
 # 任务与模型选择
 
-在本仓根目录运行下文命令，先从实例入口确定仓库位置。T3 Codex、Antigravity 和 OpenCode 的普通子任务与 Charter 共用[选型配置](../../routing/policy.toml)。其他 Harness 沿用获准的配置。用户指定和禁止项、已绑定角色、在途工作、冻结组合和已选合同策略优先。既有委派沿原分工继续，独立实例保持本端配置。冲突只暂停依赖该选择的动作。
+在本仓根目录运行下文命令，先从实例入口确定仓库位置。T3 Codex、Antigravity、OpenCode 和 Claude Code 的普通子任务与 Charter 共用[选型配置](../../routing/policy.toml)。其他 Harness 沿用获准的配置。用户指定和禁止项、已绑定角色、在途工作、冻结组合和已选合同策略优先。既有委派沿原分工继续，独立实例保持本端配置。冲突只暂停依赖该选择的动作。
 
 ## T3 额度偏好
 
@@ -8,7 +8,7 @@
 
 1. 用 T3 的当前项目上下文确认 `projectId`，例如不传项目过滤的 `t3_thread_list(limit=1)` 返回的顶层字段，或本线程 `t3_thread_read` 的 `thread.projectId`。不要取列表首条线程、项目名、路径、线程 ID 或工作树作键。跨项目时核实目标项目及授权。身份未知不写项目、不扩大为全局。换 O、接续、压缩、不同工作树和跨端均按同一项目 ID 重读。
 2. 用 `python -B -X utf8 routing/preferences.py` 加下表参数。将 `<ID>` 换成实际值。操作后回报范围、实际偏好 `effective`、来源 `source` 和生效时点。明确截止时间可加 `--until 2027-01-01T08:00:00+08:00`，按用户要求替换为带时区的未来时刻。项目设置过期后跟随届时全局，全局设置过期后按默认表。清除项目覆盖或全局恢复默认不能指定截止时间。未约定截止则保留到改口。
-3. 本机两端共用 `%LOCALAPPDATA%/MultiHarnessWorkbench/t3-routing.sqlite3`。每次仅更新所指范围，不能将全局值写进项目。查询和派单只读。读写失败要报告，不能宣称设置已生效或凭旧缓存派单。
+3. 本机 T3 各端共用 `%LOCALAPPDATA%/MultiHarnessWorkbench/t3-routing.sqlite3`。每次仅更新所指范围，不能将全局值写进项目。查询和派单只读。读写失败要报告，不能宣称设置已生效或凭旧缓存派单。
 
 | 用户意图 | 参数 |
 |---|---|
@@ -29,12 +29,12 @@ python -B -X utf8 routing/resolve.py <任务键> --current <派发端> --project
 
 - T3 的普通任务、竞争、审查都要传真实项目 ID。每次新派重读状态。用 `--current` 标明实际派发实例，`--cross` 须已获准跨端。用 `--harness` 限定已核实的目标实例，`--exclude-pool` 排除本次禁用池（可重复，合并生效）。指定型号、既有绑定、权限、工具和数据范围在派前核对，不能满足时报告，不自行换账号或通道。无项目 ID 的本端查询仅用于独立实例。
 - 先排除不符合许可、独立性、工具、硬限制的路线，再让紧张池后移。普通偏好只重排合格候选。返回 `target` 是建议，不执行调用。按实际目录核实实例和参数，跨端清除无关继承项。不在途换人。额度调整不重置次数，不替代用户对付费和已有绑定的决定。
-- 详见[本地额度和能力登记](resource-routing.md)。默认未验收的 OpenCode 不可派发，表中顺序与本机可用结果不同的原因见 `--details` 的排除记录。
+- 详见[本地额度和能力登记](resource-routing.md)。OpenCode 和 Claude Code 各自未验收的职责不可派发，表中顺序与本机可用结果不同的原因见 `--details` 的排除记录。
 
 <!-- routing:begin -->
 | T3 职责 | 按通常顺序列出候选 | 显式升级 |
 |---|---|---|
-| `evidence` 基础代码阅读、历史取证、文件盘点 | opencode / opencode-go/deepseek-v4.1-flash / high → codex / gpt-6.1-terra / max | — |
+| `evidence` 基础代码阅读、历史取证、文件盘点 | opencode / opencode-go/deepseek-v4.1-flash / high → codex / gpt-6.1-terra / max → claudeAgent / opencode-go/deepseek-v4.1-flash / high | — |
 | `research` 公开资料研究、事实核对 | opencode / opencode-go/deepseek-v4.1-flash / high → codex / gpt-6.1-terra / max | — |
 | `summary` 复杂材料与历史交接 | codex / gpt-6.1-terra / max → codex / gpt-6.3-astra / medium | — |
 | `ui_operation` 界面操作与核验 | codex / gpt-6.1-terra / max → opencode / opencode-go/deepseek-v4.1-flash / high | — |

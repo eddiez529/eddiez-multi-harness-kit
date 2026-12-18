@@ -195,7 +195,7 @@ def profile_plan(target, profile, local=None, cache=None, baseline=None):
     target = sources.check_location(Path(target)).resolve()
     if target.is_relative_to(SOURCE.parent):
         raise ValueError('Cannot publish into the distribution checkout')
-    root = None if profile == "t3-opencode" else sources.private_root(local)
+    root = None if profile in sources.PUBLIC_ONLY else sources.private_root(local)
     owner = sources.local_config(root)
     known = owner.get('managed', {}).get(profile, {})
     if not baseline:
@@ -279,7 +279,7 @@ def restore_plan(target, profile, receipt):
     changes, inventory = {}, {}
     managed = dict(prev['managed'])
     valid = set(sources.PROFILES[profile]) | set(sources.COMMON['renamed'].values())
-    if profile != 't3-opencode':
+    if profile not in sources.PUBLIC_ONLY:
         valid.update(sources.COMMON['private'] + sources.COMMON['external'])
     for name, delta in reversed(list(prev['changes'].items())):
         if name not in valid or manifest(target / name) != delta['new']:

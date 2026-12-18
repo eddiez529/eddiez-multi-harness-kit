@@ -240,7 +240,7 @@ def main():
     if not args.current:
         parser.error("指定 --current")
     if not args.project_id and (args.cross or args.task in ("review", "proposals") and not args.standalone
-                                or args.terra or args.terra_xhigh or args.current == "opencode"):
+                                or args.terra or args.terra_xhigh or args.current not in STANDALONE):
         parser.error("T3 派发必须提供真实 --project-id")
     try:
         if args.task == "proposals":

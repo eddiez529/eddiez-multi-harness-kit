@@ -9,7 +9,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 NAMES = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
-TARGETS = ("desktop-codex", "t3-codex", "native-agy", "t3-agy", "t3-opencode")
+ENTRY_NAMES = {
+    "desktop-codex": "AGENTS.md", "t3-codex": "AGENTS.md",
+    "native-agy": "GEMINI.md", "t3-agy": "GEMINI.md",
+    "t3-opencode": "AGENTS.md", "t3-claude": "CLAUDE.md",
+}
+TARGETS = tuple(ENTRY_NAMES)
+PUBLIC_ONLY = frozenset({"t3-opencode", "t3-claude"})
 
 
 def config(path):
@@ -67,7 +73,7 @@ def local_config(root):
 def origins(profile, local=None, cache=None):
     """Return a unique candidate root for every selected package."""
     public = PROFILES[profile]
-    if profile == "t3-opencode":
+    if profile in PUBLIC_ONLY:
         return {n: ("public", ROOT / "skills" / n) for n in public}
     local = private_root(local)
     settings = local_config(local)
@@ -126,7 +132,7 @@ def compose(profile, local=None):
     """Render portable source references and optionally append an owner's local policy."""
     if profile not in TARGETS:
         raise ValueError("Unknown target")
-    local = None if profile == "t3-opencode" else private_root(local)
+    local = None if profile in PUBLIC_ONLY else private_root(local)
     folder = ROOT / "instructions"
     def read(p):
         return p.read_text(encoding="utf-8-sig").strip().replace("](../", "](" + ROOT.as_posix() + "/")
