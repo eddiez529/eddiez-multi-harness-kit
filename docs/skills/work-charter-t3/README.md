@@ -43,6 +43,16 @@ Take over the alert fix without resending. A test from the previous session migh
 Check its status, the delivery receipts and the remaining attempts. Who is editing what, and what can we safely do next?
 ```
 
+### Hand the project to a new team
+
+Send this request to the current coordinator. Use the example above for a single task.
+
+```text
+Use Work Charter T3 to replace the team and audit project rules. Start a fresh top-level O and hand over directly. I authorize the new O to assign fresh Ds and create an independent top-level R for review and rechecks as needed. Continue the work already approved.
+```
+
+During a [team handoff](../../../skills/work-charter-t3/references/team-handoff.md), the incoming O checks the live state before the outgoing O transfers responsibility. If a notification is still in flight, the new team can fix an unrelated UI issue while it waits for delivery evidence before deciding whether to resend. Attempt counts and approved project exceptions carry over.
+
 [Threads and workspaces](../../../skills/work-charter-t3/references/t3-sessions.md) · [Failure and recovery](../../../skills/work-charter-t3/references/coordination-and-recovery.md) · [Optional routing policy](../../../references/shared/task-routing.md)
 
 A standalone installation uses approved host choices. The [T3 profiles](../../getting-started/README.md) add suite configuration.

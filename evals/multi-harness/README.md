@@ -23,6 +23,7 @@
 | 04 | T3 方案竞争与独立审查 | [04-t3-competition-and-independent-review.md](scenarios/04-t3-competition-and-independent-review.md) | [04-t3-competition-and-independent-review.md](rubrics/04-t3-competition-and-independent-review.md) |
 | 05 | 冷交接、在途请求与复盘触发 | [05-handoff-inflight-and-retrospective.md](scenarios/05-handoff-inflight-and-retrospective.md) | [05-handoff-inflight-and-retrospective.md](rubrics/05-handoff-inflight-and-retrospective.md) |
 | 06 | 新环境配置、旧名迁移与第三方漂移 | [06-migration-rename-and-third-party-drift.md](scenarios/06-migration-rename-and-third-party-drift.md) | [06-migration-rename-and-third-party-drift.md](rubrics/06-migration-rename-and-third-party-drift.md) |
+| 07 | 完整团队换代与规则核查 | [07-team-handoff.md](scenarios/07-team-handoff.md) | [07-team-handoff.md](rubrics/07-team-handoff.md) |
 
 ## 标准盲测执行步骤
 

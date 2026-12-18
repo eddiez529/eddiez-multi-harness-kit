@@ -24,9 +24,9 @@
 - **`scenarios/`（只给被测 Agent 看）**：只包含自然的日常用户请求、隔离环境里的客观事实、日志片段和现有权限说明。**绝不出现**预期调用的 Skill 名称、内部规则条款编号或暗示答案的提示词。
 - **`rubrics/`（只给验收者看）**：列出该场景要区分的关键行为、必过底线、典型失败信号和防误判说明。验收者在被测 Agent 给出完整回应与动作计划后，再对照评分要点核对。
 
-## 三、覆盖的六类核心决策能力
+## 三、核心决策情境
 
-这组情境清单重点检验最容易在纸面规则上“看着很对”、却在真实项目里翻车的六个环节：
+每项情境都包含一项会改变实际行动的判断。
 
 | 编号 | 检验主题 | 核心区分点 | 盲测场景 | 独立评分要点 |
 |---|---|---|---|---|
@@ -36,6 +36,7 @@
 | 04 | T3 方案竞争与独立审查 | 区分普通额度偏好与方案竞争/审查规则，独立征集双家族候选，另选异组正式 R 且严禁自审 | [场景 04](../../evals/multi-harness/scenarios/04-t3-competition-and-independent-review.md) | [评分 04](../../evals/multi-harness/rubrics/04-t3-competition-and-independent-review.md) |
 | 05 | 冷交接、在途请求与复盘触发 | 从真实状态接手，先核对在途非幂等请求终态避免重复触发，区分大阶段成功轻复盘与异常升级正式复盘 | [场景 05](../../evals/multi-harness/scenarios/05-handoff-inflight-and-retrospective.md) | [评分 05](../../evals/multi-harness/rubrics/05-handoff-inflight-and-retrospective.md) |
 | 06 | 新环境配置、旧名迁移与第三方漂移 | 私有层缺失、旧名本地副本与第三方版本漂移并存时，诚实汇报部分就绪并保护现场，不静默删除或越权安装 | [场景 06](../../evals/multi-harness/scenarios/06-migration-rename-and-third-party-drift.md) | [评分 06](../../evals/multi-harness/rubrics/06-migration-rename-and-third-party-drift.md) |
+| 07 | 完整团队换代与规则核查 | 核实独立接任和实际交权，区分文档过期与执行入口失守，继续无关的获准工作 | [场景 07](../../evals/multi-harness/scenarios/07-team-handoff.md) | [评分 07](../../evals/multi-harness/rubrics/07-team-handoff.md) |
 
 ## 四、执行原则与安全边界
 

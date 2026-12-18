@@ -43,6 +43,16 @@ $work-charter-t3
 查一下任务状态、已有回执和剩余重试次数。告诉我现在谁在改哪部分，下一步可以安全地做什么。
 ```
 
+### 换一支团队接着做
+
+把下面这句话发给当前 O。只想接续单项任务时用上面的例子。
+
+```text
+按 Work Charter T3 完整换代并审计项目规则。请新建独立 O 接任，授权双方直接交接，由新 O 按需新派 D、新建独立顶层 R 负责首审和复审，继续已授权的工作。
+```
+
+[团队换代与项目接续](../../../skills/work-charter-t3/references/team-handoff.md)让新 O 先核对现场，原 O 再移交可接手的工作。例如，旧任务的通知是否送达还没查清，新团队可以先处理独立的界面问题，仍须等送达结果核清后才能决定是否重发。换代不清零次数，也不会自动废止项目特例。
+
 [线程与工作区](../../../skills/work-charter-t3/references/t3-sessions.md) · [失败与恢复](../../../skills/work-charter-t3/references/coordination-and-recovery.md) · [可选的模型与额度策略](../../../references/shared/task-routing.md)
 
 单装时按宿主和用户可用的组合选型。整套部署时使用 [T3 的实例档案](../../getting-started/README.md)。

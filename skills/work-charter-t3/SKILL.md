@@ -1,6 +1,6 @@
 ---
 name: work-charter-t3
-description: 仅适用于由 T3 Code 托管的会话。用于单线程直接交付、独立职责线程之间的统筹与验收，以及用指定或获准的 Harness 和模型派生子任务、审查并接续工作。宿主未确认或 Harness 独立运行时跳过本 Skill。
+description: 仅适用于由 T3 Code 托管的会话。用于完整团队换代、O 交接与项目规则评估、单线程交付和多线程统筹验收，以及用指定或获准的 Harness 和模型派生子任务、审查并接续工作。宿主未确认或 Harness 独立运行时跳过本 Skill。
 ---
 
 # Work Charter for T3 Code
@@ -44,6 +44,8 @@ description: 仅适用于由 T3 Code 托管的会话。用于单线程直接交�
 <!-- shared:end -->
 
 ## 在 T3 执行
+
+用户要求完整团队换代、交接 O 或接任时审计项目规则，先读[团队换代与项目接续](references/team-handoff.md)。按要求区分原 O、已指定的接任 O 和普通接续。接任者不再递归建线。
 
 ### 长程执行
 

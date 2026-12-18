@@ -1,5 +1,9 @@
 # Changelog
 
+## Multi-Harness · suite 0.4.0 (candidate)
+
+- [Work Charter T3](skills/work-charter-t3/references/team-handoff.md) now covers a fresh coordinator's read-only check, explicit transfer of responsibility and a project rule audit alongside ongoing work. [Release inputs](release/series/suite-v0.4.0.toml).
+
 ## Multi-Harness · suite 0.3.0 (candidate)
 
 - Add versioned local routing and binding checks, six-profile scans, a guarded attempt log and shared Charter templates. [Release inputs](release/series/suite-v0.3.0.toml) · [Maintenance](docs/architecture/layers.md).

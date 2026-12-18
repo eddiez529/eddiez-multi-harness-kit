@@ -170,10 +170,10 @@
     "work-charter-t3": {
       "approval_state": "UNAPPROVED_DEVELOPMENT_CANDIDATE",
       "based_on_stable": null,
-      "file_count": 10,
+      "file_count": 11,
       "files": {
         "LICENSE": "42a9bc89d4a9211a97ed82563b70a6a0b6160d7d709b0f83f0a659c9c570a647",
-        "SKILL.md": "3305dcef012decfb90eb304d5a8a9c84ed87c9a11fced943f609d0914ee4e6e2",
+        "SKILL.md": "665b11aa76c2b87eb5446cd94f7b8a197acbd2a61ce6cda6928b0228fcebba8e",
         "agents/openai.yaml": "89762e1e46256e346cc25ddf8d03f38a050973032d8ee24804942dbf5649d775",
         "assets/role-models.default.yaml": "d6febe65590edc44a16d3d1c9462394a5c624b0ec28e0a5c66ed553f0dceb17c",
         "assets/work-charter.md": "e84b68998fa24f09b29bd8ed759cc6e7839261859ea1dc5bbd828139ed9405bf",
@@ -181,13 +181,14 @@
         "references/legacy-agreements.md": "b59ced7cada97107a7545f7d31d52f1996ee129223af373193b52c5a87595305",
         "references/role-model-configuration.md": "de577c41f0bafdd4a6d2df6f52c45d917046e2ae53efbff409f8448e5a930338",
         "references/standard-ope.md": "a760aaef7956c221f575d226243a2bdab41f7d02cd827822f83ba99ed3ea8a20",
-        "references/t3-sessions.md": "fcb9db57168a1545779eb6dff8c8a6f3781761b8baf41e08d804d1ec47a79893"
+        "references/t3-sessions.md": "b0d01f659716d4f47b54db63c7280a67b2cfb8535b7609f6be5116c7938ee654",
+        "references/team-handoff.md": "f979d2ee41996e4be02c16310a348efcc4f0855b1ce7924ceb6c993159fcdc38"
       },
       "package_path": "skills/work-charter-t3",
-      "package_sha256": "9a8ae79916f6270eca809d7e1dddc6aba027b1caa06e20efca97f2c49cb55cbf",
+      "package_sha256": "0e470f91e9ea2da595620c061371f1724b253aa9e42c58f98e3aade130345536",
       "publication": "NOT_PERFORMED",
       "release_state": "UNPUBLISHED_DEVELOPMENT_CANDIDATE",
-      "tree": "84a06899cdda62d0492161e098b59da34fe1beff"
+      "tree": "89e5cc427993b9d5ceed29cf7fe402404d1ffb54"
     }
   }
 }
