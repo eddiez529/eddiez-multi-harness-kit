@@ -1,0 +1,50 @@
+# Version targets only. Empty versions are suite-only.
+schema = 1
+suite = "0.5.1"
+summary = "Update the English and Simplified Chinese guides for architecture, routing, team handoffs, and independent review. All nine Skill packages are unchanged."
+summary_zh = "更新架构、模型选型、团队交接与独立审查的中英文指南。九个 Skill 的包内容均未变化。"
+
+[skills.work-charter-t3]
+name = "Work Charter for T3 Code"
+version = ""
+sha256 = "9c73f0bcd89cbee168eeb97fd9171495fd3ae760ee4020ce426126911eac7145"
+
+[skills.work-charter]
+name = "Work Charter"
+version = ""
+sha256 = "e2e77a6d60e60d279a7ab1e16caaf2b48aeebe636fa0e61739f5f8a72d21fbe8"
+
+[skills.manage-project-docs]
+name = "Project Knowledge & Docs"
+version = ""
+sha256 = "597dfac2c9d27f6339599698efc02cee6bcb7c14ff044ffed9b6c9bddaddc2d8"
+
+[skills.project-reassessment]
+name = "Project Reassessment"
+version = ""
+sha256 = "f4d889fdb08b32a338ecb2994c92b0d30b7a1d36d856ac84ef7c82979d27343d"
+
+[skills.retrospective-and-rules]
+name = "Retrospective and Rules"
+version = ""
+sha256 = "be6a033ac52a7ad7461230e6b18f91b9fbb79a63d4ecfafa9e236f913b112383"
+
+[skills.feishu-bot-messaging]
+name = "Feishu Bot Messaging"
+version = ""
+sha256 = "2ab3612cd8f23b87a6981f55b9acd7b31f13f300990ae12be8d399694ec673d6"
+
+[skills.use-powershell-safely]
+name = "Use PowerShell Safely"
+version = ""
+sha256 = "4b010ecf65b42d856c9492876d33e6d4b1ae42946abde2ec1b717d7578c08b51"
+
+[skills.harness-ops]
+name = "Harness Ops"
+version = ""
+sha256 = "31f0ecc1e1a92b60d38014776688eaf781528daf38e097bfeb2fd2e6d136c556"
+
+[skills.gpt-6-2-sol-guidance]
+name = "GPT-6.2 Sol Guidance"
+version = ""
+sha256 = "09ffdd94707ae00a2cd728769744f9101ab6e4574cd2b707bc3da38221f572ed"

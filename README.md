@@ -1,106 +1,123 @@
 # Eddiez Multi-Harness Kit
 
-**English** · [简体中文](README.zh-CN.md)　｜　[Setup and rollback](docs/getting-started/README.md) · [Nine Skills](#nine-skills) · [Routing](references/shared/task-routing.md) · [Versions](release/README.md)
+**English** · [简体中文](README.zh-CN.md)　｜　[Setup and rollback](docs/getting-started/README.md) · [Nine Skills](#nine-skills) · [Roles and models](references/shared/task-routing.md) · [Versions and downloads](release/README.md)
 
-Not another multi-harness wrapper—an **opinionated workflow, Skill, routing, and deterministic distribution kit** designed to run on top of existing orchestrators and harnesses (currently centered on T3 Code hosting Codex and Antigravity alongside standalone installations).
+**Eddiez Multi-Harness Kit** supports long-running software projects across multiple coding harnesses, with T3 Code as its primary orchestrator. It provides a protocol for multi-agent development, model routing and subscription quota management, and tools to deploy, verify, and roll back configuration across instances.
 
-Once AI-assisted development moves past single-turn generation into multi-month, multi-module repositories across several models, the bottleneck shifts to five system-level failures: **blurred ownership and weak verification, local wins masking main-path drift, recurring failures without learning, unmanaged multi-model/quota dispatch, and configuration drift across harness instances**. Eddiez Multi-Harness Kit turns those failure modes into a reproducible, self-iterating practice layer.
+I use it to coordinate Codex, Antigravity, Claude Code, and OpenCode in T3 while also maintaining standalone installations of Codex and Antigravity.
 
-## Architecture and feedback loop
+A team may keep the same delivery and review agreement for months while changing the models, reasoning levels, and usage budgets available to each role several times. Embedding those choices in each project's instructions makes every update a multi-project edit. Long-running sessions can easily end up working from different versions.
+
+## Architecture
+
+Three parts of the system can evolve independently. **Work Charter** assigns responsibility for delivery and acceptance. **Routing policy** selects a combination of harness, model, and reasoning level for the task, subject to instance capabilities and resource limits. **Distribution tools** assemble each installation's instructions and Skills from shared sources. T3 Code manages projects, worktrees, threads, and dispatch across harnesses.
 
 ```mermaid
-flowchart TB
-    CP["Control Plane · T3 Code / Standalone Harnesses"] --> GOV["Orchestration & Review · Direct / Team · Proposals · Independent R"]
-    GOV --> COR["Course Correction & Circuit Breakers · Reassessment · 3-Strike Pause"]
-    COR --> RET["Tiered Retrospectives & Self-Iteration · Root Cause · Doc/Rule Routing"]
-    RET -->|Reviewed rule updates| SRC["Single Source of Truth · Shared / Charter / Profiles / Routing"]
-    SRC --> DIST["Deterministic Distribution · Preview/Apply Lock · Renames · Rollback"]
-    DIST --> CP
-    POL["Policy Routing · routing/policy.toml · Per-Project Quota Preferences"] -.->|Resolves model & effort| CP
+flowchart TD
+    A["Project goals and working agreement"] --> B["Work Charter · responsibilities, authority, acceptance"]
+    B --> D["T3 Code · launch, delegate, resume"]
+    C["Role policy · eligibility · quota"] --> D
+    D --> E["Harnesses · implementation and independent review"]
+    E --> F["Verify the actual user workflow"]
+    F -->|As needed| G["Reassessment and retrospective"]
+    G -->|Project decisions| A
+    G -->|After review and approval| H["Shared instructions and Skills"]
+    H -->|Generate and verify| I["Per-instance deployment and rollback"]
+    I --> E
 ```
 
-Rather than a static prompt pack, the stack operates as a closed engineering loop: **scoped execution and independent verification → active course correction or failure pause → root-cause retrospective routed to the right owner → reviewed rule updates back into the source of truth → deterministic rollout to every harness instance**.
+Projects that use the shared resolver pick up a change in candidate order on their next dispatch query. A change to a common review rule has a different verification path. It needs checks against generated standalone packages, host entry points, and actual session behavior. Reordering candidates locally requires no new kit release.
 
-## Core capabilities and design trade-offs
+## Capabilities and design decisions
 
-### 1. Orchestration, heterogeneous proposals, and independent verification
+### 1. Dividing work and retaining delivery ownership
 
-Work runs in two explicit modes: **Direct** for single-owner changes (one agent investigates, implements, verifies, and delivers) and **Team** for parallel workstreams (an orchestrator O owns acceptance and integration; delivery owners D implement, test, and repair). Both modes enforce one writer per overlapping surface, explicit handoffs, and acceptance against real entry points rather than hand-patched outputs or proxy metrics.
+In **Direct**, one owner can delegate a focused investigation or test and still own the entire outcome. In **Team**, a coordinator (O) defines scope, interfaces, and acceptance criteria and integrates the work. Delivery owners (D) implement, test, and repair their respective deliverables. Only one party writes to any overlapping code, configuration, or shared data at a time.
 
-Two cross-model patterns that are often conflated stay strictly separated:
+Work can be divided along module boundaries. Acceptance follows the user's path across them. For automation, run normal inputs through the expected trigger and all the way to the consumer. Passing unit tests and a manually corrected sample leave that path unverified.
 
-- **Heterogeneous proposals before commitment**: For consequential design choices, models from different families receive identical facts and constraints and produce independent proposals. If both converge immediately, inspect the shared untested premise first. Comparison grants no execution authority and either proposal can be rejected.
-- **Read-only independent review (R) on stable revisions**: Any thread that designed, merged, or implemented a change cannot review it. In an energy modelling application, independent review caught a stale “verified as applicable” state after swapping policy document versions—and surfaced the deeper invariant that **changing the project region or market participant invalidates prior verification even when the document itself is unchanged**. Git preserves the diff; governance and docs exist to preserve the premises behind it.
+[Work Charter T3](docs/skills/work-charter-t3/README.md) · [Standalone Work Charter](docs/skills/work-charter/README.md) · [Development workflow](docs/workflows/README.en.md)
 
-[Work Charter for T3](docs/skills/work-charter-t3/README.md) · [Daily workflow](docs/workflows/README.md) · [Project Knowledge & Docs](docs/skills/manage-project-docs/README.md)
+### 2. Comparing proposals and reviewing work independently
 
-### 2. Active course correction and failure circuit breakers
+These activities require different forms of independence.
 
-The costliest failure mode in agentic development is burning context and quota producing local green tests on a broken trajectory. Two distinct brakes address this:
+**When comparing designs**, models from different families receive the same goals, evidence, constraints, and evaluation criteria. Each forms its own view before discussing disagreements. If both reach the same conclusion, check whether it rests on a shared assumption no one has tested. The owner can run a small experiment first or reject both proposals.
 
-- **Active course correction (Project Reassessment)**: When local metrics improve while the end-to-end path remains stuck, core premises look dubious, rework repeats, or the next step is scarce or expensive, execution pauses local tuning to challenge the direction and architecture—defaulting to independent dual-flagship proposals before scaling effort further.
-- **Hard failure circuit breaker**: After a second valid failure on the same acceptance condition, inspect the premise shared by both attempts. After three consecutive valid failures, pause related fixes, retries, and dispatches and hand evidence and options to the user. Inner retries and parallel dispatches count against the same cap, and missing observability must be fixed before spending another attempt.
+**When reviewing a deliverable**, an independent reviewer (R) examines a stable version and the callers it affects. The sender and reviewer separately check who contributed. A thread that drafted, combined, or implemented a design cannot formally review its own work. Ordinary reviews can use an independent thread from the same model family. When capability and available quota are comparable, prefer another family. Existing assignments and specialist review requirements still apply.
 
-[Project Reassessment](docs/skills/project-reassessment/README.md) · [Evaluation scenarios](evals/multi-harness/README.md)
+An independent review of my energy modeling software found that changing a policy document left its previous applicability check intact. That check also depended on the project. **Replacing one document invalidates only that assessment. Changing the project's region or market participant requires reassessing every document.** A test limited to file replacement would miss the second case.
 
-### 3. Tiered retrospectives and self-iteration
+[Design rationale](docs/decisions/t3-coordination-and-routing.en.md) · [Independent comparison](skills/project-reassessment/references/independent-comparison.md)
 
-Stopping a bad loop prevents immediate damage; feeding verified root causes back into the system prevents repeating it in the next project or session:
+### 3. Choosing models, reasoning levels, and subscriptions by role
 
-- **Signal-proportional depth**: Completed milestones trigger a lightweight check for rework, workarounds, and hidden assumptions (no report if nothing substantive turns up). Runaway consumption, trajectory drift, manual user rescue, or a triple failure automatically triggers a formal retrospective auditing both **engineering causes** and **decision premises**.
-- **Owner-aware routing**: Runtime truth stays in code and configuration; design trade-offs, rejected paths, and handoff state go to project docs; reusable cross-project constraints become concrete rule proposals.
-- **Controlled evolution**: Material changes to standing rules require independent review and explicit user confirmation before landing in the source of truth and rolling out across harnesses—giving the stack structured self-iteration without silent self-modification.
+A harness can offer multiple models, and the same model may be available through several harnesses. Routing tracks the role, instance, model, reasoning level, and billing pool separately. Two entry points backed by one subscription share a quota record. Passing a read-only investigation on one instance establishes little about cross-module delivery on another.
 
-[Retrospective and Rules](docs/skills/retrospective-and-rules/README.md) · [Project Knowledge & Docs](docs/skills/manage-project-docs/README.md)
+| Change | Where to manage it | Effect on active work |
+|---|---|---|
+| Public role definitions and defaults | [Public policy](routing/policy.toml) | Ships with the kit. Projects can refer to it without copying a model table. |
+| Persistent changes to local priorities | [Versioned local policy](references/shared/routing-operations.md) | Preview, apply, and roll back. Participating projects query the active version before dispatch. |
+| Temporary pressure, exhaustion, or reserved capacity | [Resource limits and preferences](references/shared/resource-routing.md) | Ordinary preferences reorder interchangeable candidates for new tasks. Global and project limits apply together, including on resumption. |
+| Repairs by the original author or follow-up by the assigned R | [Continuation checks](references/shared/routing-operations.md) | Check the actual assignment and current eligibility. Resuming work preserves the assigned identity. |
 
-### 4. Deterministic multi-instance distribution, runtime diagnostics, and rollback
+The coordinator's model does not determine the entire team's selection. Query the actual project before a new assignment, launch, or continuation. Preferences cannot relax data permissions, spending limits, or review independence.
 
-Running six installations in parallel (standalone Codex, T3 Codex, standalone Antigravity, T3 Antigravity, T3 OpenCode, and T3 Claude Code) makes manual copying of `AGENTS.md` or Skill folders prone to drift and stale leftovers. This kit treats instructions and Skills as deterministic release artifacts:
+### 4. Continuity and team replacement
 
-- **Single-source composition**: [`skill_sources.py`](skill_sources.py) assembles shared guidance, host fragments, and T3 Charter core clauses per host so T3 and standalone instances stay cleanly isolated.
-- **Three-tier source separation**: [`profiles/`](profiles) composes first-party public Skills, optional local private layers, and [external dependencies](external/README.md), blocking installs on duplicate-provider conflicts.
-- **Safe migration and rollback**: [`publish_skills.py`](publish_skills.py) tracks renames via [`profiles/common.toml`](profiles/common.toml), verifies installed digests against prior receipts, recomputes plans under a write lock (aborting on drift), and stores per-instance rollback receipts—backed by the [Windows workbench](workbench/README.md) and [distribution regression tests](test_distribution.py). When renaming the Feishu Skill from `feishu` to `feishu-bot-messaging` in a simulated upgrade, an earlier publisher only scanned the new manifest and missed cleaning up `feishu/`; rename tracking and Codex disabled-state checks now prevent a previously disabled Skill from silently re-enabling under a new folder name.
-- **Five-layer runtime verification**: Separates source integrity, native discovery, actual read path, post-compaction recovery, and behavioral effect so copied files are never mistaken for active behavior.
+In T3, a user can initiate a [full team handoff](skills/work-charter-t3/references/team-handoff.md) with one request. A new O starts in a separate thread and checks the worktree, runtime, outstanding requests, and attempts already spent, read-only. The outgoing O defines the scope of transfer and stops writing within it. The incoming O acknowledges the transfer before organizing further work. Each outstanding subtask, review, and external request retains a named owner.
 
-[Setup and rollback](docs/getting-started/README.md) · [Harness Ops](docs/skills/harness-ops/README.md) · [Architecture](docs/architecture/README.md)
+**Check the authority behind project rules before choosing a successor.** A template that preselects a harness can make every routing query succeed without ever considering other eligible candidates. Even if the project guide, task template, and handoff notes all agree, trace the constraint back to a user decision, a data restriction, or a historical default.
 
-### 5. Policy-driven model routing and quota balancing
+[Handoff request](docs/skills/work-charter-t3/README.md#requesting-a-handoff) · [Project Knowledge & Docs](docs/skills/manage-project-docs/README.md)
 
-Models evolve much faster than engineering governance. This kit keeps role accountability in working agreements and isolates harness, model, and reasoning-effort selection in [`routing/policy.toml`](routing/policy.toml), so switching models does not require rewriting nine Skills.
+### 5. Reassessment, bounded retries, and retrospectives
 
-Real dispatches pass T3's `--project-id` to apply per-project quota preferences. Preferences **only reorder interchangeable new tasks**; existing bindings, heterogeneous proposal comparisons, and independent reviews follow their own constraints.
+Decide separately whether the technical approach remains sound and whether another attempt is justified. Even a series of valid fixes can leave the actual deliverable out of reach. Recheck the assumptions and priorities behind the work. A full reassessment normally compares independent proposals from flagship models in two families, subject to permission and resources.
 
-Run these read-only commands from the repository root with Python 3.12 (no model calls, no state changes):
+After two consecutive failed attempts against one acceptance condition, test the common assumptions. After the third, pause related repairs, retries, and dispatches. Review the failure and bring evidence and options to the user. Stop earlier if the critical failure is opaque, the cost is high, or opportunities are scarce. Count actual submissions across internal loops and parallel tasks.
+
+Review major milestones briefly. Unexpected consumption, user intervention to correct course, or drift from the goal calls for a formal retrospective covering both engineering causes and the decisions made at the time. Fix preventable errors in code first. Keep project-specific decisions with their design and verification records. Changes worth sharing go through the applicable review and user approval before entering common rules.
+
+[Project Reassessment](docs/skills/project-reassessment/README.md) · [Retrospective and Rules](docs/skills/retrospective-and-rules/README.md) · [Attempt ledger](routing/attempts.py)
+
+### 6. Deployment, verification, and rollback across six profiles
+
+The [assembler](skill_sources.py) uses [host profiles](profiles/hosts.toml) to select shared instructions, host adaptations, the applicable Charter, and complete Skill directories. First-party packages, optional private material outside the repository, and [third-party dependencies](external/README.md) have separate owners. Each host keeps its native configuration entry point.
+
+The [publisher](publish_skills.py) previews the differences, recomputes the plan under a write lock, and stops if the target has changed. It tracks ownership, digests, disabled status, and per-instance recovery records. During the Feishu Skill rename, checking only the new inventory would have left the old directory behind and could have re-enabled a disabled package. The [migration map](profiles/common.toml) and [regression tests](test_distribution.py) cover this case.
+
+Verify the source files, host discovery, actual session reads, recovery after context compaction, and behavior on a real task separately. Matching digests establish only that the files agree.
+
+[Architecture](docs/architecture/README.en.md) · [Harness Ops](docs/skills/harness-ops/README.md) · [Windows workbench](workbench/README.md)
+
+## Inspect a project's routing decision
+
+Run these commands from the repository root with Python 3.12. The first lists public defaults. The second queries candidates for cross-module delivery of an agreed design from T3 Codex. Replace `PROJECT` with the actual project ID and keep `--cross` only if cross-harness dispatch is authorized.
 
 ```sh
 python -B -X utf8 routing/resolve.py matrix
 python -B -X utf8 routing/resolve.py delivery --current codex --cross --project-id PROJECT --details
 ```
 
-Replace PROJECT with the actual project ID. The second command shows eligible delivery candidates and exclusions. Enable each OpenCode and Claude Code role separately after [role verification](references/shared/resource-routing.md).
-
-[Routing table](references/shared/task-routing.md) · [Routing trade-offs](docs/decisions/t3-coordination-and-routing.md)
+Both commands are read-only. Neither launches a thread or calls a model. Inspect `query_constraints` for the supplied limits and `baseline_diff` for changes in the first choice and alternatives within the same permission scope. The resolver cannot authenticate the original authorization or intercept dispatches that bypass it. The [attempt ledger](references/shared/routing-operations.md) protects only submission points that use it.
 
 ## Nine Skills
 
-The capabilities above are packaged as nine modular Skills that can be adopted individually or deployed as a suite:
+[GitHub Releases](https://github.com/eddiez529/eddiez-multi-harness-kit/releases) provides the complete kit and seven standalone packages. Each package has its own release cycle and version.
 
-| Guide | Role in the stack | Versioning |
+| Guide | Purpose | Availability |
 |---|---|---|
-| [Work Charter for T3 Code](docs/skills/work-charter-t3/README.md) | Direct / Team orchestration, independent review, and handoff in T3 | Independent |
-| [Work Charter](docs/skills/work-charter/README.md) | Direct / Team delivery protocol for standalone Codex | Independent |
-| [Project Knowledge & Docs](docs/skills/manage-project-docs/README.md) | Single source of truth, decision records, and cross-session continuity | Independent |
-| [Project Reassessment](docs/skills/project-reassessment/README.md) | Detect local-optimization traps and drift; run premise checks and dual-flagship reassessment | Independent |
-| [Retrospective and Rules](docs/skills/retrospective-and-rules/README.md) | Tiered engineering/decision retrospectives routing lessons to docs and standing rules | Independent |
-| [Feishu Bot Messaging](docs/skills/feishu-bot-messaging/README.md) | Reconcile message/attachment delivery; diagnose menus, cards, and callbacks | Independent |
-| [Use PowerShell Safely](docs/skills/use-powershell-safely/README.md) | Handle Windows PowerShell quoting, encoding, process exit, and WSL boundaries | Independent |
-| [Harness Ops](docs/skills/harness-ops/README.md) | Verify multi-instance loading, compaction recovery, renames, and rollback | Suite |
-| [GPT-6.2 Sol Guidance](docs/skills/gpt-6-2-sol-guidance/README.md) | Optional runtime execution calibration active only when running GPT-6.2 Sol | Suite |
+| [Work Charter T3](docs/skills/work-charter-t3/README.md) | Cross-harness coordination, independent review, and team handoffs in T3 | Standalone and suite |
+| [Work Charter](docs/skills/work-charter/README.md) | Delivery, authorization, and acceptance in standalone Codex | Standalone and suite |
+| [Project Knowledge & Docs](docs/skills/manage-project-docs/README.md) | Decision records, verification evidence, and continuity | Standalone and suite |
+| [Project Reassessment](docs/skills/project-reassessment/README.md) | Architecture assumptions, alternatives, and further investment | Standalone and suite |
+| [Retrospective and Rules](docs/skills/retrospective-and-rules/README.md) | Engineering failures, decisions, and standing rules | Standalone and suite |
+| [Feishu Bot Messaging](docs/skills/feishu-bot-messaging/README.md) | Messages, attachments, callbacks, and delivery verification | Standalone and suite |
+| [Use PowerShell Safely](docs/skills/use-powershell-safely/README.md) | Quoting, encodings, process behavior, and WSL | Standalone and suite |
+| [Harness Ops](docs/skills/harness-ops/README.md) | Loading, recovery, migration, and rollback across instances | Suite |
+| [GPT-6.2 Sol Guidance](docs/skills/gpt-6-2-sol-guidance/README.md) | Execution guidance for that specific model | Suite |
 
-**Adoption**:
-- **Single Skill**: Open its guide and install from the Skill-prefixed tag on [GitHub Releases](https://github.com/eddiez529/eddiez-multi-harness-kit/releases) or take the full `skills/<name>/` directory from a reviewed commit.
-- **Full suite**: Follow the [setup and rollback guide](docs/getting-started/README.md) to preview per-instance diffs before applying. Check the [version guide](release/README.md) before installing; `main` may contain unreleased changes.
+For a single Skill, use its release archive or take the complete `skills/<name>/` directory from a verified commit and retain the license. For the full suite, follow the [setup and rollback guide](docs/getting-started/README.md).
 
-## Explore
-
-[Architecture](docs/architecture/README.md) · [Windows workbench](workbench/README.md) · [Cases](docs/case-studies/README.md) · [Evaluation](docs/evaluations/README.md) · [External tools](external/README.md) · [Acknowledgements](ACKNOWLEDGEMENTS.md) · [Provenance](PROVENANCE.md) · [MIT license](LICENSE)
+[Version history](release/README.md) · [Case studies](docs/case-studies/README.md) · [Evaluation](docs/evaluations/README.md) · [Acknowledgements](ACKNOWLEDGEMENTS.md) · [Provenance](PROVENANCE.md) · [MIT license](LICENSE)

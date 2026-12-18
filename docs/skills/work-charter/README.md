@@ -2,49 +2,51 @@
 
 **English** · [简体中文](README.zh-CN.md)　｜　[Skill](../../../skills/work-charter/SKILL.md) · [Versions](../../../release/README.md)
 
-A settings page has a “Restore defaults” button. The form clears and the server returns success. Refresh the page and the old value is back.
+**Work Charter** organizes delivery, collaboration, and acceptance in standalone Codex. The working agreement records the goal, authority, owners, and verification method. Reuse an existing agreement when it already covers the work. For Codex hosted by T3 Code, use [Work Charter T3](../work-charter-t3/README.md).
 
-Before assigning another agent to patch the UI, settle a question. Does reset mean writing today's default to the database, or removing the user's override so the setting follows future changes?
+## Choosing an arrangement
 
-**Work Charter** defines who decides, who implements and who verifies the result in standalone Codex. For Codex inside T3, use [Work Charter for T3 Code](../work-charter-t3/README.md).
+In **Direct**, one owner investigates, implements, checks, repairs, and delivers. For a small change, stay in the current session and identify the behavior to verify.
 
-## Try it
+Use **Team** when coordination and implementation belong to different threads. Even with one delivery owner, the coordinator (O) sets the goals, priorities, integration order, and acceptance method. Delivery owners choose how to implement their parts within scope. Refer design trade-offs and changes to existing commitments to whoever holds that decision.
 
-```text
-$work-charter
-Resetting preferences affects the backend, the form and existing scheduled jobs.
-Check how inheritance works today. Would you keep this with one owner or split it up?
-Who edits which files, who reviews the change and how will we check that existing jobs stay intact?
-```
+Both arrangements support independent review. Assign one writer at a time to overlapping code, configuration, or shared data. Use isolated candidates for parallel work and check inputs and scope before integration.
 
-## When a settings page needs two workstreams
+## Expressing business semantics in an acceptance test
 
-A single agent can investigate an incorrect validation message, fix it and run the relevant test. That is **Direct**. A small task needs no extra agreement.
+A settings page can implement “Restore defaults” by copying today's default into the user's settings or by deleting the user's override. Both look identical immediately after the reset. To test inheritance, change the upstream default again.
 
-A preferences change that spans inheritance, form submission and already scheduled jobs may warrant **Team**. The orchestrator (O) defines which layer a reset should clear. Delivery owners change the backend and form. O verifies an actual save and reopen, then checks that existing jobs retain their original settings.
+Suppose the global default is A and the user chose B. The agreement says a reset restores inheritance while scheduled jobs retain the value captured at creation.
 
-- Assign one writer to each overlapping surface. Independent candidates can proceed in isolation.
-- Authors self-check ordinary reversible changes. Security, permissions, data protection, production effects, core behavior or an existing review requirement call for an independent reviewer (R). R inspects a stable revision and its consumers read-only. Authors make the repairs.
-- Keep user decisions and approved boundaries. Pause dependent steps when a choice would change acceptance, external effects or uncovered costs.
+| Operation | Current user setting | Job frozen before reset |
+|---|---|---|
+| Before reset | B | B |
+| Restore defaults and reopen the page | A | B |
+| Change the global default to C | C | B |
 
-## One test that distinguishes the implementations
-
-Set the global default to A and the user override to B. Reset the preference, reopen the page and check that it shows A. Both implementations can pass. **Now change the global default to C.** Does the user inherit it?
+The last step tests both directions. New settings should follow upstream changes. Existing jobs should remain isolated. Checking the form and a successful save response alone misses both.
 
 ```text
 $work-charter
-Reset showed A, but the user still sees A after the administrator changed the default to C.
-Trace the request, stored record and final lookup. Where did inheritance become a fixed value?
-Leave existing scheduled jobs intact and check what a new job receives.
+Repair inheritance after “Restore defaults.” Trace the form payload, backend storage,
+and the value used by the scheduler. Check that new jobs follow the global setting
+and frozen jobs retain their values. If you divide the work, name the interface owner,
+integration owner, and person responsible for verifying the final behavior.
 ```
 
-After two fixes fail, check their shared premise. Recover missing evidence before retrying. Three consecutive failures at one acceptance condition require a pause and a user decision. Tighter resource limits take precedence. Seek independent proposals for consequential disagreements within authority. Proposal authors cannot independently review their own result.
+## Checking agreements and reviewer eligibility
 
-## Resume in another session
+If an old manual says to write the current value on reset, establish whether it describes an earlier implementation or a compatibility requirement the user approved. Tests, documentation, and handoff notes may all derive from the same code. Follow the current agreement when a historical fact is obsolete. Relaxing safeguards or changing standing rules requires confirmation of the specific change.
 
-Reuse the agreement. Preserve user decisions, actual delivery state, incomplete checks and pending actions. Stop conditions also apply to Persistent sessions. Use the [agreement template](../../../skills/work-charter/assets/work-charter.md) if a durable record is useful. Read [role configuration](../../../skills/work-charter/references/role-model-configuration.md) only if the project selected it.
+Authors check ordinary reversible work. When security, permissions, data loss prevention, production impact, core behavior, or a project agreement requires independent review, use an R who did not design, integrate, or implement the result. The sender and R [check participation separately](../../../skills/work-charter/references/coordination-and-recovery.md#check-reviewer-participation). An agent who wrote no code may have designed the inheritance policy. R examines a stable version and its affected callers read-only. Design findings go to O and implementation findings to the author.
 
-[Coordination and recovery](../../../skills/work-charter/references/coordination-and-recovery.md) · [Design](DESIGN.md) · [Verification](VERIFICATION.md)
+## Resuming work and deciding whether to continue
+
+After two consecutive failed attempts at the same acceptance condition, test the shared assumptions. Intervene earlier when the cause is unknown, opportunities are scarce, or costs rise materially. After a third failure, pause related fixes, retries, and assignments, review the incident, and ask the user to decide. Attempts and stops survive changes of owner and workspace.
+
+On resumption, reconcile compatibility requirements, the actual version, outstanding effects, and unmet conditions. Reuse valid review results. Focus further checks on what the change can affect. Persistent sessions retain the original authorization and stopping conditions.
+
+[Agreement template](../../../skills/work-charter/assets/work-charter.md) · [Coordination and recovery](../../../skills/work-charter/references/coordination-and-recovery.md) · [Optional role selection](../../../skills/work-charter/references/role-model-configuration.md) · [Design](DESIGN.md) · [Verification](VERIFICATION.md)
 
 ## Install and check
 

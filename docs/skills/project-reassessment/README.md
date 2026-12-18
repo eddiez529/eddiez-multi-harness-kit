@@ -2,47 +2,46 @@
 
 **English** · [简体中文](README.zh-CN.md)　｜　[Skill](../../../skills/project-reassessment/SKILL.md) · [Versions](../../../release/README.md)
 
-An index rebuild used to take ten minutes. Now it takes two. Developers still wait fifteen minutes before a new symbol shows up in search. Would you keep optimizing the indexer?
+**Project Reassessment** helps decide whether the next phase of work is worth pursuing. It can examine one assumption or cover a project's goals, architecture, implementation, and migration costs.
 
-I'd record four timestamps first. When did the file change, when did the watcher fire, when did indexing finish and when did the query see the new version? A faster indexer buys little if most of the wait is in the queue.
+For an established project, the difficult choice is often between continued repair, partial replacement, and a new design. Past effort helps estimate migration costs. For the next decision, it matters how much existing work remains useful, which constraint still limits the outcome, and what removing it would actually improve.
 
-**Project Reassessment** tests your understanding of a problem before you invest another round of work.
+## Choosing the scope
 
-## Sometimes one assumption is enough
-
-| Situation | First check |
+| Trigger | First check |
 |---|---|
-| A new model, tool or framework | Re-run the same cases against the original constraint. Does it still apply? |
-| A dormant project | Find the last reproducible result. Is it still needed? Do its dependencies still work? |
-| Repeated fixes | Compare the patches, then look for what neither one changed. |
-| A better metric that users can't feel | Time the full user path as in the indexing example. |
-| A growing backlog far from the original goal | Revisit the request and subsequent decisions. What could stop today? |
+| A local metric improves but the user sees no change | Trace the path from normal input to the consumer. Is the optimized component still on the critical path? |
+| Repeated fixes for one problem | Compare changes and observations. Look for an assumption that every attempt left untested. |
+| A new tool, model, or data source | Check whether it removes the specific constraint that ruled out a previous option. Include integration, review, and maintenance costs. |
+| Resuming a dormant project | Start with the last reproducible version. Reconcile goals, dependencies, decisions, and pending effects. |
+| Rising maintenance and compatibility costs | Estimate the remaining costs of keeping, simplifying, refactoring, or replacing the design. |
 
-With a checkpoint, test one consequential claim against current code or runtime evidence. Without one, start with the last working revision. Reconcile in-flight work and consumed limits before resuming.
+Make a local decision when a focused check is enough. Expand the scope when the evidence points to cross-module dependencies, upstream constraints, or the architecture as a whole. Routine session recovery does not require a full reassessment.
 
-If the findings challenge the architecture, widen the scope. How would you design it from scratch today? The old approach may still be cheaper once you count migration, compatibility and retesting.
+## Rechecking the success criterion
 
-## Compare viable paths
+Suppose an index rebuild now takes two minutes instead of ten, yet a developer still waits fifteen minutes to find a new symbol. For one edit, compare the timestamps for saving the file, triggering the watcher, writing the index, and making the change visible to queries. If most of the time goes into queuing, test the queue next.
 
-When authorized and supported, a full reassessment seeks independent proposals from different model families using the same goals, constraints and counterexamples. If the proposals agree, test for an unverified shared premise. Disclose any missing independent perspective.
+Establish whether “rebuild in one minute” was a user commitment or an early internal optimization target. Keep the former as a separate acceptance criterion. Reconsider the latter in light of new evidence. A roadmap, acceptance checklist, and handoff summary citing the same old analysis add no independent evidence.
 
-Return a recommendation, reasons to set alternatives aside, the cheapest discriminating check and what would change your mind. Reassessment grants no implementation authority. Participants in the design cannot independently review the outcome.
+## Comparing options on equal terms
 
-## Try these requests
+For a full reassessment, independently consider what you would design from scratch today. Then bring reusable assets, migration costs, backward compatibility, parallel validation, and rollback requirements back into the comparison. Keeping the system, narrowing scope, and pausing investment are all possible conclusions.
 
-```text
-$project-reassessment
-Rebuilds are five times faster but a new symbol takes just as long to show up.
-Trace the timestamps from one edit before changing code.
-Where would you spend the next hour, and what evidence would change your mind?
-```
+Where authority, data access, budget, and host capabilities permit, a full reassessment defaults to independent proposals from flagship models in two different families. Give both the same facts and criteria. Check for shared assumptions when conclusions converge. If one side is missing, identify the perspective left untested.
+
+A useful recommendation explains the strongest objection, the evidence that could change the decision, and the least expensive check that distinguishes the options. Reassessment grants no additional implementation authority. A designer cannot serve as the independent reviewer of that result.
 
 ```text
 $project-reassessment
-Patches keep piling up in our config-sync module. Start from our real goals and constraints to sketch how you would build it cleanly today, then compare that against the existing repo including migration cost, compatibility risk, and asset reuse. List priority actions and work we can stop right away.
+Assess the next investment in configuration synchronization. First decide independently
+what you would retain if designing it today. Then compare that with the current version,
+including compatibility, migration, additional tests, and rollback costs.
+Explain the case for maintenance, partial refactoring, or replacement and identify
+the check most likely to change your conclusion.
 ```
 
-[Independent comparison](../../../skills/project-reassessment/references/independent-comparison.md) · [Investigate past events](../retrospective-and-rules/README.md) · [Preserve decisions](../manage-project-docs/README.md)
+[Independent comparison](../../../skills/project-reassessment/references/independent-comparison.md) · [Review past incidents](../retrospective-and-rules/README.md) · [Record decisions](../manage-project-docs/README.md)
 
 ## Install and check
 

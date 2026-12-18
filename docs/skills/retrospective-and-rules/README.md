@@ -2,50 +2,49 @@
 
 **English** · [简体中文](README.zh-CN.md)　｜　[Skill](../../../skills/retrospective-and-rules/SKILL.md) · [Versions](../../../release/README.md)
 
-**Why did one job launch produce a dozen model calls?**
+**Retrospective and Rules** examines an incident, a period of development, or a proposed change to a standing rule. A retrospective reconstructs both the technical behavior and the decisions behind it. One explains how the problem occurred. The other explains why the team continued, stopped, or changed direction given what it knew at the time.
 
-The scheduler and the usage record can both be right. A script retries each rejection internally. The scheduler learns about the failure only when the process exits.
+## When to run a retrospective
 
-Ask two questions separately. Why didn't the loop stop? What could the owner see at the time that justified another attempt? Fixing the loop alone leaves room for the same decision in a different script.
+| Scope | Trigger | Questions to answer |
+|---|---|---|
+| Brief review | Completion of a major phase or milestone | Which step produced useful evidence? Did success depend on a workaround or manual intervention? Stop if there is no material finding. |
+| Focused review | Substantial rework, an ineffective acceptance test, or inconsistent entry points | Is the problem in the product, the test method, or stale guidance? What is the smallest change that prevents recurrence? |
+| Formal retrospective | Unexpected resource use, drift, user intervention to correct course, or three consecutive failures against the same acceptance condition | What justified further work? Why did existing safeguards fail? What would justify resuming, switching approaches, or pausing? |
 
-## How much review is useful?
+The owner initiates the appropriate review after a major milestone or material incident. A user can also ask to assess a rule directly without starting from an incident.
 
-| Occasion | Minimum useful result |
-|---|---|
-| A major milestone went well | Check for rework, temporary workarounds and manual rescue. Finish quietly if nothing material emerged. |
-| A significant rework or a failed runbook | Locate the problem in documentation, tooling or the product and specify a verifiable fix. |
-| Repeated failure, unexpected consumption, drift or user rescue | Reconstruct the timeline, examine technical causes and decisions, and state when to continue, change course or pause. |
+## Engineering causes and decision evidence
 
-After three consecutive effective failures at one acceptance condition, pause related work for a user decision. Include real business retries inside scripts. After a second failure, test the shared premise. If the critical rejection reason is missing or only one formal attempt remains, seek a diagnostic that preserves the opportunity.
+A scheduler may launch one job while execution records show more than a dozen model requests. Both counts can be correct. Reconstruct two sequences.
 
-## Reconstruct the moment of the decision
+- **Execution.** Where did the loop send each request? Which rejection condition came back? Who could see it? Which component could stop the next call?
+- **Decisions.** What did the owner know before continuing? Which obstacle did the fix address, and what evidence made another attempt more likely to succeed? Separate facts learned later.
 
-Compare two adjacent failures. What changed in the input, the rejection reason and the evidence available before the next call? Rewording a prompt without knowing which condition failed is a poor basis for resubmission.
+If rejection details only become visible at process exit, an outer coordinator who knows the stopping rule may still be unable to interrupt the loop in time. Record the rejection and enforce retry limits at the request site. Simulate consecutive rejections and check whether the next request is blocked.
 
-Here I'd put a counter and rejection logging inside the loop that calls the model. Have a test double reject every call in the same way. Check exactly when the loop stops and what the scheduler learns.
+Keep unfinished stops in force during review. Count internal and parallel retries toward the same acceptance goal. Check shared assumptions after the second failure. After the third, pause related work for a user decision. Restore visibility when the cause is unclear. Preserve the last authorized attempt for its intended purpose.
 
-If a stop rule already existed, did the agent read it? Could it interrupt the loop? Stronger wording can't expose state that's invisible until the process exits.
+## When the rule itself needs scrutiny
 
-Sometimes an outdated runbook is all that needs fixing. Distinguish product behavior, test tooling and documentation before proposing another standing rule.
+A guide, automation template, and handoff summary can all repeat an old configuration. Repetition establishes that it persisted. Check especially whether the rule also limits who may investigate, what evidence they can consult, or how success is defined.
 
-## Try these requests
+Within existing permissions, check the original decision, actual risk, and scope. Preserve protective constraints while their basis remains uncertain. Trace an obsolete default to its owner and test whether task generation or session recovery can reintroduce it.
 
-```text
-$retrospective-and-rules
-The core module for this milestone passed acceptance. Run a quick light check on rework, manual rescues, and verification payoff.
-If there are no substantive findings, confirm briefly and close without writing a retrospective report.
-```
+When reviewing a proposal, inspect both the readers it affects and other configuration controlling the same behavior. Compare an ordinary task and an edge case for added overhead and avoided errors. If the existing rule suffices, repair the execution path first. Where standing rules need to change, present the wording, overlapping clauses to consolidate or retire, and the effects for user confirmation.
 
 ```text
 $retrospective-and-rules
-I want to update our standing rule for temporary scripts and clean up duplicate clauses at the same time.
-Test two examples. Does a routine task get more complicated? Which file would the new rule save from deletion?
-Show where the rule belongs and which old clauses we can retire. Leave the files unchanged for now.
+Review this phase's repeated submissions. Reconstruct the evidence for each decision
+to continue using only the information available at that point.
+Identify where execution could have stopped. Separate the proposed changes to code,
+project documentation, and standing rules. Include a test reproducing the original
+failure and keep rule changes as proposals.
 ```
 
-Keep proposals separate until the user confirms a material rule change. Use [Project Reassessment](../project-reassessment/README.md) when the approach itself is in question. Return verified lessons to their project owner through [Project Knowledge & Docs](../manage-project-docs/README.md).
+Use [Project Reassessment](../project-reassessment/README.md) for future technical direction. Keep reusable knowledge with [Project Knowledge & Docs](../manage-project-docs/README.md).
 
-[Retrospective method](../../../skills/retrospective-and-rules/references/retrospect.md) · [Rule changes](../../../skills/retrospective-and-rules/references/change-rules.md)
+[Retrospective method](../../../skills/retrospective-and-rules/references/retrospect.md) · [Rule review](../../../skills/retrospective-and-rules/references/change-rules.md)
 
 ## Install and check
 

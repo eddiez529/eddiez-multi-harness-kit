@@ -2,45 +2,43 @@
 
 **English** · [简体中文](README.zh-CN.md)　｜　[Skill](../../../skills/harness-ops/SKILL.md) · [Versions](../../../release/README.md)
 
-You copied the right files, but a fresh session cannot find the Skill. Should you install it again or check which configuration the session loaded?
+**Harness Ops** compares instructions, Skills, MCP services, and tools across agent environments. Use it to locate loading differences and verify upgrades, migrations, and rollback.
 
-Standalone Codex and T3-hosted Codex can use different configuration roots on the same machine. I start by asking both sessions the same question and comparing the files each actually opens.
+Start with a particular instance. Standalone Codex and T3 Codex on one machine can use different configuration roots, entry files, and Skill directories. With the default profiles, discovering `work-charter` in standalone Codex and `work-charter-t3` in T3 is the expected result.
 
-```text
-$harness-ops
-Inspect this instance read-only. Which configuration directory did it start with?
-Does the native catalog list work-charter-t3? If so, open it and tell me which file you read.
-If it's missing, record that result before looking for a similarly named file in source.
-```
+## From source to behavior
 
-Under the profiles here, the T3 variant is supposed to be absent from standalone Codex.
+| Evidence | How to check |
+|---|---|
+| Source version | Compare the commit, file digests, and distribution manifest for the target instance. |
+| Host discovery | Start a fresh session on the target and inspect its native inventory. Reading a file from the repository proves only that the source exists. |
+| Session loading | Trigger the relevant task and check which instructions and references the session actually read. Look for duplicate names and inherited configuration. |
+| Context recovery | Check whether the same constraint remains readable and effective after compaction or a phase handoff. |
+| Behavior | Choose an input that distinguishes old behavior from new. Inspect the actual call, dispatch, or stop record. |
 
-| Area | Package reference | What it resolves |
-|---|---|---|
-| Loading, isolation, and tool drift | [Runtime verification](../../../skills/harness-ops/references/runtime-verification.md) | Compare the actual directories, revisions and tools the sessions use. |
-| Context compaction and handoffs | [Compaction recovery](../../../skills/harness-ops/references/compaction-recovery.md) | Pick one constraint and compare decisions before and after compaction, or between planning and execution. |
-| Renames, portability, and rollout | [Migration and distribution](../../../skills/harness-ops/references/migration-and-distribution.md) | Identify who owns the old copy. Check the new name, dependencies and rollback path. |
-
-## Check five different facts
-
-1. Does the source contain the intended revision?
-2. Did a new session discover it in its native catalog?
-3. Which instructions did the agent actually read when triggered?
-4. Did the constraint survive compression or handoff?
-5. Does a discriminating test show a change in the agent's decision?
-
-After renaming a Skill, checking that the new name appears tells only half the story. Is the old name still present? Did a previously disabled package start loading again under its new name?
-
-## Rename or migrate
+Suppose most projects adopt a new routing policy but one always picks the previous entry point. Check the installed version and whether the project constrained the harness before calling the resolver. [Selection details](../../../references/shared/routing-operations.md#selection-evidence) can reveal changes in the candidate set. The actual project agreement determines whether the constraint still applies.
 
 ```text
 $harness-ops
-Inspect the active target directory read-only, check local diffs for renaming multi-harness to harness-ops alongside external dependency status, and propose a per-instance preview and rollback plan. Do not apply changes yet.
+Compare standalone Codex and T3 Codex read-only. Check the configuration root,
+native inventory, and Charter actually loaded by each session. For each difference,
+first check whether the profile intends it. Trace any unexpected difference to its
+source and leave the installed directories untouched.
 ```
 
-Check local edits, collisions under the new name and previous disablement decisions. Preview first, verify installation and rollback in isolation, then switch authorized instances individually. Keep their receipts.
+## Six suite profiles
 
-[Workbench](../../../workbench/README.md) · [Setup and rollback](../../getting-started/README.md) · [Distribution](../../architecture/README.md)
+The [host inventory](../../../profiles/hosts.toml) covers standalone Codex and Antigravity plus Codex, Antigravity, OpenCode, and Claude Code under T3. T3 OpenCode and T3 Claude Code receive public first-party packages and public instructions only. An independent installation of this Skill can inspect the actual environment without the suite inventory.
+
+The [Windows workbench](../../../workbench/README.md) scans rules across the six recognized profiles. Rehearsal and MCP scanning cover three. These checks reveal configuration differences between the suite and the instance. Project-specific rule authority still requires separate verification.
+
+## Renames, upgrades, and rollback
+
+Check ownership of the old directory, local edits, name collisions, and disabled status. A newly discovered name can coexist with an obsolete one. Pay particular attention to packages a user disabled before the rename.
+
+Preview read-only, validate in isolation according to risk, then switch authorized instances individually. Retain prior versions, entry points, and receipts. When rolling back one instance, preserve the others, project preferences, and unresolved work.
+
+[Runtime verification](../../../skills/harness-ops/references/runtime-verification.md) · [Compaction recovery and handoff](../../../skills/harness-ops/references/compaction-recovery.md) · [Migration and deployment](../../../skills/harness-ops/references/migration-and-distribution.md) · [Setup and rollback](../../getting-started/README.md) · [Architecture](../../architecture/README.en.md)
 
 ## Install and check
 

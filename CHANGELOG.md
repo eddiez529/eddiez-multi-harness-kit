@@ -1,6 +1,12 @@
 # Changelog
 
-## Multi-Harness · suite 0.5.0 (candidate)
+## Multi-Harness · suite 0.5.1
+
+- Revised the English and Simplified Chinese homepages and six Skill guides. Added English editions of the [architecture](docs/architecture/README.en.md), [workflow](docs/workflows/README.en.md), and [design notes](docs/decisions/README.en.md).
+- Documented how project constraints affect model choice, how an incoming coordinator checks and accepts a handoff, and which retry limits require integration with the submission path.
+- Documentation only. All nine Skill packages and runtime defaults are unchanged. [Release inputs](release/series/suite-v0.5.1.toml).
+
+## Multi-Harness · suite 0.5.0
 
 - Check rule authority before delegation and recovery. Retain genuine restrictions and distinguish shared defaults from local exceptions.
 - Show [selection constraints](references/shared/routing-operations.md#selection-evidence), the scope of participant checks and project-level attempt history. Added a [handoff evaluation](evals/multi-harness/scenarios/08-rule-authority.md). [Release inputs](release/series/suite-v0.5.0.toml).
