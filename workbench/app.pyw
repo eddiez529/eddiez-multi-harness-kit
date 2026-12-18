@@ -222,6 +222,7 @@ class Workbench(tk.Tk):
         self.load_review()
 
         page = self.pages["规则审查"]
+        ttk.Label(page, text=rule_review.SCAN_SCOPE).pack(anchor="w")
         self.rule_status = tk.StringVar()
         ttk.Label(page, textvariable=self.rule_status).pack(anchor="w")
         self.toolbar(page, [("扫描现役", self.scan_rules), ("刷新待办", self.refresh_rules),

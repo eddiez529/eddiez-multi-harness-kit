@@ -40,6 +40,30 @@ class LayerDelivery(unittest.TestCase):
             self.assertEqual("routing/resolve.py" in body,name.startswith("t3-"))
             self.assertEqual(body.count("## Codex-Specific"), int(name.endswith("codex")))
 
+    def test_stale_rule_is_replaced_at_the_owner_and_not_reintroduced(self):
+        old = "Old default claims to be a permanent role binding."
+        for name in src.TARGETS:
+            with self.subTest(profile=name):
+                prior = core.render_instruction("local note", old)
+                body = "\n\n".join(src.compose(name))
+                now = core.render_instruction(prior, body)
+                self.assertNotIn(old, now)
+                self.assertIn("local note", now)
+                self.assertEqual(now.count("规则不能仅凭自身声明"), 1)
+                self.assertEqual("不能单独证明用户指定" in now, name.startswith("t3-"))
+                self.assertEqual(core.render_instruction(now, body), now)
+        for pkg in ("work-charter", "work-charter-t3"):
+            directory = src.ROOT / "skills" / pkg
+            entry = (directory / "SKILL.md").read_text("utf8")
+            link = "references/coordination-and-recovery.md#check-reviewer-participation"
+            self.assertIn(f"]({link})", entry)
+            if pkg == "work-charter-t3":
+                core_text = src.resident_core((src.ROOT / "instructions/shared.md").read_text("utf8"))
+                self.assertIn(link, core_text)
+            clause = (directory / link.split("#")[0]).read_text("utf8")
+            self.assertIn("Check Reviewer Participation", clause)
+            self.assertIn("Repetition and circular references", clause)
+
     def test_operator_receipt_is_separate_from_private_grants(self):
         owner = self.root/"owner"
         owner.mkdir()
@@ -81,6 +105,7 @@ class LayerDelivery(unittest.TestCase):
         self.assertEqual(len(core.instances()),3)
         self.assertEqual(len(core.scan_instances()),6)
         first = rule_review.scan()
+        self.assertIn("不判定业务项目", rule_review.pending(first)["scope_note"])
         self.assertEqual(set(first["coverage"].values()), {"scanned"})
         for h in hosts:
             self.assertEqual(h.name+":mcp-config" in first["inventory"],bool(h.mcp))

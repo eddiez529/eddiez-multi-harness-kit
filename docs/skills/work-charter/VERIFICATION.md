@@ -1,6 +1,6 @@
 # Work Charter Verification
 
-For the 0.14.0 line, verify the package inventory, the [source-bound scenarios](../../../evals/core-protections/README.md) and the [suite release set](../../../release/README.md). Independent source readings cover the changed protection sections. Check actual host behavior separately.
+For the 0.15.0 candidate, verify the package inventory, the [source-bound scenarios](../../../evals/core-protections/README.md) and the [suite release set](../../../release/README.md). Use independent source readings for changed protections. Include conflicting handoff records and both sides of the reviewer participation check. Check actual host behavior separately.
 
 ## Earlier revisions
 

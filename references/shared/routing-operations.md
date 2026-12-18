@@ -41,6 +41,15 @@ PATH 指向本机差额文件。核对 changes、unavailable、scopes 和实际�
 
 公开表描述缺省配置。每次派发调用当前主源、新进程的解析命令，以生效版本为准。资格撤销后检查 blocked_current 并修正受影响的差额，无关职责照常查询。检查 revision 和综合策略、资格、项目偏好与限制的 decision_version，排队跨越策略变化时重新查询。回执记录角色、版本、请求组合、实际受理组合和仍未知的能力。发现旧项目沿用提示词内的模型表，先恢复到此入口。首次迁移需让旧会话读取新规则。解析器不拦截绕过它的宿主调用。
 
+<a id="selection-evidence"></a>
+## 选型差异与核实范围
+
+普通新派用 `--details`，建线和续派自动附带明细。检查 `query_constraints` 的实际派发端、跨端范围、目标实例、排除池、升档和审查要求。额外限制可附 `--constraint-source user|agreement|data|tool|host|binding` 声明类别，在原工作记录保留可查依据。程序不验证权限或授权原文。`current_only` 表示未声明跨端，先确认这是否符合实际授权。
+
+`baseline_diff` 在同一快照内对照本职责的通常候选，去掉实例点选、手动入口及指定档位，保留跨端许可范围、资格、禁用池、审查等级和独立性要求。比较首选与增减候选，首选相同也可能缩小了后备范围。对照值仅用于解释，不能据此放开实际的数据或工具限制。只派实际获准的顶层 `target` 或 `modelSelection`。没有合规候选时停止，续派和按量请求不重新比选，不另行预占费用。竞争走专用双案入口。
+
+审查结果中的 `declared_participants_only` 只表示已核对申报的参与者，未报身份时为 `verify_before_binding`。双方仍须核实实际参与史。
+
 ## 新派、建线与续派
 
 ```sh
@@ -57,11 +66,16 @@ python -B routing/resolve.py review --current codex --project-id PROJECT --cross
 对可控的高代价工作，授权管理者把同一验收条件固定为稳定的 KEY，在实际发出每一次业务提交的执行点接入以下命令。保持授权、项目和条件不变。普通自验不建账。账本不是业务授权，也不替代更小的资源上限。
 
 ```sh
+python -B routing/attempts.py list --project-id PROJECT
 python -B routing/attempts.py status --project-id PROJECT --condition KEY
 python -B routing/resolve.py implementation --current codex --project-id PROJECT --cross --condition KEY --details
-python -B routing/attempts.py begin --project-id PROJECT --condition KEY --ticket REQUEST --evidence BASIS
+python -B routing/attempts.py begin --project-id PROJECT --condition KEY --ticket REQUEST --evidence BASIS --goal "ACCEPTANCE"
 python -B routing/attempts.py failed --project-id PROJECT --condition KEY --ticket REQUEST --evidence RESULT
 python -B routing/attempts.py resume --project-id PROJECT --condition KEY --ticket DECISION --evidence APPROVAL
 ```
+
+接任或高代价重试前用 `list` 只读查看本项目验收条件、暂停、未决票号、累计次数及首末证据引用。用稳定的 KEY 指向实际目标，`begin` 可加 `--goal` 登记非敏感短名，同键复用原名。旧记录无短名时对照原始回执。无账本或未登记都不证明尚未尝试。
+
+派发明细的 `attempts` 仅列本项目的暂停键和未决键，不回显证据。换名、拆分和换线程时按实际验收目标核对，同一目标沿原键执行，不凭新键返回了候选就重提。可能重叠时先对账，无关工作不受牵连。工具无法识别两条任意文本是否指向同一目标。单装时在交接记录中核对。
 
 先核对既有授权、次数、成本、共同前提和真实阻塞。用不含敏感内容的短标识引用证据。每个新尝试只在 begin 成功后执行一步。并发占用、重复票号、连续三败或查询错误时不得继续。将 failed 换成 passed 表示真实通过，cancelled 仅在核清该步没有产生业务尝试时使用。registrations 记录登记数，total 统计已核实提交，cancelled 单列。效果未知保留占用，先对账。第二败后的共同前提检验、提前止损与实际余量由责任人核验。三败后主动复盘，只有收到用户明确放行才能用新的决定标识 resume。累计结果保留。只有明确接入的执行点才有程序保护，无法限制内部循环时拆分为单步。

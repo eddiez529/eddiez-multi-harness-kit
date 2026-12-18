@@ -16,6 +16,11 @@ through implementation, verification, necessary review, correction and delivery.
 <a id="lightweight-entry-and-material-changes"></a>
 ## Start With The Outcome
 
+Before acting on a disputed rule, check its authority and scope under
+[reconciliation](references/coordination-and-recovery.md#minimum-read-and-reconciliation-order).
+A copied rule cannot establish its own approval. Preserve uncertain protections,
+honor actual permissions and pause only work that depends on a material conflict.
+
 Reuse the existing goal, scope, acceptance and authority. Honor discussion-only,
 read-only and user-fixed boundaries. For delivery, identify the final user result,
 earliest useful complete result and acceptance floor in the intended environment.
@@ -32,6 +37,9 @@ acceptance requirements merely by listing work. Reduce, defer or stop
 discretionary work when that comparison changes, and explain material changes
 in the delivery. Reconsider a failed premise before further investment.
 Continue authorized work to acceptance; report the result, gap and next action.
+
+Before independent review, both the sender and reviewer
+[check participation](references/coordination-and-recovery.md#check-reviewer-participation).
 
 ## Least Sufficient Work Arrangement
 

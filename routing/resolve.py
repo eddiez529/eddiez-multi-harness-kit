@@ -4,12 +4,13 @@ import json
 import sqlite3
 
 if __package__:
-    from . import preferences, quota, strategy, attempts
+    from . import preferences, quota, strategy
     from .catalog import POLICY, TASK_ALIASES
 else:
-    import preferences, quota, strategy, attempts
+    import preferences, quota, strategy
     from catalog import POLICY, TASK_ALIASES
 
+CONSTRAINT_SOURCES = ("user", "agreement", "data", "tool", "host", "binding")
 TASKS = POLICY["t3"]
 HARNESSES = tuple(POLICY["options"])
 STANDALONE = ("codex", "antigravity")
@@ -42,7 +43,7 @@ def _exclusions(access, exclude):
 def proposal_targets(current, leader_model, *, leader_effort=None, cross=False, project_id=None, exclude=None, details=False):
     if project_id is None:
         raise ValueError("T3 方案征集需要项目 ID")
-    context = strategy.snapshot(project_id)
+    context = strategy.snapshot(project_id, include_attempts=details)
     access, limits = context["access"], context["limits"]
     if current not in access or not leader_model:
         raise ValueError("需要实际派发端和当前负责人型号")
@@ -70,7 +71,9 @@ def proposal_targets(current, leader_model, *, leader_effort=None, cross=False, 
             needed.append(combination(key))
     if details:
         return dict(task="proposals", targets=needed, revision=context["revision"],
-                    decision_version=context["decision_version"], limits=limits)
+                    decision_version=context["decision_version"], limits=limits,
+                    query_constraints=dict(current=current, cross=cross, excluded_pools=sorted(excluded)),
+                    attempts=context["attempts"])
     return needed
 
 
@@ -79,7 +82,7 @@ def resolve(task, current, *, cross=False, harness=None, complex_work=False, aut
             project_id=None, details=False, exclude=None, terra_xhigh=False,
             critical=False, different_family=False, reviewer=None, participants=(),
             upgrade=False, allow_opus=False, request=None, bound=None,
-            mode="new", thread=None, model=None, effort=None, condition=None):
+            mode="new", thread=None, model=None, effort=None, condition=None, constraint_source=None):
     preferences.check_project(project_id)
     continuing = mode == "continue"
     if mode not in ("new", "launch", "continue"):
@@ -94,8 +97,8 @@ def resolve(task, current, *, cross=False, harness=None, complex_work=False, aut
         raise ValueError("Binding fields require --mode continue")
     if (mode != "new" or condition is not None) and (standalone or not project_id):
         raise ValueError("A real T3 project is required")
-    if condition is not None:
-        attempts.guard(project_id, condition)
+    if constraint_source is not None and constraint_source not in CONSTRAINT_SOURCES:
+        raise ValueError("Unknown constraint source")
     review = task == "review"
     if not review and (author or competition or high_value or critical or different_family
                        or reviewer or participants or allow_opus):
@@ -110,7 +113,8 @@ def resolve(task, current, *, cross=False, harness=None, complex_work=False, aut
             raise ValueError("独立实例仅支持原本端组合")
         return combination(POLICY[current][task])
 
-    context = strategy.snapshot(project_id)
+    detailed = details or mode != "new" or request is not None or bound is not None
+    context = strategy.snapshot(project_id, include_attempts=detailed, condition=condition)
     access = context["access"]
     if current not in access or (harness is not None and harness not in access):
         raise ValueError("未知实例")
@@ -178,43 +182,50 @@ def resolve(task, current, *, cross=False, harness=None, complex_work=False, aut
         if not choices:
             raise ValueError("Bound combination not approved for this role. Do not rebind.")
     pref, limits = context["preference"], context["limits"]
-    ranked, skipped = [], []
-    for rank, key in enumerate(choices):
-        base, model, _ = POLICY["models"][key]
-        for name, route in access.items():
-            if route["harness"] != base or key not in route.get("models", [key]):
-                continue
-            pool = route["pool"]
-            cost = quota.pressure(limits, pool, task)
-            reason = None
-            same = family == model_family(model)
-            if (not cross and name != current) or (harness and name != harness):
-                reason = "instance"
-            elif pool in excluded or cost is None:
-                reason = "restricted"
-            elif task not in route["verified"]:
-                reason = "unverified"
-            elif (route["billing"] == "metered") != metered:
-                reason = "billing"
-            elif different_family and same:
-                reason = "family"
-            elif key == "opus" and tier != "special" and not allow_opus:
-                reason = "limited"
-            if reason:
-                skipped.append([name, key, reason])
-                continue
-            preferred = not review and pref["effective"] == pool
-            # Quota first. R tiers encode capability preference, not a mandatory family split.
-            comparable = tier in POLICY["review_rules"]["comparable"]
-            score = (cost, not preferred, comparable and same, rank)
-            ranked.append((score, combination(key, name), pool))
-    if not ranked:
+
+    def rank_candidates(keys, instance):
+        # Same permission, cost and eligibility checks for the diagnostic comparison.
+        ranked, skipped = [], []
+        for rank, key in enumerate(keys):
+            base, model, _ = POLICY["models"][key]
+            for name, route in access.items():
+                if route["harness"] != base or key not in route.get("models", [key]):
+                    continue
+                pool = route["pool"]
+                cost = quota.pressure(limits, pool, task)
+                reason = None
+                same = family == model_family(model)
+                if (not cross and name != current) or (instance and name != instance):
+                    reason = "instance"
+                elif pool in excluded or cost is None:
+                    reason = "restricted"
+                elif task not in route["verified"]:
+                    reason = "unverified"
+                elif (route["billing"] == "metered") != metered:
+                    reason = "billing"
+                elif different_family and same:
+                    reason = "family"
+                elif key == "opus" and tier != "special" and not allow_opus:
+                    reason = "limited"
+                if reason:
+                    skipped.append([name, key, reason])
+                    continue
+                preferred = not review and pref["effective"] == pool
+                # Quota first. R tiers encode capability preference, not a mandatory family split.
+                comparable = tier in POLICY["review_rules"]["comparable"]
+                score = (cost, not preferred, comparable and same, rank)
+                ranked.append((score, combination(key, name)))
+        ranked.sort(key=lambda item: item[0])
+        return [item[1] for item in ranked], skipped
+
+    candidates, skipped = rank_candidates(choices, harness)
+    if not candidates:
         raise ValueError(f"无合规候选，核对限制、能力和授权 {skipped}")
-    ranked.sort(key=lambda item: item[0])
-    _, target, pool = ranked[0]
+    target = candidates[0]
+    pool = access[target["providerInstanceId"]]["pool"]
     result = dict(task=task, target=target, pool=pool, limits=limits, excluded=skipped,
                   revision=context["revision"], decision_version=context["decision_version"], mode=mode,
-                  alternatives=[item[1] for item in ranked[1:]], preference=None if review else pref,
+                  alternatives=candidates[1:], preference=None if review else pref,
                   swappable=not review and len(choices)>1)
     if mode == "launch":
         result["modelSelection"] = dict(instanceId=target["providerInstanceId"],
@@ -223,7 +234,32 @@ def resolve(task, current, *, cross=False, harness=None, complex_work=False, aut
         result["thread"] = thread
         result["action"] = "continue"
     if review:
-        result["independence"] = "participants_checked" if reviewer else "verify_before_binding"
+        result["independence"] = "declared_participants_only" if reviewer else "verify_before_binding"
+        result["declared_participant_count"] = len(set(participants))
+    if detailed:
+        result["query_constraints"] = dict(
+            current=current, cross=cross, harness=harness, excluded_pools=sorted(excluded),
+            cross_scope="declared_cross" if cross else "current_only", condition=condition,
+            terra=terra, terra_xhigh=terra_xhigh, upgrade=upgrade, tier=tier,
+            different_family=different_family, allow_opus=allow_opus,
+            declared_source=constraint_source, authority_verified_by_tool=False)
+        result["attempts"] = context["attempts"]
+        if continuing or metered:
+            # Never simulate rebinding or relaxing a priced request.
+            result["baseline_diff"] = {"not_compared": "binding" if continuing else "metered"}
+        else:
+            # Remove only the requested instance / optional overrides. Keep the
+            # actual review tier, opt-in family limits and authorized pool scope.
+            base_keys = choices if review else context["policy"]["choices"][task]
+            baseline = candidates
+            if harness or terra or terra_xhigh or upgrade:
+                baseline, _ = rank_candidates(base_keys, None)
+            first = baseline[0] if baseline else None
+            result["baseline_diff"] = dict(
+                scope="declared_permissions", target=first, target_changed=target != first,
+                candidates_changed=candidates != baseline,
+                removed=[item for item in baseline if item not in candidates],
+                added=[item for item in candidates if item not in baseline])
     if metered:
         result["reservation"] = quota.reserve(pool, project_id, request, task, harness, bound)
     return result if details or metered or mode != "new" else target
@@ -261,6 +297,8 @@ def main():
     parser.add_argument("--model")
     parser.add_argument("--effort")
     parser.add_argument("--condition")
+    parser.add_argument("--constraint-source", choices=CONSTRAINT_SOURCES,
+                        help="限制依据类别，仅记录调用者申报，不构成授权")
     parser.add_argument("--cross", action="store_true", help="调用方已确认可跨端选型")
     parser.add_argument("--project-id", help="当前任务的 T3 projectId，读取项目和全局偏好")
     parser.add_argument("--details", action="store_true", help="附带候选、偏好及其来源")
@@ -296,7 +334,7 @@ def main():
             if any((args.harness, args.author, args.standalone, args.complex, args.competition,
                     args.high_value, args.terra, args.terra_xhigh, args.upgrade, args.critical,
                     args.allow_opus, args.different_family, args.reviewer, args.participant,
-                    args.request, args.bound is not None, args.mode != "new", args.thread, args.model, args.effort, args.condition)):
+                    args.request, args.bound is not None, args.mode != "new", args.thread, args.model, args.effort, args.condition, args.constraint_source)):
                 parser.error("方案竞争不接受普通调度或审查选项")
             result = proposal_targets(args.current, args.leader_model, leader_effort=args.leader_effort,
                                       cross=args.cross, project_id=args.project_id, exclude=args.exclude_pool, details=args.details)
@@ -311,7 +349,8 @@ def main():
                              allow_opus=args.allow_opus, different_family=args.different_family,
                              reviewer=args.reviewer, participants=args.participant,
                              request=args.request, bound=args.bound, mode=args.mode, thread=args.thread,
-                             model=args.model, effort=args.effort, condition=args.condition)
+                             model=args.model, effort=args.effort, condition=args.condition,
+                             constraint_source=args.constraint_source)
     except (ValueError, OSError, sqlite3.Error) as exc:
         parser.error(str(exc))
     print(json.dumps(result))

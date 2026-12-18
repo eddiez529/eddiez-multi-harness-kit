@@ -111,6 +111,12 @@ def origins(profile, local=None, cache=None):
     return choices
 
 
+SHARED_PROTECTIONS = (
+    "遵守实际指令优先级", "在已有权限内保留核查依据", "能依据现有决定解决的问题", "纠正规则时检查实际维护源",
+    "先核对用户最新目标", "同一验收条件连续三次", "谁向用户取得", "全面重评默认双旗舰",
+)
+
+
 def resident_core(shared):
     base = ROOT / "skills/work-charter-t3"
     body = (base / "SKILL.md").read_text(encoding="utf-8-sig").strip()
@@ -122,7 +128,7 @@ def resident_core(shared):
                  "T3 额度偏好", "单模型", "一名 O", "一个负责人", "稳定目标", "长期项目规则"):
         if term not in core:
             raise ValueError(f"Missing resident requirement: {term}")
-    for prefix in ("先核对用户最新目标", "同一验收条件连续三次", "谁向用户取得", "全面重评默认双旗舰"):
+    for prefix in SHARED_PROTECTIONS:
         paragraphs = [line[2:] for line in body.splitlines() if line.startswith("- " + prefix)]
         if (len(paragraphs) != 1 or core.count(prefix) or shared.splitlines().count(paragraphs[0]) != 1):
             raise ValueError(f"Missing or inconsistent protection: {prefix}")

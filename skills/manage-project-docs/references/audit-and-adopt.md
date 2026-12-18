@@ -45,6 +45,13 @@ Compare intended contract, implementation, current state, verification and histo
 as separate claims. Use direct evidence for current behavior; resolve a mismatch
 with an accepted contract at its decision owner.
 
+Where a project exception affects the next action, locate what it protects,
+which work it covers and who approved it. Cite the decision and date when
+available. A template, a generated file and a handoff copied from that file
+are one source. Record uncertain restrictions separately from confirmed
+decisions. Preserve protections while checking. An older requirement can
+still be valid without a chat link.
+
 ## Audit Or Repair
 
 Check current precedence, stale duplicates, missing entry/write routes, applicability

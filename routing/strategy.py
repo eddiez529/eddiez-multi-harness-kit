@@ -9,10 +9,10 @@ import sqlite3
 import tomllib
 
 if __package__:
-    from . import preferences as prefs, quota
+    from . import preferences as prefs, quota, attempts
     from .catalog import POLICY, routes
 else:
-    import preferences as prefs, quota
+    import preferences as prefs, quota, attempts
     from catalog import POLICY, routes
 
 TABLE = "routing_revision"
@@ -76,7 +76,7 @@ def validate(source, grants, blocked=None):
     return result
 
 
-def snapshot(project):
+def snapshot(project, *, include_attempts=False, condition=None):
     """One dispatch reads one registration and one database snapshot."""
     prefs.check_project(project)
     grants = {}
@@ -88,9 +88,10 @@ def snapshot(project):
         policy = validate(source, grants, blocked)
         pref = prefs._snapshot(db, project, now, {"default", *(e["pool"] for e in access.values())})
         limits = {} if db is None else quota.snapshot(project, db, now)
+        warnings = attempts.snapshot(project, db, condition) if project and (include_attempts or condition is not None) else None
     token = digest([rev, POLICY, policy, grants, access, pref, limits])
     return dict(revision=rev, decision_version=token, access=access, policy=policy, blocked=blocked,
-                grants=grants, preference=pref, limits=limits)
+                grants=grants, preference=pref, limits=limits, attempts=warnings)
 
 
 def report(db, source=None, restore=None):

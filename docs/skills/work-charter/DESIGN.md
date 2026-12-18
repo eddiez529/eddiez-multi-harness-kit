@@ -1,5 +1,9 @@
 # Work Charter Design
 
+## v0.15.0 candidate
+
+[Reconciliation](../../../skills/work-charter/references/coordination-and-recovery.md#minimum-read-and-reconciliation-order) starts before a disputed rule can determine the reviewer or evidence. Preserve legitimate limits when their history is incomplete. Check actual participation on both sides of a review.
+
 ## v0.13.0 flexible Team
 
 A separate orchestrator and one or more delivery owners form a Team. Scope and written authority determine roles, parallel work and acceptance. [The arrangement](../../../skills/work-charter/SKILL.md#least-sufficient-work-arrangement) and [selected model policy](../../../skills/work-charter/references/role-model-configuration.md) govern new agreements. Earlier design entries describe their recorded releases.

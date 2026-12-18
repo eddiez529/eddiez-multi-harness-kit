@@ -17,6 +17,7 @@ from urllib.parse import unquote
 import core
 
 
+SCAN_SCOPE = "仅核对套件与宿主配置，不判定业务项目规则的含义或效力。"
 SCENARIOS = {
     "team-binding": "检验 Direct 和 Team 对 Orchestrator 角色绑定的不同决定。",
     "reviewer": "检验主导家族、混合方案、限量 Opus 与独立 R 的分工、复用和建线授权。",
@@ -332,7 +333,7 @@ def record(id_, version, conclusion, evidence, close):
 
 def pending(data):
     return {**{k: data[k] for k in ("last_success", "last_error")},
-            "coverage": data.get("coverage", {}), "inventory_count": len(data["inventory"]),
+            "scope_note": SCAN_SCOPE, "coverage": data.get("coverage", {}), "inventory_count": len(data["inventory"]),
             "items": [v for v in data["items"].values() if v["status"] in {"待处理", "待复核"}]}
 
 

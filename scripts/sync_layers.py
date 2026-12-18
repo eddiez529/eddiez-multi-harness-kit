@@ -8,6 +8,7 @@ import tomllib
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from routing.resolve import matrix
+from skill_sources import SHARED_PROTECTIONS
 
 
 def read(name):
@@ -34,7 +35,7 @@ def outputs():
     target = "skills/work-charter-t3/SKILL.md"
     shared = read("instructions/shared.md").splitlines()
     paragraphs = []
-    for prefix in ("先核对用户最新目标", "同一验收条件连续三次", "谁向用户取得", "全面重评默认双旗舰"):
+    for prefix in SHARED_PROTECTIONS:
         line, = [s for s in shared if s.startswith(prefix)]
         paragraphs.append("- " + line)
     yield target, section(read(target), "<!-- shared:begin -->", "<!-- shared:end -->", "\n".join(paragraphs))

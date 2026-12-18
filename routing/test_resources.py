@@ -230,6 +230,14 @@ class Resources(unittest.TestCase):
         quota.set_rule("chatgpt",None,"tight")
         self.assertEqual(self.pick("review",author="gpt")["providerInstanceId"],"antigravity")
 
+    def test_metered_diagnostics_never_reserve_a_comparison(self):
+        self.extra("cash", "metered")
+        quota.authorize("cash", "p", 10, UNTIL)
+        with patch.object(quota, "reserve", wraps=quota.reserve) as reserve:
+            result = self.pick("backend", details=True, harness="backup", request="single", bound=6)
+            self.assertEqual(result["baseline_diff"], {"not_compared": "metered"})
+            reserve.assert_called_once()
+
     def test_ledger(self):
         self.extra("cash","metered")
         self.assertNotIn("backup",str(self.pick("backend",details=True)["alternatives"]))

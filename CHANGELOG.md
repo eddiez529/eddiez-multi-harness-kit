@@ -1,5 +1,10 @@
 # Changelog
 
+## Multi-Harness · suite 0.5.0 (candidate)
+
+- Check rule authority before delegation and recovery. Retain genuine restrictions and distinguish shared defaults from local exceptions.
+- Show [selection constraints](references/shared/routing-operations.md#selection-evidence), the scope of participant checks and project-level attempt history. Added a [handoff evaluation](evals/multi-harness/scenarios/08-rule-authority.md). [Release inputs](release/series/suite-v0.5.0.toml).
+
 ## Multi-Harness · suite 0.4.0 (candidate)
 
 - [Work Charter T3](skills/work-charter-t3/references/team-handoff.md) now covers a fresh coordinator's read-only check, explicit transfer of responsibility and a project rule audit alongside ongoing work. [Release inputs](release/series/suite-v0.4.0.toml).

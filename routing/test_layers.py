@@ -149,6 +149,93 @@ class LivePolicyTests(unittest.TestCase):
         self.assertEqual(len(result["targets"]),1)
         self.assertIn("decision_version",result)
 
+    def test_visible_constraints_and_baseline_scope(self):
+        auto = self.choose()
+        self.assertEqual(auto["target"]["providerInstanceId"], "claudeAgent")
+        self.assertFalse(auto["baseline_diff"]["candidates_changed"])
+        local = resolve("implementation", "codex", project_id="A", details=True)
+        self.assertEqual(local["query_constraints"]["cross_scope"], "current_only")
+        self.assertFalse(local["query_constraints"]["cross"])
+        self.assertEqual(local["baseline_diff"]["target"], local["target"])
+        locked = self.choose(harness="codex", constraint_source="agreement")
+        self.assertEqual(locked["query_constraints"]["declared_source"], "agreement")
+        self.assertFalse(locked["query_constraints"]["authority_verified_by_tool"])
+        self.assertEqual(locked["baseline_diff"]["target"], auto["target"])
+        self.assertTrue(locked["baseline_diff"]["target_changed"])
+        manual = self.choose(harness="opencode")
+        self.assertEqual(manual["baseline_diff"]["added"], [manual["target"]])
+        self.assertEqual(manual["baseline_diff"]["target"], auto["target"])
+        preferences.set_preference(project_id="A", mode="chatgpt")
+        same_first = self.choose(harness="codex")
+        self.assertFalse(same_first["baseline_diff"]["target_changed"])
+        self.assertTrue(same_first["baseline_diff"]["candidates_changed"])
+        quota.set_rule("go", None, "disabled")
+        self.assertFalse(self.choose(harness="codex")["baseline_diff"]["candidates_changed"])
+        with self.assertRaises(ValueError):
+            self.choose(harness="opencode")
+
+    def test_launch_and_continuation_are_distinct(self):
+        params = ["coordination", "--current", "codex", "--cross", "--project-id", "A",
+                  "--harness", "codex", "--constraint-source", "user"]
+        route = self.cli("resolve", *params, "--mode", "launch")
+        self.assertEqual(route["modelSelection"]["instanceId"], "codex")
+        self.assertEqual(route["baseline_diff"]["target"]["providerInstanceId"], "antigravity")
+        follow = self.cli("resolve", *params, "--mode", "continue", "--thread", "O",
+                          "--model", "gpt-6.3-astra", "--effort", "high")
+        self.assertEqual(follow["baseline_diff"], {"not_compared": "binding"})
+        self.assertEqual(follow["target"], route["target"])
+        self.assertFalse(self.store.exists())
+
+    def test_declared_participation_does_not_prove_history(self):
+        args = dict(task="review", current="codex", author="gpt", reviewer="designer",
+                    project_id="A", cross=True, details=True)
+        with self.assertRaises(ValueError):
+            resolve(**args, participants=["implementer", "designer"])
+        reported = resolve(**args, participants=["implementer"])
+        self.assertEqual(reported["independence"], "declared_participants_only")
+        self.assertEqual(reported["declared_participant_count"], 1)
+        constrained = resolve(**args, participants=["implementer"], different_family=True, harness="antigravity")
+        self.assertEqual(constrained["baseline_diff"]["removed"], [])
+
+    def test_read_only_project_attempts_and_renamed_condition(self):
+        def listing():
+            return self.cli("attempts", "list", "--project-id", "A")
+        self.assertFalse(listing()["ledger_present"])
+        self.assertFalse(self.store.exists())
+        for i in range(3):
+            attempts.record("A", "mail", "begin", str(i), "scope-1")
+            attempts.record("A", "mail", "failed", str(i), "failure-" + str(i))
+        self.assertIsNone(listing()["conditions"]["mail"]["goal"])
+        attempts.record("B", "other", "begin", "private-ticket", "private-ref", goal="separate")
+        self.cli("attempts", "begin", "--project-id", "A", "--condition", "order",
+                 "--ticket", "open-ticket", "--evidence", "first-ref", "--goal", "delivery")
+        before = self.store.read_bytes()
+        view = listing()
+        self.assertEqual(set(view["conditions"]), {"mail", "order"})
+        self.assertNotIn("private", str(view))
+        mail = view["conditions"]["mail"]
+        self.assertEqual((mail["streak"], mail["total"], mail["last_evidence"]), (3, 3, "failure-2"))
+        order = view["conditions"]["order"]
+        self.assertEqual((order["goal"], order["first_evidence"], order["pending"]),
+                         ("delivery", "first-ref", "open-ticket"))
+        for key in ("mail", "order"):
+            with self.assertRaises(ValueError):
+                self.choose(condition=key)
+        for key in (None, "mail-renamed", "unrelated-ui"):
+            details = self.choose(condition=key)
+            self.assertEqual(details["attempts"], dict(ledger_present=True,
+                             active_project_pauses=["mail"], pending=["order"]))
+            for fragment in ("private", "open-ticket", "first-ref", "failure-2"):
+                self.assertNotIn(fragment, str(details))
+        self.assertEqual(before, self.store.read_bytes())
+        attempts.record("A", "order", "passed", "open-ticket", "delivered")
+        with self.assertRaises(ValueError):
+            attempts.record("A", "order", "begin", "req2", "other", goal="unrelated")
+        self.assertEqual(self.choose()["attempts"]["pending"], [])
+        attempts.record("A", "mail", "resume", "renewal", "explicit approval")
+        self.assertEqual(self.choose()["attempts"]["active_project_pauses"], [])
+        self.assertEqual(listing()["conditions"]["mail"]["failures"], 3)
+
     def test_tickets_pause_across_workers(self):
         p, k = "A", "normal-delivery"
         def launch(ticket):

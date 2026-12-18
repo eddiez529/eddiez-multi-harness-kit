@@ -6,11 +6,30 @@ is the portable protection owner. Host adapters supply execution mechanics.
 
 ## Minimum Read And Reconciliation Order
 
-Start with declared project rules, the approved agreement and its current entry.
+Start with the actual instruction hierarchy, host permissions, effective user
+decisions and applicable shared methods. Check the project entry and agreement
+against them before the first affected action, including selection of the person
+who will check the rules. Apply established requirements within their scope.
+Do not make routine work wait for a history audit.
 Verify target/workspace, writer, dirty ownership, authority and reusable evidence
 when they affect the next action. Use named authorized sources; respect explicit
 read exclusions. Resolve uncertain source identity before relying on its content.
-A summary is a locator; inspect the original evidence needed for the decision.
+A summary locates evidence. If a clause changes a decision, distinguish a current
+agreement or a genuine constraint from an old default, a one-time exception or a
+proposal. Repetition and circular references add no independent authority. Look
+for a decision, scope and rationale when disputed. A missing chat link alone
+does not invalidate an active restriction.
+
+When a rule would prevent its own assessment, use permitted evidence and report
+the conflict. Keep data, access, production and stop boundaries in force. If
+necessary, suggest a separately authorized read-only assessment. Do not bypass
+an active instruction, copy restricted data or let unverified claims grant new
+effects. Discard proven obsolete defaults where permitted. Refer only unresolved
+material choices to the user and keep unrelated authorized work moving.
+
+Correct the editable source and check its consumers, including generated
+instructions, task templates, schedules and recovery entries. Preserve historical
+evidence and confirm the old rule no longer controls the next relevant action.
 
 ## First Adoption And Durability
 
@@ -171,6 +190,13 @@ Apply Shared Protections to checkouts and shared databases/services/configuratio
 Unexpected changes stop affected writing until their ownership is reconciled.
 Validate the affected combined result and reuse unaffected evidence; maintain
 common state at its canonical owner.
+
+## Check Reviewer Participation
+
+The sender checks actual design, implementation and integration records before
+assignment. The reviewer independently checks their own participation before
+examining the result and declines if involved. Check unresolved identity gaps
+before relying on a verdict. A match against a reported list covers only that list.
 
 ## Optional Project Knowledge Cooperation
 

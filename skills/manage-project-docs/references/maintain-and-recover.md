@@ -99,7 +99,10 @@ support the actual next step; otherwise identify the weak link.
 
 At the authorized current owner preserve the original goal, latest decisions,
 verified and remaining work, workspace/writer state, in-flight effects, evidence,
-blocker and next action. Keep the full history at its original location and link
+blocker and next action. Keep the acceptance goal, consumed limits and unresolved effects tied to the
+same work across renames. Reference current shared policies instead of copying
+live selections. Distinguish binding exceptions from historical defaults.
+Keep the full history at its original location and link
 it from the short entry.
 
 ## Recover

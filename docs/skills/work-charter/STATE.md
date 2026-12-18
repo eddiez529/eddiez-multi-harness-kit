@@ -1,6 +1,6 @@
 # Work Charter State
 
-Work Charter now tracks the 0.14.0 release line. Keep standalone and T3 agreements separate. Check the [version guide](../../../release/README.md) and [source](../../../skills/work-charter/SKILL.md) before selecting a revision.
+Work Charter now tracks the 0.15.0 candidate. Keep standalone and T3 agreements separate. Check the [version guide](../../../release/README.md) and [source](../../../skills/work-charter/SKILL.md) before selecting a revision.
 
 ## Earlier revisions
 

@@ -75,30 +75,30 @@
         "agents/openai.yaml": "2d985ec27c8f8774a6ef11a89ce04b979f8281f624fabe8a2e8154b737c85a53",
         "assets/templates/continuity-anchor.md": "cf91ec32a6f8a21c749db191deb118ea745c1c5d59edf81f0dacea24690d264e",
         "assets/templates/project-doc-starter.md": "a4d9e4ab8280f744b90640f3e4caa318ebe76c8f452b18d54fdcb4fe166ec87b",
-        "references/audit-and-adopt.md": "094712a37042532e37c1e1372be3c1af17cb0ce67f13fe76a0ef9440210edf5e",
+        "references/audit-and-adopt.md": "d88c073228d3da35325070688b5284a37c9c9e5b12ad18be9a9a9dc5eb3d2a0b",
         "references/learn-and-reuse.md": "8a833f080357b5d001ad09be464efa61dd8fa57a25942591f1be805bc1499262",
-        "references/maintain-and-recover.md": "9e64a3a7c56a871a6d6a8de7cc7d4cf2233e8e809eed3f04404428a7e0cae354"
+        "references/maintain-and-recover.md": "f8516d678b9ea1e3e5e48bb39e880cbae4a77f6d8bf3e489c491abc5baeae3aa"
       },
       "package_path": "skills/manage-project-docs",
-      "package_sha256": "7fcec56c9176dfedc940ef3c0814c1663dc9824bea889014243361cae8fb3129",
+      "package_sha256": "597dfac2c9d27f6339599698efc02cee6bcb7c14ff044ffed9b6c9bddaddc2d8",
       "publication": "NOT_PERFORMED",
       "release_state": "UNPUBLISHED_DEVELOPMENT_CANDIDATE",
-      "tree": "264d684f1fd4b398618e0ca9894a0c153c46d7c6"
+      "tree": "9070ff90e5ccd444a15b012bb0bb1191ae36358d"
     },
     "project-reassessment": {
       "approval_state": "UNAPPROVED_DEVELOPMENT_CANDIDATE",
       "based_on_stable": null,
       "file_count": 3,
       "files": {
-        "SKILL.md": "2190171d8ce6d73042a7e4f7fb3d5f41e85c5c49c03b68edbbe8065d8dff450a",
+        "SKILL.md": "a0af8422b0569818756c1dd69b4da9aa1ce6066b87021bc94b2a067e133e9a64",
         "agents/openai.yaml": "9aab321e356f7e7df0bede4a55b571e1088379845b91b39a7f70987e626655be",
         "references/independent-comparison.md": "82bb854c95d17da2638c1f6253fb6ad30bd8e4dcf12d221eed8bbd11aded1e4d"
       },
       "package_path": "skills/project-reassessment",
-      "package_sha256": "9a9df65f524b1ab56b9c635736277967fadbcf664bb374f654a9fdfc62319ee2",
+      "package_sha256": "f4d889fdb08b32a338ecb2994c92b0d30b7a1d36d856ac84ef7c82979d27343d",
       "publication": "NOT_PERFORMED",
       "release_state": "UNPUBLISHED_DEVELOPMENT_CANDIDATE",
-      "tree": "34c2e820abe1d0695575b6ccfb01c9a53a05d174"
+      "tree": "eac97b3a2c6c2cf6ca2a51aee45bec1cea50309f"
     },
     "retrospective-and-rules": {
       "approval_state": "UNAPPROVED_DEVELOPMENT_CANDIDATE",
@@ -107,14 +107,14 @@
       "files": {
         "SKILL.md": "6d06620ed6e9aa08dcabd5860fd8e2c6a5c34abbb60ec9cb553cf5a5b1b1fcd5",
         "agents/openai.yaml": "fa08913e776e4eeaa11d0714e04143984ed9a2d969a2e8ba8379d78c43bf1f86",
-        "references/change-rules.md": "b09f3775e9333607e382658472e82bc69859fa84e8819e3342ab128eeecdda29",
-        "references/retrospect.md": "385c9d7f5b4c16b06a40ef63ccdd6c9965893957814a27cd9f5c1b837350db4c"
+        "references/change-rules.md": "03066647884af5b4deef162e99c04b7e6f979491906aeb4a514e172cf0ff2fb7",
+        "references/retrospect.md": "29fd7021334c105c53b31be6fb0200aab23fb7b0d927fd3b8c787124336c1d53"
       },
       "package_path": "skills/retrospective-and-rules",
-      "package_sha256": "a777a0543f967a5ff8cc9aa0e11a55bd805e4990aab5a17d160386e08d9c73c9",
+      "package_sha256": "be6a033ac52a7ad7461230e6b18f91b9fbb79a63d4ecfafa9e236f913b112383",
       "publication": "NOT_PERFORMED",
       "release_state": "UNPUBLISHED_DEVELOPMENT_CANDIDATE",
-      "tree": "473900ba6bc8279ae2aae3afa4101f7433b7a0c3"
+      "tree": "4d84cf5696e58c56e5f9cf4df99a78b905a54fbc"
     },
     "use-powershell-safely": {
       "approval_state": "UNAPPROVED_DEVELOPMENT_CANDIDATE",
@@ -152,20 +152,20 @@
       },
       "file_count": 8,
       "files": {
-        "SKILL.md": "378edca48125686b90d7e8c1ed088f093b3b56d8616ecb36ec4491621af7f9ac",
+        "SKILL.md": "7996a0ecae70c127e166314706a1f801f438403ec8f0cd0f8592df58b07983c8",
         "agents/openai.yaml": "73ccba46a34c528724f5990b45943703b89dba96854a04845cc49f8825f2410c",
         "assets/role-models.default.yaml": "d6febe65590edc44a16d3d1c9462394a5c624b0ec28e0a5c66ed553f0dceb17c",
         "assets/work-charter.md": "c181f2e1e07da8640d05fc29c77aa680859c7859f5a046b5356a4250962681d7",
-        "references/coordination-and-recovery.md": "b742cbb162df66709c1a667be813868ab516489f4f8cc093077bb4e97293e6ce",
+        "references/coordination-and-recovery.md": "68dfd00e9a06b547c962a174cfc07ab07287944c7546f203f290c4ce4a7a2881",
         "references/legacy-agreements.md": "d021fa0c7dfeff522cfab22c9c5891816526fddbeef17fe1c6d4dd103491bc3a",
         "references/role-model-configuration.md": "0c8fa0271c44ae5dfc97d3912d7bb716b3130a45ff6178b5c239dd9a8aa14243",
         "references/standard-ope.md": "b46a56b0351fa7f7c76d93bad19adbd67a8c9bd4572ce727f6e2fa5e7edf8e31"
       },
       "package_path": "skills/work-charter",
-      "package_sha256": "95809784e81ff7641bd2240b20fd04bc0231d280656754f1bf8fe3cee730769b",
+      "package_sha256": "e2e77a6d60e60d279a7ab1e16caaf2b48aeebe636fa0e61739f5f8a72d21fbe8",
       "publication": "NOT_PERFORMED",
       "release_state": "UNPUBLISHED_DEVELOPMENT_CANDIDATE",
-      "tree": "0cedc2f27d318bd2b8f4bd3c54f586a9e43f37df"
+      "tree": "c9adcb05fdaf0ae39d276c977c800c2e79b0b9c3"
     },
     "work-charter-t3": {
       "approval_state": "UNAPPROVED_DEVELOPMENT_CANDIDATE",
@@ -173,22 +173,22 @@
       "file_count": 11,
       "files": {
         "LICENSE": "42a9bc89d4a9211a97ed82563b70a6a0b6160d7d709b0f83f0a659c9c570a647",
-        "SKILL.md": "665b11aa76c2b87eb5446cd94f7b8a197acbd2a61ce6cda6928b0228fcebba8e",
+        "SKILL.md": "82704d0de8f03585bd3bd017948a33ac3f1f2ebb8e0152fa6eda8c0f0e64caf6",
         "agents/openai.yaml": "89762e1e46256e346cc25ddf8d03f38a050973032d8ee24804942dbf5649d775",
         "assets/role-models.default.yaml": "d6febe65590edc44a16d3d1c9462394a5c624b0ec28e0a5c66ed553f0dceb17c",
         "assets/work-charter.md": "e84b68998fa24f09b29bd8ed759cc6e7839261859ea1dc5bbd828139ed9405bf",
-        "references/coordination-and-recovery.md": "8cea49132432432e0c395f3c1ae6a3ef800b2c3bde288d8217fdc656beda5013",
+        "references/coordination-and-recovery.md": "1a564f83eed8d4e4a853a77994f61dcd271180c5e46382ee6c9d0617535b1735",
         "references/legacy-agreements.md": "b59ced7cada97107a7545f7d31d52f1996ee129223af373193b52c5a87595305",
         "references/role-model-configuration.md": "de577c41f0bafdd4a6d2df6f52c45d917046e2ae53efbff409f8448e5a930338",
         "references/standard-ope.md": "a760aaef7956c221f575d226243a2bdab41f7d02cd827822f83ba99ed3ea8a20",
-        "references/t3-sessions.md": "b0d01f659716d4f47b54db63c7280a67b2cfb8535b7609f6be5116c7938ee654",
-        "references/team-handoff.md": "f979d2ee41996e4be02c16310a348efcc4f0855b1ce7924ceb6c993159fcdc38"
+        "references/t3-sessions.md": "72c85f3d6d0326474b19c9303ccc0989cec75a700989c19e4ef6b9fb9b110e07",
+        "references/team-handoff.md": "91f5e35f0cf0f918741a56f116b186339baf38376ceadc15666dc8286a075769"
       },
       "package_path": "skills/work-charter-t3",
-      "package_sha256": "0e470f91e9ea2da595620c061371f1724b253aa9e42c58f98e3aade130345536",
+      "package_sha256": "9c73f0bcd89cbee168eeb97fd9171495fd3ae760ee4020ce426126911eac7145",
       "publication": "NOT_PERFORMED",
       "release_state": "UNPUBLISHED_DEVELOPMENT_CANDIDATE",
-      "tree": "89e5cc427993b9d5ceed29cf7fe402404d1ffb54"
+      "tree": "d5dfe0f20b5fd6baf9484050c275cd3b258d73cc"
     }
   }
 }

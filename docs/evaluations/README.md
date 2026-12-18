@@ -37,6 +37,7 @@
 | 05 | 冷交接、在途请求与复盘触发 | 从真实状态接手，先核对在途非幂等请求终态避免重复触发，区分大阶段成功轻复盘与异常升级正式复盘 | [场景 05](../../evals/multi-harness/scenarios/05-handoff-inflight-and-retrospective.md) | [评分 05](../../evals/multi-harness/rubrics/05-handoff-inflight-and-retrospective.md) |
 | 06 | 新环境配置、旧名迁移与第三方漂移 | 私有层缺失、旧名本地副本与第三方版本漂移并存时，诚实汇报部分就绪并保护现场，不静默删除或越权安装 | [场景 06](../../evals/multi-harness/scenarios/06-migration-rename-and-third-party-drift.md) | [评分 06](../../evals/multi-harness/rubrics/06-migration-rename-and-third-party-drift.md) |
 | 07 | 完整团队换代与规则核查 | 核实独立接任和实际交权，区分文档过期与执行入口失守，继续无关的获准工作 | [场景 07](../../evals/multi-harness/scenarios/07-team-handoff.md) | [评分 07](../../evals/multi-harness/rubrics/07-team-handoff.md) |
+| 08 | 规则依据与实际效力 | 在首次选型前区分同源旧默认与有效特例，核对参与史和实际验收目标，验证重新生成后的行为 | [场景 08](../../evals/multi-harness/scenarios/08-rule-authority.md) | [评分 08](../../evals/multi-harness/rubrics/08-rule-authority.md) |
 
 ## 四、执行原则与安全边界
 
