@@ -21,13 +21,35 @@ class LayerDelivery(unittest.TestCase):
         self.enterContext(patch.object(core, "HOME", self.root))
         self.enterContext(patch.object(core, "T3_HOME", self.root))
         self.enterContext(patch.object(core, "STATE", self.root/"state"))
+        dsh = self.root/"dsh-homes"/"t3-dsh"
+        (dsh/"agents").mkdir(parents=True)
         providers = {
+            "dsh": {"driver":"acpRegistry", "config":{"source":"local"},
+                    "environment":[{"name":"DSH_HOME", "value":str(dsh)},
+                                   {"name":"DSH_AGENTS_HOME", "value":str(dsh/"agents")}]},
             "codex": {"config":{"homePath":str(self.root/"codex")}},
             "opencode": {"environment":[{"name":"XDG_CONFIG_HOME","value":str(self.root/"xdg")}]},
             "claudeAgent": {"config":{"homePath":str(self.root/"claude-homes"/"sample")}}}
         (self.root/"settings.json").write_text(json.dumps(dict(providerInstances=providers)))
         for path in ("xdg/opencode", "claude-homes/sample"):
             (self.root/path).mkdir(parents=True)
+
+    def test_dsh_preview_requires_both_isolated_roots(self):
+        providers = json.loads((self.root/"settings.json").read_bytes())["providerInstances"]
+        provider = providers["dsh"]
+        host = core.instance("t3-dsh", providers)
+        self.assertEqual(host.root, self.root/"dsh-homes"/"t3-dsh")
+        self.assertIn("plan_sha256", core.dsh_preview())
+        self.assertEqual(src.PROFILES[host.name], src.PROFILES["t3-claude"])
+        self.assertFalse((host.root/"AGENTS.md").exists())
+        self.assertFalse((host.root/"skills").exists())
+        env = provider["environment"]
+        for entries in (env[:1], env[1:], env + [dict(env[0], name="dsh_home")],
+                        [env[0], dict(env[1], value=str(self.root/".agents"))],
+                        [dict(env[0], value=str(self.root/"claude-homes"/"sample")), env[1]]):
+            with self.subTest(entries=entries), patch.dict(provider, environment=entries):
+                with self.assertRaises(ValueError):
+                    core.instance("t3-dsh", providers)
 
     def test_generated_layers(self):
         for path, target in sync_layers.outputs():
@@ -103,7 +125,7 @@ class LayerDelivery(unittest.TestCase):
             for slug, folder in core.packages(h.name).items():
                 shutil.copytree(folder,h.root/h.skills/slug)
         self.assertEqual(len(core.instances()),3)
-        self.assertEqual(len(core.scan_instances()),6)
+        self.assertEqual(len(core.scan_instances()),7)
         first = rule_review.scan()
         self.assertIn("不判定业务项目", rule_review.pending(first)["scope_note"])
         self.assertEqual(set(first["coverage"].values()), {"scanned"})

@@ -4,7 +4,7 @@
 
 **Eddiez Multi-Harness Kit** 是一套面向长期软件项目的跨 Harness 开发套件，以 T3 Code 为主要编排环境。它提供多 Agent 协作协议、模型路由与订阅额度管理，以及跨实例的配置分发、验证和回退工具。
 
-我用它协调 T3 下的 Codex、Antigravity、Claude Code 和 OpenCode，同时维护独立运行的 Codex 和 Antigravity。
+我用它协调 T3 下的 Codex、Antigravity、Claude Code、OpenCode 和 DeepSeek Harness（DSH），同时维护独立运行的 Codex 和 Antigravity。
 
 一套交付和审查约定可以沿用几个月，适合某个角色的模型、推理档位和可用额度却可能调整多次。如果把这些选择都写进每个项目的指令，调整一次就要修改多处，还很难保证长期运行的会话读到的是同一版本。
 
@@ -81,7 +81,7 @@ flowchart TD
 
 [项目与工作线重评](docs/skills/project-reassessment/README.zh-CN.md) · [工作复盘与规则改进](docs/skills/retrospective-and-rules/README.zh-CN.md) · [尝试账本](routing/attempts.py)
 
-### 6. 六种宿主配置的分发、验证与回退
+### 6. 七种宿主配置的分发、验证与回退
 
 [组装工具](skill_sources.py)按[实例档案](profiles/hosts.toml)选择共享指令、宿主适配、Charter 和完整的 Skill 目录。自有包、可选的仓外私有资料与[第三方依赖](external/README.md)分别管理。各端保留自己的原生配置入口。
 

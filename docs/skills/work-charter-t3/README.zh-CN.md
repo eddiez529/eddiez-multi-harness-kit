@@ -2,7 +2,7 @@
 
 [English](README.md) · **简体中文**　｜　[Skill 正文](../../../skills/work-charter-t3/SKILL.md) · [版本与安装](../../../release/README.md)
 
-**Work Charter T3** 是我在 T3 Code 中组织多 Agent 开发的工作协议，适用于 T3 托管的 Codex、Antigravity、Claude Code 和 OpenCode。它既可以单独使用，也可以接入套件的[角色选型和额度管理](../../../references/shared/task-routing.md)。独立运行 Codex 时使用 [Work Charter](../work-charter/README.zh-CN.md)。
+**Work Charter T3** 是我在 T3 Code 中组织多 Agent 开发的工作协议，适用于 T3 托管的 Codex、Antigravity、Claude Code、OpenCode 和 DeepSeek Harness（DSH）。它既可以单独使用，也可以接入套件的[角色选型和额度管理](../../../references/shared/task-routing.md)。独立运行 Codex 时使用 [Work Charter](../work-charter/README.zh-CN.md)。
 
 任务按模块拆分以后，每个 Agent 都能说明自己做了什么、通过了哪些测试，集成后的结果却可能没人负责。运行几个月的项目还要处理换人后的写入权限、未完成的复审和已经消耗的额度。
 

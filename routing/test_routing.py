@@ -169,7 +169,7 @@ class RoutingTests(unittest.TestCase):
         charter = read("skills/work-charter-t3/SKILL.md").split(section)[1].split("<!-- resident:end -->")[0]
         import skill_sources
         root = (skill_sources.ROOT / "skills/work-charter-t3").as_posix() + "/"
-        for name in ("t3-agy", "t3-codex", "t3-opencode", "t3-claude"):
+        for name in ("t3-agy", "t3-codex", "t3-opencode", "t3-claude", "t3-dsh"):
             entry = skill_sources.compose(name)[1].split(section)[1].split("这份常驻指令")[0]
             self.assertEqual(entry.replace(root, "").strip(), charter.strip())
         shared = read("instructions/shared.md")

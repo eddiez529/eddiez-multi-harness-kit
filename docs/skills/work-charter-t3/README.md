@@ -2,7 +2,7 @@
 
 **English** · [简体中文](README.zh-CN.md)　｜　[Skill](../../../skills/work-charter-t3/SKILL.md) · [Versions](../../../release/README.md)
 
-**Work Charter T3** is the protocol I use to organize multi-agent development in T3 Code. It works with Codex, Antigravity, Claude Code, and OpenCode hosted by T3. Use it on its own or with the kit's [role selection and quota management](../../../references/shared/task-routing.md). For Codex outside T3, use [Work Charter](../work-charter/README.md).
+**Work Charter T3** is the protocol I use to organize multi-agent development in T3 Code. It works with Codex, Antigravity, Claude Code, OpenCode, and DeepSeek Harness (DSH) hosted by T3. Use it on its own or with the kit's [role selection and quota management](../../../references/shared/task-routing.md). For Codex outside T3, use [Work Charter](../work-charter/README.md).
 
 Dividing a task by module makes it easy for each agent to explain what it changed and which tests passed. It can also leave the integrated result without an owner. Projects that run for months have another problem. Write access, pending reviews, and quota already spent must survive a change of team.
 

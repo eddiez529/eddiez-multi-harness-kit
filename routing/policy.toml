@@ -5,8 +5,11 @@ antigravity = "thought_level"
 
 opencode = "variant"
 claudeAgent = "effort"
+# An empty option name means the provider exposes no effort selector.
+dsh = ""
 
 [family]
+'["opencode-go","opencode-go/glm-5.3"]' = "glm"
 "gpt-6.1-terra" = "gpt"
 "gpt-6.3-astra" = "gpt"
 "gemini-4-hydrogen" = "gemini"
@@ -30,7 +33,12 @@ require_verification = true
 pool = "go"
 require_verification = true
 
+[access.dsh]
+pool = "go"
+require_verification = true
+
 [models]
+dsh_glm = ["dsh", '["opencode-go","opencode-go/glm-5.3"]', "default"]
 max = ["codex", "gpt-6.3-astra", "max"]
 ds = ["opencode", "opencode-go/deepseek-v4.1-flash", "high"]
 claude_ds = ["claudeAgent", "opencode-go/deepseek-v4.1-flash", "high"]
@@ -49,7 +57,7 @@ opus      = ["antigravity", "claude-opus-5-5", "high"]
 # manual 只在明确指定目标实例时可选，不参与自动排序和回退。
 # 有序候选。升级须显式选择，不能靠切换同池档位绕过限制。
 [t3]
-evidence = {label="基础代码阅读、历史取证、文件盘点", choices=["claude_ds","terra"], manual=["ds"], extend=true}
+evidence = {label="基础代码阅读、历史取证、文件盘点", choices=["claude_ds","terra"], manual=["ds","dsh_glm"], extend=true}
 research = {label="公开资料研究、事实核对", choices=["claude_ds","terra"], manual=["ds"], extend=true}
 summary = {label="复杂材料与历史交接", choices=["terra","medium"], extend=["high"]}
 ui_operation = {label="界面操作与核验", choices=["terra","claude_ds"], manual=["ds"], extend=true}

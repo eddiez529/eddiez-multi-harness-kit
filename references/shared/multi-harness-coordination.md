@@ -57,7 +57,7 @@ compaction recovery and tool-specific mechanics.
 
 #### Native Skill Loading And Context Recovery
 
-The [profile inventory](../../profiles/common.toml) selects public, local and external sources. The [publisher](../../publish_skills.py) manages six profiles. The [host inventory](../../profiles/hosts.toml) drives basic checks across all six profiles. The workbench has three rehearsal targets and separate read-only previews for OpenCode and Claude Code. Standalone Antigravity uses the CLI.
+The [profile inventory](../../profiles/common.toml) selects public, local and external sources. The [publisher](../../publish_skills.py) manages seven profiles. The [host inventory](../../profiles/hosts.toml) drives basic checks across all seven profiles. The workbench has three rehearsal targets and separate read-only previews for OpenCode, Claude Code, and DSH. Standalone Antigravity uses the CLI.
 
 | Instance | Native Skill directory | Managed Charter |
 |---|---|---|
@@ -67,6 +67,7 @@ The [profile inventory](../../profiles/common.toml) selects public, local and ex
 | T3 Antigravity | `config/skills/` under the active `antigravity` provider profile | `work-charter-t3` |
 | T3 OpenCode | `skills/` in the verified isolated OpenCode config directory | `work-charter-t3` |
 | T3 Claude Code | `skills/` under the dedicated Claude Code config root alongside `CLAUDE.md` | `work-charter-t3` |
+| T3 DSH | `skills/` under the dedicated DSH home alongside `AGENTS.md`, with an isolated shared agents root | `work-charter-t3` |
 
 The native list decides how to reach a whole Skill. A same-name match uses
 the native path once. Git-source fallbacks follow the current instance's

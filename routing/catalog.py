@@ -45,7 +45,7 @@ def routes(store, grants=None):
             raise ValueError("Invalid additional qualification")
         if any(not isinstance(k, str) or k not in POLICY["models"]
                or (extension is not True and k not in extension)
-               or POLICY["models"][k][0] == "opencode" or k == "opus" for k in keys):
+               or POLICY["models"][k][0] in ("opencode", "dsh") or k == "opus" for k in keys):
             raise ValueError("Invalid additional qualification")
         if grants is not None:
             grants[task] = keys

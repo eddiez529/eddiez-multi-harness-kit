@@ -1,6 +1,6 @@
 # 任务与模型选择
 
-在本仓根目录运行下文命令，先从实例入口确定仓库位置。T3 Codex、Antigravity、OpenCode 和 Claude Code 的普通子任务与 Charter 共用[选型配置](../../routing/policy.toml)。其他 Harness 沿用获准的配置。保留已核实且仍适用的用户指定和禁止项、实际绑定、在途工作、冻结组合和获批合同策略。既有委派沿原分工继续，独立实例保持本端配置。冲突只暂停依赖该选择的动作。
+在本仓根目录运行下文命令，先从实例入口确定仓库位置。T3 Codex、Antigravity、OpenCode、Claude Code 和 DSH 的普通子任务与 Charter 共用[选型配置](../../routing/policy.toml)。其他 Harness 沿用获准的配置。保留已核实且仍适用的用户指定和禁止项、实际绑定、在途工作、冻结组合和获批合同策略。既有委派沿原分工继续，独立实例保持本端配置。冲突只暂停依赖该选择的动作。
 
 ## 每次选择模型
 
@@ -38,12 +38,12 @@ python -B -X utf8 routing/resolve.py <任务键> --current <派发端> --project
 - T3 的普通任务、竞争、审查都要传真实项目 ID。每次新派重读状态。用 `--current` 标明实际派发实例，`--cross` 须已获准跨端。用 `--harness` 限定已核实的目标实例，`--exclude-pool` 排除本次禁用池（可重复，合并生效）。指定型号、既有绑定、权限、工具和数据范围在派前核对，不能满足时报告，不自行换账号或通道。无项目 ID 的本端查询仅用于独立实例。
 - 仅限手动的入口必须得到明确指定后才传 `--harness`。已有绑定走续派检查，偏好、额度不足或其他候选不可用均不自动启用手动入口。
 - 先排除不符合许可、独立性、工具、硬限制的路线，再让紧张池后移。普通偏好只重排合格候选。返回 `target` 是建议，不执行调用。按实际目录核实实例和参数，跨端清除无关继承项。不在途换人。额度调整不重置次数，不替代用户对付费和已有绑定的决定。
-- 详见[本地额度和能力登记](resource-routing.md)。OpenCode 和 Claude Code 各自未验收的职责不可派发，表中顺序与本机可用结果不同的原因见 `--details` 的排除记录。
+- 详见[本地额度和能力登记](resource-routing.md)。OpenCode、Claude Code 和 DSH 各自未验收的职责不可派发，表中顺序与本机可用结果不同的原因见 `--details` 的排除记录。
 
 <!-- routing:begin -->
 | T3 职责 | 按通常顺序列出候选 | 显式升级 | 仅限明确指定实例 |
 |---|---|---|---|
-| `evidence` 基础代码阅读、历史取证、文件盘点 | claudeAgent / opencode-go/deepseek-v4.1-flash / high → codex / gpt-6.1-terra / max | — | opencode / opencode-go/deepseek-v4.1-flash / high |
+| `evidence` 基础代码阅读、历史取证、文件盘点 | claudeAgent / opencode-go/deepseek-v4.1-flash / high → codex / gpt-6.1-terra / max | — | opencode / opencode-go/deepseek-v4.1-flash / high、dsh / ["opencode-go","opencode-go/glm-5.3"] / default |
 | `research` 公开资料研究、事实核对 | claudeAgent / opencode-go/deepseek-v4.1-flash / high → codex / gpt-6.1-terra / max | — | opencode / opencode-go/deepseek-v4.1-flash / high |
 | `summary` 复杂材料与历史交接 | codex / gpt-6.1-terra / max → codex / gpt-6.3-astra / medium | — | — |
 | `ui_operation` 界面操作与核验 | codex / gpt-6.1-terra / max → claudeAgent / opencode-go/deepseek-v4.1-flash / high | — | opencode / opencode-go/deepseek-v4.1-flash / high |

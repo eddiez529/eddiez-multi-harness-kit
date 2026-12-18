@@ -54,6 +54,18 @@ def instance(name: str, providers=None) -> Instance:
             providers = json.loads((T3_HOME / "settings.json").read_bytes())["providerInstances"]
         if layout == "antigravity":
             root = T3_HOME / "providers/antigravity" / hashlib.sha256(b"antigravity").hexdigest()
+        elif layout == "dsh":
+            provider = providers[layout]
+            config = provider.get("config", {})
+            if provider.get("driver") != "acpRegistry" or config.get("source") != "local":
+                raise ValueError("Expected a local DSH ACP provider")
+            root = T3_HOME / "dsh-homes" / name
+            for key, expected in (("DSH_HOME", root), ("DSH_AGENTS_HOME", root / "agents")):
+                values = [item.get("value") for item in provider.get("environment", [])
+                          if str(item.get("name")).upper() == key]
+                if len(values) != 1 or not isinstance(values[0], str) or Path(values[0]) != expected:
+                    raise ValueError(f"Check the dedicated {key} for T3 DSH")
+                sources.check_location(expected)
         elif layout == "opencode":
             roots = [Path(e["value"]) for e in providers[layout].get("environment", [])
                      if e["name"] == "XDG_CONFIG_HOME"]
@@ -148,6 +160,10 @@ def opencode_preview():
 
 def claude_preview():
     return public_preview(instance("t3-claude"))
+
+
+def dsh_preview():
+    return public_preview(instance("t3-dsh"))
 
 
 def public_preview(host):

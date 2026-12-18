@@ -15,6 +15,7 @@
 - `desktop-codex` 选择独立 Charter，`t3-codex` 和 `t3-agy` 选择 T3 Charter。
 - `t3-opencode` 只投放公开自有包与 T3 适配，忽略私人补充、私人包和外部缓存。按 T3 实际独立 XDG_CONFIG_HOME 核对其 opencode 子目录下的 AGENTS.md 与 skills。先查宿主可能继承的全局和项目规则、兼容入口与工具，不把账户登录当成授权。隔离演练与真实加载分开核实，按[能力登记](../../references/shared/resource-routing.md)逐项启用。
 - `t3-claude` 也只投放公开自有包。先核对 T3 的 `claudeAgent` 独立 `homePath` 与进程 `CLAUDE_CONFIG_DIR`，分别向该目录的 `CLAUDE.md` 和 `skills/` 预览及应用。不要回退到独立 Claude 的配置目录。保留登录、模型映射、授权助手和 Console Hooks。检查工作目录及祖先规则、项目 MCP 和工具权限，在新会话核对注入内容。项目约定未自动加载时，按授权读取项目 AGENTS.md。
+- `t3-dsh` 适用于本地 ACP Provider `dsh`。在 T3 的 userdata 目录下为它单独设置 `DSH_HOME` 为 `dsh-homes/t3-dsh` 的绝对路径，`DSH_AGENTS_HOME` 为该目录下的独立 `agents` 绝对路径，避免继承共享的用户规则与 Skill。核对专属 Node 和 DSH 的实际版本、启动参数、ACP 选中的提供方与费用来源。保留 Console 插件、账号及已有 profile 补丁。按实例分别预览并分发 `AGENTS.md` 和 `skills/`。仅部署公开自有包。项目目录内的 AGENTS、CLAUDE 及本地补充、项目 Skill 仍可能生效，派单前核对。按[角色验证](../../references/shared/resource-routing.md)分别检查工具、MCP、压缩恢复及模型实际受理情况。本地接入的升级方式按宿主实际能力和用户授权处理。
 - `native-agy` 沿独立 Antigravity 工作方式，使用 CLI 管理。
 - [共同清单](../../profiles/common.toml)列出自有包、可能挂接的本机包、外部依赖及旧名。按 [外部目录](../../external/README.md) 处理缺项。
 - 默认不加载私有层。使用者可以显式指定仓库外的绝对路径 `--private-root` 或环境变量 `MULTI_HARNESS_PRIVATE`。其中的 `local.json` 可从空对象起步。要加载本机包，在 `private` 下按档案名列出允许的包名数组，文件放在该根下的 `skills/<name>/`。可选的 `instances/shared.md` 与 `instances/<profile>.md` 仅加入本机入口。多个 Codex 或 Antigravity 实例可分别共用 instances/codex.md、instances/agy.md，按共享、本端系列、实例的顺序合成。只信任自己核准的来源。

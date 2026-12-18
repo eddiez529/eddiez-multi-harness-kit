@@ -4,7 +4,7 @@
 
 **Eddiez Multi-Harness Kit** supports long-running software projects across multiple coding harnesses, with T3 Code as its primary orchestrator. It provides a protocol for multi-agent development, model routing and subscription quota management, and tools to deploy, verify, and roll back configuration across instances.
 
-I use it to coordinate Codex, Antigravity, Claude Code, and OpenCode in T3 while also maintaining standalone installations of Codex and Antigravity.
+I use it to coordinate Codex, Antigravity, Claude Code, OpenCode, and DeepSeek Harness (DSH) in T3 while also maintaining standalone installations of Codex and Antigravity.
 
 A team may keep the same delivery and review agreement for months while changing the models, reasoning levels, and usage budgets available to each role several times. Embedding those choices in each project's instructions makes every update a multi-project edit. Long-running sessions can easily end up working from different versions.
 
@@ -81,7 +81,7 @@ Review major milestones briefly. Unexpected consumption, user intervention to co
 
 [Project Reassessment](docs/skills/project-reassessment/README.md) · [Retrospective and Rules](docs/skills/retrospective-and-rules/README.md) · [Attempt ledger](routing/attempts.py)
 
-### 6. Deployment, verification, and rollback across six profiles
+### 6. Deployment, verification, and rollback across seven profiles
 
 The [assembler](skill_sources.py) uses [host profiles](profiles/hosts.toml) to select shared instructions, host adaptations, the applicable Charter, and complete Skill directories. First-party packages, optional private material outside the repository, and [third-party dependencies](external/README.md) have separate owners. Each host keeps its native configuration entry point.
 

@@ -26,11 +26,11 @@ first check whether the profile intends it. Trace any unexpected difference to i
 source and leave the installed directories untouched.
 ```
 
-## Six suite profiles
+## Seven suite profiles
 
-The [host inventory](../../../profiles/hosts.toml) covers standalone Codex and Antigravity plus Codex, Antigravity, OpenCode, and Claude Code under T3. T3 OpenCode and T3 Claude Code receive public first-party packages and public instructions only. An independent installation of this Skill can inspect the actual environment without the suite inventory.
+The [host inventory](../../../profiles/hosts.toml) covers standalone Codex and Antigravity plus Codex, Antigravity, OpenCode, Claude Code, and DSH under T3. T3 OpenCode, T3 Claude Code, and T3 DSH receive public first-party packages and public instructions only. An independent installation of this Skill can inspect the actual environment without the suite inventory.
 
-The [Windows workbench](../../../workbench/README.md) scans rules across the six recognized profiles. Rehearsal and MCP scanning cover three. These checks reveal configuration differences between the suite and the instance. Project-specific rule authority still requires separate verification.
+The [Windows workbench](../../../workbench/README.md) scans rules across the seven recognized profiles. Rehearsal and MCP scanning cover three. These checks reveal configuration differences between the suite and the instance. Project-specific rule authority still requires separate verification.
 
 ## Renames, upgrades, and rollback
 

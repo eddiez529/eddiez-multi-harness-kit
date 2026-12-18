@@ -24,8 +24,9 @@ The package includes its own references. Without the shared resolver, the T3 Cha
 | `t3-agy` | `GEMINI.md` | Work Charter T3 | Supported |
 | `t3-opencode` | `AGENTS.md` | Work Charter T3, public first-party packages only | Manage via CLI |
 | `t3-claude` | `CLAUDE.md` | Work Charter T3, public first-party packages only | Manage via CLI |
+| `t3-dsh` | `AGENTS.md` | Work Charter T3, public first-party packages only | Manage via CLI |
 
-Check the [host inventory](../../profiles/hosts.toml) and [profile manifests](../../profiles). Rule scanning covers all six recognizable profiles. Rehearsal and MCP scanning cover the three marked as supported. Applying a workbench preview changes the rehearsal copy only. Use the [setup and rollback guide](../getting-started/README.md) for live installations.
+Check the [host inventory](../../profiles/hosts.toml) and [profile manifests](../../profiles). Rule scanning covers all seven recognizable profiles. Rehearsal and MCP scanning cover the three marked as supported. Applying a workbench preview changes the rehearsal copy only. Use the [setup and rollback guide](../getting-started/README.md) for live installations.
 
 ## Missing components and local edits
 

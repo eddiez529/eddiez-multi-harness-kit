@@ -52,7 +52,7 @@ class Distribution(unittest.TestCase):
             preview = run()
             self.assertIn(preview["plan_sha256"], core.production_preview(instance))
             self.assertFalse(target.exists())
-            if profile in ("t3-opencode", "t3-claude"):
+            if profile in sources.PUBLIC_ONLY:
                 self.assertFalse(set(preview["inventory"]) & {"pdf", "zhihu"})
             else:
                 self.assertEqual(preview["inventory"]["pdf"]["state"], "optional-missing")
@@ -79,7 +79,7 @@ class Distribution(unittest.TestCase):
                 self.assertEqual(any(k.startswith("charter-drift:") for k in findings), drift)
 
     def test_open_isolation_and_rollback(self):
-        for key, filename in (("t3-opencode", "AGENTS.md"), ("t3-claude", "CLAUDE.md")):
+        for key, filename in (("t3-opencode", "AGENTS.md"), ("t3-claude", "CLAUDE.md"), ("t3-dsh", "AGENTS.md")):
             with self.subTest(profile=key):
                 self.check_public_profile(key, filename)
 
@@ -274,7 +274,7 @@ class Distribution(unittest.TestCase):
         (self.local / "mcp/catalog.json").write_text('["codegraph"]\n', encoding="utf8")
         for profile in sources.TARGETS:
             _, specific = sources.compose(profile, self.local)
-            self.assertEqual("local single-writer" in specific, profile not in ("t3-opencode", "t3-claude"))
+            self.assertEqual("local single-writer" in specific, profile not in sources.PUBLIC_ONLY)
             self.assertNotIn("{{ROOT}}", specific)
             self.assertNotIn("{{PRIVATE}}", specific)
         with patch.dict(os.environ, MULTI_HARNESS_PRIVATE=str(self.local)):

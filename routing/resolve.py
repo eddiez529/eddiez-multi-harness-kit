@@ -18,8 +18,11 @@ STANDALONE = ("codex", "antigravity")
 
 def combination(key, instance=None):
     provider, model, effort = POLICY["models"][key]
+    option = POLICY["options"][provider]
+    if not option and effort != "default":
+        raise ValueError("This provider has no reasoning selector")
     return {"providerInstanceId": instance or provider, "model": model,
-            "options": {POLICY["options"][provider]: effort}}
+            "options": {option: effort} if option else {}}
 
 
 def model_family(model):

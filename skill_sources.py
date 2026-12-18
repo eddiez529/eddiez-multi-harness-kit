@@ -17,7 +17,7 @@ HOSTS = config("profiles/hosts.toml")
 ENTRY_NAMES = {key: host["entry"] for key, host in HOSTS.items()}
 TARGETS = tuple(HOSTS)
 PUBLIC_ONLY = frozenset(key for key, host in HOSTS.items() if host.get("public_only"))
-if not {"t3-opencode", "t3-claude"} <= PUBLIC_ONLY or any(
+if not {"t3-opencode", "t3-claude", "t3-dsh"} <= PUBLIC_ONLY or any(
         HOSTS[k].get("mcp") or HOSTS[k].get("rehearsal") for k in PUBLIC_ONLY):
     raise ValueError("Public profiles cannot inherit private tools or data")
 for host in HOSTS.values():

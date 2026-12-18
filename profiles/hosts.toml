@@ -38,3 +38,9 @@ title = "T3 Claude Code"
 entry = "CLAUDE.md"
 layout = "claudeAgent"
 public_only = true
+
+[t3-dsh]
+title = "T3 DeepSeek Harness"
+entry = "AGENTS.md"
+layout = "dsh"
+public_only = true

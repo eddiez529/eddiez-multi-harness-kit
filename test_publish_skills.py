@@ -19,6 +19,7 @@ class CurrentProfileTests(unittest.TestCase):
             "t3-codex": {"work-charter-t3"},
             "t3-agy": {"work-charter-t3"},
             "t3-opencode": {"work-charter-t3"},
+            "t3-dsh": {"work-charter-t3"},
             "t3-claude": {"work-charter-t3"},
             "native-agy": set(),
         }

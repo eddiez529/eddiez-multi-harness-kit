@@ -23,6 +23,31 @@ class Resources(unittest.TestCase):
     def local(self, text):
         (self.root/"routing-local.toml").write_text(text, encoding="utf8")
 
+    def test_dsh_acp_is_explicit_and_independent_with_shared_go_limit(self):
+        self.local('[verified]\nopencode=["evidence"]\nclaudeAgent=["evidence"]')
+        with self.assertRaisesRegex(ValueError, "unverified"):
+            self.pick("evidence", harness="dsh")
+        self.local('[verified]\ndsh=["evidence"]')
+        target = self.pick("evidence", harness="dsh", mode="launch")
+        model = '["opencode-go","opencode-go/glm-5.3"]'
+        self.assertEqual(target["modelSelection"], dict(instanceId="dsh", model=model, options={}))
+        self.assertEqual(target["pool"], "go")
+        self.assertEqual(self.pick("evidence")["providerInstanceId"], "codex")
+        self.assertEqual(self.pick("evidence", harness="dsh", mode="continue",
+                                   thread="bound", model=model, effort="default")["action"], "continue")
+        for wrong in ("high", "max"):
+            with self.assertRaises(ValueError):
+                self.pick("evidence", harness="dsh", mode="continue",
+                          thread="bound", model=model, effort=wrong)
+        for task in ("research", "implementation", "delivery"):
+            with self.assertRaises(ValueError):
+                self.pick(task, harness="dsh")
+        with self.assertRaises(ValueError):
+            self.pick("evidence", harness="dsh", exclude="go")
+        self.local('[verified]\ndsh=["evidence"]\n[eligible]\nevidence=["dsh_glm"]')
+        with self.assertRaisesRegex(ValueError, "Invalid additional qualification"):
+            self.pick("evidence")
+
     def test_unverified_does_not_route_and_roles_are_specific(self):
         self.assertEqual(self.pick("implementation")["model"], "gpt-6.3-astra")
         self.assertEqual(self.pick("evidence")["model"], "gpt-6.1-terra")
