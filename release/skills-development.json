@@ -90,31 +90,31 @@
       "based_on_stable": null,
       "file_count": 3,
       "files": {
-        "SKILL.md": "a7fa95562df77b854b5b6fa5ce8fa2b6207e64aef3cc759974db36b26446b208",
+        "SKILL.md": "2190171d8ce6d73042a7e4f7fb3d5f41e85c5c49c03b68edbbe8065d8dff450a",
         "agents/openai.yaml": "9aab321e356f7e7df0bede4a55b571e1088379845b91b39a7f70987e626655be",
         "references/independent-comparison.md": "82bb854c95d17da2638c1f6253fb6ad30bd8e4dcf12d221eed8bbd11aded1e4d"
       },
       "package_path": "skills/project-reassessment",
-      "package_sha256": "ed79af15783a55ceb6da59b13d608abb9ab8e91665aa9346a0a97c8df6ee1316",
+      "package_sha256": "9a9df65f524b1ab56b9c635736277967fadbcf664bb374f654a9fdfc62319ee2",
       "publication": "NOT_PERFORMED",
       "release_state": "UNPUBLISHED_DEVELOPMENT_CANDIDATE",
-      "tree": "9b10ab1a50a1ad51eafee47f45e8ec2b93a3c502"
+      "tree": "34c2e820abe1d0695575b6ccfb01c9a53a05d174"
     },
     "retrospective-and-rules": {
       "approval_state": "UNAPPROVED_DEVELOPMENT_CANDIDATE",
       "based_on_stable": null,
       "file_count": 4,
       "files": {
-        "SKILL.md": "cef7770d21e326248bfac3461b21ac29baca4ec39f15aba63f3d8a216dd70e5f",
+        "SKILL.md": "6d06620ed6e9aa08dcabd5860fd8e2c6a5c34abbb60ec9cb553cf5a5b1b1fcd5",
         "agents/openai.yaml": "fa08913e776e4eeaa11d0714e04143984ed9a2d969a2e8ba8379d78c43bf1f86",
         "references/change-rules.md": "b09f3775e9333607e382658472e82bc69859fa84e8819e3342ab128eeecdda29",
-        "references/retrospect.md": "4b7ff41f37aa2415548b344e27f009d9b0b94bcf5d183904abc07257345d9594"
+        "references/retrospect.md": "385c9d7f5b4c16b06a40ef63ccdd6c9965893957814a27cd9f5c1b837350db4c"
       },
       "package_path": "skills/retrospective-and-rules",
-      "package_sha256": "ecf8547a2a1adbecb9c7794cfb2fae721534b7b32dfb29811c6192909736e6a5",
+      "package_sha256": "a777a0543f967a5ff8cc9aa0e11a55bd805e4990aab5a17d160386e08d9c73c9",
       "publication": "NOT_PERFORMED",
       "release_state": "UNPUBLISHED_DEVELOPMENT_CANDIDATE",
-      "tree": "c273de335cf5ae4aa32a5ed43327b97af7d23409"
+      "tree": "473900ba6bc8279ae2aae3afa4101f7433b7a0c3"
     },
     "use-powershell-safely": {
       "approval_state": "UNAPPROVED_DEVELOPMENT_CANDIDATE",
@@ -173,7 +173,7 @@
       "file_count": 10,
       "files": {
         "LICENSE": "42a9bc89d4a9211a97ed82563b70a6a0b6160d7d709b0f83f0a659c9c570a647",
-        "SKILL.md": "fb43aa488864260295d43701940d3b94d7abf4ad4bb60b3f10d25604dafbc830",
+        "SKILL.md": "3305dcef012decfb90eb304d5a8a9c84ed87c9a11fced943f609d0914ee4e6e2",
         "agents/openai.yaml": "89762e1e46256e346cc25ddf8d03f38a050973032d8ee24804942dbf5649d775",
         "assets/role-models.default.yaml": "d6febe65590edc44a16d3d1c9462394a5c624b0ec28e0a5c66ed553f0dceb17c",
         "assets/work-charter.md": "e84b68998fa24f09b29bd8ed759cc6e7839261859ea1dc5bbd828139ed9405bf",
@@ -181,13 +181,13 @@
         "references/legacy-agreements.md": "b59ced7cada97107a7545f7d31d52f1996ee129223af373193b52c5a87595305",
         "references/role-model-configuration.md": "de577c41f0bafdd4a6d2df6f52c45d917046e2ae53efbff409f8448e5a930338",
         "references/standard-ope.md": "a760aaef7956c221f575d226243a2bdab41f7d02cd827822f83ba99ed3ea8a20",
-        "references/t3-sessions.md": "812c9d03f4cd3b84caf95b59932dc8635b438d11af4e86f91fc53f7cea5b9444"
+        "references/t3-sessions.md": "fcb9db57168a1545779eb6dff8c8a6f3781761b8baf41e08d804d1ec47a79893"
       },
       "package_path": "skills/work-charter-t3",
-      "package_sha256": "186785dba569362f050b5566e5abfb540db19de719ed18a96bb957a0bcb23732",
+      "package_sha256": "9a8ae79916f6270eca809d7e1dddc6aba027b1caa06e20efca97f2c49cb55cbf",
       "publication": "NOT_PERFORMED",
       "release_state": "UNPUBLISHED_DEVELOPMENT_CANDIDATE",
-      "tree": "d1e0e1dda0697ad1bfffe7849dcb9916720d4b00"
+      "tree": "84a06899cdda62d0492161e098b59da34fe1beff"
     }
   }
 }

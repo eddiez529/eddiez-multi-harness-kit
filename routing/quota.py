@@ -76,7 +76,7 @@ def observe(pool, window, remaining, demand, until):
                    (pool, window, units(remaining), units(demand), future(until)))
 
 
-def snapshot(project, db=None):
+def snapshot(project, db=None, now=None):
     prefs.check_project(project)
     if db is None:
         try:
@@ -85,9 +85,9 @@ def snapshot(project, db=None):
             return {}
         with closing(sqlite3.connect(prefs.STORE.resolve().as_uri()+"?mode=ro", uri=True)) as reader:
             reader.execute("BEGIN")
-            return snapshot(project, reader)
+            return snapshot(project, reader, now)
     tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
-    now = datetime.now(timezone.utc)
+    now = now or datetime.now(timezone.utc)
     out = {}
     if "pool_rule" in tables:
         for scope, pool, state, roles, expiry in db.execute(

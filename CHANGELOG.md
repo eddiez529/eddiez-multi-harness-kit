@@ -1,5 +1,9 @@
 # Changelog
 
+## Multi-Harness · suite 0.3.0 (candidate)
+
+- Add versioned local routing and binding checks, six-profile scans, a guarded attempt log and shared Charter templates. [Release inputs](release/series/suite-v0.3.0.toml) · [Maintenance](docs/architecture/layers.md).
+
 ## Multi-Harness · suite 0.2.1 (candidate)
 
 - Use Claude Code for new DeepSeek assignments. Preserve existing OpenCode bindings and explicit selection under the same Go quota. [Release inputs](release/series/suite-v0.2.1.toml).

@@ -1,0 +1,56 @@
+# Version targets only. Empty versions are suite-only.
+schema = 1
+suite = "0.3.0"
+summary = "Version local routing, check all six profiles and generate shared Charter methods."
+summary_zh = "本机策略版本管理、六端检查与两版 Charter 共享方法生成。"
+
+[skills.work-charter-t3]
+name = "Work Charter for T3 Code"
+version = "0.3.0"
+sha256 = "9a8ae79916f6270eca809d7e1dddc6aba027b1caa06e20efca97f2c49cb55cbf"
+summary = "Check bindings on continuation and use versioned routing for new assignments."
+summary_zh = "按生效版本选择新任务，续派先核实绑定和限制。"
+
+[skills.work-charter]
+name = "Work Charter"
+version = ""
+sha256 = "95809784e81ff7641bd2240b20fd04bc0231d280656754f1bf8fe3cee730769b"
+
+[skills.manage-project-docs]
+name = "Project Knowledge & Docs"
+version = ""
+sha256 = "7fcec56c9176dfedc940ef3c0814c1663dc9824bea889014243361cae8fb3129"
+
+[skills.project-reassessment]
+name = "Project Reassessment"
+version = "0.1.1"
+sha256 = "9a9df65f524b1ab56b9c635736277967fadbcf664bb374f654a9fdfc62319ee2"
+summary = "Track consecutive failures by acceptance condition."
+summary_zh = "按同一验收条件判断连续失败。"
+
+[skills.retrospective-and-rules]
+name = "Retrospective and Rules"
+version = "0.1.1"
+sha256 = "a777a0543f967a5ff8cc9aa0e11a55bd805e4990aab5a17d160386e08d9c73c9"
+summary = "Keep cumulative usage separate from the current failure streak."
+summary_zh = "区分历史累计消耗与同一验收条件的连续失败。"
+
+[skills.feishu-bot-messaging]
+name = "Feishu Bot Messaging"
+version = ""
+sha256 = "2ab3612cd8f23b87a6981f55b9acd7b31f13f300990ae12be8d399694ec673d6"
+
+[skills.use-powershell-safely]
+name = "Use PowerShell Safely"
+version = ""
+sha256 = "4b010ecf65b42d856c9492876d33e6d4b1ae42946abde2ec1b717d7578c08b51"
+
+[skills.harness-ops]
+name = "Harness Ops"
+version = ""
+sha256 = "31f0ecc1e1a92b60d38014776688eaf781528daf38e097bfeb2fd2e6d136c556"
+
+[skills.gpt-6-2-sol-guidance]
+name = "GPT-6.2 Sol Guidance"
+version = ""
+sha256 = "09ffdd94707ae00a2cd728769744f9101ab6e4574cd2b707bc3da38221f572ed"

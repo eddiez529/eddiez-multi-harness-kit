@@ -165,7 +165,7 @@ Reference files and routes to named sections still follow the table.
 Paths in the table point to the Git source. Use only readable, authorized
 routes and report any required route that is blocked.
 
-压缩后若未完整回注，先在当前实例的实际配置根重读合成后的常驻入口（Codex、OpenCode 用 AGENTS.md，Antigravity 用 GEMINI.md），核对本端规则与授权。缺失时按可读且获准的主源补齐共享、实例、Charter 和适用的本机补充，报告缺口。仅有 `{{ROOT}}/instructions/shared.md` 模板不足以恢复授权。
+压缩后若未完整回注，先在当前实例的实际配置根重读合成后的常驻入口（Codex、OpenCode 用 AGENTS.md，Antigravity 用 GEMINI.md，Claude Code 用 CLAUDE.md），核对本端规则与授权。缺失时按可读且获准的主源补齐共享、实例、Charter 和适用的本机补充，报告缺口。仅有 `{{ROOT}}/instructions/shared.md` 模板不足以恢复授权。
 Before the next affected action, reload the applicable Skill instructions or
 reference section if they are no longer available in context. Use the same
 route selection and avoid duplicate reads.

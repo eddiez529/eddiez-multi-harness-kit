@@ -6,6 +6,10 @@
 
 ## 选择范围
 
+[宿主清单](../../profiles/hosts.toml)分别声明入口、目录布局、可否加载私人内容和是否支持工作台演练。规则扫描覆盖所有可识别实例，MCP 仍限原有适配器。仅公开包的实例可通过维护者的安装回执核对升级，不加载本机附加规则、外部包或旧的私人清单。管理端显式指定私有根时，receipts 指针必须匹配目标目录和实例。配置根未知时先核实。
+
+本机选型变更、跨项目审计及回退见[策略维护手册](../../references/shared/routing-operations.md)。
+
 单装只需 [Skill 目录](../../skills) 内的一整包。整套预设需要 Python 3.12、稳定的本地源目录和目标宿主已确认的配置根。以下命令均在仓库根运行。工作台使用 Windows 和 Tk，命令行分发还支持通过原生卷检查的 Linux 文件系统。
 
 - `desktop-codex` 选择独立 Charter，`t3-codex` 和 `t3-agy` 选择 T3 Charter。
@@ -13,7 +17,7 @@
 - `t3-claude` 也只投放公开自有包。先核对 T3 的 `claudeAgent` 独立 `homePath` 与进程 `CLAUDE_CONFIG_DIR`，分别向该目录的 `CLAUDE.md` 和 `skills/` 预览及应用。不要回退到独立 Claude 的配置目录。保留登录、模型映射、授权助手和 Console Hooks。检查工作目录及祖先规则、项目 MCP 和工具权限，在新会话核对注入内容。项目约定未自动加载时，按授权读取项目 AGENTS.md。
 - `native-agy` 沿独立 Antigravity 工作方式，使用 CLI 管理。
 - [共同清单](../../profiles/common.toml)列出自有包、可能挂接的本机包、外部依赖及旧名。按 [外部目录](../../external/README.md) 处理缺项。
-- 默认不加载私有层。使用者可以显式指定仓库外的绝对路径 `--private-root` 或环境变量 `MULTI_HARNESS_PRIVATE`。其中的 `local.json` 可从空对象起步。要加载本机包，在 `private` 下按档案名列出允许的包名数组，文件放在该根下的 `skills/<name>/`。可选的 `instances/shared.md` 与 `instances/<profile>.md` 仅加入本机入口。只信任自己核准的来源。
+- 默认不加载私有层。使用者可以显式指定仓库外的绝对路径 `--private-root` 或环境变量 `MULTI_HARNESS_PRIVATE`。其中的 `local.json` 可从空对象起步。要加载本机包，在 `private` 下按档案名列出允许的包名数组，文件放在该根下的 `skills/<name>/`。可选的 `instances/shared.md` 与 `instances/<profile>.md` 仅加入本机入口。多个 Codex 或 Antigravity 实例可分别共用 instances/codex.md、instances/agy.md，按共享、本端系列、实例的顺序合成。只信任自己核准的来源。
 - 主源与安装目标不得重叠。公共内容不包含账户、私有回执或替使用者作出的授权。
 
 ## 先预览

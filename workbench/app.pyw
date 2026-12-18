@@ -258,7 +258,10 @@ class Workbench(tk.Tk):
         detail = datetime.fromisoformat(timestamp).astimezone().strftime("%Y-%m-%d %H:%M") if timestamp else "尚未成功扫描"
         error = data["last_error"]
         failure = f" · 最近一次扫描失败（{error.get('detail', error['type'])}）" if error else ""
-        self.rule_status.set(f"{len(self.rule_items)} 项待办 · 最近成功扫描 {detail}{failure}")
+        coverage = data.get("coverage", {})
+        count = sum(v == "scanned" for v in coverage.values())
+        scope = f"{count}/{len(coverage)} 个实例" if coverage else "历史覆盖待核"
+        self.rule_status.set(f"{len(self.rule_items)} 项待办 · {scope} · 最近成功扫描 {detail}{failure}")
         self.show_rule_task()
         return data
 
@@ -285,12 +288,11 @@ class Workbench(tk.Tk):
     def scan_rules(self):
         if self.rule_scan_running:
             return
-        targets = self.targets
         self.rule_scan_running = True
 
         def worker():
             try:
-                rule_review.scan(targets)
+                rule_review.scan()
             except (OSError, ValueError, KeyError) as exc:
                 self.rule_scan_results.put(str(exc))
             else:

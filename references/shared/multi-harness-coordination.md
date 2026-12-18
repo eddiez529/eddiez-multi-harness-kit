@@ -57,7 +57,7 @@ compaction recovery and tool-specific mechanics.
 
 #### Native Skill Loading And Context Recovery
 
-The [profile inventory](../../profiles/common.toml) selects public, local and external sources. The [publisher](../../publish_skills.py) manages six profiles. The workbench has three rehearsal targets and separate read-only previews for OpenCode and Claude Code. Standalone Antigravity uses the CLI.
+The [profile inventory](../../profiles/common.toml) selects public, local and external sources. The [publisher](../../publish_skills.py) manages six profiles. The [host inventory](../../profiles/hosts.toml) drives basic checks across all six profiles. The workbench has three rehearsal targets and separate read-only previews for OpenCode and Claude Code. Standalone Antigravity uses the CLI.
 
 | Instance | Native Skill directory | Managed Charter |
 |---|---|---|

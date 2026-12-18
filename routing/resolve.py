@@ -4,12 +4,11 @@ import json
 import sqlite3
 
 if __package__:
-    from . import preferences, quota
-    from .catalog import POLICY, TASK_ALIASES, routes
+    from . import preferences, quota, strategy, attempts
+    from .catalog import POLICY, TASK_ALIASES
 else:
-    import preferences
-    import quota
-    from catalog import POLICY, TASK_ALIASES, routes
+    import preferences, quota, strategy, attempts
+    from catalog import POLICY, TASK_ALIASES
 
 TASKS = POLICY["t3"]
 HARNESSES = tuple(POLICY["options"])
@@ -40,11 +39,11 @@ def _exclusions(access, exclude):
     return values
 
 
-def proposal_targets(current, leader_model, *, leader_effort=None, cross=False, project_id=None, exclude=None):
-    access = routes(preferences.STORE)
+def proposal_targets(current, leader_model, *, leader_effort=None, cross=False, project_id=None, exclude=None, details=False):
     if project_id is None:
         raise ValueError("T3 方案征集需要项目 ID")
-    limits = quota.snapshot(project_id)
+    context = strategy.snapshot(project_id)
+    access, limits = context["access"], context["limits"]
     if current not in access or not leader_model:
         raise ValueError("需要实际派发端和当前负责人型号")
     excluded = _exclusions(access, exclude)
@@ -69,6 +68,9 @@ def proposal_targets(current, leader_model, *, leader_effort=None, cross=False, 
             if not cross and provider != current:
                 raise ValueError("需要跨端授权")
             needed.append(combination(key))
+    if details:
+        return dict(task="proposals", targets=needed, revision=context["revision"],
+                    decision_version=context["decision_version"], limits=limits)
     return needed
 
 
@@ -76,8 +78,24 @@ def resolve(task, current, *, cross=False, harness=None, complex_work=False, aut
             standalone=False, competition=False, high_value=False, terra=False,
             project_id=None, details=False, exclude=None, terra_xhigh=False,
             critical=False, different_family=False, reviewer=None, participants=(),
-            upgrade=False, allow_opus=False, request=None, bound=None):
+            upgrade=False, allow_opus=False, request=None, bound=None,
+            mode="new", thread=None, model=None, effort=None, condition=None):
     preferences.check_project(project_id)
+    continuing = mode == "continue"
+    if mode not in ("new", "launch", "continue"):
+        raise ValueError("Unknown assignment mode")
+    if continuing:
+        if (not all(isinstance(x, str) and x.strip() and x.strip() == x
+                    for x in (thread, harness, model, effort)) or upgrade or terra or terra_xhigh):
+            raise ValueError("Continuation requires the existing thread, instance, model and effort")
+        if task == "review" and (thread != reviewer or not participants):
+            raise ValueError("Bound reviewer identity and participants required")
+    elif any(v is not None for v in (thread, model, effort)):
+        raise ValueError("Binding fields require --mode continue")
+    if (mode != "new" or condition is not None) and (standalone or not project_id):
+        raise ValueError("A real T3 project is required")
+    if condition is not None:
+        attempts.guard(project_id, condition)
     review = task == "review"
     if not review and (author or competition or high_value or critical or different_family
                        or reviewer or participants or allow_opus):
@@ -92,7 +110,8 @@ def resolve(task, current, *, cross=False, harness=None, complex_work=False, aut
             raise ValueError("独立实例仅支持原本端组合")
         return combination(POLICY[current][task])
 
-    access = routes(preferences.STORE)
+    context = strategy.snapshot(project_id)
+    access = context["access"]
     if current not in access or (harness is not None and harness not in access):
         raise ValueError("未知实例")
     if project_id is None:
@@ -123,7 +142,9 @@ def resolve(task, current, *, cross=False, harness=None, complex_work=False, aut
             tier = "mixed"
         else:
             tier = "critical" if critical else "complex" if complex_work else "ordinary"
-        choices = POLICY["t3_review"][tier]
+        if tier in context["blocked"]:
+            raise ValueError(f"Check qualification for {tier}")
+        choices = context["policy"]["review"][tier]
     elif terra or terra_xhigh:
         if task not in ("evidence", "research", "ui_operation", "summary") or (
                 terra_xhigh and task != "evidence"):
@@ -134,9 +155,17 @@ def resolve(task, current, *, cross=False, harness=None, complex_work=False, aut
             task = "complex_coordination"
         if task not in TASKS or (upgrade and "upgrade" not in TASKS[task]):
             raise ValueError("无此任务或升级档位")
+        if not continuing and task in context["blocked"]:
+            raise ValueError(f"Check qualification for {task}")
         row = TASKS[task]
-        choices = [row["upgrade"]] if upgrade else row["choices"]
-        if harness and not upgrade:
+        choices = [row["upgrade"]] if upgrade else context["policy"]["choices"][task]
+        if continuing:
+            # Existing bindings survive ordinary preference changes, never lost qualifications.
+            choices = list(dict.fromkeys([*row["choices"], *context["grants"].get(task, ()),
+                                          *row.get("manual", ()), *([row["upgrade"]] if "upgrade" in row else [])]))
+            if task == "evidence" and "terra_fast" not in choices:
+                choices.append("terra_fast")
+        elif harness and not upgrade:
             # An explicit target still goes through the usual scope and quota checks.
             choices = [*choices, *row.get("manual", ())]
 
@@ -144,8 +173,11 @@ def resolve(task, current, *, cross=False, harness=None, complex_work=False, aut
     if metered and (not harness or not request or bound is None or not project_id
                     or access[harness]["billing"] != "metered"):
         raise ValueError("按量预占须明确项目、按量实例、请求号与费用上界")
-    pref = preferences.read_preference(project_id)
-    limits = quota.snapshot(project_id)
+    if continuing:
+        choices = [k for k in choices if POLICY["models"][k] == [access[harness]["harness"], model, effort]]
+        if not choices:
+            raise ValueError("Bound combination not approved for this role. Do not rebind.")
+    pref, limits = context["preference"], context["limits"]
     ranked, skipped = [], []
     for rank, key in enumerate(choices):
         base, model, _ = POLICY["models"][key]
@@ -181,13 +213,20 @@ def resolve(task, current, *, cross=False, harness=None, complex_work=False, aut
     ranked.sort(key=lambda item: item[0])
     _, target, pool = ranked[0]
     result = dict(task=task, target=target, pool=pool, limits=limits, excluded=skipped,
+                  revision=context["revision"], decision_version=context["decision_version"], mode=mode,
                   alternatives=[item[1] for item in ranked[1:]], preference=None if review else pref,
                   swappable=not review and len(choices)>1)
+    if mode == "launch":
+        result["modelSelection"] = dict(instanceId=target["providerInstanceId"],
+                                        model=target["model"], options=target["options"])
+    if continuing:
+        result["thread"] = thread
+        result["action"] = "continue"
     if review:
         result["independence"] = "participants_checked" if reviewer else "verify_before_binding"
     if metered:
         result["reservation"] = quota.reserve(pool, project_id, request, task, harness, bound)
-    return result if details or metered else target
+    return result if details or metered or mode != "new" else target
 
 
 def matrix():
@@ -217,6 +256,11 @@ def main():
     parser.add_argument("task", choices=[*tasks, *TASK_ALIASES], metavar="{" + ",".join(tasks) + "}")
     parser.add_argument("--current")
     parser.add_argument("--harness")
+    parser.add_argument("--mode", choices=("new", "launch", "continue"), default="new")
+    parser.add_argument("--thread")
+    parser.add_argument("--model")
+    parser.add_argument("--effort")
+    parser.add_argument("--condition")
     parser.add_argument("--cross", action="store_true", help="调用方已确认可跨端选型")
     parser.add_argument("--project-id", help="当前任务的 T3 projectId，读取项目和全局偏好")
     parser.add_argument("--details", action="store_true", help="附带候选、偏好及其来源")
@@ -252,10 +296,10 @@ def main():
             if any((args.harness, args.author, args.standalone, args.complex, args.competition,
                     args.high_value, args.terra, args.terra_xhigh, args.upgrade, args.critical,
                     args.allow_opus, args.different_family, args.reviewer, args.participant,
-                    args.request, args.bound is not None, args.details)):
+                    args.request, args.bound is not None, args.mode != "new", args.thread, args.model, args.effort, args.condition)):
                 parser.error("方案竞争不接受普通调度或审查选项")
             result = proposal_targets(args.current, args.leader_model, leader_effort=args.leader_effort,
-                                      cross=args.cross, project_id=args.project_id, exclude=args.exclude_pool)
+                                      cross=args.cross, project_id=args.project_id, exclude=args.exclude_pool, details=args.details)
         else:
             if args.leader_model or args.leader_effort:
                 parser.error("负责人型号仅用于 proposals")
@@ -266,7 +310,8 @@ def main():
                              terra_xhigh=args.terra_xhigh, critical=args.critical, upgrade=args.upgrade,
                              allow_opus=args.allow_opus, different_family=args.different_family,
                              reviewer=args.reviewer, participants=args.participant,
-                             request=args.request, bound=args.bound)
+                             request=args.request, bound=args.bound, mode=args.mode, thread=args.thread,
+                             model=args.model, effort=args.effort, condition=args.condition)
     except (ValueError, OSError, sqlite3.Error) as exc:
         parser.error(str(exc))
     print(json.dumps(result))

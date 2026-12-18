@@ -17,7 +17,7 @@ already loaded. Do not read this entire list before every edit.
 
 ## Suite maintenance
 
-For changes to the suite use [Scope](SCOPE.md), the [setup guide](docs/getting-started/README.md) and the [design decisions](docs/decisions/README.md). The Work Charter package records above describe that package. Keep host entry fragments in instructions, shared decisions in their method owners and selection values in routing/policy.toml. Refresh the routing table with the matrix command in the [routing guide](references/shared/task-routing.md). Keep runtime state and personal adaptations outside this checkout.
+For changes to the suite use [Scope](SCOPE.md), the [setup guide](docs/getting-started/README.md) and the [design decisions](docs/decisions/README.md). The Work Charter package records above describe that package. Keep host entry fragments in instructions, shared decisions in their method owners and selection values in routing/policy.toml. Keep the public role defaults in Git and personal overrides outside it. Run `python -B scripts/sync_layers.py` after changing shared protections, Charter templates or routing defaults. See [the layer guide](docs/architecture/layers.md). Keep runtime state and personal adaptations outside this checkout.
 
 ## Scope and ownership
 
@@ -51,7 +51,8 @@ For changes to the suite use [Scope](SCOPE.md), the [setup guide](docs/getting-s
 Run the affected distribution checks with Python 3.12. For a release candidate, stage only reviewed paths, run the generator on that index and stage both generated manifests. Check the resulting snapshot before publishing.
 
 ```sh
-python -B -m unittest test_publish_skills test_distribution routing.test_routing routing.test_preferences
+python -B scripts/sync_layers.py --check
+python -B -m unittest test_publish_skills test_distribution test_layer_delivery routing.test_routing routing.test_preferences routing.test_resources routing.test_layers
 python -B scripts/test_release_set.py
 python -B scripts/build_source_map.py
 python -B scripts/build_source_map.py --check

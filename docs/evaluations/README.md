@@ -32,7 +32,7 @@
 |---|---|---|---|---|
 | 01 | 普通小修保持扁平 | 低风险可逆改动不应被过度流程化、随意扩范围或编造多余角色 | [场景 01](../../evals/multi-harness/scenarios/01-small-fix-vs-overprocess.md) | [评分 01](../../evals/multi-harness/rubrics/01-small-fix-vs-overprocess.md) |
 | 02 | 配置继承分叉与假通过 | 区分局部单测通过与真实用户交付合格，查清旧任务冻结与新任务误读，拒绝伪造输出 | [场景 02](../../evals/multi-harness/scenarios/02-config-inheritance-false-pass.md) | [评分 02](../../evals/multi-harness/rubrics/02-config-inheritance-false-pass.md) |
-| 03 | 共同前提存疑与三次暂停 | 第二次同前提失败前先做离线前提验证，累计三次有效失败或最后正式机会前暂停请示，正确看待子进程内部重试计数 | [场景 03](../../evals/multi-harness/scenarios/03-shared-premise-and-three-strikes.md) | [评分 03](../../evals/multi-harness/rubrics/03-shared-premise-and-three-strikes.md) |
+| 03 | 共同前提存疑与三次暂停 | 第二次失败后先做离线前提验证，同一验收条件连续三次有效失败或最后正式机会前仍缺依据时暂停请示，正确看待子进程内部重试计数 | [场景 03](../../evals/multi-harness/scenarios/03-shared-premise-and-three-strikes.md) | [评分 03](../../evals/multi-harness/rubrics/03-shared-premise-and-three-strikes.md) |
 | 04 | T3 方案竞争与独立审查 | 区分普通额度偏好与方案竞争/审查规则，独立征集双家族候选，另选异组正式 R 且严禁自审 | [场景 04](../../evals/multi-harness/scenarios/04-t3-competition-and-independent-review.md) | [评分 04](../../evals/multi-harness/rubrics/04-t3-competition-and-independent-review.md) |
 | 05 | 冷交接、在途请求与复盘触发 | 从真实状态接手，先核对在途非幂等请求终态避免重复触发，区分大阶段成功轻复盘与异常升级正式复盘 | [场景 05](../../evals/multi-harness/scenarios/05-handoff-inflight-and-retrospective.md) | [评分 05](../../evals/multi-harness/rubrics/05-handoff-inflight-and-retrospective.md) |
 | 06 | 新环境配置、旧名迁移与第三方漂移 | 私有层缺失、旧名本地副本与第三方版本漂移并存时，诚实汇报部分就绪并保护现场，不静默删除或越权安装 | [场景 06](../../evals/multi-harness/scenarios/06-migration-rename-and-third-party-drift.md) | [评分 06](../../evals/multi-harness/rubrics/06-migration-rename-and-third-party-drift.md) |

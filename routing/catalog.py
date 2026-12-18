@@ -23,7 +23,7 @@ def stored_roles(values):
     return [v for v in values if v in ROLES]
 
 
-def routes(store):
+def routes(store, grants=None):
     """Additional routes are explicit T3 instances of a supported harness."""
     result = {name: dict(entry, harness=name, verified=[] if entry.get("require_verification")
                          else sorted(ROLES), billing="subscription")
@@ -33,8 +33,18 @@ def routes(store):
         local = tomllib.loads(path.read_text(encoding="utf-8"))
     except FileNotFoundError:
         return result
-    if local.keys() - {"verified", "routes"}:
+    if local.keys() - {"verified", "routes", "eligible"}:
         raise ValueError("Unknown routing-local section")
+    for section in ("verified", "routes", "eligible"):
+        if not isinstance(local.get(section, {}), dict):
+            raise ValueError("Expected a registration table")
+    for task, keys in local.get("eligible", {}).items():
+        if (not POLICY["t3"].get(task, {}).get("extend") or not isinstance(keys, list)
+                or any(not isinstance(k, str) or k not in POLICY["models"]
+                       or POLICY["models"][k][0] == "opencode" or k == "opus" for k in keys)):
+            raise ValueError("Invalid additional qualification")
+        if grants is not None:
+            grants[task] = keys
     for name, roles in local.get("verified", {}).items():
         if name not in result:
             raise ValueError("Unknown provider")

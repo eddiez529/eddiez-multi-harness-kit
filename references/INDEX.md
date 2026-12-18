@@ -13,5 +13,7 @@
 - [langgraph-application-guidance](shared/langgraph-application-guidance.md)
 - [multi-harness-coordination](shared/multi-harness-coordination.md)
 - [project-doc-standards](shared/project-doc-standards.md)
+- [routing-operations](shared/routing-operations.md)
+- [resource-routing](shared/resource-routing.md)
 - [task-routing](shared/task-routing.md)
 - [context-recovery](t3-antigravity/context-recovery.md)

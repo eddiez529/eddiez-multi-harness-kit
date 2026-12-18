@@ -42,17 +42,59 @@ class Instance:
     skills: str = "skills"
 
 
+def instance(name: str, providers=None) -> Instance:
+    spec = sources.HOSTS[name]
+    layout = spec["layout"]
+    if layout == "desktop":
+        root = HOME / ".codex"
+    elif layout == "gemini":
+        root = HOME / ".gemini"
+    else:
+        if providers is None:
+            providers = json.loads((T3_HOME / "settings.json").read_bytes())["providerInstances"]
+        if layout == "antigravity":
+            root = T3_HOME / "providers/antigravity" / hashlib.sha256(b"antigravity").hexdigest()
+        elif layout == "opencode":
+            roots = [Path(e["value"]) for e in providers[layout].get("environment", [])
+                     if e["name"] == "XDG_CONFIG_HOME"]
+            if len(roots) != 1:
+                raise ValueError("请先核对 OpenCode 独立配置根")
+            root = roots[0] / "opencode"
+        elif layout in ("codex", "claudeAgent"):
+            value = providers[layout]["config"]["homePath"]
+            if not isinstance(value, str) or not value.strip():
+                raise ValueError("Missing dedicated home")
+            root = Path(value)
+            if layout == "claudeAgent" and root.parent != T3_HOME / "claude-homes":
+                raise ValueError("未确认 T3 Claude Code 独立配置根")
+        else:
+            raise ValueError("Unknown layout")
+        # Validate the lexical boundary before any filesystem or network probe.
+        if (not root.is_absolute() or not root.is_relative_to(T3_HOME) or root == T3_HOME
+                or ".." in root.parts or root.drive.startswith(chr(92) * 2)):
+            raise ValueError("未确认 T3 独立配置根")
+        sources.check_location(root)
+        if name in sources.PUBLIC_ONLY and not root.is_dir():
+            raise ValueError("未确认 T3 独立配置根")
+    return Instance(name, spec["title"], sources.check_location(root), spec["entry"],
+                    spec.get("mcp",""), spec.get("skills","skills"))
+
+
 def instances() -> tuple[Instance, ...]:
-    t3 = T3_HOME
-    settings = json.loads((t3 / "settings.json").read_bytes())
-    home = Path(settings["providerInstances"]["codex"]["config"]["homePath"])
-    profile = hashlib.sha256(b"antigravity").hexdigest()
-    return (
-        Instance("desktop-codex", "Codex Desktop", HOME / ".codex", "AGENTS.md", "config.toml"),
-        Instance("t3-codex", "T3 Codex", home, "AGENTS.md", "config.toml"),
-        Instance("t3-agy", "T3 Antigravity", t3 / "providers/antigravity" / profile,
-                 "GEMINI.md", "config/mcp_config.json", "config/skills"),
-    )
+    providers = json.loads((T3_HOME / "settings.json").read_bytes())["providerInstances"]
+    return tuple(instance(k, providers) for k, spec in sources.HOSTS.items() if spec.get("rehearsal"))
+
+
+def scan_instances():
+    providers = json.loads((T3_HOME / "settings.json").read_bytes())["providerInstances"]
+    result = []
+    for key, spec in sources.HOSTS.items():
+        if key.startswith("t3-") and spec["layout"] not in providers and spec["layout"] != "antigravity":
+            continue
+        host = instance(key, providers)
+        if host.root.is_dir():
+            result.append(host)
+    return tuple(result)
 
 
 def clean_path(path: Path) -> None:
@@ -101,36 +143,17 @@ def packages(profile):
 
 
 def opencode_preview():
-    """Only preview. No shared MCP editor or private rehearsal matrix."""
-    config = json.loads((T3_HOME / "settings.json").read_bytes())
-    provider = config["providerInstances"]["opencode"]
-    roots = [Path(e["value"]) for e in provider.get("environment", [])
-             if e["name"] == "XDG_CONFIG_HOME"]
-    if len(roots) != 1:
-        raise ValueError("请先核对 OpenCode 独立配置根")
-    root = sources.check_location(roots[0] / "opencode")
-    if not root.is_dir() or not root.is_relative_to(T3_HOME):
-        raise ValueError("未确认 T3 独立配置根")
-    return public_preview("t3-opencode", "T3 OpenCode", root)
+    return public_preview(instance("t3-opencode"))
 
 
 def claude_preview():
-    """Only read the configured T3 Claude home, never the standalone default."""
-    config = json.loads((T3_HOME / "settings.json").read_bytes())
-    value = config.get("providerInstances", {}).get("claudeAgent", {}).get("config", {}).get("homePath")
-    if not isinstance(value, str) or not value.strip():
-        raise ValueError("请先核对 Claude Code 独立配置根")
-    root = sources.check_location(Path(value))
-    if root.parent != T3_HOME / "claude-homes" or not root.is_dir():
-        raise ValueError("未确认 T3 Claude Code 独立配置根")
-    return public_preview("t3-claude", "T3 Claude Code", root)
+    return public_preview(instance("t3-claude"))
 
 
-def public_preview(profile, title, root):
-    instance = Instance(profile, title, root, sources.ENTRY_NAMES[profile], "")
+def public_preview(host):
     import publish_instructions
-    plan = publish_instructions.execute(instance.name, root / instance.instruction)
-    return json.dumps(plan, ensure_ascii=False, indent=2) + "\n" + production_preview(instance)
+    plan = publish_instructions.execute(host.name, host.root / host.instruction)
+    return json.dumps(plan, ensure_ascii=False, indent=2) + "\n" + production_preview(host)
 
 
 def production_preview(instance):
@@ -153,7 +176,8 @@ def production_preview(instance):
 def reference_catalog(instance: Instance) -> tuple[dict[str, Path], dict[str, Path]]:
     root = REPO / "references"
     shared = {path.name: path for path in sorted((root / "shared").glob("*.md"))}
-    scopes = ("antigravity", "t3-antigravity") if instance.name == "t3-agy" else ("codex",)
+    scopes = {"t3-agy": ("antigravity", "t3-antigravity"), "native-agy": ("antigravity",),
+              "t3-codex": ("codex",), "desktop-codex": ("codex",)}.get(instance.name, ())
     specific = {f"{scope}/{path.name}": path for scope in scopes
                 for path in sorted((root / scope).glob("*.md"))}
     return shared, specific

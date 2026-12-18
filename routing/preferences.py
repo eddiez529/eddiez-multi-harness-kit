@@ -45,16 +45,17 @@ def deadline(value):
     return stamp.astimezone(timezone.utc)
 
 
-def _snapshot(db, project_id, now):
+def _snapshot(db, project_id, now, available=None):
     active = {}
     if db is not None:
         for key, mode, until in db.execute(
                 "SELECT project, mode, until_utc FROM preference WHERE project IN ('', ?)",
                 (project_id,)):
-            if mode not in modes():
+            if until is not None and deadline(until) <= now:
+                continue
+            if mode not in (available if available is not None else modes()):
                 raise ValueError("偏好记录中的模式无效")
-            if until is None or deadline(until) > now:
-                active[key] = (mode, until)
+            active[key] = (mode, until)
     global_mode, global_until = active.get("", ("default", None))
     override, project_until = active.get(project_id, (None, None))
     return {

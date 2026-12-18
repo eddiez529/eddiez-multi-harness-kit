@@ -49,13 +49,13 @@ opus      = ["antigravity", "claude-opus-5-5", "high"]
 # manual 只在明确指定目标实例时可选，不参与自动排序和回退。
 # 有序候选。升级须显式选择，不能靠切换同池档位绕过限制。
 [t3]
-evidence = {label="基础代码阅读、历史取证、文件盘点", choices=["claude_ds","terra"], manual=["ds"]}
-research = {label="公开资料研究、事实核对", choices=["claude_ds","terra"], manual=["ds"]}
+evidence = {label="基础代码阅读、历史取证、文件盘点", choices=["claude_ds","terra"], manual=["ds"], extend=true}
+research = {label="公开资料研究、事实核对", choices=["claude_ds","terra"], manual=["ds"], extend=true}
 summary = {label="复杂材料与历史交接", choices=["terra","medium"]}
-ui_operation = {label="界面操作与核验", choices=["terra","claude_ds"], manual=["ds"]}
+ui_operation = {label="界面操作与核验", choices=["terra","claude_ds"], manual=["ds"], extend=true}
 ui_design = {label="界面设计", choices=["neon","xhigh"]}
-implementation = {label="已定方案的局部实施（含可独立验收的批量工作）、前端及常规数据处理", choices=["claude_ds","medium"], manual=["ds"]}
-testing = {label="独立补测、回归与简单修复", choices=["claude_ds","medium"], manual=["ds"]}
+implementation = {label="已定方案的局部实施（含可独立验收的批量工作）、前端及常规数据处理", choices=["claude_ds","medium"], manual=["ds"], extend=true}
+testing = {label="独立补测、回归与简单修复", choices=["claude_ds","medium"], manual=["ds"], extend=true}
 delivery = {label="已定方案的跨模块交付", choices=["high"]}
 stateful = {label="状态、持久化与兼容性", choices=["high"], upgrade="xhigh"}
 backend = {label="后端模块", choices=["high"], upgrade="xhigh"}

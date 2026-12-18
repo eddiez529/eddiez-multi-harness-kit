@@ -9,17 +9,21 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 NAMES = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
-ENTRY_NAMES = {
-    "desktop-codex": "AGENTS.md", "t3-codex": "AGENTS.md",
-    "native-agy": "GEMINI.md", "t3-agy": "GEMINI.md",
-    "t3-opencode": "AGENTS.md", "t3-claude": "CLAUDE.md",
-}
-TARGETS = tuple(ENTRY_NAMES)
-PUBLIC_ONLY = frozenset({"t3-opencode", "t3-claude"})
-
-
 def config(path):
     return tomllib.loads((ROOT / path).read_text(encoding="utf-8"))
+
+
+HOSTS = config("profiles/hosts.toml")
+ENTRY_NAMES = {key: host["entry"] for key, host in HOSTS.items()}
+TARGETS = tuple(HOSTS)
+PUBLIC_ONLY = frozenset(key for key, host in HOSTS.items() if host.get("public_only"))
+if not {"t3-opencode", "t3-claude"} <= PUBLIC_ONLY or any(
+        HOSTS[k].get("mcp") or HOSTS[k].get("rehearsal") for k in PUBLIC_ONLY):
+    raise ValueError("Public profiles cannot inherit private tools or data")
+for host in HOSTS.values():
+    if host["entry"] not in ("AGENTS.md", "GEMINI.md", "CLAUDE.md") or host.get("skills","skills") not in (
+            "skills", "config/skills") or host.get("mcp","") not in ("","config.toml","config/mcp_config.json"):
+        raise ValueError("Invalid host layout")
 
 
 COMMON = config("profiles/common.toml")
@@ -137,13 +141,18 @@ def compose(profile, local=None):
     def read(p):
         return p.read_text(encoding="utf-8-sig").strip().replace("](../", "](" + ROOT.as_posix() + "/")
     shared, specific = read(folder / "shared.md"), read(folder / (profile + ".md"))
+    if profile.endswith("codex"):
+        if specific.count("{{CODEX_COMMON}}") != 1:
+            raise ValueError("Missing Codex fragment")
+        specific = specific.replace("{{CODEX_COMMON}}", read(folder / "codex-common.md"))
     if specific.count("{{T3_CORE}}") != int(profile.startswith("t3-")):
         raise ValueError("Missing or unexpected Charter marker")
     if profile.startswith("t3-"):
         core = resident_core(shared)
-        specific = specific.replace("{{T3_CORE}}", core)
+        specific = specific.replace("{{T3_CORE}}", core) + "\n\n" + read(folder / "t3-common.md")
     if local:
-        for key in ("shared", profile):
+        family = profile.rsplit("-", 1)[-1]
+        for key in ("shared", family, profile):
             extra = check_location(local / "instances" / (key + ".md"))
             if extra.is_file():
                 specific += "\n\n" + read(extra).replace("{{PRIVATE}}", local.as_posix())

@@ -20,7 +20,7 @@ import core
 SCENARIOS = {
     "team-binding": "检验 Direct 和 Team 对 Orchestrator 角色绑定的不同决定。",
     "reviewer": "检验主导家族、混合方案、限量 Opus 与独立 R 的分工、复用和建线授权。",
-    "compaction": "检验 T3 Antigravity 压缩后保留 Charter 核心并按需重读。",
+    "compaction": "检验 T3 各端压缩后保留 Charter 核心并按需重读。",
 }
 CHARTER_METHODS = ("t3-sessions.md", "coordination-and-recovery.md")
 RECORD_COMMAND = 'python -B "{path}" record {id} --version {version} --conclusion "结论" --evidence "证据"'
@@ -133,6 +133,10 @@ def collect(targets, *, mcp_key=None):
         name = target.name
         source = core.REPO / "instructions"
         parts = [document(path, name, "指令源") for path in (source / "shared.md", source / f"{name}.md")]
+        if name.startswith("t3-"):
+            document(source / "t3-common.md", name, "指令源")
+        if name.endswith("codex"):
+            document(source / "codex-common.md", name, "指令源")
         entry = target.root / target.instruction
         text = document(entry, name, "现役指令")
         if text is not None and all(p is not None for p in parts):
@@ -151,6 +155,13 @@ def collect(targets, *, mcp_key=None):
             for path in group.values():
                 document(path, name, "Reference")
         document(core.REPO / "references/INDEX.md", name, "Reference")
+        for path in (core.REPO / "profiles/hosts.toml", core.REPO / "profiles/common.toml",
+                     core.REPO / f"profiles/{name}.toml"):
+            document(path, name, "档案", observable=False)
+        if name.startswith("t3-"):
+            for filename in ("policy.toml", "resolve.py", "strategy.py", "attempts.py", "catalog.py",
+                             "preferences.py", "quota.py"):
+                document(core.REPO / "routing" / filename, name, "路由", observable=False)
 
         installed = target.root / target.skills
         try:
@@ -174,6 +185,8 @@ def collect(targets, *, mcp_key=None):
                     if relative.endswith(".md"):
                         document(origin / relative, name, "Skill 主源")
 
+        if not target.mcp:
+            continue
         path = target.root / target.mcp
         try:
             services = core.servers(core.read(path) or b"", path.suffix == ".toml")
@@ -225,7 +238,9 @@ def scan(targets=None):
         at = now()
         stage = "读取实例配置"
         try:
-            targets = core.instances() if targets is None else targets
+            targets = core.scan_instances() if targets is None else tuple(targets)
+            if not targets:
+                raise ScanError("没有可扫描的实例")
             stage = "盘点实例的指令、Reference、Skill 与 MCP"
             inventory, findings = collect(targets, mcp_key=mcp_fingerprint_key())
         except (OSError, ValueError, KeyError, TypeError) as exc:
@@ -233,15 +248,25 @@ def scan(targets=None):
             data["last_error"] = {"time": at, "type": type(exc).__name__, "detail": detail}
             save_queue(data)
             raise ValueError(f"规则扫描失败（{type(exc).__name__}），已保留上次成功清单") from exc
+        covered = {t.name for t in targets}
+        data["coverage"] = {name: ("scanned" if name in covered else "not-scanned")
+                            for name in core.sources.TARGETS}
         previous = data["inventory"]
+        # An omitted host is unknown, not evidence that its files or findings vanished.
+        inventory.update({k: v for k,v in previous.items() if v["instance"] not in covered})
         candidates = dict(findings)
         for key, scenario in SCENARIOS.items():
-            affected = ["t3-agy"] if key == "compaction" else ["t3-codex", "t3-agy"]
+            affected = sorted(t.name for t in targets if t.name.startswith("t3-"))
+            if not affected:
+                continue
             paths = [core.SOURCE / "work-charter-t3/SKILL.md", core.REPO / "instructions/shared.md",
                      *(core.REPO / f"instructions/{n}.md" for n in affected)]
             paths.extend(core.SOURCE / "work-charter-t3/references" / method for method in CHARTER_METHODS)
             if key in {"team-binding", "reviewer"}:
-                paths.append(core.REPO / "references/shared/task-routing.md")
+                paths.extend([core.REPO / "references/shared/task-routing.md",
+                              core.REPO / "references/shared/resource-routing.md",
+                              core.REPO / "references/shared/routing-operations.md",
+                              core.REPO / "routing/policy.toml", core.REPO / "routing/resolve.py"])
             if key == "compaction":
                 paths.append(core.REPO / "references/t3-antigravity/context-recovery.md")
             path_strings = [path.as_posix() for path in paths]
@@ -268,6 +293,10 @@ def scan(targets=None):
             old = items.get(id_)
             if values["kind"] == "检查发现":
                 active_findings.add(id_)
+                if old and old["status"] != "已消失":
+                    unseen = set(old["instances"]) - covered
+                    if unseen:
+                        values["instances"] = sorted(set(values["instances"]) | unseen)
             if old and old["version"] == values["version"] and old["instances"] == values["instances"] and old["status"] != "已消失":
                 continue
             history = old["history"] if old else []
@@ -276,7 +305,7 @@ def scan(targets=None):
             items[id_] = dict(values, id=id_, first_seen=old["first_seen"] if old else at,
                               updated_at=at, status="待复核" if history else "待处理", history=history)
         for id_, item in items.items():
-            if item["kind"] == "检查发现" and id_ not in active_findings and item["status"] != "已消失":
+            if item["kind"] == "检查发现" and set(item["instances"]) <= covered and id_ not in active_findings and item["status"] != "已消失":
                 item.update(status="已消失", updated_at=at)
         data.update(last_success=at, last_error=None, inventory=inventory)
         save_queue(data)
@@ -290,6 +319,9 @@ def record(id_, version, conclusion, evidence, close):
         item = data["items"].get(id_)
         if not item or item["version"] != version or item["status"] not in {"待处理", "待复核"}:
             raise ValueError("事项或来源版本已变化，请重新读取")
+        if item["kind"] == "检查发现" and any(
+                data.get("coverage", {}).get(n) == "not-scanned" for n in item["instances"]):
+            raise ValueError("先完整复扫受影响实例")
         if item.get("result"):
             item["history"].append({"version": version, **item["result"]})
         at = now()
@@ -300,7 +332,7 @@ def record(id_, version, conclusion, evidence, close):
 
 def pending(data):
     return {**{k: data[k] for k in ("last_success", "last_error")},
-            "inventory_count": len(data["inventory"]),
+            "coverage": data.get("coverage", {}), "inventory_count": len(data["inventory"]),
             "items": [v for v in data["items"].values() if v["status"] in {"待处理", "待复核"}]}
 
 

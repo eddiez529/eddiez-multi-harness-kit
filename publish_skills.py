@@ -199,7 +199,19 @@ def profile_plan(target, profile, local=None, cache=None, baseline=None):
     owner = sources.local_config(root)
     known = owner.get('managed', {}).get(profile, {})
     if not baseline:
-        baseline = owner.get('receipts', {}).get(profile)
+        # Only the operator reads the installation pointer. Never include private
+        # sources, previous managed grants or external cache in a public profile.
+        registry = owner
+        if profile in sources.PUBLIC_ONLY:
+            configured = local or os.environ.get("MULTI_HARNESS_PRIVATE")
+            if configured and Path(configured).is_absolute():
+                registry = sources.local_config(sources.private_root(configured))
+        baseline = registry.get("receipts", {}).get(profile)
+        if baseline:
+            path = sources.check_location(Path(baseline))
+            if (path.name != "plan.json" or path.parent.parent != target.parent
+                    or not path.parent.name.startswith("skill-publish-")):
+                raise ValueError("Unexpected local receipt location")
     if baseline:
         previous = json.loads(sources.check_location(Path(baseline)).read_bytes())
         plan = previous.get('plan', {})

@@ -1,0 +1,40 @@
+# Native entry, layout, disclosure and rehearsal are independent decisions.
+[desktop-codex]
+title = "Codex Desktop"
+entry = "AGENTS.md"
+layout = "desktop"
+mcp = "config.toml"
+rehearsal = true
+
+[t3-codex]
+title = "T3 Codex"
+entry = "AGENTS.md"
+layout = "codex"
+mcp = "config.toml"
+rehearsal = true
+
+[native-agy]
+title = "Standalone Antigravity"
+entry = "GEMINI.md"
+layout = "gemini"
+skills = "config/skills"
+
+[t3-agy]
+title = "T3 Antigravity"
+entry = "GEMINI.md"
+layout = "antigravity"
+skills = "config/skills"
+mcp = "config/mcp_config.json"
+rehearsal = true
+
+[t3-opencode]
+title = "T3 OpenCode"
+entry = "AGENTS.md"
+layout = "opencode"
+public_only = true
+
+[t3-claude]
+title = "T3 Claude Code"
+entry = "CLAUDE.md"
+layout = "claudeAgent"
+public_only = true
