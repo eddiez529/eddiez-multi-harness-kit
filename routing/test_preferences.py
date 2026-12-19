@@ -158,9 +158,9 @@ class PreferenceTests(unittest.TestCase):
         self.assertEqual(resolve("review", "codex", author="gemini", **opts), HIGH)
         self.assertEqual(resolve("review", "codex", author="gemini", complex_work=True, **opts), XHIGH)
         self.assertEqual(resolve("review", "codex", author="gpt", **opts), NEON)
-        self.assertEqual(proposal_targets("antigravity", NEON["model"], leader_effort="xhigh", project_id="p", cross=True), [XHIGH])
+        self.assertEqual(proposal_targets("antigravity", NEON["model"], leader_effort="xhigh", project_id="p", cross=True), [codex("max")])
         self.assertEqual(proposal_targets("antigravity", NEON["model"], leader_effort="high", project_id="p", cross=True),
-                         [XHIGH, {**NEON, "options": {"thought_level": "xhigh"}}])
+                         [codex("max"), NX])
         for task, args in [
             ("research", dict(harness="codex", exclude="chatgpt")),
             ("evidence", dict(terra=True, exclude="chatgpt")),
@@ -185,9 +185,10 @@ class PreferenceTests(unittest.TestCase):
         cli("resolve", "proposals", "--current", "codex", "--cross", "--leader-model", "gpt-6.3-astra", bad=True)
         cli("resolve", *proposals, "--project-id", "", bad=True)
         cli("resolve", *proposals, "--project-id", "p", "--exclude-pool", "gemini", bad=True)
-        self.assertEqual(cli("resolve", *proposals, "--project-id", "p"), [{**NEON, "options": {"thought_level": "xhigh"}}])
+        self.assertEqual(cli("resolve", *proposals, "--project-id", "p"), [codex("max"), NX])
+        self.assertEqual(cli("resolve", *proposals[:-1], "max", "--project-id", "p"), [NX])
         neon_high_proposals = ("proposals", "--current", "antigravity", "--cross", "--leader-model", "gemini-4-neon", "--leader-effort", "high")
-        self.assertEqual(cli("resolve", *neon_high_proposals, "--project-id", "p"), [XHIGH, {**NEON, "options": {"thought_level": "xhigh"}}])
+        self.assertEqual(cli("resolve", *neon_high_proposals, "--project-id", "p"), [codex("max"), NX])
         cli("resolve", "delivery", "--current", "codex", "--cross", "--leader-effort", "high", bad=True)
         cli("resolve", "evidence", "--current", "codex", "--project-id", "p", "--cross",
             "--exclude-pool", "chatgpt", "--exclude-pool", "go", bad=True)

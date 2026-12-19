@@ -101,9 +101,9 @@ mixed = ["xhigh"]
 special = ["opus"]
 
 [proposals]
-codex = "xhigh"
+codex = "max"
 antigravity = "neon_xhigh"
 
 [leader_qualifications]
-codex = ["xhigh","max"]
+codex = ["max"]
 antigravity = ["neon_xhigh"]

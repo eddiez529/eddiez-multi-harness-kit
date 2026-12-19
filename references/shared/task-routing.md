@@ -65,7 +65,7 @@ python -B -X utf8 routing/resolve.py <任务键> --current <派发端> --project
 | `mixed` | codex / gpt-6.3-astra / xhigh |
 | `special` | antigravity / claude-opus-5-5 / high |
 
-独立方案候选为 codex / gpt-6.3-astra / xhigh 与 antigravity / gemini-4-neon / xhigh。
+独立方案候选为 codex / gpt-6.3-astra / max 与 antigravity / gemini-4-neon / xhigh。
 
 | 独立实例本端任务 | Codex | Antigravity |
 |---|---|---|
@@ -116,7 +116,7 @@ T3 正式审查按待审对象分配。用实际型号认定 GPT、Gemini、Clau
 |---|---|
 | 普通派单 | `delivery --current codex --project-id <ID> --cross --details`。省略 `--details` 仅返回首选组合 |
 | 明确指定 Terra | 取证、摘要、操作加 `--terra`。用户明确要求快速机械摘录时给 `evidence` 加 `--terra-xhigh` |
-| 列出尚需征集的候选 | `proposals --project-id <ID> --current codex --leader-model gpt-6.3-astra --leader-effort xhigh --cross`，传负责人实际型号与推理档位；日常 O 处于 `high` 等非旗舰档位时返回完整双旗舰候选 |
+| 列出尚需征集的候选 | `proposals --project-id <ID> --current codex --leader-model gpt-6.3-astra --leader-effort xhigh --cross`，示例中的 Astra XHigh 仍需征集两案。实际调用传负责人真实型号与档位，只有符合本方资格时才只征集另一方 |
 | T3 常规 R | `review --project-id <ID> --current codex --author gemini --cross`（复杂或核心架构审查加 `--complex`）。作者用 `gpt`、`gemini`、`claude`、`deepseek` 或已登记的完整型号。旧式 `codex`、`antigravity` 仅兼容原 GPT、Gemini 两组的普通审查 |
 | 竞争方案的 R | `review --project-id <ID> --current codex --author mixed --competition --cross`。有主导方时用实际家族替换 `mixed`。同时高价值且复杂时加 `--high-value --complex` |
 | 独立实例获准的本端审查 | `review --current codex --standalone` 或对应的 Antigravity 命令。T3 不用此选项 |

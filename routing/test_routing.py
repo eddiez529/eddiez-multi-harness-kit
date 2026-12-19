@@ -47,21 +47,24 @@ class RoutingTests(unittest.TestCase):
                              resolve("analysis", "codex"))
 
     def test_competing_proposals_require_flagship_model_and_effort(self):
-        astra = resolve("analysis", "codex")
+        astra = {"providerInstanceId": "codex", "model": "gpt-6.3-astra", "options": {"reasoningEffort": "max"}}
         regular = resolve("analysis", "antigravity")
         self.assertEqual(regular["options"], {"thought_level": "high"})
         neon = {**regular, "options": {"thought_level": "xhigh"}}
         # Flagship model + flagship effort (case-insensitive & trimmed) -> reuse leader, solicit only the other family
-        for flag_effort in ("xhigh", "XHigh", "XHIGH", " xhigh "):
+        for flag_effort in ("max", "Max", "MAX", " max "):
             self.assertEqual(proposal_targets("codex", astra["model"], leader_effort=flag_effort, project_id="P", cross=True), [neon])
+        for flag_effort in ("xhigh", "XHigh", "XHIGH", " xhigh "):
             self.assertEqual(proposal_targets("antigravity", neon["model"], leader_effort=flag_effort, project_id="P", cross=True), [astra])
-        # Flagship model at routine High effort (e.g. daily O on Neon High or Astra High) -> solicit BOTH XHigh candidates
+        # Neither the old Astra tier nor Persistent can replace a Max proposal.
+        for effort in ("xhigh", "XHigh", "persistent"):
+            self.assertEqual(proposal_targets("codex", astra["model"], leader_effort=effort, project_id="P", cross=True), [astra, neon])
         for routine_effort in ("high", "High"):
             self.assertEqual(proposal_targets("antigravity", neon["model"], leader_effort=routine_effort, project_id="P", cross=True), [astra, neon])
             self.assertEqual(proposal_targets("codex", astra["model"], leader_effort=routine_effort, project_id="P", cross=True), [astra, neon])
         # Provider/model mismatch -> do not falsely skip either flagship candidate
         self.assertEqual(proposal_targets("codex", neon["model"], leader_effort="xhigh", project_id="P", cross=True), [astra, neon])
-        self.assertEqual(proposal_targets("antigravity", astra["model"], leader_effort="xhigh", project_id="P", cross=True), [astra, neon])
+        self.assertEqual(proposal_targets("antigravity", astra["model"], leader_effort="max", project_id="P", cross=True), [astra, neon])
         # Flagship model without explicit leader_effort -> fail loudly instead of silently assuming flagship effort
         with self.assertRaises(ValueError):
             proposal_targets("antigravity", neon["model"], project_id="P", cross=True)

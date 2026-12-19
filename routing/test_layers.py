@@ -146,7 +146,10 @@ class LivePolicyTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 resolve("review","codex",**{**args,**invalid})
         result = proposal_targets("codex","gpt-6.3-astra",leader_effort="xhigh",cross=True,project_id="A",details=True)
-        self.assertEqual(len(result["targets"]),1)
+        self.assertEqual([t["options"] for t in result["targets"]],
+                         [{"reasoningEffort":"max"}, {"thought_level":"xhigh"}])
+        qualified = proposal_targets("codex","gpt-6.3-astra",leader_effort="max",cross=True,project_id="A",details=True)
+        self.assertEqual(qualified["targets"], result["targets"][1:])
         self.assertIn("decision_version",result)
 
     def test_visible_constraints_and_baseline_scope(self):
