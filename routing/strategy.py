@@ -76,7 +76,7 @@ def validate(source, grants, blocked=None):
     return result
 
 
-def snapshot(project, *, include_attempts=False, condition=None):
+def snapshot(project, *, include_attempts=False, condition=None, diagnose=False):
     """One dispatch reads one registration and one database snapshot."""
     prefs.check_project(project)
     grants = {}
@@ -88,7 +88,9 @@ def snapshot(project, *, include_attempts=False, condition=None):
         policy = validate(source, grants, blocked)
         pref = prefs._snapshot(db, project, now, {"default", *(e["pool"] for e in access.values())})
         limits = {} if db is None else quota.snapshot(project, db, now)
-        warnings = attempts.snapshot(project, db, condition) if project and (include_attempts or condition is not None) else None
+        warnings = None
+        if project and (include_attempts or condition is not None):
+            warnings = attempts.snapshot(project, db, condition, diagnose=diagnose)
     token = digest([rev, POLICY, policy, grants, access, pref, limits])
     return dict(revision=rev, decision_version=token, access=access, policy=policy, blocked=blocked,
                 grants=grants, preference=pref, limits=limits, attempts=warnings)

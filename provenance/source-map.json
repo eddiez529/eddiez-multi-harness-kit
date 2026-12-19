@@ -1292,7 +1292,7 @@
       "destination": "references/shared/routing-operations.md",
       "kind": "repository-native",
       "note": "Monorepo public reference documentation.",
-      "target_sha256": "74d18727f9046764b4134cce04f0d30ccdf254579c1b7b75366dff9f94e534c7"
+      "target_sha256": "eb60eddd8a4b0aca925fcd5bb13449be0456a09a841c457867e34aba842f9f41"
     },
     {
       "destination": "references/shared/task-routing.md",
@@ -1385,10 +1385,16 @@
       "target_sha256": "48d53e35a5131fec411fb95f8ccf94a42501277026ffe1a8a4db6ede4a4db53e"
     },
     {
+      "destination": "release/series/suite-v0.6.0.toml",
+      "kind": "repository-native",
+      "note": "Monorepo release metadata.",
+      "target_sha256": "dcf5f230797ea1ee048a7d03dd4c3d43d3db053f897ce8208d8fb3c102db3b4b"
+    },
+    {
       "destination": "release/skills-development.json",
       "kind": "repository-native",
       "note": "Generated monorepo own-Skill development catalog; distinguishes unpublished candidates from frozen stable releases in release/skills.json.",
-      "target_sha256": "90243ddde8a2595d805457725940c929558f1ac5a4a18161653eca768a818b3c"
+      "target_sha256": "484300e09bdaab9fd63b8c6f39a91c2f4a93f5f886bb568274139190ddcb66e8"
     },
     {
       "destination": "release/skills.json",
@@ -1658,7 +1664,7 @@
       "destination": "routing/attempts.py",
       "kind": "repository-native",
       "note": "Monorepo public routing asset or logic.",
-      "target_sha256": "52f992ac1035d4390a6d92583b9ed8ea4a97331ebac066dd53b13e9358075d38"
+      "target_sha256": "c7c4e1aa4e821bd692169beffc4e809f760a853065db3ecb283081a45ac0a4b9"
     },
     {
       "destination": "routing/catalog.py",
@@ -1688,19 +1694,19 @@
       "destination": "routing/resolve.py",
       "kind": "repository-native",
       "note": "Monorepo public routing asset or logic.",
-      "target_sha256": "d92a8df9020df33e86605282f4b65fefa360bc36b76b6be97df1996705935ce3"
+      "target_sha256": "e29e817f91074b7f8b1f036cf2babf45bce0bd560586ce6d0f6dbec158d95f8b"
     },
     {
       "destination": "routing/strategy.py",
       "kind": "repository-native",
       "note": "Monorepo public routing asset or logic.",
-      "target_sha256": "5f488188779ebb8f7e70d182433fa6a6ffc36c2b34f5726b188bf69a49fbe1bf"
+      "target_sha256": "35f1000addcb1a1a23c35ad016f9aed46c00f0077cea1cd35b2fa0eeabdfb6a2"
     },
     {
       "destination": "routing/test_layers.py",
       "kind": "repository-native",
       "note": "Monorepo public routing asset or logic.",
-      "target_sha256": "d35f63907246cc24c4b8a825bbb5a2e3f824021d5002edf70c7fb3eb59acbc44"
+      "target_sha256": "d4607a106e3ffbccb6dadc8860620717725a1beea9f255827aca623587d21087"
     },
     {
       "destination": "routing/test_preferences.py",
@@ -2038,7 +2044,7 @@
       "destination": "skills/work-charter-t3/references/team-handoff.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "91f5e35f0cf0f918741a56f116b186339baf38376ceadc15666dc8286a075769"
+      "target_sha256": "fc6ac3aed25fb2bafb9d68bb11639c3cd7e746bb4c0ba376184dbb7b00919115"
     },
     {
       "destination": "skills/work-charter/SKILL.md",

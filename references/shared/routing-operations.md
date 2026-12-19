@@ -63,19 +63,63 @@ python -B routing/resolve.py review --current codex --project-id PROJECT --cross
 
 ## 有限机会与高代价重试
 
-对可控的高代价工作，授权管理者把同一验收条件固定为稳定的 KEY，在实际发出每一次业务提交的执行点接入以下命令。保持授权、项目和条件不变。普通自验不建账。账本不是业务授权，也不替代更小的资源上限。
+先核实用户决定、授权管理者、实际验收目标和业务入口。普通自验不建账。已有可靠业务记录时直接使用项目自己的记录。下列可选工具只管理**本机已登记的单个验收条件**。它看不到未接入的业务请求、模型内部重试、其他机器或项目自有配额。它不证明用户已授权。
+
+### 接手与只读诊断
 
 ```sh
 python -B routing/attempts.py list --project-id PROJECT
 python -B routing/attempts.py status --project-id PROJECT --condition KEY
-python -B routing/resolve.py implementation --current codex --project-id PROJECT --cross --condition KEY --details
-python -B routing/attempts.py begin --project-id PROJECT --condition KEY --ticket REQUEST --evidence BASIS --goal "ACCEPTANCE"
-python -B routing/attempts.py failed --project-id PROJECT --condition KEY --ticket REQUEST --evidence RESULT
-python -B routing/attempts.py resume --project-id PROJECT --condition KEY --ticket DECISION --evidence APPROVAL
+python -B routing/resolve.py evidence --current codex --project-id PROJECT --cross --condition KEY --diagnose
 ```
 
-接任或高代价重试前用 `list` 只读查看本项目验收条件、暂停、未决票号、累计次数及首末证据引用。用稳定的 KEY 指向实际目标，`begin` 可加 `--goal` 登记非敏感短名，同键复用原名。旧记录无短名时对照原始回执。无账本或未登记都不证明尚未尝试。
+先对照业务回执与在途任务。项目列表里的 `scope=recorded_attempts_only` 表示仅覆盖本账本。`ledger_present` 只表示存在事件表，空列表或 `recorded=false` 均不能证明没有提交。改名、换人和压缩后用同一个稳定的 KEY。可选的 `--goal` 是首次登记的非敏感短名。工具不能判断不同名称是否代表同一目标。
 
-派发明细的 `attempts` 仅列本项目的暂停键和未决键，不回显证据。换名、拆分和换线程时按实际验收目标核对，同一目标沿原键执行，不凭新键返回了候选就重提。可能重叠时先对账，无关工作不受牵连。工具无法识别两条任意文本是否指向同一目标。单装时在交接记录中核对。
+带 `--condition` 的普通选型在该目标暂停或有未结票号时拒绝。已获准的只读调查显式加 `--diagnose`，仅限 `evidence`、`research`、`summary`、`analysis`、`review`。结果自带明细和 `diagnostic_only=true`。查询保留暂停和未决提示，仍检查资格、费用、审查独立性及绑定，不接受按量预占。向接收者明确传达只读范围。程序不能限制模型实际可执行的工具。此选项不放行修复、提交或重试，无关工作的派发不受影响。
 
-先核对既有授权、次数、成本、共同前提和真实阻塞。用不含敏感内容的短标识引用证据。每个新尝试只在 begin 成功后执行一步。并发占用、重复票号、连续三败或查询错误时不得继续。将 failed 换成 passed 表示真实通过，cancelled 仅在核清该步没有产生业务尝试时使用。registrations 记录登记数，total 统计已核实提交，cancelled 单列。效果未知保留占用，先对账。第二败后的共同前提检验、提前止损与实际余量由责任人核验。三败后主动复盘，只有收到用户明确放行才能用新的决定标识 resume。累计结果保留。只有明确接入的执行点才有程序保护，无法限制内部循环时拆分为单步。
+### 登记与结算
+
+以下示例中，用户初次只批一次正式机会。将大写占位符换成真实项目、稳定条件、唯一票号与不含秘密的证据引用。授权管理者在执行前用 `grant --allow N` 登记有限余额。未指定有限次数时省去该命令，仍遵守实际授权和全部停止条件。不要为同一次分配换号重记。
+
+```sh
+python -B routing/attempts.py grant --project-id PROJECT --condition KEY --ticket DECISION --evidence APPROVAL --allow 1
+python -B routing/resolve.py implementation --current codex --project-id PROJECT --cross --condition KEY --details
+python -B routing/attempts.py begin --project-id PROJECT --condition KEY --ticket REQUEST --evidence BASIS --goal "ACCEPTANCE"
+```
+
+在实际发出请求前用 `begin` 预占一步，同一条件同时只允许一个未决票号。只有登记成功才可执行这一步，结果不明先查原票。分配、暂停和恢复使用项目内互不重复的决定票号。多个条件共享外部上限时，沿项目自己的计量或由唯一管理者串行放行，不能给各个条件分别复制整笔余额。只看到内层调用的执行器负责限制实际消耗，无法控制时拆成单步。
+
+等待超时或效果未知时保留原票。可用 `unsettled` 对同票登记一次观测。观察不增加连败、释放占用或返还次数。迟到的终态仍结算原票。交接时可从本机列表核对授权引用 `decision_ref`、人工暂停依据 `pause_ref`、在途依据 `pending_ref` 和未决观测 `unsettled_ref`。这些引用不进入派发明细。以下两条演示先超时、后来确认失败。
+
+```sh
+python -B routing/attempts.py unsettled --project-id PROJECT --condition KEY --ticket REQUEST --evidence OBSERVATION
+python -B routing/attempts.py failed --project-id PROJECT --condition KEY --ticket REQUEST --evidence RESULT --effect final
+```
+
+| 查实的结果 | 结算方式 | 对次数的影响 |
+|---|---|---|
+| 真实通过 | `passed --effect final` | 计入实耗，只清连败和本轮失败数 |
+| 有效失败 | `failed --effect final` | 计入实耗和连败 |
+| 核实没有发生业务尝试 | `cancelled --effect not-submitted` | 仅退回该次预占，单列取消次数 |
+
+三个终态都需要匹配的 `--effect` 和原始证据引用。声明由调用方核实，工具不验证回执真伪。仅收到受理、超时或退出码时，不得猜测终态。`registrations` 统计登记，`total` 只统计已核实的提交。
+
+### 暂停与恢复
+
+`pause` 可在三次前暂停，使用独立决定票号和依据。暂停不撤销在途动作，收齐结果也不解除人工暂停。第二败后检验共同前提，原因未明、机会稀缺或代价显著时更早停止。三败后主动复盘。仅在收到明确继续决定且已核清未决效果后，以新决定票号 `resume`。
+
+```sh
+python -B routing/attempts.py pause --project-id PROJECT --condition KEY --ticket STOP --evidence STOP_REF
+python -B routing/attempts.py resume --project-id PROJECT --condition KEY --ticket NEW_DECISION --evidence NEW_APPROVAL --allow 1
+```
+
+- `streak` 保留自上次真实通过以来的连续失败，累计 `failures` 不清零。`window_failures` 达三次就暂停。三败后获准恢复才重新计算这一轮，提前暂停不会绕过第三次停止。
+- `remaining` 是已扣除预占的有限余额。已有余额时，更窄的放行次数记录在 `resume_remaining`，取两者较小值。达到任一上限即停。空值表示该项没有登记数字限制。通过验收不会补回消耗。
+- 明确继续但未指定次数时，省略 `--allow`，最多开放一个三败窗口，保留更严的有效限制。有限总额用尽须核实新增授权并明确传入次数。单次指定五次，连续失败三次时仍暂停，尚余两次。
+- 保留原决定与交接记录。账本只保存引用。用户批准、外部可用次数、失败机制是否已改变仍由责任人核实。
+
+### 与旧工具交接
+
+旧记录可只读查询。旧未决票号按原值精确结算，保留首尾空格。新票号不含首尾空格。旧版 `resume` 未记录可用次数，`legacy_unverified=true` 时先核清原授权与其后消耗，结清未决票号，核实准许继续的实际剩余次数后才用新决定票号和 `resume --allow N` 恢复。不得把旧历史补成三次新授权。
+
+首次成功写入在同一事务升级本机尝试事件表。所有共享该表的写入者都须使用新版，旧版写入会被拒绝，新事件也可能无法由旧版读取。回退程序时停止受影响的执行，保留最新账本，使用兼容程序核对后再恢复。不要以旧库覆盖后续消耗。

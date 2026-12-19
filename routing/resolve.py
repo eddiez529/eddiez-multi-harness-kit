@@ -14,6 +14,7 @@ CONSTRAINT_SOURCES = ("user", "agreement", "data", "tool", "host", "binding")
 TASKS = POLICY["t3"]
 HARNESSES = tuple(POLICY["options"])
 STANDALONE = ("codex", "antigravity")
+DIAGNOSTIC_ROLES = {"evidence", "research", "summary", "analysis", "review"}
 
 
 def combination(key, instance=None):
@@ -85,8 +86,11 @@ def resolve(task, current, *, cross=False, harness=None, complex_work=False, aut
             project_id=None, details=False, exclude=None, terra_xhigh=False,
             critical=False, different_family=False, reviewer=None, participants=(),
             upgrade=False, allow_opus=False, request=None, bound=None,
-            mode="new", thread=None, model=None, effort=None, condition=None, constraint_source=None):
+            mode="new", thread=None, model=None, effort=None, condition=None, constraint_source=None, diagnose=False):
     preferences.check_project(project_id)
+    if diagnose and (task not in DIAGNOSTIC_ROLES or not condition or not project_id or
+                     standalone or request is not None or bound is not None):
+        raise ValueError("Read-only diagnosis needs a project, condition and diagnostic role without reservation")
     continuing = mode == "continue"
     if mode not in ("new", "launch", "continue"):
         raise ValueError("Unknown assignment mode")
@@ -116,8 +120,8 @@ def resolve(task, current, *, cross=False, harness=None, complex_work=False, aut
             raise ValueError("独立实例仅支持原本端组合")
         return combination(POLICY[current][task])
 
-    detailed = details or mode != "new" or request is not None or bound is not None
-    context = strategy.snapshot(project_id, include_attempts=detailed, condition=condition)
+    detailed = details or diagnose or mode != "new" or request is not None or bound is not None
+    context = strategy.snapshot(project_id, include_attempts=detailed, condition=condition, diagnose=diagnose)
     access = context["access"]
     if current not in access or (harness is not None and harness not in access):
         raise ValueError("未知实例")
@@ -247,6 +251,9 @@ def resolve(task, current, *, cross=False, harness=None, complex_work=False, aut
             different_family=different_family, allow_opus=allow_opus,
             declared_source=constraint_source, authority_verified_by_tool=False)
         result["attempts"] = context["attempts"]
+        if diagnose:
+            # This flag only scopes the query. The submission guard still applies.
+            result["diagnostic_only"] = True
         if continuing or metered:
             # Never simulate rebinding or relaxing a priced request.
             result["baseline_diff"] = {"not_compared": "binding" if continuing else "metered"}
@@ -265,7 +272,7 @@ def resolve(task, current, *, cross=False, harness=None, complex_work=False, aut
                 added=[item for item in candidates if item not in baseline])
     if metered:
         result["reservation"] = quota.reserve(pool, project_id, request, task, harness, bound)
-    return result if details or metered or mode != "new" else target
+    return result if detailed else target
 
 
 def matrix():
@@ -300,6 +307,7 @@ def main():
     parser.add_argument("--model")
     parser.add_argument("--effort")
     parser.add_argument("--condition")
+    parser.add_argument("--diagnose", action="store_true", help="仅限指定条件的只读调查，不放行执行")
     parser.add_argument("--constraint-source", choices=CONSTRAINT_SOURCES,
                         help="限制依据类别，仅记录调用者申报，不构成授权")
     parser.add_argument("--cross", action="store_true", help="调用方已确认可跨端选型")
@@ -324,6 +332,8 @@ def main():
     parser.add_argument("--request")
     parser.add_argument("--bound", type=int)
     args = parser.parse_args()
+    if args.diagnose and args.task not in DIAGNOSTIC_ROLES:
+        parser.error("Diagnostic mode requires a read-only investigation role")
     if args.task == "matrix":
         print(matrix())
         return
@@ -353,7 +363,7 @@ def main():
                              reviewer=args.reviewer, participants=args.participant,
                              request=args.request, bound=args.bound, mode=args.mode, thread=args.thread,
                              model=args.model, effort=args.effort, condition=args.condition,
-                             constraint_source=args.constraint_source)
+                             constraint_source=args.constraint_source, diagnose=args.diagnose)
     except (ValueError, OSError, sqlite3.Error) as exc:
         parser.error(str(exc))
     print(json.dumps(result))

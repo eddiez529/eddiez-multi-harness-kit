@@ -182,13 +182,13 @@
         "references/role-model-configuration.md": "de577c41f0bafdd4a6d2df6f52c45d917046e2ae53efbff409f8448e5a930338",
         "references/standard-ope.md": "a760aaef7956c221f575d226243a2bdab41f7d02cd827822f83ba99ed3ea8a20",
         "references/t3-sessions.md": "72c85f3d6d0326474b19c9303ccc0989cec75a700989c19e4ef6b9fb9b110e07",
-        "references/team-handoff.md": "91f5e35f0cf0f918741a56f116b186339baf38376ceadc15666dc8286a075769"
+        "references/team-handoff.md": "fc6ac3aed25fb2bafb9d68bb11639c3cd7e746bb4c0ba376184dbb7b00919115"
       },
       "package_path": "skills/work-charter-t3",
-      "package_sha256": "9c73f0bcd89cbee168eeb97fd9171495fd3ae760ee4020ce426126911eac7145",
+      "package_sha256": "9a254b73fe9d62b24316cfaa3e84f75048a85449669f5fd2551a24ffd76bc527",
       "publication": "NOT_PERFORMED",
       "release_state": "UNPUBLISHED_DEVELOPMENT_CANDIDATE",
-      "tree": "d5dfe0f20b5fd6baf9484050c275cd3b258d73cc"
+      "tree": "9c2c1883c4334e2ad519f879f85ec805b6b0ed03"
     }
   }
 }
