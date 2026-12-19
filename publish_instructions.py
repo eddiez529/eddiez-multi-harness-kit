@@ -7,7 +7,7 @@ from pathlib import Path
 
 import skill_sources as sources
 from publish_skills import digest, publish_lock, verify_native_volume
-from workbench.core import atomic_write, read, render_instruction
+from workbench.core import atomic_write, read, instruction_preview
 
 
 def sha(data):
@@ -37,12 +37,12 @@ def prepare(profile, target, local=None, restore=None):
         if sha(candidate) != receipt["before"]:
             raise ValueError("Instruction backup mismatch")
     else:
-        body = "\n\n".join(sources.compose(profile, local))
-        if any(marker in body for marker in ("{{PRIVATE}}", "{{ROOT}}", "{{T3_CORE}}")):
-            raise ValueError("Unresolved instruction template")
-        candidate = render_instruction((old or b"").decode("utf-8"), body).encode("utf-8")
+        text, metrics = instruction_preview(profile, (old or b"").decode("utf-8"), local)
+        candidate = text.encode("utf-8")
     plan = dict(profile=profile, target=str(target), before=sha(old), after=sha(candidate),
                 restore=str(restore) if restore else None)
+    if not restore:
+        plan["metrics"] = metrics
     return plan, old, candidate
 
 
@@ -54,6 +54,8 @@ def execute(profile, target, local=None, restore=None, apply_plan=None):
     result = dict(**plan, plan_sha256=digest(plan))
     if apply_plan is None:
         return result
+    if not restore and plan["metrics"]["exceeds_observed_prefix"]:
+        raise ValueError("Candidate exceeds this profile's observed visible prefix. Inspect the full file.")
     with publish_lock(target.parent):
         if digest(plan) != apply_plan or build()[0] != plan:
             raise ValueError("Preview changed, check the current input")

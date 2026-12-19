@@ -34,6 +34,13 @@ def digest(value):
     return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
 
 
+def shared_anchors(text):
+    """Shared instruction targets use simple headings or explicit HTML ids."""
+    headings = re.findall(r"^#{1,6}\s+(.+)$", text, re.M)
+    return {re.sub(r"[^\w -]", "", h.strip().lower()).replace(" ", "-") for h in headings} | set(
+        re.findall(r"""<a\s+id=["']([^"']+)["']""", text))
+
+
 def now():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
@@ -87,7 +94,9 @@ def mcp_fingerprint_key():
 
 
 def collect(targets, *, mcp_key=None):
-    inventory, findings, documents = {}, {}, {}
+    inventory, findings, documents, entries = {}, {}, {}, {}
+    shared_path = core.REPO / "instructions/shared.md"
+    anchors = shared_anchors((core.read(shared_path) or b"").decode("utf-8-sig"))
 
     def observe(key, path, instance, kind, value, **evidence):
         inventory[key] = dict(path=path.as_posix(), instance=instance, kind=kind, hash=digest(value), **evidence)
@@ -102,6 +111,8 @@ def collect(targets, *, mcp_key=None):
         if path not in documents:
             try:
                 raw = core.read(path)
+                if kind == "现役指令" and raw is not None:
+                    entries[path] = raw.decode("utf-8")
                 documents[path] = raw.decode("utf-8-sig").replace("\r\n", "\n") if raw is not None else None
             except (OSError, ValueError) as exc:
                 if not optional:
@@ -116,12 +127,16 @@ def collect(targets, *, mcp_key=None):
             flag("missing", path, instance, "文件不可读或缺失" if optional else "文件缺失", None)
         elif observable:
             for match in RULE_LINK.finditer(text):
-                link = unquote((match[1] or match[2]).split("#", 1)[0])
+                link, _, fragment = unquote(match[1] or match[2]).partition("#")
+                if not link and fragment == "browser-interaction-preference" and kind in {"指令源", "现役指令"}:
+                    link = shared_path.as_posix()
                 if not link.lower().endswith(".md") or "://" in link or link.startswith(("//", "\\\\")):
                     continue
                 dest = (path.parent / link).resolve()
                 if not dest.is_file():
                     flag("broken", path, instance, "仓库文档链接缺失", link, link)
+                elif dest == shared_path and fragment and fragment not in anchors:
+                    flag("broken-anchor", path, instance, "共享指令章节缺失", text, fragment)
             if kind in {"指令源", "现役指令"}:
                 for link in set(REPO_ROUTE.findall(text)):
                     if not (core.REPO / link).is_file() and not (core.sources.private_root() and (core.sources.private_root() / link).is_file()):
@@ -142,9 +157,20 @@ def collect(targets, *, mcp_key=None):
         text = document(entry, name, "现役指令")
         if text is not None and all(p is not None for p in parts):
             block = core.instruction_block(text)
-            body = "\n\n".join(core.instruction_sources(target))
-            if not block or block[1] != body:
+            body = core.sources.instruction_body(name)
+            if (block and core.sources.LOCAL_HEADER in block[1]
+                    and name not in core.sources.PUBLIC_ONLY and not core.sources.private_root()):
+                flag("entry-source", entry, name, "缺少本机补充源，无法比较完整入口", text)
+            elif not block or block[1] != body:
                 flag("entry-drift", entry, name, "现役指令与 Git 源不一致", [text, body])
+            if block:
+                try:
+                    metrics = core.instruction_metrics(name, entries[entry])
+                except ValueError as exc:
+                    flag("entry-layout", entry, name, "现役指令结构不完整", text, str(exc))
+                else:
+                    if metrics["exceeds_observed_prefix"]:
+                        flag("entry-size", entry, name, "现役入口超过宿主实测可见范围", metrics)
             if name.startswith("t3-"):
                 canonical = core.SOURCE / "work-charter-t3/SKILL.md"
                 document(canonical, name, "Charter 主源")
@@ -270,6 +296,7 @@ def scan(targets=None):
                               core.REPO / "routing/policy.toml", core.REPO / "routing/resolve.py"])
             if key == "compaction":
                 paths.append(core.REPO / "references/t3-antigravity/context-recovery.md")
+                paths.append(core.REPO / "instructions/t3-common.md")
             path_strings = [path.as_posix() for path in paths]
             selected = {key: v["hash"] for key, v in inventory.items()
                         if v["path"] in path_strings and v["instance"] in affected}

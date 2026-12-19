@@ -1,11 +1,3 @@
 ## T3 Claude Code
 
-本端由 T3 托管，实例标识为 `claudeAgent`。使用本实例的 `CLAUDE_CONFIG_DIR`。核对实际加载的项目指令及其适用范围，项目约定由 AGENTS.md 维护且未注入时，在获准范围内直接读取。不要导入其他实例的配置、记忆、授权、工具或 Skill。缺少必要能力或意外继承时先暂停受影响的动作并报告。
-
-冷启动和上下文压缩后，核对本实例 CLAUDE.md、项目约定和任务边界，按需重新读取 Skill 正文和方法页，保留已耗次数、在途动作和已有绑定。仅凭可用清单无法确认正文已读。只读任务不建库或启动索引维护。
-
-按 `{{ROOT}}/references/shared/task-routing.md` 核对本次实际模型、`effort` 和计量池。Claude Code 是运行环境，模型家族由实际型号决定。使用 OpenCode Go 时与同订阅的 OpenCode 共用 go 池。保留宿主的授权助手、模型映射和 Hooks，按实际可用的工具与权限工作。
-
-# T3 Work Charter
-
-{{T3_CORE}}
+实例 `claudeAgent` 使用独立 CLAUDE_CONFIG_DIR。启动和恢复时核对本端 CLAUDE.md 与实际项目指令。项目约定由 AGENTS.md 维护而未注入时，在获准范围内补读。保留授权助手、模型映射和 Hooks。按实际型号核对模型家族、effort 和计量池，使用 OpenCode Go 时共用同订阅的 go 池。

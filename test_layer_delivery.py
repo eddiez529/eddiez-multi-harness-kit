@@ -58,9 +58,136 @@ class LayerDelivery(unittest.TestCase):
         for name in src.TARGETS:
             body = "\n\n".join(src.compose(name))
             self.assertNotIn("{{",body)
+            self.assertIn("秘密信息和凭据仅用授权通道，不进输出、日志或 Git", body)
             self.assertEqual(body.count("同一验收条件连续三次"),1)
             self.assertEqual("routing/resolve.py" in body,name.startswith("t3-"))
             self.assertEqual(body.count("## Codex-Specific"), int(name.endswith("codex")))
+
+    def test_entry_order_and_draft_isolation(self):
+        owner = self.root / "owner"
+        (owner / "instances").mkdir(parents=True)
+        (owner / "local.json").write_text("{}")
+        for scope in ("shared", "t3", "agy", "codex"):
+            (owner / f"instances/{scope}.md").write_text(f"private-{scope} " + "{{PRIVATE}}")
+        first = core.instruction_sources(core.instance("t3-agy"))[0]
+        self.assertNotIn("private-", first)
+        for name in src.TARGETS:
+            with self.subTest(name=name):
+                target = core.instance(name)
+                common, host = core.instruction_sources(target)
+                self.assertEqual(first, common)
+                self.assertNotIn("private-", host)
+                raw = "用户说明\r\n"
+                preview, metrics = core.instruction_preview(name, raw, owner, drafts=(first, host))
+                self.assertEqual(metrics["bytes"], len(preview.encode()))
+                self.assertEqual(metrics["characters"], len(preview))
+                self.assertEqual(metrics["managed_bytes"], len(core.instruction_block(preview)[0].encode()))
+                offsets = metrics["offsets"]
+                self.assertEqual(offsets["start"], preview.encode().index(src.entry_markers(name)[0].encode()))
+                self.assertTrue(preview.startswith(raw))
+                self.assertNotIn("\n", preview.replace("\r\n", ""))
+                self.assertEqual(core.instruction_preview(name, preview, owner)[0], preview)
+                t3 = name.startswith("t3-")
+                local = name not in src.PUBLIC_ONLY
+                self.assertEqual("private-shared" in preview, local)
+                self.assertEqual("private-t3" in preview, t3 and local)
+                self.assertEqual(owner.as_posix() in preview, local)
+                self.assertEqual("private-agy" in preview, name.endswith("agy"))
+                self.assertEqual("private-codex" in preview, name.endswith("codex"))
+                self.assertEqual("local_layer" in offsets, local)
+                if t3:
+                    self.assertLess(offsets["resolver"], offsets["protections"])
+                    self.assertIn("t3-sessions.md", preview)
+                    self.assertIn("coordination-and-recovery.md", preview)
+                    self.assertLess(offsets["charter"], offsets.get("local_layer", offsets["reading"]))
+                    for i in range(8):
+                        self.assertLess(offsets["resolver"], offsets[f"rule_{i}"])
+                        self.assertLess(offsets[f"rule_{i}"], offsets["charter"])
+                else:
+                    self.assertNotIn("resolver", offsets)
+                    self.assertNotIn("charter", offsets)
+                if local:
+                    self.assertLess(offsets["local_layer"], offsets["reading"])
+                    if t3:
+                        self.assertLess(offsets["charter"], offsets["local_layer"])
+                self.assertLess(offsets["reading"], offsets["end"])
+                self.assertFalse(metrics["exceeds_observed_prefix"])
+                if not local:
+                    self.assertIn("无私有授权段是正常状态", preview)
+                    self.assertEqual(core.instruction_preview(name, raw)[0], preview)
+
+    def test_entry_regressions(self):
+        name = "t3-agy"
+        shared, host = src.instruction_drafts(name)
+        text, _ = core.instruction_preview(name, "")
+        for old in ("/routing/resolve.py", src.entry_markers(name)[1], src.SHARED_PROTECTIONS[5]):
+            with self.subTest(old=old), self.assertRaises(ValueError):
+                core.instruction_metrics(name, text.replace(old, ""))
+        # A valid end line cannot compensate for grants before the protected clauses.
+        with self.assertRaisesRegex(ValueError, "order"):
+            core.instruction_metrics(name, text.replace("# Global Guidance", src.LOCAL_HEADER))
+        with self.assertRaisesRegex(ValueError, "Unresolved"):
+            core.instruction_preview(name, "", drafts=(shared, host + "{{MISSING}}"))
+        nested = '{"outer":{"inner":1}}'
+        example, _ = core.instruction_preview(name, "", drafts=(shared, host + "\n" + nested))
+        self.assertIn(nested, example)
+        with self.assertRaisesRegex(ValueError, "Public profile"):
+            core.instruction_preview("t3-dsh", "", drafts=(shared, src.LOCAL_HEADER))
+        # Text outside the managed block cannot supply missing clauses.
+        with self.assertRaises(ValueError):
+            core.instruction_metrics(name, "/routing/resolve.py\n" + text.replace("/routing/resolve.py", ""))
+
+    def test_full_file_prefix_guard_and_restore(self):
+        import publish_instructions as publish
+        name = "t3-agy"
+        entry = self.root/"GEMINI.md"
+        threshold = src.HOSTS[name]["observed_prefix_bytes"]
+        initial = ("笔记\r\n" * 1400).encode()
+        entry.write_bytes(initial)
+        plan, _, candidate = publish.prepare(name, entry)
+        self.assertTrue(plan["metrics"]["exceeds_observed_prefix"])
+        self.assertNotIn(src.entry_markers(name)[1].encode(), candidate[:threshold])
+        with self.assertRaisesRegex(ValueError, "visible prefix"):
+            publish.execute(name, entry, apply_plan=publish.execute(name, entry)["plan_sha256"])
+        self.assertEqual(entry.read_bytes(), initial)
+        self.assertFalse(list(self.root.glob("instruction-publish-*")))
+        # Preserve rollback of the previous entry even if it exceeded today's budget.
+        old = core.render_instruction("user note\n", "A"*29566).encode() + b"tail\n"
+        entry.write_bytes(old)
+        plan = publish.execute(name, entry)
+        self.assertFalse(plan["metrics"]["exceeds_observed_prefix"])
+        receipt = publish.execute(name, entry, apply_plan=plan["plan_sha256"])["receipt"]
+        self.assertTrue(entry.read_bytes().endswith(b"tail\n"))
+        reverse = publish.execute(name, entry, restore=receipt)
+        publish.execute(name, entry, restore=receipt, apply_plan=reverse["plan_sha256"])
+        self.assertEqual(entry.read_bytes(), old)
+
+    @unittest.skipUnless(sys.platform == "win32", "Windows workbench")
+    def test_shared_links_and_source_detection(self):
+        with patch.dict(sys.modules, {"core":core}):
+            from workbench import rule_review
+        shared = (src.ROOT/"instructions/shared.md").read_text("utf-8")
+        self.assertTrue({"authority-and-protected-effects", "shared-protections", "review-triggers",
+                         "project-knowledge", "shared-reading", "browser-interaction-preference"}
+                        <= rule_review.shared_anchors(shared))
+        name = "t3-codex"
+        host = core.instance(name)
+        host.root.mkdir(parents=True)
+        owner = self.root/"owner"
+        (owner/"instances").mkdir(parents=True)
+        (owner/"local.json").write_text("{}")
+        (owner/"instances/shared.md").write_text("local")
+        entry = host.root/host.instruction
+        text, _ = core.instruction_preview(name, "", owner)
+        entry.write_bytes(text.encode())
+        def codes():
+            return {key.split(":",1)[0] for key in rule_review.collect([host])[1]}
+        self.assertIn("entry-source", codes())
+        with patch.dict(os.environ, MULTI_HARNESS_PRIVATE=str(owner)):
+            self.assertFalse({"entry-source","entry-drift","broken-anchor"} & codes())
+            link = (src.ROOT/"instructions/shared.md").as_posix()
+            entry.write_bytes((text + f"[bad]({link}#nonexistent)").encode())
+            self.assertIn("broken-anchor", codes())
 
     def test_stale_rule_is_replaced_at_the_owner_and_not_reintroduced(self):
         old = "Old default claims to be a permanent role binding."

@@ -20,6 +20,8 @@ layout = "gemini"
 skills = "config/skills"
 
 [t3-agy]
+# Reproduce the observed startup cut on this profile, not a universal host limit.
+observed_prefix_bytes = 23959
 title = "T3 Antigravity"
 entry = "GEMINI.md"
 layout = "antigravity"

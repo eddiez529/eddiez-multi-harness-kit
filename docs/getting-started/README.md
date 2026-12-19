@@ -18,7 +18,7 @@
 - `t3-dsh` 适用于本地 ACP Provider `dsh`。在 T3 的 userdata 目录下为它单独设置 `DSH_HOME` 为 `dsh-homes/t3-dsh` 的绝对路径，`DSH_AGENTS_HOME` 为该目录下的独立 `agents` 绝对路径，避免继承共享的用户规则与 Skill。核对专属 Node 和 DSH 的实际版本、启动参数、ACP 选中的提供方与费用来源。保留 Console 插件、账号及已有 profile 补丁。按实例分别预览并分发 `AGENTS.md` 和 `skills/`。仅部署公开自有包。项目目录内的 AGENTS、CLAUDE 及本地补充、项目 Skill 仍可能生效，派单前核对。按[角色验证](../../references/shared/resource-routing.md)分别检查工具、MCP、压缩恢复及模型实际受理情况。本地接入的升级方式按宿主实际能力和用户授权处理。
 - `native-agy` 沿独立 Antigravity 工作方式，使用 CLI 管理。
 - [共同清单](../../profiles/common.toml)列出自有包、可能挂接的本机包、外部依赖及旧名。按 [外部目录](../../external/README.md) 处理缺项。
-- 默认不加载私有层。使用者可以显式指定仓库外的绝对路径 `--private-root` 或环境变量 `MULTI_HARNESS_PRIVATE`。其中的 `local.json` 可从空对象起步。要加载本机包，在 `private` 下按档案名列出允许的包名数组，文件放在该根下的 `skills/<name>/`。可选的 `instances/shared.md` 与 `instances/<profile>.md` 仅加入本机入口。多个 Codex 或 Antigravity 实例可分别共用 instances/codex.md、instances/agy.md，按共享、本端系列、实例的顺序合成。只信任自己核准的来源。
+- 默认不加载私有层。使用者可以显式指定仓库外的绝对路径 `--private-root` 或环境变量 `MULTI_HARNESS_PRIVATE`。其中的 `local.json` 可从空对象起步。要加载本机包，在 `private` 下按档案名列出允许的包名数组，文件放在该根下的 `skills/<name>/`。允许本机补充的实例在 `instances/` 下按顺序加载可选的 `shared.md`、仅 T3 的 `t3.md`、本端系列（`codex.md` 或 `agy.md`）和 `<profile>.md`。公开专用端跳过这一整层。只信任自己核准的来源。
 - 主源与安装目标不得重叠。公共内容不包含账户、私有回执或替使用者作出的授权。
 
 ## 先预览
@@ -31,6 +31,8 @@ python -B publish_instructions.py t3-codex "$env:MHENTRY"
 ```
 
 核对档案、实际配置根、安装摘要和来源。指令由共享段、实例段和可选的本机补充组成。只替换一个完整的托管块，保留块外文字。有历史托管工具时先确认写权已移交。未配置该块时会追加，需检查原文是否有冲突。指令引用本仓真实位置，移动主源后需重新预览。
+
+指令预览的 `metrics` 记录实际换行和块外文字在内的 UTF-8 字节数、字符数及关键段落的字节位置。16,000 字节是精简提示。T3 Antigravity 当前以实测可见前缀作为截断回归样本，超出时仍可预览，不能直接应用。已验证回执的原样回退不受新预算限制。[分层说明](../architecture/layers.md)列出如何核对当前宿主。
 
 技能旧名只有在前次回执或经核实的本机清单中内容完全一致时才自动列入迁出。第一次迁移其他系统已有的安装时，在仓库外保留副本，核对原始授权和逐文件摘要后，将来源方确认的相对文件名到 SHA-256 映射放在 `local.json` 的 `managed.<profile>.<name>`。未知或冲突的副本先对账。被禁用的旧名须在宿主同步禁用新名。移出档案不会自动卸载。演练勾选和撤回只影响演练区。
 

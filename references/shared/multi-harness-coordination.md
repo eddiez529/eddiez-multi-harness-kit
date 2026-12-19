@@ -50,8 +50,10 @@ Designate one owner for each active installation and its generated files. Use ph
 
 ### 3.7 Shared Rule Layering
 
-The workbench composes each managed entry from the shared instruction
-source and its instance fragment. [Shared Reading](../../instructions/shared.md#shared-reading) owns the
+The publisher, workbench and scanner use one composition path. The workbench
+reuses only the public shared draft. Host rules, Charter text and any local
+grants are added for the selected profile. The visible opening and closing
+lines identify the profile. Recover a truncated entry before using its grants. [Shared Reading](../../instructions/shared.md#shared-reading) owns the
 selection order and fallback rules. Each harness's own entry owns its import,
 compaction recovery and tool-specific mechanics.
 

@@ -173,13 +173,18 @@ class RoutingTests(unittest.TestCase):
         import skill_sources
         root = (skill_sources.ROOT / "skills/work-charter-t3").as_posix() + "/"
         for name in ("t3-agy", "t3-codex", "t3-opencode", "t3-claude", "t3-dsh"):
-            entry = skill_sources.compose(name)[1].split(section)[1].split("这份常驻指令")[0]
-            self.assertEqual(entry.replace(root, "").strip(), charter.strip())
+            entry = skill_sources.instruction_body(name).replace(root, "")
+            self.assertEqual(entry.count(section + charter.rstrip()), 1)
+            self.assertLess(entry.index("/routing/resolve.py"), entry.index(section))
         shared = read("instructions/shared.md")
         triggers = [line for line in shared.splitlines() if "gpt-6-2-sol-guidance" in line]
         self.assertEqual(len(triggers), 1)
-        self.assertEqual(triggers[0].split("|")[1].strip(), "当前运行型号为 GPT-6.2 Sol")
-        self.assertIn("skills/project-reassessment/SKILL.md", shared)
+        self.assertIn("仅实际运行 GPT-6.2 Sol", triggers[0])
+        self.assertIn("首次输出前", triggers[0])
+        self.assertIn("其他型号跳过", triggers[0])
+        self.assertIn("skills/<slug>/SKILL.md", shared)
+        self.assertIn("执行偏航用 project-reassessment", shared)
+        self.assertTrue((ROOT / "skills/project-reassessment/SKILL.md").is_file())
         self.assertIn("允许使用同家族的独立审查线程", charter)
         self.assertIn("未参与被审成果设计、实现或融合", charter)
         self.assertNotIn("Astra", triggers[0])

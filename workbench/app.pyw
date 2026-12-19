@@ -13,7 +13,7 @@ from tkinter import filedialog, messagebox, ttk
 from core import (
     REPO, packages, production_preview, opencode_preview, claude_preview, dsh_preview, STATE, Rehearsal, atomic_write, clean_path, codegraph_evidence,
     instances, instruction_sources, local_skills, mcp_inventory, read, read_source,
-    reference_catalog, render_instruction, render_server, servers,
+    reference_catalog, instruction_preview, render_server, servers,
 )
 import rule_review
 
@@ -115,11 +115,11 @@ class Workbench(tk.Tk):
         reference_page = ttk.Frame(instruction_tabs, padding=8)
         instruction_tabs.add(page, text="入口正文")
         instruction_tabs.add(reference_page, text="Reference")
-        ttk.Label(page, text="共用正文").pack(anchor="w")
+        ttk.Label(page, text="公开共用草稿 · 仅此栏可跨实例保留").pack(anchor="w")
         self.shared = self.text_area(page, height=5)
         selector = ttk.Frame(page)
         selector.pack(fill="x", pady=(6, 0))
-        ttk.Label(selector, text="实例专属 · Git 主源").pack(side="left")
+        ttk.Label(selector, text="宿主片段 · 预览时加入章程与适用补充").pack(side="left")
         for instance in self.targets:
             ttk.Radiobutton(selector, text=instance.title, variable=self.target, value=instance.title,
                             command=self.refresh).pack(side="left", padx=(14, 0))
@@ -560,9 +560,9 @@ class Workbench(tk.Tk):
         box.configure(state="disabled")
         self.status.set("预览完成 · 检阅后在对应页应用")
 
-    def file_plan(self, page, path, before, after):
+    def file_plan(self, page, path, before, after, notice=""):
         self.plan = (page, path, before, after) if before != after else None
-        self.show_preview("".join(difflib.unified_diff(
+        self.show_preview(notice + "".join(difflib.unified_diff(
             before.decode().splitlines(keepends=True), after.decode().splitlines(keepends=True),
             fromfile="当前副本", tofile="计划副本",
         )))
@@ -571,11 +571,16 @@ class Workbench(tk.Tk):
         self.plan = None
         path = self.session.root / self.session.instance.instruction
         before = read(path) or b""
-        body = "\n\n".join(t for t in (
+        drafts = (
             self.shared.get("1.0", "end-1c"), self.instructions.get("1.0", "end-1c"),
-        ) if t)
-        after = render_instruction(before.decode(), body).encode()
-        self.file_plan("指令", path, before, after)
+        )
+        text, metrics = instruction_preview(self.session.instance.name, before.decode(), drafts=drafts)
+        notice = f"演练入口 · {metrics['bytes']} 字节 · {metrics['characters']} 字符"
+        if metrics["exceeds_observed_prefix"]:
+            notice += " · 超过本端实测可见范围，不能发布"
+        elif metrics["over_target"]:
+            notice += " · 超过精简目标"
+        self.file_plan("指令", path, before, text.encode(), notice + "\n\n")
 
     def remember_shared(self):
         self.shared_draft = self.shared.get("1.0", "end-1c")

@@ -145,8 +145,56 @@ def render_instruction(raw: str, body: str) -> str:
     return raw + (newline * 2 if raw else "") + block + newline if block else raw
 
 
+def instruction_metrics(profile: str, raw: str) -> dict:
+    """Measure the full rendered file. Locate directives only inside the managed block."""
+    block = instruction_block(raw)
+    if not block:
+        raise ValueError("Missing managed instruction block")
+    body = block[1]
+    start, end = sources.entry_markers(profile)
+    expected = [("start", start)]
+    if profile.startswith("t3-"):
+        expected.append(("resolver", "/routing/resolve.py"))
+    expected.append(("protections", "### Shared Protections"))
+    expected.extend((f"rule_{i}", key) for i, key in enumerate(sources.SHARED_PROTECTIONS))
+    if profile.startswith("t3-"):
+        expected.append(("charter", "# T3 Work Charter"))
+    if sources.LOCAL_HEADER in body:
+        if profile in sources.PUBLIC_ONLY:
+            raise ValueError("Public profile includes local grants")
+        expected.append(("local_layer", sources.LOCAL_HEADER))
+    expected.extend((("reading", "## Shared Reading"), ("end", end)))
+    if not body.startswith((start + "\n", start + "\r\n")):
+        raise ValueError("Missing start line")
+    if not body.endswith("\n" + end):
+        raise ValueError("Missing end line")
+    offsets = {}
+    for label, keyword in expected:
+        if body.count(keyword) != 1:
+            raise ValueError(f"Missing or repeated instruction: {label}")
+        offsets[label] = len(raw[:block.start(1) + body.index(keyword)].encode())
+    # The eight shared clauses need not have any particular order among themselves.
+    limits = [v for k, v in offsets.items() if k.startswith("rule_")]
+    first, last = min(limits + [offsets["protections"]]), max(limits + [offsets["protections"]])
+    order = [offsets.get("resolver", 0), first, last, offsets.get("charter", last),
+             offsets.get("local_layer", offsets["reading"]), offsets["reading"], offsets["end"]]
+    if order != sorted(order):
+        raise ValueError("Check the order of protected instructions")
+    size = len(raw.encode())
+    observed = sources.HOSTS[profile].get("observed_prefix_bytes")
+    return dict(bytes=size, characters=len(raw), managed_bytes=len(block[0].encode()),
+                offsets=offsets, over_target=size > 16000, observed_prefix_bytes=observed,
+                exceeds_observed_prefix=observed is not None and size > observed)
+
+
 def instruction_sources(instance: Instance) -> tuple[str, str]:
-    return sources.compose(instance.name)
+    return sources.instruction_drafts(instance.name)
+
+
+def instruction_preview(profile, raw, local=None, *, drafts=None):
+    body = sources.instruction_body(profile, local, drafts=drafts)
+    rendered = render_instruction(raw, body)
+    return rendered, instruction_metrics(profile, rendered)
 
 
 def packages(profile):

@@ -1,9 +1,3 @@
 {{CODEX_COMMON}}
 
-Apply the [shared browser interaction preference](#browser-interaction-preference).
-For requested browser work use T3's supported browser tools in the order specified
-by the current host. Respect the user's browser, tab and interaction constraints.
-
-# T3 Work Charter
-
-{{T3_CORE}}
+按[浏览器偏好](#browser-interaction-preference)及 T3 工具顺序处理用户要求的浏览器工作。

@@ -115,6 +115,7 @@ SHARED_PROTECTIONS = (
     "遵守实际指令优先级", "在已有权限内保留核查依据", "能依据现有决定解决的问题", "纠正规则时检查实际维护源",
     "先核对用户最新目标", "同一验收条件连续三次", "谁向用户取得", "全面重评默认双旗舰",
 )
+LOCAL_HEADER = "## 本机补充"
 
 
 def resident_core(shared):
@@ -138,28 +139,73 @@ def resident_core(shared):
     return core
 
 
-def compose(profile, local=None):
-    """Render portable source references and optionally append an owner's local policy."""
+# The editor keeps only these two public drafts. Generated rules and local
+# grants are added at render time, never persisted in a reusable draft.
+def _fragment(path):
+    return path.read_text(encoding="utf-8-sig").strip().replace("](../", "](" + ROOT.as_posix() + "/")
+
+
+def instruction_drafts(profile):
     if profile not in TARGETS:
         raise ValueError("Unknown target")
-    local = None if profile in PUBLIC_ONLY else private_root(local)
     folder = ROOT / "instructions"
-    def read(p):
-        return p.read_text(encoding="utf-8-sig").strip().replace("](../", "](" + ROOT.as_posix() + "/")
-    shared, specific = read(folder / "shared.md"), read(folder / (profile + ".md"))
+    shared = _fragment(folder / "shared.md")
+    host = _fragment(folder / (profile + ".md"))
+    if host.count("{{CODEX_COMMON}}") != int(profile.endswith("codex")):
+        raise ValueError("Unexpected or missing Codex fragment")
     if profile.endswith("codex"):
-        if specific.count("{{CODEX_COMMON}}") != 1:
-            raise ValueError("Missing Codex fragment")
-        specific = specific.replace("{{CODEX_COMMON}}", read(folder / "codex-common.md"))
-    if specific.count("{{T3_CORE}}") != int(profile.startswith("t3-")):
-        raise ValueError("Missing or unexpected Charter marker")
-    if profile.startswith("t3-"):
-        core = resident_core(shared)
-        specific = specific.replace("{{T3_CORE}}", core) + "\n\n" + read(folder / "t3-common.md")
+        host = host.replace("{{CODEX_COMMON}}", _fragment(folder / "codex-common.md"))
+    return tuple(t.replace("{{ROOT}}", ROOT.as_posix()) for t in (shared, host))
+
+
+def _section(text, heading):
+    boundary = "\n" + heading + "\n"
+    if text.count(boundary) != 1:
+        raise ValueError(f"Expected one section: {heading}")
+    before, after = text.split(boundary)
+    return before.strip(), heading + "\n" + after.strip()
+
+
+def entry_markers(profile):
+    return (f"Multi-Harness 指令开始 · {profile}", f"Multi-Harness 指令结束 · {profile}")
+
+
+def compose(profile, local=None, *, drafts=None):
+    """Return the public prelude and profile tail in final reading order."""
+    if profile not in TARGETS:
+        raise ValueError("Unknown target")
+    t3 = profile.startswith("t3-")
+    public = profile in PUBLIC_ONLY
+    local = None if public else private_root(local)
+    shared, host = instruction_drafts(profile) if drafts is None else drafts
+    intro, rules = _section(shared, "## Working Default")
+    rules, reading = _section(rules, "## Shared Reading")
+    start, end = entry_markers(profile)
+    front = [start, intro]
+    if public:
+        front.append("本档案只用公开套件，无私有授权段是正常状态。不得借用其他实例的授权、配置、记忆、账户或工具。意外继承或能力不足时只停相关动作并报告。")
+    if t3:
+        front.append(_fragment(ROOT / "instructions/t3-common.md").replace("{{ROOT}}", ROOT.as_posix()))
+    front.append(rules)
+    tail = []
+    if t3:
+        tail.extend(("# T3 Work Charter", resident_core(shared)))
     if local:
-        family = profile.rsplit("-", 1)[-1]
-        for key in ("shared", family, profile):
-            extra = check_location(local / "instances" / (key + ".md"))
-            if extra.is_file():
-                specific += "\n\n" + read(extra).replace("{{PRIVATE}}", local.as_posix())
-    return tuple(s.replace("{{ROOT}}", ROOT.as_posix()) for s in (shared, specific))
+        additions = []
+        keys = ["shared"] + (["t3"] if t3 else []) + [profile.rsplit("-", 1)[-1], profile]
+        for key in keys:
+            path = check_location(local / "instances" / (key + ".md"))
+            if path.is_file():
+                additions.append(_fragment(path).replace("{{PRIVATE}}", local.as_posix())
+                                 .replace("{{ROOT}}", ROOT.as_posix()))
+        if additions:
+            tail.extend([LOCAL_HEADER, *additions])
+    tail.extend((reading, host.strip(), end))
+    parts = ("\n\n".join(front), "\n\n".join(tail))
+    if any("{{" in part for part in parts):
+        raise ValueError("Unresolved instruction template")
+    return parts
+
+
+def instruction_body(profile, local=None, *, drafts=None):
+    return "\n\n".join(compose(profile, local, drafts=drafts))
