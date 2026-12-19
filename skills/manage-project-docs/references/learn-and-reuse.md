@@ -19,6 +19,11 @@ an existing equivalent statement or discovery link first. When the current
 artifacts suffice, continue without another note.
 
 Separate observation, inference, proposal, accepted decision and verified method.
+Distinguish a user's questions, concerns and preferences from decisions and
+permission to act. Preserve what they approved, rejected or left to the
+implementer, including conditions and scope. Quote briefly only when disclosure
+is permitted and paraphrasing would change the meaning of a decision or objection.
+
 A failure records its conditions; a success is reused only where its relevant
 identity, operation, purpose, target and prerequisites match.
 Resource trust is recorded with its user-confirmed scope, separately from
@@ -43,8 +48,13 @@ that benefits from separate packaging.
 
 ## Preserve Enough To Reuse
 
-Record the trigger, relevant conditions, supported method/conclusion, source or
-decision locator and reassessment trigger. Choose the smallest useful prose.
+Briefly record what prompted the decision or method, where it applies, what
+the evidence supports and where to find the source. If an assumption failed or
+its scope changed, keep the smallest counterexample or new fact that explains why.
+Record when to reassess only if agreed. Label any deadline, count or trigger
+the agent suggests as a proposal until accepted. If the next action depends on
+an unresolved condition, say what remains open.
+
 Use real identities only where authorized and necessary; synthetic examples stay
 clearly synthetic. Source checks, installed state and actual outcomes have their
 own evidence. Handle uncertain effects through the actual task's recovery contract.

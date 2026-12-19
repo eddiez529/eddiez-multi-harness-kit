@@ -1391,10 +1391,16 @@
       "target_sha256": "dcf5f230797ea1ee048a7d03dd4c3d43d3db053f897ce8208d8fb3c102db3b4b"
     },
     {
+      "destination": "release/series/suite-v0.6.1.toml",
+      "kind": "repository-native",
+      "note": "Monorepo release metadata.",
+      "target_sha256": "ee29eb98175f0b346b1ac494296dc131cd9306bed4c32031f0e99f4a1ebb5614"
+    },
+    {
       "destination": "release/skills-development.json",
       "kind": "repository-native",
       "note": "Generated monorepo own-Skill development catalog; distinguishes unpublished candidates from frozen stable releases in release/skills.json.",
-      "target_sha256": "484300e09bdaab9fd63b8c6f39a91c2f4a93f5f886bb568274139190ddcb66e8"
+      "target_sha256": "62f987079e7396e6b74b574cb14a4ae14f6f0fe6b2c0c803d1e39124a87214d1"
     },
     {
       "destination": "release/skills.json",
@@ -1899,8 +1905,8 @@
     {
       "destination": "skills/manage-project-docs/references/learn-and-reuse.md",
       "kind": "repository-native",
-      "note": "Collection candidate. Imported Skill inputs are identified in release/skills.json.",
-      "target_sha256": "8a833f080357b5d001ad09be464efa61dd8fa57a25942591f1be805bc1499262"
+      "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
+      "target_sha256": "01a1fda78d4741ec84705b4b2c27a4951641b8931c5796e9ed963e474c54464a"
     },
     {
       "destination": "skills/manage-project-docs/references/maintain-and-recover.md",
@@ -1924,7 +1930,7 @@
       "destination": "skills/project-reassessment/references/independent-comparison.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "82bb854c95d17da2638c1f6253fb6ad30bd8e4dcf12d221eed8bbd11aded1e4d"
+      "target_sha256": "8ee12f61c9ee114fa8d05df1a98138ee859fa1e420e71ea42a3e00874c152184"
     },
     {
       "destination": "skills/retrospective-and-rules/SKILL.md",
@@ -2038,7 +2044,7 @@
       "destination": "skills/work-charter-t3/references/t3-sessions.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "72c85f3d6d0326474b19c9303ccc0989cec75a700989c19e4ef6b9fb9b110e07"
+      "target_sha256": "01c7834d8447ed20546673533e1c86312e9cd90c1a1b0986e1bb97b1e6f67b21"
     },
     {
       "destination": "skills/work-charter-t3/references/team-handoff.md",

@@ -1,0 +1,56 @@
+# Version targets only. Empty versions are suite-only.
+schema = 1
+suite = "0.6.1"
+summary = "Preserve the scope of user decisions, distinguish author follow-up from independent review and clarify inputs for comparing proposals."
+summary_zh = "保留用户决定的适用范围，区分作者续修与独立复核，明确构思和评议各自需要的材料。"
+
+[skills.work-charter-t3]
+name = "Work Charter for T3 Code"
+version = "0.5.2"
+sha256 = "15573a05e69c4dc6370d312c89a9c58a18c1188bc5972441d8c87137f9d3d3c7"
+summary = "Check parentage and role eligibility before resuming work. Keep delegated reviews separate from author follow-up."
+summary_zh = "接续前核对父线程和原角色资格，区分作者续修、委派复核和常驻审查。"
+
+[skills.work-charter]
+name = "Work Charter"
+version = ""
+sha256 = "e2e77a6d60e60d279a7ab1e16caaf2b48aeebe636fa0e61739f5f8a72d21fbe8"
+
+[skills.manage-project-docs]
+name = "Project Knowledge & Docs"
+version = "0.9.1"
+sha256 = "f2aebc7d0f04ac4af44cbd8ece12da3f2287b096cfbc95740a6c30bb8fdea5cb"
+summary = "Keep questions and proposed triggers distinct from user decisions. Preserve the evidence that changed an assumption."
+summary_zh = "区分用户提问、代理建议和已确认决定，保留改变原假设的关键证据。"
+
+[skills.project-reassessment]
+name = "Project Reassessment"
+version = "0.2.1"
+sha256 = "f7ce46bd30947f416f408ebc542518adcb7352e82783d5e3235bc3d26d163f3b"
+summary = "Give independent reviewers the full proposal and its decision context. Revisit a choice when new evidence could change it."
+summary_zh = "独立评议提供完整待评方案和决策背景。新证据可能改变选择时再继续比较。"
+
+[skills.retrospective-and-rules]
+name = "Retrospective and Rules"
+version = ""
+sha256 = "be6a033ac52a7ad7461230e6b18f91b9fbb79a63d4ecfafa9e236f913b112383"
+
+[skills.feishu-bot-messaging]
+name = "Feishu Bot Messaging"
+version = ""
+sha256 = "2ab3612cd8f23b87a6981f55b9acd7b31f13f300990ae12be8d399694ec673d6"
+
+[skills.use-powershell-safely]
+name = "Use PowerShell Safely"
+version = ""
+sha256 = "4b010ecf65b42d856c9492876d33e6d4b1ae42946abde2ec1b717d7578c08b51"
+
+[skills.harness-ops]
+name = "Harness Ops"
+version = ""
+sha256 = "31f0ecc1e1a92b60d38014776688eaf781528daf38e097bfeb2fd2e6d136c556"
+
+[skills.gpt-6-2-sol-guidance]
+name = "GPT-6.2 Sol Guidance"
+version = ""
+sha256 = "09ffdd94707ae00a2cd728769744f9101ab6e4574cd2b707bc3da38221f572ed"
