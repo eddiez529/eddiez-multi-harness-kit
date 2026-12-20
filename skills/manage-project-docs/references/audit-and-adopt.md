@@ -32,12 +32,10 @@ current owners point to corrected successors.
 
 ## Choose Owners And Update Modes
 
-Use material event → fact class → existing owner → update mode.
-Purpose/accepted contracts are revised; current state is replaced coherently;
-dated evidence and rationale retain history; generated views change at their
-editable source. External facts stay with their source system and are marked
-unverified when inaccessible.
-See [content lifecycle](maintain-and-recover.md#choose-update-modes-by-content).
+Identify what changed and who maintains it. Choose the
+[update mode by content](maintain-and-recover.md#choose-update-modes-by-content)
+for each affected part. External facts stay with their source system and are
+marked unverified when inaccessible.
 
 ## Classify Claims Before Resolving Them
 

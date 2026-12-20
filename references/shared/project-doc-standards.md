@@ -1,7 +1,8 @@
 # Project Documentation Fallback
 
 Use existing project owners for ordinary maintenance. Select installed Project
-Docs when retention, placement, reuse or governance needs judgment.
+Docs for substantive plan changes and questions of retention, placement, reuse
+or governance.
 This fallback serves tasks where that Skill is unavailable.
 
 ## Authority And Rules
@@ -13,9 +14,17 @@ and reuse confirmation already covering the same rule.
 
 ## Maintain And Reuse
 
-Record the supported fact/method, relevant conditions, evidence locator and
-reassessment trigger at the narrowest existing owner. At material events catch
-useful omissions; at reuse compare conditions before another attempt.
+Record the supported fact or method, relevant conditions and evidence location
+at the narrowest existing owner. Record when to reassess only if agreed. Label
+suggestions as proposals and flag open conditions that affect the next action.
+At material events catch useful omissions. Check conditions again before reuse.
+
+The authorized writer integrates accepted changes directly into the current
+plan, revising affected sections in place and keeping drafts for reference.
+When direction, scope, phasing or dependencies change, check which deliverable
+each affected task needs, when it needs it and whether the revised sequence
+provides it.
+
 Revise current snapshots, preserve frozen history, and change generated views at
 their true source. Verify changed meaning and the actual discovery route.
 

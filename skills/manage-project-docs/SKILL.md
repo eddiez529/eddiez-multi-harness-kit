@@ -1,6 +1,6 @@
 ---
 name: manage-project-docs
-description: "Distill reusable project lessons, choose rule and documentation owners, align contracts with implementation and guides, and assess documentation or recovery handoffs. Use for retention, reuse, governance and continuity questions, including read-only audits of sufficient projects. Skip ordinary edits with clear routing and no such question."
+description: "Distill project lessons, choose rule and documentation owners, align contracts with implementation and guides, and assess handoffs. Use for retention, reuse, governance, recovery and read-only audits. Also use when revising a plan's direction, scope, phases or dependencies, splitting or merging work packages, carrying a plan across versions or projects, or integrating an accepted proposal. Skip routine edits with clear ownership that leave these decisions intact."
 ---
 
 # Project Knowledge & Docs
@@ -10,16 +10,18 @@ next reader. Preserve a sufficient existing layout.
 
 ## Start With The Actual Request
 
-Use the requested outcome and current read/write/disclosure scope. Ordinary work
-with a known owner follows that route directly. Select this Skill when retention,
-placement, reuse, governance or recovery needs judgment; explain that need briefly.
+Use the requested outcome and current read/write/disclosure scope. Explain briefly
+what needs judgment. A plan change can affect downstream work even when the
+writer is known. Route wording fixes and routine progress updates directly to
+their owner when they leave goals, scope, dependencies and responsibilities unchanged.
 An explicit read-only audit remains an audit even when it finds no change needed.
 
 ## Choose The Necessary Work
 
 | Need | Route |
 |---|---|
-| A known fact, owner, or rule/implementation/guide boundary | Maintain the canonical owner; use [Maintain And Recover](references/maintain-and-recover.md) for lifecycle, change-propagation, or recovery detail |
+| A known fact, owner, or rule/implementation/guide boundary | Maintain the canonical owner using [Maintain And Recover](references/maintain-and-recover.md) |
+| A revised plan, changed dependency or accepted draft | [Update A Living Plan](references/maintain-and-recover.md#update-a-living-plan) |
 | A correction, method or failure precedent worth reusing | [Learn And Reuse](references/learn-and-reuse.md) |
 | Conflicting or missing responsibility, scope or entry | [Audit And Adopt](references/audit-and-adopt.md) |
 | Pause, handoff or cold recovery | [Maintain And Recover](references/maintain-and-recover.md#recover) |
@@ -70,15 +72,31 @@ owner performs the work under the existing project routes.
 
 ## Maintain Truth And Reuse
 
-Revise current facts at their owner; preserve frozen records and add a successor
-with the affected scope. Edit generated views at their true source.
+Revise current facts at their owner. Update generated views at their true source.
 Separate expected-behavior contracts, implementing code or configuration, and
 user explanations with one canonical source per mutable fact; generate derived
 views where possible, check affected entries, tests, examples and docs on change,
 and keep standalone-package constraints self-contained and semantically aligned.
+
+Keep the current plan, design or roadmap coherent. Revise affected passages in
+place so readers never have to reconcile old instructions with a later patch.
+Carry forward all still-valid goals, constraints and acceptance criteria. Keep
+the reasons for superseded choices in decision history when they matter for reuse.
+
+Prefer revising the same working draft for a topic. When a decision is made, fold
+it into its canonical sources in the same authorized update. Keep drafts for reference.
+If you lack write authority, hand the exact changes to the assigned writer.
+Preserve frozen decisions, independent proposals, reviews and acceptance receipts
+intact. Link corrections or successors with their scope.
+
+When direction, scope, phases, dependencies or work packages change, trace each affected
+downstream task. Which capability does it need, by which step, and which phase
+delivers it? Walk the revised order to find missing prerequisites, unnecessary
+waits and cycles. Check affected sections and contracts against the revised plan.
+
 Current status/recovery documents use [Current Entry](references/maintain-and-recover.md#current-entry):
 a short human summary followed by a coherent current snapshot and historical links.
-Record supported premises and conditions that would change a retained conclusion.
+Record supported premises and any [agreed conditions for reassessment](references/learn-and-reuse.md#preserve-enough-to-reuse).
 
 At material events and meaningful handoffs, catch useful omitted knowledge;
 at reuse, verify the conditions that affect the next action. Use existing methods
@@ -86,10 +104,13 @@ and evidence before rediscovery. A milestone is an opportunity, not a mandatory 
 
 ## Verify And Report Proportionately
 
-Check changed meaning, links and affected consumers. Report the result and remaining
-gap in the ordinary delivery. An audit may return NOOP, REPORT, UPDATE, PROPOSE or
-STOP according to the actual outcome. A completed read-only report is complete even
-when a later write needs a decision.
+Check changed meaning, links and affected consumers. After a plan change, check
+that the current entry and its linked sources alone tell the next reader the
+goal, scope, dependencies, order, next action and open decisions.
+
+Report the result and remaining gap in the ordinary delivery. An audit may return
+NOOP, REPORT, UPDATE, PROPOSE or STOP according to the actual outcome. A completed
+read-only report is complete even when a later write needs a decision.
 
 For recovery, report continuity as strong only when the entry, evidence and needed
 owners support the next action; otherwise state the specific weakness. Report

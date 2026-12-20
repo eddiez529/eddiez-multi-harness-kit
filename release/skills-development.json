@@ -71,19 +71,19 @@
       },
       "file_count": 7,
       "files": {
-        "SKILL.md": "b2b3abd2f42e441c9d837e87f9bd31f88e8cdfe16cd511ee6911b50a301fdadb",
+        "SKILL.md": "a7bc111eee612e5a9f110a4a3548c6ef585090e6b262c70cca64ded23aa7f7e9",
         "agents/openai.yaml": "2d985ec27c8f8774a6ef11a89ce04b979f8281f624fabe8a2e8154b737c85a53",
         "assets/templates/continuity-anchor.md": "cf91ec32a6f8a21c749db191deb118ea745c1c5d59edf81f0dacea24690d264e",
         "assets/templates/project-doc-starter.md": "a4d9e4ab8280f744b90640f3e4caa318ebe76c8f452b18d54fdcb4fe166ec87b",
-        "references/audit-and-adopt.md": "d88c073228d3da35325070688b5284a37c9c9e5b12ad18be9a9a9dc5eb3d2a0b",
+        "references/audit-and-adopt.md": "eb5de85bd11a128ea9c2e388e4c6aa541ea7c9d3cb908eb1a955b0c1302a7613",
         "references/learn-and-reuse.md": "01a1fda78d4741ec84705b4b2c27a4951641b8931c5796e9ed963e474c54464a",
-        "references/maintain-and-recover.md": "f8516d678b9ea1e3e5e48bb39e880cbae4a77f6d8bf3e489c491abc5baeae3aa"
+        "references/maintain-and-recover.md": "26a3a097a192eba0ea9d046e7e76c3decff2e08c1ee6220ce50e6eba6a256372"
       },
       "package_path": "skills/manage-project-docs",
-      "package_sha256": "f2aebc7d0f04ac4af44cbd8ece12da3f2287b096cfbc95740a6c30bb8fdea5cb",
+      "package_sha256": "5a23d68c6bb9891bcff0005e428cf998f10610744e973b8a3135f2cea48f7f1d",
       "publication": "NOT_PERFORMED",
       "release_state": "UNPUBLISHED_DEVELOPMENT_CANDIDATE",
-      "tree": "0f8bd10c52fca6b441cdcd5716d22e92a523ad78"
+      "tree": "9a06aa20b172bdc3bb00eb06d7ff75260f6194ed"
     },
     "project-reassessment": {
       "approval_state": "UNAPPROVED_DEVELOPMENT_CANDIDATE",

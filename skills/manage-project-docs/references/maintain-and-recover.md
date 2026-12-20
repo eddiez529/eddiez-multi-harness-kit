@@ -62,13 +62,38 @@ reusing a method. The assigned writer maintains shared facts.
 
 | Content | Update |
 |---|---|
-| Current state | Replace a coherent snapshot when result/blocker/next action changes |
+| Current state or checkpoint | Replace the snapshot as a whole when the result, blocker or next action changes |
+| Current plan, design or roadmap | Revise affected sections in place and preserve still-valid commitments |
+| Working draft or discussion proposal | Prefer one evolving draft per topic. Integrate accepted parts into their owners and keep the draft for reference |
 | Accepted rule or contract | Revise within the confirmed change and retain rationale |
-| Frozen evidence or decision history | Preserve it and link a successor/correction |
+| Frozen evidence or decision history | Preserve independent submissions, reviews, receipts and dated decisions. Link corrections or successors |
 | Generated view | Update its true source and regenerate |
 
 State which scope is superseded, invalidated or still applicable. Current approval,
 implementation and verification remain distinct facts.
+
+## Update A Living Plan
+
+Use the existing plan and its linked sources. Limit the following checks to the
+work affected by the decision, including work carried over from another version
+or project.
+
+1. **Goals.** Compare the revised work with the original goals, constraints and
+   acceptance criteria. If a commitment was replaced, point to the decision and
+   its rationale. A merge or rename alone leaves it in force.
+2. **Plan.** Trace the change through summaries, milestones and related sections.
+   Replace conflicting directions where readers encounter them. Leave frozen
+   accounts of earlier choices intact.
+3. **Dependencies.** Walk the sequence from each prerequisite to its consumers.
+   Check that the required output will be available when each consumer needs it.
+4. **Contracts.** Compare the affected interfaces and expectations with the
+   implementation, tests and guides. Flag gaps between planned and delivered
+   behavior and identify which steps they affect.
+
+Suppose A splits into A1 (interface), A2 (extensions) and A3 (administration).
+B needs only the A1 interface, and A3 uses B's output. Leaving B dependent on
+all of A creates a cycle even though every link resolves. Let B start after A1.
+A consumer that needs the administration features still waits for A3.
 
 ## Mixed Document Examples
 
@@ -116,6 +141,8 @@ action and preserve still-unresolved effects.
 ## Completion Report
 
 After the update, check actual files and affected consumers, including generated
-or untracked artifacts. Report observed changes and gaps; distinguish source,
-installed state, actual loading and reuse. Use the normal delivery rather than
-a separate maintenance report.
+or untracked artifacts. For a plan change, [check the next reader's route](../SKILL.md#verify-and-report-proportionately)
+from the current entry without relying on chat or drafts. State which actions
+depend on open decisions and continue independent authorized work.
+Report observed changes and gaps in the normal delivery. Distinguish source,
+installed state, actual loading and reuse.
