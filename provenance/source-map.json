@@ -53,8 +53,8 @@
           "source_path": "AGENTS.md"
         }
       ],
-      "target_normalized_sha256": "6be2dc97ad3c9d6efd79ab0ca1ae0fe4ab26bec8a490dd74366182fb216a2408",
-      "target_sha256": "6be2dc97ad3c9d6efd79ab0ca1ae0fe4ab26bec8a490dd74366182fb216a2408",
+      "target_normalized_sha256": "cd8abbb0bb6b902e654d92dfb4369167fd3935e4f1bd4af2d0604ba2d4d19471",
+      "target_sha256": "cd8abbb0bb6b902e654d92dfb4369167fd3935e4f1bd4af2d0604ba2d4d19471",
       "transform": "Collection migration; original source attribution retained."
     },
     {
@@ -73,7 +73,7 @@
       "destination": "PROVENANCE.md",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "8bfbdce5c24681eb84c7e826f132735572b64af27622816975603cce1318f52c"
+      "target_sha256": "712a5e679f5cbd25ae4f8ab9a09a0d367f60cb8911d06e6a877bfef37aa36c65"
     },
     {
       "destination": "README.md",
@@ -1310,7 +1310,7 @@
       "destination": "release/README.md",
       "kind": "repository-native",
       "note": "Monorepo release metadata.",
-      "target_sha256": "a40cc1f689dbadda359dcfc76b8d5afcd35fe94ee333ac7615d594420f2a2faf"
+      "target_sha256": "7e8597c84d52b8c33df636436e63b344bd250dd466b6cd6e8e2ffe4c778811e9"
     },
     {
       "destination": "release/current.json",
@@ -1786,7 +1786,7 @@
       "destination": "scripts/release_set.py",
       "kind": "repository-native",
       "note": "Monorepo public tooling or verification script.",
-      "target_sha256": "c3f1074d24064de99bb8fe8257b5230dc9709bd5efb6797c02e8b52374880b7f"
+      "target_sha256": "b1849371895372cf69f40ec97ea700763deb387bff856af12fadb21e9514fb9b"
     },
     {
       "destination": "scripts/sync_layers.py",
@@ -1810,7 +1810,7 @@
       "destination": "scripts/test_release_set.py",
       "kind": "repository-native",
       "note": "Monorepo public tooling or verification script.",
-      "target_sha256": "3e6e39ae64ada64d99c276e6b2ebc14fd69dd7bc9745800c8ad90ea56a6e7400"
+      "target_sha256": "f6754f19fcbef9c7fa292a279e1e7cd074b54e3845ecdc7e4f488481bfd914b4"
     },
     {
       "destination": "scripts/use-powershell-safely/manage_install.py",

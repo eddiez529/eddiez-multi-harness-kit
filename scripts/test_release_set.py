@@ -1,46 +1,78 @@
 """Exercise package contents and error cases without publishing or touching host state."""
-import copy
+from contextlib import redirect_stdout
 import io
 import json
 from pathlib import Path
-import re
+import subprocess
 import tempfile
 import tomllib
 import unittest
+from unittest.mock import patch
 from zipfile import ZipFile
 
 import release_set as rs
 
-SERIES_NAME = re.compile(r"suite-v(\d+)\.(\d+)\.(\d+)\.toml", re.ASCII)
+CATALOG = "release/skills-development.json"
+FIRST = "1.0.0"
+PRIOR = "a" * 40
+TARGET = "b" * 40
+DOCS = "manage-project-docs"
+CHANGED = {DOCS, "project-reassessment", "work-charter-t3"}
 
 
-def latest_series_version(root: Path) -> str:
-    candidates = []
-    for path in (root / "release" / "series").glob("suite-v*.toml"):
-        match = SERIES_NAME.fullmatch(path.name)
-        if match:
-            version = ".".join(match.groups())
-            candidates.append((tuple(int(part) for part in match.groups()), version))
-    if not candidates:
-        raise ValueError("No suite release series descriptors found")
-    candidates.sort()
-    return candidates[-1][1]
+def fixture_plan(files, selected):
+    """Only the in-memory fixture gets a test number, never a working-tree release file."""
+    rows = ['schema = 1', f'suite = "{FIRST}"', 'summary = "Test"', 'summary_zh = "测试"']
+    for slug, entry in json.loads(files[CATALOG])["skills"].items():
+        rows += [f"[skills.{slug}]", f'name = "{slug}"', f'sha256 = "{entry["package_sha256"]}"',
+                 f'version = "{FIRST if slug in selected else ""}"']
+        if slug in selected:
+            rows += ['summary = "Test"', 'summary_zh = "测试"']
+    files[f"release/series/suite-v{FIRST}.toml"] = "\n".join(rows).encode()
+
+
+def synthetic_files(changed=()):
+    files = {"LICENSE": b"test"}
+    entries = {}
+    for slug in sorted(rs.OWN_SKILL_SLUGS):
+        contents = b"new" if slug in changed else b"old"
+        paths = {"SKILL.md": rs.sha(contents)}
+        files[f"skills/{slug}/SKILL.md"] = contents
+        for guide in ("README.md", "README.zh-CN.md"):
+            files[f"docs/skills/{slug}/{guide}"] = b"guide"
+        entries[slug] = dict(files=paths, package_sha256=rs.candidate_package_digest(paths))
+    files[CATALOG] = json.dumps({"skills": entries}).encode()
+    return files
+
+
+def published(assets):
+    index = json.loads(assets["release-set.json"])
+    tags, releases = {}, {}
+    for record in index["releases"]:
+        tag = record["tag"]
+        names = [record["asset"]]
+        if record["latest"]:
+            names += ["release-set.json", "SHA256SUMS"]
+        tags[tag] = index["commit"]
+        releases[tag] = dict(tag_name=tag, draft=False, prerelease=False, assets=[
+            dict(name=name, state="uploaded", size=len(assets[name]), digest="sha256:" + rs.sha(assets[name]))
+            for name in names])
+    return tags, releases
 
 
 class ReleaseSetTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         root = rs.ROOT
-        cls.version = latest_series_version(root)
-        series_rel = f"release/series/suite-v{cls.version}.toml"
-        names = ["LICENSE", series_rel, "release/skills-development.json"]
-        cls.files = {name: (root / name).read_bytes() for name in names}
-        cls.plan = tomllib.loads(cls.files[series_rel].decode())
+        cls.version = FIRST
+        cls.files = {name: (root / name).read_bytes() for name in ("LICENSE", CATALOG)}
         for base in ["skills", "docs/skills"]:
             for item in (root / base).rglob("*"):
                 if item.is_file():
                     cls.files[item.relative_to(root).as_posix()] = item.read_bytes()
-        cls.commit = "a" * 40
+        fixture_plan(cls.files, rs.STANDALONE)
+        cls.plan = rs.load_plan(cls.files, FIRST)
+        cls.commit = TARGET
 
     def build(self, files=None, version=None):
         return rs.build(files or self.files, version or self.version, self.commit)
@@ -77,8 +109,13 @@ class ReleaseSetTests(unittest.TestCase):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 self.build({k: v for k, v in self.files.items() if k != key})
 
+    def test_empty_guide_or_license(self):
+        for key in ("LICENSE", f"docs/skills/{DOCS}/README.md", f"docs/skills/{DOCS}/README.zh-CN.md"):
+            with self.subTest(key=key), self.assertRaisesRegex(ValueError, "Missing"):
+                self.build({**self.files, key: b"  \n"})
+
     def test_drift_even_when_development_digest_is_refreshed(self):
-        files = copy.copy(self.files)
+        files = dict(self.files)
         key = "skills/feishu-bot-messaging/SKILL.md"
         files[key] += b"\n"
         catalog = json.loads(files["release/skills-development.json"])
@@ -102,6 +139,209 @@ class ReleaseSetTests(unittest.TestCase):
             (out / f"suite-v{self.version}.zip").write_bytes(b"changed")
             with self.assertRaises(ValueError):
                 rs.verify(out, first)
+
+
+class PlanningTests(unittest.TestCase):
+    def setUp(self):
+        self.previous = synthetic_files()
+        fixture_plan(self.previous, rs.STANDALONE)
+        self.tags, self.releases = published(rs.build(self.previous, FIRST, PRIOR))
+        self.files = synthetic_files(CHANGED)
+        self.base = self.baseline()
+        self.comparison = rs.compute_plan(self.files, self.base)
+
+    def baseline(self):
+        with patch.object(rs, "git", return_value=b""), patch.object(rs, "read_tree", return_value=self.previous):
+            return rs.baseline(TARGET, self.tags, self.releases)
+
+    def candidate(self, files=None):
+        files = dict(files if files is not None else self.files)
+        preview = rs.compute_plan(files, self.base)
+        text = rs.draft(files, preview, self.previous)
+        text = text.replace('summary = ""', 'summary = "Change"').replace('summary_zh = ""', 'summary_zh = "修改"')
+        version = tomllib.loads(text)["suite"]
+        files[f"release/series/suite-v{version}.toml"] = text.encode()
+        return files, version
+
+    def test_cumulative_changes_and_missing_middle_changes(self):
+        files, version = self.candidate()
+        plan = rs.load_plan(files, version)
+        self.assertEqual(self.comparison["changed"], sorted(CHANGED))
+        rs.check_plan(plan, self.comparison, self.tags)
+        for slug in CHANGED - {DOCS}:
+            plan["skills"][slug]["version"] = ""
+        with self.assertRaisesRegex(ValueError, "Missing independent.*project-reassessment.*work-charter-t3"):
+            rs.check_plan(plan, self.comparison, self.tags)
+
+    def test_unpublished_intermediate_target_is_not_a_baseline(self):
+        files, version = self.candidate()
+        next_files = synthetic_files(CHANGED | {"work-charter"})
+        target = f"release/series/suite-v{version}.toml"
+        next_files[target] = files[target]
+        state = rs.compute_plan(next_files, self.base)
+        self.assertEqual(set(state["changed"]), CHANGED | {"work-charter"})
+        self.assertNotEqual(rs.suggestions(next_files, state)["suite"], version)
+        with self.assertRaisesRegex(ValueError, "Unreviewed package"):
+            rs.load_plan(next_files, version)
+
+    def test_zero_changes_and_restored_content(self):
+        files = dict(self.previous)
+        files["release/series/suite-v1.9.0.toml"] = b"unrelated"
+        files["provenance/source-map.json"] = b"refreshed"
+        state = rs.compute_plan(files, self.base)
+        self.assertEqual(state["changed"], [])
+        self.assertFalse(state["suite_changed"])
+        self.assertEqual(rs.suggestions(files, state), {})
+        for changes in ((), {DOCS}, CHANGED, ()):
+            state = rs.compute_plan(synthetic_files(changes), self.base)
+            self.assertEqual(state["changed"], sorted(changes))
+
+    def test_guide_and_suite_only_changes(self):
+        for files in (synthetic_files(rs.SUITE_ONLY), {**synthetic_files(), "docs/skills/x.md": b"guide"}):
+            files, version = self.candidate(files)
+            preview = rs.compute_plan(files, self.base)
+            self.assertEqual(preview["changed"], [])
+            rs.check_plan(rs.load_plan(files, version), preview, self.tags)
+            self.assertEqual(len(published(rs.build(files, version, TARGET))[0]), 1)
+
+    def test_root_license_impact_separate_from_skill_digests(self):
+        files = {**synthetic_files(), "LICENSE": b"updated"}
+        preview = rs.compute_plan(files, self.base)
+        self.assertEqual(preview["changed"], [])
+        self.assertEqual(set(preview["license_changed"]), rs.STANDALONE)
+        self.assertIn("LICENSE", rs.draft(files, preview, self.previous))
+
+    def test_classification_and_empty_release_notes(self):
+        for extra in rs.SUITE_ONLY:
+            files = synthetic_files()
+            fixture_plan(files, {extra})
+            with self.assertRaisesRegex(ValueError, "Suite-only"):
+                rs.load_plan(files, FIRST)
+        with patch.object(rs, "SUITE_ONLY", rs.SUITE_ONLY | {DOCS}):
+            with self.assertRaisesRegex(ValueError, "Classify"):
+                rs.inventory(self.files)
+        for key in (b'summary = "Test"', 'summary_zh = "测试"'.encode()):
+            path = f"release/series/suite-v{FIRST}.toml"
+            document = self.previous[path].replace(key, key.split(b'=')[0] + b'= "  "')
+            with self.assertRaisesRegex(ValueError, "Missing summary"):
+                rs.load_plan({**self.previous, path: document}, FIRST)
+
+    def test_changed_baseline_unchanged_version_and_collision(self):
+        files, version = self.candidate()
+        for defect in ("baseline", "redundant", "rollback", "collision"):
+            plan = rs.load_plan(files, version)
+            tags = dict(self.tags)
+            if defect == "baseline":
+                plan["baseline"].popitem()
+            elif defect == "redundant":
+                plan["skills"]["work-charter"]["version"] = "2.0.0"
+            elif defect == "rollback":
+                plan["skills"][DOCS]["version"] = "0.9.0"
+            else:
+                tags[f"suite-v{version}"] = "c" * 40
+            with self.subTest(defect=defect), self.assertRaises(ValueError):
+                rs.check_plan(plan, self.comparison, tags)
+
+    def test_exact_tags_and_numeric_order(self):
+        tags = {f"work-charter-v{v}": PRIOR for v in ("1.9.0", "1.10.0", "1.12.0-rc", "2.0.00")}
+        tags.update({"work-charter-t3-v9.9.9": PRIOR, "v3.0.0": PRIOR})
+        self.assertEqual(rs.latest_tags(tags, None)["work-charter"], "work-charter-v1.10.0")
+
+    def test_missing_tag_release_or_asset_cannot_become_baseline(self):
+        name = f"{DOCS}-v{FIRST}"
+        for problem in ("tag", "release", "asset", "draft", "both"):
+            tags, releases = published(rs.build(self.previous, FIRST, PRIOR))
+            if problem in ("tag", "both"):
+                del tags[name]
+            if problem in ("release", "both"):
+                del releases[name]
+            if problem == "asset":
+                releases[name]["assets"] = []
+            if problem == "draft":
+                releases[name]["draft"] = True
+            with self.subTest(problem=problem), patch.object(rs, "git", return_value=b""), \
+                    patch.object(rs, "read_tree", return_value=self.previous), self.assertRaises(ValueError):
+                rs.baseline(TARGET, tags, releases)
+
+    def test_missing_independent_release_behind_a_later_docs_only_suite(self):
+        # First a package update, then a guide-only suite. The previous package
+        # tag is still present even if the newer tag and release both disappear.
+        middle, version = self.candidate(synthetic_files({DOCS}))
+        mid = "c" * 40
+        tags, releases = published(rs.build(middle, version, mid))
+        self.tags.update(tags)
+        self.releases.update(releases)
+        latest = {**middle, "README.md": b"guide update"}
+        name = f"suite-v{version}"
+        middle_plan = tomllib.loads(middle[f"release/series/{name}.toml"].decode())
+        updated = f"{DOCS}-v{middle_plan['skills'][DOCS]['version']}"
+        base = {**self.base, "previous": middle, "tags": {
+            k: v for k, v in self.tags.items() if k not in {f"suite-v{FIRST}", f"{DOCS}-v{FIRST}"}}}
+        base["packages"] = {**base["packages"], DOCS: middle_plan["skills"][DOCS]["sha256"]}
+        text = rs.draft(latest, rs.compute_plan(latest, base), middle)
+        text = text.replace('summary = ""', 'summary = "Guide"').replace('summary_zh = ""', 'summary_zh = "指南"')
+        last = tomllib.loads(text)["suite"]
+        latest[f"release/series/suite-v{last}.toml"] = text.encode()
+        tags, releases = published(rs.build(latest, last, TARGET))
+        self.assertEqual(len(tags), 1)
+        self.tags.update(tags)
+        self.releases.update(releases)
+        trees = {PRIOR: self.previous, mid: middle, TARGET: latest}
+
+        def history(*args):
+            if args[0] == "show":
+                oid, path = args[1].split(":")
+                return trees[oid][path]
+            return b""
+
+        with patch.object(rs, "git", side_effect=history), patch.object(rs, "read_tree", side_effect=trees.__getitem__):
+            complete = rs.baseline(TARGET, self.tags, self.releases)
+            self.assertEqual(rs.compute_plan(latest, complete)["changed"], [])
+            del self.tags[updated], self.releases[updated]
+            self.assertIn(f"{DOCS}-v{FIRST}", self.tags)
+            with self.assertRaisesRegex(ValueError, f"{updated}.*MISSING_TAG.*{name}"):
+                rs.baseline(TARGET, self.tags, self.releases)
+
+    def test_github_all_pages_and_missing_history(self):
+        response = subprocess.CompletedProcess([], 0, stdout=json.dumps([[{}] * 44, [{"name": "last"}]]))
+        with patch.object(rs.subprocess, "run", return_value=response) as run:
+            self.assertEqual(rs.github_pages("releases")[-1]["name"], "last")
+            for word in ("GET", "--paginate", "--slurp"):
+                self.assertIn(word, run.call_args.args[0])
+        with self.assertRaisesRegex(ValueError, "all tag"):
+            rs.github_history(dict(repository=rs.REPOSITORY, complete=False))
+
+    def test_partial_publication_and_reverification(self):
+        files, version = self.candidate()
+        assets = rs.build(files, version, TARGET)
+        tags, releases = published(assets)
+        suite, first, second, third = tags
+        releases[suite]["assets"] = [a for a in releases[suite]["assets"] if a["name"] != "release-set.json"]
+        del releases[first]
+        results = rs.reconcile(assets, tags, releases)
+        self.assertEqual(results[suite]["missing"], ["release-set.json"])
+        self.assertEqual(results[first]["status"], "MISSING_RELEASE")
+        for tag in (second, third):
+            self.assertEqual(results[tag]["status"], "COMPLETE")
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = Path(tmp) / "output"
+            rs.write_new(folder, assets)
+            with patch.object(rs, "history", side_effect=AssertionError("verify consulted mutable history")), \
+                    patch.object(rs, "read_snapshot", return_value=files), redirect_stdout(io.StringIO()), \
+                    patch.object(rs.sys, "argv", ["rs", "--commit", TARGET, "--suite", version, "--verify", str(folder)]):
+                self.assertEqual(rs.main(), 0)
+
+    def test_wrong_commit_wrong_bytes_and_pending_draft(self):
+        files, version = self.candidate()
+        assets = rs.build(files, version, TARGET)
+        tags, releases = published(assets)
+        suite, first, second, third = tags
+        releases[suite]["assets"][0]["digest"] = "sha256:" + "0" * 64
+        tags[first] = PRIOR
+        releases[second]["draft"] = True
+        del tags[third], releases[third]
+        results = rs.reconcile(assets, tags, releases)
+        self.assertEqual([r["status"] for r in results.values()], ["CONFLICT", "CONFLICT", "DRAFT", "MISSING_TAG"])
 
 
 if __name__ == "__main__":

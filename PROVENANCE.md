@@ -6,7 +6,9 @@
 
 ## Multi-Harness release sets
 
-[Release series](release/series/suite-v0.5.2.toml) bind intended versions to the content digests of all nine packages. The independent ZIPs contain the original package directories and the project license. The suite contains the committed public tree. A [local build](release/README.md) records the exact source commit, proposed tags and archive checksums. Published status must be verified separately against the repository release and tag.
+[Release plans](release/series/) bind intended versions to all nine package digests. The directory includes historical candidates. New plans also pin the previously verified suite and independent tags to their commits. The suite contains the committed public tree. Each independent ZIP contains the package directory and the root license.
+
+The [release workflow](release/README.md#maintainers) records the source commit, intended tags and artifact checksums. Verify publication against the corresponding GitHub tags, releases and uploaded assets. On recovery, compare that same build with the remote state.
 
 The historical manifests below remain frozen. The generated development inventory compares source with that historical baseline only. Its approval and publication fields do not track the separate suite release process.
 
