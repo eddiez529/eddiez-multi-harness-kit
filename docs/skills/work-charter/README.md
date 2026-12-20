@@ -12,6 +12,8 @@ Use **Team** when coordination and implementation belong to different threads. E
 
 Both arrangements support independent review. Assign one writer at a time to overlapping code, configuration, or shared data. Use isolated candidates for parallel work and check inputs and scope before integration.
 
+When planning parallel work, identify the exact output each downstream task needs and the step that needs it. Once an interface is stable, the UI team can start with sample data and keep the real integration test on the acceptance checklist. If the interface or delivery order changes, tell the people working on the affected tasks and check which results still hold.
+
 ## Expressing business semantics in an acceptance test
 
 A settings page can implement “Restore defaults” by copying today's default into the user's settings or by deleting the user's override. Both look identical immediately after the reset. To test inheritance, change the upstream default again.

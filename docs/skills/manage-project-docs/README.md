@@ -18,6 +18,12 @@ A retry limit can appear in configuration, tests, a developer guide, and an oper
 
 Link to frequently changing values or generate them from configuration. Keep operating instructions, prerequisites, and interpretation in the manual. If a program fails to enforce an approved protection, record the implementation defect and retain the constraint.
 
+## Revising a plan and its dependencies
+
+Suppose you split work package A into three phases. B needs only the interface from phase one. C needs the complete result of phase three, which in turn depends on B’s output. If B and C both say “wait for A to finish,” the plan now contains a cycle.
+
+When revising the plan, check what each downstream task needs, when it needs it, and which phase supplies it. Carry forward confirmed goals and acceptance criteria. Incorporate new decisions into the current plan. Keep drafts and independent assessments for reference, and preserve the historical record of what people decided at the time.
+
 ## Deciding whether knowledge still applies
 
 A model name, time limit, or retry count in an old task template may just reflect a former default. Trace it to a decision, the problem it addressed, and the environments where it applied. Three files quoting one table still amount to one source.

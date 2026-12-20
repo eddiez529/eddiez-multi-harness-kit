@@ -1,0 +1,94 @@
+# Version targets only. See GitHub Releases for publication status.
+schema = 1
+suite = "0.6.3"
+summary = """
+## From configuring multiple harnesses to maintaining long-running projects
+
+These changes grew out of work on several long-running projects. They cover collaboration across harnesses, how teams pick up work in progress, and how I maintain and release the kit.
+
+- **DeepSeek Harness support.** Five harnesses under T3 and two standalone installations now use the same distribution tools. Instances can share a subscription while qualifying for each task separately.
+- **Instruction loading and recovery.** The kit reorders startup instructions and adds completeness checks. Verification distinguishes what the agent saw at startup, what it read later, and what it recovered after context compaction.
+- **Bounded retries.** The ledger tracks consecutive failures, attempts spent, remaining authorization, and pending requests separately. An owner can resume with an explicit limit or request read-only diagnostics during a pause.
+- **Design comparisons and collaboration.** The guides distinguish independent proposals, assessments of an existing design, and revisions by its authors. When packages split or merge, or an interface changes, recheck downstream dependencies and work already in flight.
+- **Project knowledge.** Keep the current plan, working drafts, and past decisions distinct. Retain the counterexamples and evidence that changed the technical direction.
+- **Release planning.** Development and local distribution no longer need a numbered release plan. The release tool compares each package with its last verified publication and reconciles missing steps after an interruption.
+- **Repository checks.** The tools batch Git object reads, verify the staged snapshot, and skip writes to unchanged manifests. In one local run, routine checks took about 16 seconds, down from 27.
+
+This release includes four updated standalone Skills — Work Charter v0.15.1, Work Charter for T3 Code v0.5.3, Project Knowledge & Docs v0.9.3, and Project Reassessment v0.2.2."""
+summary_zh = """
+## 从多端配置管理到长期项目协作
+
+本次更新主要来自几项长期项目的实际开发经历，集中改进跨 Harness 协作、长期项目接续和套件自身的维护方式。
+
+- **新增 DeepSeek Harness 支持。** T3 托管的五种 Harness 与两种独立实例采用统一的分发机制。多个入口可以共享订阅额度，各自的任务能力分别验证。
+- **改进常驻指令的加载与恢复。** 调整指令组织顺序，增加完整性检查，区分冷启动时实际可见的内容、后续补读和上下文压缩后的恢复。
+- **完善有限重试。** 分开记录连续失败、实际消耗、剩余授权和未决请求，支持按明确次数恢复，以及暂停期间的只读诊断。
+- **改进方案比较与团队协作。** 区分独立构思、已有方案评议和原作者修订。工作包拆合或接口变化后，重新核对下游依赖及在途任务。
+- **改进项目知识维护。** 明确现行方案、讨论稿与历史决定的维护方式，保留影响技术路线选择的关键反例和判断依据。
+- **简化套件维护与发行。** 日常开发和本机分发无需提前编制发行版本。正式发行时，从上次实际发布的版本累计识别发生变化的独立包，并支持中断后的发行对账。
+- **优化仓库校验。** 批量读取 Git 对象，增加暂存快照核验，跳过内容未变化的清单写入。本机日常校验耗时在此次测试中由约 27 秒降至 16 秒。
+
+本次更新四个独立 Skill，包括 Work Charter v0.15.1、Work Charter T3 v0.5.3、项目知识与文档 v0.9.3、项目与工作线重评 v0.2.2。"""
+
+[baseline]
+"feishu-bot-messaging-v0.1.0" = "2c8bfc359279d2b82bfd9bc6e7b96a420f48d2f2"
+"manage-project-docs-v0.9.0" = "3756fd5b10c9056392954ab738317cdd0ebc0c89"
+"project-reassessment-v0.2.0" = "3756fd5b10c9056392954ab738317cdd0ebc0c89"
+"retrospective-and-rules-v0.2.0" = "3756fd5b10c9056392954ab738317cdd0ebc0c89"
+"suite-v0.5.2" = "1e22c5fa43ed8a6187eb2f0ef3bd6a6f1beb8c1f"
+"use-powershell-safely-v0.3.8" = "2c8bfc359279d2b82bfd9bc6e7b96a420f48d2f2"
+"work-charter-t3-v0.5.0" = "3756fd5b10c9056392954ab738317cdd0ebc0c89"
+"work-charter-v0.15.0" = "3756fd5b10c9056392954ab738317cdd0ebc0c89"
+
+[skills.feishu-bot-messaging]
+name = "Feishu Bot Messaging"
+version = ""
+sha256 = "2ab3612cd8f23b87a6981f55b9acd7b31f13f300990ae12be8d399694ec673d6"
+
+[skills.gpt-6-2-sol-guidance]
+name = "GPT-6.2 Sol Guidance"
+version = ""
+sha256 = "09ffdd94707ae00a2cd728769744f9101ab6e4574cd2b707bc3da38221f572ed"
+
+[skills.harness-ops]
+name = "Harness Ops"
+version = ""
+sha256 = "31f0ecc1e1a92b60d38014776688eaf781528daf38e097bfeb2fd2e6d136c556"
+
+[skills.manage-project-docs]
+name = "Project Knowledge & Docs"
+version = "0.9.3"
+sha256 = "5a23d68c6bb9891bcff0005e428cf998f10610744e973b8a3135f2cea48f7f1d"
+summary = "Revise the current plan when a decision changes. Trace each dependency to the phase that supplies it, check for cycles, and preserve the evidence behind earlier decisions. Keep user questions and agent proposals distinct from confirmed requirements."
+summary_zh = "方案调整后直接修订现行章节，逐项核对下游依赖由哪一期交付，检查循环依赖，保留历史决定及其依据。区分用户提问、Agent 建议和已确认的要求。"
+
+[skills.project-reassessment]
+name = "Project Reassessment"
+version = "0.2.2"
+sha256 = "f7ce46bd30947f416f408ebc542518adcb7352e82783d5e3235bc3d26d163f3b"
+summary = "Give independent designers the same facts and criteria. When the task is to assess a specific proposal, include the full proposal and its background. New evidence can justify another round with the original authors. Their revisions remain distinct from an independent review."
+summary_zh = "独立构思时提供共同事实和标准，评议已有方案时提供完整方案与决策背景。新证据足以改变选择时，可以请原作者分别修订，区分方案更新与独立审查。"
+
+[skills.retrospective-and-rules]
+name = "Retrospective and Rules"
+version = ""
+sha256 = "be6a033ac52a7ad7461230e6b18f91b9fbb79a63d4ecfafa9e236f913b112383"
+
+[skills.use-powershell-safely]
+name = "Use PowerShell Safely"
+version = ""
+sha256 = "4b010ecf65b42d856c9492876d33e6d4b1ae42946abde2ec1b717d7578c08b51"
+
+[skills.work-charter]
+name = "Work Charter"
+version = "0.15.1"
+sha256 = "5cdf0619c6663c0a7bec475315ae4d9d7c373f6b54c65e6fc12f1885aa0e45c6"
+summary = "Identify the output each downstream task needs and when it needs it. If the plan changes, notify the affected owners, revisit work in progress, and keep real integration checks open for work developed against sample data."
+summary_zh = "根据下游每一步需要的产出安排工作。计划变化后及时通知相关负责人，重核受影响的在途任务，使用样例开发的部分仍要完成实际联调。"
+
+[skills.work-charter-t3]
+name = "Work Charter for T3 Code"
+version = "0.5.3"
+sha256 = "a9bb996830a88b2b025b9693d1b0e0ceeb10a72d2640e2c3e8c61f4a2e316cae"
+summary = "Recheck dependencies when assignments change and notify the people doing the work. Distinguish a follow-up with the original author from a fresh independent assessment. Carry pending requests and remaining attempts across handoffs."
+summary_zh = "改派时重核依赖并通知相关执行者。区分原作者续作和重新独立判断，交接时保留未决请求与剩余次数。"

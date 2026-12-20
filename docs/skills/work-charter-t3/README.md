@@ -47,6 +47,8 @@ Three details matter in parallel work.
 
 Compare proposals when choosing a direction. If a consequential trade-off remains unresolved, successive fixes leave the outcome unchanged, or the next experiment is costly, seek independent judgments before committing more resources. Give different model families the same facts, constraints, and criteria. When they agree, check for a shared untested assumption. Comparing designs grants no additional implementation authority.
 
+Suppose an agent has traced the full call chain and the user adds a new constraint. If the host supports it, ask the original agent to continue the analysis and explain which conclusions change. For an independent attempt to disprove a proposal, choose someone who had no part in it. A fresh session can reduce the influence of earlier conclusions, but it cannot erase a contributor’s role in the design or implementation.
+
 Formal review covers a stable design, implementation, or integrated result. The sender checks who designed, combined, and implemented it. R independently checks that history before accepting. **An agent that wrote no code may still have authored the design.** The resolver can only check the participants it was given.
 
 D submits work in Direct. O coordinates submissions in Team. Reuse a suitable independent review thread, send fixes back to the author, and return to the original R for follow-up if still eligible. Obtain user approval before creating a standing reviewer thread. Ordinary review can use an independent thread from the same family. Prefer a different family when capability and available quota are comparable. Explicit assignments and specialist review requirements take precedence.

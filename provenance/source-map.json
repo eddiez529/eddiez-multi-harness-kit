@@ -61,7 +61,7 @@
       "destination": "CHANGELOG.md",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "e16603ce5e507caa90cabb985f7770f0e873aa0cab795fc29c346062dc455816"
+      "target_sha256": "dc0760864f96665642020ee771e4256f5a999bd5e5791e6d14911c619bd55496"
     },
     {
       "destination": "LICENSE",
@@ -79,13 +79,13 @@
       "destination": "README.md",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "9a3462c323e7edba98190f7acfcd8cb30cb9de69d3d67680e9493940ceef5d54"
+      "target_sha256": "1e122b8174bfa7248a6f1338291bd76fe1d2c9db880f266f4079b02526a818fd"
     },
     {
       "destination": "README.zh-CN.md",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "dd1d941627b500ed6f1914178e4bde2232cedf160b22bbe4a1fe50058c4d1a99"
+      "target_sha256": "0263af53890a286bd96be6fadc8a4a1f126293eda60e51bd55033558e969b1b8"
     },
     {
       "destination": "SCOPE.md",
@@ -367,25 +367,25 @@
       "destination": "docs/skills/manage-project-docs/README.md",
       "kind": "repository-native",
       "note": "Monorepo public documentation.",
-      "target_sha256": "e64aa9bfc5083ec239a4bfbd98cd7a8b0ddfbec637e7d8a335dc8c84894909c5"
+      "target_sha256": "09bed824be62c52400a7c0cb00165d5cdf8ca5d5650a46063801dbb9601c5974"
     },
     {
       "destination": "docs/skills/manage-project-docs/README.zh-CN.md",
       "kind": "repository-native",
       "note": "Monorepo public documentation.",
-      "target_sha256": "3021aa11f2a663ed45effdadc2e6687a344bea60faddf5aa5e04f4337308ab3e"
+      "target_sha256": "b46f08599785805042fe7ab1e912c235b8d2bb47cbef701973084b7e97602c51"
     },
     {
       "destination": "docs/skills/project-reassessment/README.md",
       "kind": "repository-native",
       "note": "Monorepo public documentation.",
-      "target_sha256": "d198b1434c5d94d1d3f835189112fcdb1cfb62fdc256613464f55b10c1576df8"
+      "target_sha256": "5546ee9bf0be103dbf18941f1b9f1d25ef58207f2d82dbeb3c4ed24056099231"
     },
     {
       "destination": "docs/skills/project-reassessment/README.zh-CN.md",
       "kind": "repository-native",
       "note": "Monorepo public documentation.",
-      "target_sha256": "4be668f13e63d54d7019d96394ebcb6facc2ef32cebade0285ff382972129d0b"
+      "target_sha256": "c97becadba1c750ae5b6ace013e5ad14bcf66cf62d3c45e95ecc674071b71721"
     },
     {
       "destination": "docs/skills/retrospective-and-rules/README.md",
@@ -421,31 +421,31 @@
       "destination": "docs/skills/work-charter-t3/README.md",
       "kind": "repository-native",
       "note": "Monorepo public documentation.",
-      "target_sha256": "82be333cb34971e88e574efdadaac8723b4533ab0848623026769fc3c57475ee"
+      "target_sha256": "f8e36484e86ee4553f556d372c8cae39be507dd0a1d4f9026df2f759de59af42"
     },
     {
       "destination": "docs/skills/work-charter-t3/README.zh-CN.md",
       "kind": "repository-native",
       "note": "Monorepo public documentation.",
-      "target_sha256": "4319ad7e2640dbefe423086234bf9316af959a6b3a70bf0630888f6fdeab1f43"
+      "target_sha256": "d4e0cb31b138794211a9ec9477d3cb7f5eb9bf614e3357a5eba9d5caae701b24"
     },
     {
       "destination": "docs/skills/work-charter/DESIGN.md",
       "kind": "repository-native",
       "note": "Monorepo public documentation.",
-      "target_sha256": "589965d1db59ed2f70772aacd4408573c7ca09f4f4b1bc18d8c530d73425faff"
+      "target_sha256": "61e07038b9169d91a90460e8accd77f72396e9f8e601ffe2353a2b230e32743b"
     },
     {
       "destination": "docs/skills/work-charter/README.md",
       "kind": "repository-native",
       "note": "Monorepo public documentation.",
-      "target_sha256": "b01190578707dbf3fcbb67e76a0564b578ea11439a2903e1f348dccaa5c25a96"
+      "target_sha256": "57fe6d68dcdd31a37f9425c20c59917c64b38c939b6e86c428f34cca60a987a6"
     },
     {
       "destination": "docs/skills/work-charter/README.zh-CN.md",
       "kind": "repository-native",
       "note": "Monorepo public documentation.",
-      "target_sha256": "6421594f44363a3d3b1204c6e83e838c629987bd2ab770b1900234873497548b"
+      "target_sha256": "9c5ed6a06eef48944e5c408c38b5d1bc695d074680e005eac47812fd4c62ac76"
     },
     {
       "destination": "docs/skills/work-charter/STATE.history-through-v0111.md",
@@ -457,7 +457,7 @@
       "destination": "docs/skills/work-charter/STATE.md",
       "kind": "repository-native",
       "note": "Monorepo public documentation.",
-      "target_sha256": "5c846818a3ea807d0cda9bf12df390a2523138d485cd3c8e22649c1a83f3f3f4"
+      "target_sha256": "df450f11b8e887d6014b8d3d898d9b8e310e57f9c9be43070dad052215a09fb8"
     },
     {
       "destination": "docs/skills/work-charter/VERIFICATION.history-through-v0111.md",
@@ -469,7 +469,7 @@
       "destination": "docs/skills/work-charter/VERIFICATION.md",
       "kind": "repository-native",
       "note": "Monorepo public documentation.",
-      "target_sha256": "a2ec1c96fd32e7e833f294eba76f1180102ad46bb6643156bc4c655278ee0f76"
+      "target_sha256": "105797e099583d7b7cfcfb96310c9060f65c2ddf36d3bfd54468b7b085998f47"
     },
     {
       "destination": "docs/workflows/README.en.md",
@@ -1401,6 +1401,12 @@
       "kind": "repository-native",
       "note": "Monorepo release metadata.",
       "target_sha256": "9dcb9f429c2bd221a2833c7071091fc5c39deef434fe448e4b9fb3c1e18de794"
+    },
+    {
+      "destination": "release/series/suite-v0.6.3.toml",
+      "kind": "repository-native",
+      "note": "Monorepo release metadata.",
+      "target_sha256": "0ed2c5559c03e42c9ee01d189992980113f98e3a8d27ac4d9e069ce9acd56651"
     },
     {
       "destination": "release/skills-development.json",

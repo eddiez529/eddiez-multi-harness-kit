@@ -1,5 +1,16 @@
 # Changelog
 
+## Multi-Harness · suite 0.6.3
+
+This batch covers the changes since suite 0.5.2. The 0.6.0, 0.6.1, and 0.6.2 plans remain development records. [Release inputs](release/series/suite-v0.6.3.toml)
+
+- Added a public-only DeepSeek Harness profile under T3. DSH can share the Go quota pool with OpenCode and Claude Code. Task eligibility is verified per instance. The public policy now selects Astra Max for Codex proposals.
+- Added instruction markers and checks for truncated startup instructions across seven profiles. The [adoption guide](docs/architecture/single-vs-suite.en.md) describes which components to reuse, adapt, replace, or skip.
+- The [attempt ledger](references/shared/routing-operations.md) keeps pending requests, consecutive failures, and remaining attempts distinct. It supports a limited resumption and read-only diagnosis while work is paused.
+- Work Charter 0.15.1 and Work Charter for T3 Code 0.5.3 clarify when dependent work can start and how to handle changes after dispatch. The T3 guide also distinguishes follow-ups with an author from independent assessments.
+- Project Knowledge & Docs 0.9.3 covers living plans, dependencies, and decision history. Project Reassessment 0.2.2 distinguishes independent proposals, assessments of an existing design, and later revisions.
+- [Release planning](release/README.md#maintainers) compares each package with its last verified release and supports reconciliation after an interruption. Repository checks batch Git reads, check the staged snapshot alongside the working tree, and avoid rewriting unchanged manifests.
+
 ## Multi-Harness · suite 0.5.2
 
 - Preserved twelve historical documents and nine release records from Project Docs and Use PowerShell Safely in the [standalone archive](archive/standalone/README.md). Updated the English and Chinese guides to use local references.

@@ -1,5 +1,9 @@
 # Work Charter Design
 
+## v0.15.1 task dependencies
+
+[Work allocation](../../../skills/work-charter/references/coordination-and-recovery.md#allocation-and-shared-state) follows the specific output each downstream step needs. An interface change can affect work already in progress. The coordinator alerts the affected owners and checks which results remain valid.
+
 ## v0.15.0 candidate
 
 [Reconciliation](../../../skills/work-charter/references/coordination-and-recovery.md#minimum-read-and-reconciliation-order) starts before a disputed rule can determine the reviewer or evidence. Preserve legitimate limits when their history is incomplete. Check actual participation on both sides of a review.

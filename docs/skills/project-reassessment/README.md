@@ -30,6 +30,10 @@ For a full reassessment, independently consider what you would design from scrat
 
 Where authority, data access, budget, and host capabilities permit, a full reassessment defaults to independent proposals from flagship models in two different families. Give both the same facts and criteria. Check for shared assumptions when conclusions converge. If one side is missing, identify the perspective left untested.
 
+When asking models for independent designs, give each the same facts, confirmed user requirements, and acceptance criteria. Leave room for each to develop its own approach. When asking them to assess an existing design, provide the full proposal and the context behind the decisions.
+
+If the user adds an important requirement or new evidence could change the choice, invite the original authors to revise their proposals separately. Look for what changed in their assessments, why it changed, and which remaining disagreements still affect the decision.
+
 A useful recommendation explains the strongest objection, the evidence that could change the decision, and the least expensive check that distinguishes the options. Reassessment grants no additional implementation authority. A designer cannot serve as the independent reviewer of that result.
 
 ```text
