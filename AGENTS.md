@@ -62,6 +62,6 @@ python -B scripts/build_source_map.py
 # Stage changed release/skills-development.json and provenance/source-map.json here.
 python -B scripts/build_source_map.py --check
 python -B scripts/test_release_set.py
-python -B scripts/check_skill_packages.py --verify-stable-history
 python -B scripts/check_repository.py --json
+python -B scripts/check_repository.py --json --index --verify-stable-history
 ```

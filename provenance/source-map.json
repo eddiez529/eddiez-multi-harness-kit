@@ -53,8 +53,8 @@
           "source_path": "AGENTS.md"
         }
       ],
-      "target_normalized_sha256": "d5bd9aaebd43ab42b403f67b62fa2bd19312c432402670e20ee9e69cf8bd64a8",
-      "target_sha256": "d5bd9aaebd43ab42b403f67b62fa2bd19312c432402670e20ee9e69cf8bd64a8",
+      "target_normalized_sha256": "e494527ad8a021544edd5d50cecba0b399766e38927716db0e5013ef76a5b94a",
+      "target_sha256": "e494527ad8a021544edd5d50cecba0b399766e38927716db0e5013ef76a5b94a",
       "transform": "Collection migration; original source attribution retained."
     },
     {
@@ -1742,7 +1742,7 @@
       "destination": "scripts/build_source_map.py",
       "kind": "repository-native",
       "note": "Monorepo public tooling or verification script.",
-      "target_sha256": "577215a8a1c224f4b13ac3578aabbaecd6e219677c3cd08b1f234d16434b1db9"
+      "target_sha256": "ab42b8e1c304706db219ccfd37f32eef2a46395c4bae3e4e1ccf7ec9328f281b"
     },
     {
       "destination": "scripts/check_repository.py",
@@ -1760,8 +1760,8 @@
           "source_path": "evals/check-fixtures.ps1"
         }
       ],
-      "target_normalized_sha256": "2e466d5e432c6a7ad5a5297d2c556b578c9fae65ba45bbf5fdf2a360a2f3a3b0",
-      "target_sha256": "2e466d5e432c6a7ad5a5297d2c556b578c9fae65ba45bbf5fdf2a360a2f3a3b0",
+      "target_normalized_sha256": "c414f962dce69fd6331c71b7cd9fe9efc52dec3ab3d17e88cf572970ecab3c72",
+      "target_sha256": "c414f962dce69fd6331c71b7cd9fe9efc52dec3ab3d17e88cf572970ecab3c72",
       "transform": "UTF-8 without BOM, LF newlines, standalone ownership and links; product package behavior unchanged"
     },
     {
@@ -1804,7 +1804,7 @@
       "destination": "scripts/test_monorepo_release.py",
       "kind": "repository-native",
       "note": "Monorepo public tooling or verification script.",
-      "target_sha256": "6c6553c3581acfbb37dc93f6f93b7939a95656b7eee85ac418993260aa15eefe"
+      "target_sha256": "dd520fe88bd08702b31d33bdce0d450b3611ef62853a31e26a0af75845856652"
     },
     {
       "destination": "scripts/test_release_set.py",

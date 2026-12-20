@@ -10,9 +10,15 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 
 ROOT = Path(__file__).resolve().parents[1]
+with patch.object(sys, "path", [str(ROOT / "scripts"), *sys.path]):
+    import build_source_map as builder
+    import check_repository as checker
+
+
 BASELINE_COMMIT = "f3c6c02af3272829eee9c5d8946afbda67afd801"
 OWNED_TOOLING_FILES = (
     "PROVENANCE.md",
@@ -101,6 +107,10 @@ def create_baseline_clone(destination: Path) -> Path:
 
 def populate_monorepo_sample(repo: Path) -> None:
     sample_files = {
+        # The baseline predates the links in the current PROVENANCE.md.
+        "archive/standalone/README.md": "# Standalone archive\n",
+        "release/README.md": "# Releases\n\n## Maintainers\n",
+        "release/series/README.md": "# Release plans\n",
         "cli.py": "#!/usr/bin/env python3\n\"\"\"Root Python entrypoint.\"\"\"\n",
         "instructions/shared.md": "# Shared Instructions\n\nPublic portable guidance.\n",
         "profiles/default.json": "{\n  \"profile\": \"default\"\n}\n",
@@ -164,7 +174,200 @@ def stage_all_candidate_files(repo: Path) -> None:
     run_git(repo, "add", "--all")
 
 
+class IndexBatchTests(unittest.TestCase):
+    def test_one_batch_for_unique_blobs_preserves_paths_modes_and_bytes(self):
+        with tempfile.TemporaryDirectory(prefix="index-binary-") as temp:
+            repo = Path(temp) / "source"
+            repo.mkdir()
+            run_git(repo, "init", "--quiet")
+            content = b"\x00\xff\r\nblob\n"
+            files = {"empty": b"", "nested/有 空格.bin": content, "copy.bin": content}
+            for name, raw in files.items():
+                path = repo / name
+                path.parent.mkdir(exist_ok=True)
+                path.write_bytes(raw)
+            stage_all_candidate_files(repo)
+            run_git(repo, "update-index", "--chmod=+x", "copy.bin")
+            entries = checker.staged_index_entries(repo)
+            legacy = Path(temp) / "legacy"
+            checker.materialize_index_snapshot(repo, legacy, blob_function=checker.read_index_blob)
+            snapshot = Path(temp) / "snapshot"
+            with patch.object(checker, "git_index_output", wraps=checker.git_index_output) as invoke:
+                self.assertEqual(checker.read_index_blobs(repo, []), {})
+                checker.materialize_index_snapshot(repo, snapshot, entries_function=lambda _: entries)
+                invoke.assert_called_once()
+                self.assertEqual(invoke.call_args.args[1], ["cat-file", "--batch"])
+                self.assertEqual(len(invoke.call_args.kwargs["input_bytes"].splitlines()), 2)
+            for name, raw in files.items():
+                self.assertEqual((snapshot / name).read_bytes(), raw)
+                self.assertEqual((snapshot / name).stat().st_mode, (legacy / name).stat().st_mode)
+                self.assertEqual((snapshot / name).read_bytes(), (legacy / name).read_bytes())
+
+    def test_validate_all_entries_before_any_blob_read(self):
+        normal = ("100644", checker.blob_sha1(b"first"), "first")
+        for invalid in [
+            normal, ("120000", normal[1], "link"), ("160000", normal[1], "submodule"),
+            ("100644", "invalid", "second"), ("100644", normal[1], "../outside"),
+            ("100644", normal[1], ".codegraph/index"), ("100644", normal[1], "."),
+        ]:
+            entries = [normal, invalid]
+            with self.subTest(invalid=invalid), patch.object(checker, "git_index_output") as invoke:
+                with self.assertRaises(checker.SnapshotError):
+                    checker.read_index_files(ROOT, entries)
+                with patch.object(builder, "staged_index_entries", return_value=entries):
+                    with self.assertRaises(builder.BuildManifestError):
+                        builder.load_staged_candidate_blobs(ROOT)
+                invoke.assert_not_called()
+
+    def test_malformed_batch_is_never_materialized(self):
+        oid = checker.blob_sha1(b"abc")
+        key = oid.encode("ascii")
+        valid = key + b" blob 3\nabc\n"
+        empty = checker.blob_sha1(b"")
+        first = empty.encode("ascii") + b" blob 0\n\n"
+        cases = {
+            "missing": key + b" missing\n",
+            "type": key + b" tree 3\nabc\n",
+            "wrong identity": checker.blob_sha1(b"other").encode("ascii") + valid[40:],
+            "size": key + b" blob -1\nabc\n",
+            "short data": valid[:-2],
+            "no delimiter": valid[:-1],
+            "wrong delimiter": valid[:-1] + b"!",
+            "extra data": valid + b"\n",
+            "content mismatch": valid[:-4] + b"xyz\n",
+            "git failure": valid,
+        }
+        entries = [("100644", empty, "a"), ("100644", oid, "b")]
+        with tempfile.TemporaryDirectory(prefix="index-malformed-") as temp:
+            dest = Path(temp) / "snapshot"
+            outputs = {label: first + output for label, output in cases.items()}
+            outputs["out of order"] = valid + first
+            for label, output in outputs.items():
+                result = subprocess.CompletedProcess([], int(label == "git failure"), stdout=output)
+                with self.subTest(label=label), patch.object(subprocess, "run", return_value=result):
+                    with self.assertRaises(checker.SnapshotError):
+                        checker.materialize_index_snapshot(ROOT, dest, entries_function=lambda _: entries)
+                    self.assertFalse(dest.exists())
+                    with patch.object(builder, "staged_index_entries", return_value=entries):
+                        with self.assertRaises(builder.BuildManifestError):
+                            builder.load_staged_candidate_blobs(ROOT)
+
+
 class MonorepoReleaseTests(unittest.TestCase):
+    def test_manifest_writes_and_staged_snapshot_are_distinct(self):
+        with tempfile.TemporaryDirectory(prefix="monorepo-index-") as temp:
+            repo = create_baseline_clone(Path(temp))
+            populate_monorepo_sample(repo)
+            stage_all_candidate_files(repo)
+            build = "scripts/build_source_map.py"
+            check = "scripts/check_repository.py"
+            dev, source = builder.DEVELOPMENT_CATALOG_PATH, builder.SOURCE_MAP_PATH
+
+            def generate(expected):
+                result = run_py(repo, build)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                data = json.loads(result.stdout)
+                self.assertEqual(data["written"], bool(expected))
+                self.assertEqual(set(data["written_files"]), set(expected))
+                self.assertEqual(set(data["unchanged_files"]), {dev, source} - set(expected))
+
+            def check_index(ok):
+                result = run_py(repo, check, "--json", "--index", "--verify-stable-history")
+                self.assertEqual(result.returncode, 0 if ok else 1, result.stdout + result.stderr)
+                data = json.loads(result.stdout)
+                self.assertEqual(data["checked_scope"], "git-index")
+                if not ok:
+                    self.assertIn("target SHA-256 mismatch", " ".join(data["failures"]))
+
+            generate([dev, source])
+            run_git(repo, "add", "--", dev, source)
+            for name in (dev, source):
+                os.utime(repo / name, (1700000000, 1700000000))
+            mtimes = {name: (repo / name).stat().st_mtime_ns for name in (dev, source)}
+            generate([])
+            for name in (dev, source):
+                self.assertEqual((repo / name).stat().st_mtime_ns, mtimes[name])
+
+            doc = "docs/monorepo-overview.md"
+            write_utf8_lf(repo / doc, "# Updated overview\n")
+            run_git(repo, "add", "--", doc)
+            generate([source])
+            self.assertEqual((repo / dev).stat().st_mtime_ns, mtimes[dev])
+            # On-disk verification passes even when the updated map was never staged.
+            self.assertEqual(run_py(repo, build, "--check").returncode, 0)
+            disk = run_py(repo, check, "--json")
+            self.assertEqual(disk.returncode, 0, disk.stdout + disk.stderr)
+            check_index(False)
+            run_git(repo, "add", "--", source)
+            check_index(True)
+
+            skill = "skills/harness-ops/SKILL.md"
+            write_utf8_lf(repo / skill, (repo / skill).read_text(encoding="utf-8") + "\nMore detail.\n")
+            run_git(repo, "add", "--", skill)
+            generate([dev, source])
+            check_index(False)
+            run_git(repo, "add", "--", source)
+            check_index(False)
+            run_git(repo, "add", "--", dev)
+            check_index(True)
+
+            canonical = (repo / dev).read_bytes()
+            (repo / dev).write_bytes(canonical.replace(b"\n", b"\r\n"))
+            self.assertNotEqual(run_py(repo, build, "--check").returncode, 0)
+            generate([dev])
+            self.assertEqual((repo / dev).read_bytes(), canonical)
+
+            write_utf8_lf(repo / "unmapped.md", "# Extra\n")
+            check_index(True)
+            worktree = run_py(repo, check, "--json")
+            self.assertEqual(worktree.returncode, 1)
+            self.assertIn("unmapped files", worktree.stdout)
+
+    def test_missing_git_object_is_a_structured_failure_without_writes(self):
+        with tempfile.TemporaryDirectory(prefix="monorepo-missing-") as temp:
+            repo = create_baseline_clone(Path(temp))
+            old_map = (repo / builder.SOURCE_MAP_PATH).read_bytes()
+            run_git(repo, "update-index", "--add", "--cacheinfo", "100644," + "1" * 40 + ",missing.md")
+            for command in [("scripts/build_source_map.py",), ("scripts/check_repository.py", "--json", "--index")]:
+                result = run_py(repo, *command)
+                self.assertEqual(result.returncode, 1)
+                self.assertEqual(json.loads(result.stdout)["result"], "FAIL")
+                self.assertIn("Missing Git object", result.stdout)
+                self.assertNotIn("Traceback", result.stderr)
+            self.assertEqual((repo / builder.SOURCE_MAP_PATH).read_bytes(), old_map)
+            self.assertFalse((repo / builder.DEVELOPMENT_CATALOG_PATH).exists())
+
+    def test_generated_links_are_rejected_even_when_content_matches(self):
+        with tempfile.TemporaryDirectory(prefix="monorepo-link-") as temp:
+            repo = create_baseline_clone(Path(temp))
+            populate_monorepo_sample(repo)
+            stage_all_candidate_files(repo)
+            build = "scripts/build_source_map.py"
+            self.assertEqual(run_py(repo, build).returncode, 0)
+            for name in builder.GENERATED_PATHS:
+                with self.subTest(name=name):
+                    target = repo / name
+                    original = target.read_bytes()
+                    outside = Path(temp) / target.name
+                    os.link(target, outside)
+                    for flags in ((), ("--check",)):
+                        result = run_py(repo, build, *flags)
+                        self.assertEqual(result.returncode, 1)
+                        self.assertIn("single link", json.loads(result.stdout)["error"])
+                    self.assertEqual(outside.read_bytes(), original)
+                    outside.unlink()
+
+    def test_generated_symlink_parent_is_rejected_before_read(self):
+        with tempfile.TemporaryDirectory(prefix="monorepo-link-parent-") as temp:
+            root = Path(temp) / "repo"
+            root.mkdir()
+            try:
+                (root / "release").symlink_to(Path(temp), target_is_directory=True)
+            except (OSError, NotImplementedError) as error:
+                self.skipTest(f"directory symlinks unavailable: {error}")
+            with self.assertRaisesRegex(builder.BuildManifestError, "symlink or junction"):
+                builder.read_generated_file(root, builder.DEVELOPMENT_CATALOG_PATH)
+
     def test_baseline_historical_stable_verification(self):
         completed = run_py(ROOT, "scripts/check_skill_packages.py", "--verify-stable-history", "--history-only")
         self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
@@ -344,6 +547,10 @@ class MonorepoReleaseTests(unittest.TestCase):
             tag_out = run_py(repo_spoof, "scripts/check_skill_packages.py", "--verify-stable-history")
             self.assertNotEqual(tag_out.returncode, 0)
             self.assertIn("stable tag work-charter-v0.13.1 points to", tag_out.stdout)
+            stage_all_candidate_files(repo_spoof)
+            integrated = run_py(repo_spoof, "scripts/check_repository.py", "--json", "--index", "--verify-stable-history")
+            self.assertEqual(integrated.returncode, 1)
+            self.assertIn("stable tag work-charter-v0.13.1 points to", integrated.stdout)
 
             # 6. Orphan reference in work-charter & missing historical eval case
             repo_ref = create_baseline_clone(base / "case-orphan")

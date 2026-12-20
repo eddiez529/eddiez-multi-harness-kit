@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import os
 import re
@@ -11,6 +12,7 @@ import subprocess
 import sys
 import tempfile
 import unicodedata
+from collections.abc import Iterable
 from pathlib import Path, PurePosixPath
 from urllib.parse import quote, unquote, urlsplit
 
@@ -388,7 +390,9 @@ def isolated_git_environment(inherited_environment=None) -> dict[str, str]:
     return environment
 
 
-def git_index_output(repository: Path, arguments: list[str], inherited_environment=None) -> bytes:
+def git_index_output(
+    repository: Path, arguments: list[str], inherited_environment=None, *, input_bytes: bytes | None = None
+) -> bytes:
     exact_repository = repository.absolute()
     if not exact_repository.is_dir():
         raise SnapshotError("Git index snapshot repository is not a directory")
@@ -396,7 +400,8 @@ def git_index_output(repository: Path, arguments: list[str], inherited_environme
         completed = subprocess.run(
             ["git", "-c", f"safe.directory={exact_repository}", "-C", str(exact_repository), *arguments],
             env=isolated_git_environment(inherited_environment),
-            stdin=subprocess.DEVNULL,
+            stdin=subprocess.DEVNULL if input_bytes is None else None,
+            input=input_bytes,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             check=False,
@@ -438,16 +443,48 @@ def read_index_blob(repository: Path, object_id: str, inherited_environment=None
     )
 
 
-def materialize_index_snapshot(
-    repository: Path,
-    destination: Path,
-    entries_function=staged_index_entries,
-    blob_function=read_index_blob,
-) -> None:
-    destination.mkdir(parents=True, exist_ok=False)
+def read_index_blobs(repository: Path, object_ids: Iterable[str], inherited_environment=None) -> dict[str, bytes]:
+    """Fetch each full object ID once. A missing object can still give Git exit code 0."""
+    ordered = dict.fromkeys(object_ids)
+    if not ordered:
+        return {}
+    if not all(is_hash(oid, SHA1_PATTERN) for oid in ordered):
+        raise SnapshotError("Git index contains an invalid object identity")
+    output = git_index_output(
+        repository,
+        ["cat-file", "--batch"],
+        inherited_environment,
+        input_bytes=b"".join(oid.encode("ascii") + b"\n" for oid in ordered),
+    )
+    stream = io.BytesIO(output)
+    blobs = {}
+    for oid in ordered:
+        line = stream.readline()
+        if line == oid.encode("ascii") + b" missing\n":
+            raise SnapshotError(f"Missing Git object {oid} in batch output")
+        header = re.fullmatch(rb"([0-9a-f]{40}) blob (0|[1-9][0-9]{0,19})\n", line)
+        if header is None or header[1].decode("ascii") != oid:
+            raise SnapshotError(f"Expected Git blob {oid} in batch output")
+        size = int(header[2])
+        if size >= len(output) - stream.tell():
+            raise SnapshotError(f"Truncated Git blob {oid} in batch output")
+        raw = stream.read(size)
+        if stream.read(1) != b"\n" or blob_sha1(raw) != oid:
+            raise SnapshotError(f"Invalid Git blob {oid} in batch output")
+        blobs[oid] = raw
+    if stream.read(1):
+        raise SnapshotError("Unexpected trailing Git batch output")
+    return blobs
+
+
+def read_index_files(
+    repository: Path, entries: Iterable[tuple[str, str, str]], *, exclude=(), blob_function=None
+) -> list[tuple[str, str, bytes]]:
+    """Validate the entire index before reading any of its file contents."""
     seen = set()
-    for mode, object_id, relative in entries_function(repository):
-        if not is_safe_repo_path(relative):
+    selected = []
+    for mode, object_id, relative in entries:
+        if relative == "." or not is_safe_repo_path(relative):
             raise SnapshotError("Git index contains an unsafe path")
         if relative in seen:
             raise SnapshotError("Git index contains a duplicate path")
@@ -456,12 +493,34 @@ def materialize_index_snapshot(
             raise SnapshotError(f"Git index path is not a regular file: {relative}")
         if not is_hash(object_id, SHA1_PATTERN):
             raise SnapshotError("Git index contains an invalid object identity")
-        raw = blob_function(repository, object_id)
-        target = destination / relative
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_bytes(raw)
-        if mode == "100755":
-            target.chmod(target.stat().st_mode | stat.S_IXUSR)
+        reason = is_forbidden_manifest_path(relative)
+        if reason is not None:
+            raise SnapshotError(f"Git index contains forbidden file {relative}: {reason}")
+        if relative not in exclude:
+            selected.append((mode, object_id, relative))
+    if blob_function is not None:
+        return [(mode, path, blob_function(repository, oid)) for mode, oid, path in selected]
+    blobs = read_index_blobs(repository, (oid for _, oid, _ in selected))
+    return [(mode, path, blobs[oid]) for mode, oid, path in selected]
+
+
+def materialize_index_snapshot(
+    repository: Path,
+    destination: Path,
+    entries_function=staged_index_entries,
+    blob_function=None,
+) -> None:
+    files = read_index_files(repository, entries_function(repository), blob_function=blob_function)
+    try:
+        destination.mkdir(parents=True, exist_ok=False)
+        for mode, relative, raw in files:
+            target = destination / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(raw)
+            if mode == "100755":
+                target.chmod(target.stat().st_mode | stat.S_IXUSR)
+    except OSError as error:
+        raise SnapshotError("Could not write Git index snapshot") from error
 
 
 def external_link_snapshot_sentinel_proof():
@@ -570,11 +629,14 @@ def hostile_git_selector_isolation_proof():
             return failures
         try:
             raw = read_index_blob(intended, entries[0][1], hostile_environment)
+            batch = read_index_blobs(intended, [entries[0][1]], hostile_environment)
         except SnapshotError as error:
             failures.append(f"hostile-environment cat-file failed: {error}")
             return failures
         if raw != intended_bytes or raw == decoy_bytes:
             failures.append("hostile Git selectors redirected cat-file")
+        if batch != {entries[0][1]: intended_bytes}:
+            failures.append("hostile Git selectors redirected batch cat-file")
     return failures
 
 

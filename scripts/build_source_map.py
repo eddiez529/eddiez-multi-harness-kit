@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import re
+import stat
 import sys
 from pathlib import Path
 
@@ -17,18 +18,15 @@ from check_repository import (
     EXPECTED_SOURCE_TREE,
     MONOREPO_PRODUCT,
     PRODUCT,
-    REGULAR_INDEX_MODES,
     SnapshotError,
     blob_sha1,
     files_on_disk,
     git_index_output,
     has_link_like_component,
     historical_origins_sha256,
-    is_forbidden_manifest_path,
-    is_safe_repo_path,
     normalized_sha256,
     private_labels,
-    read_index_blob,
+    read_index_files,
     reject_duplicate_json_keys,
     sha256,
     staged_index_entries,
@@ -141,12 +139,22 @@ def git_tree_hash_from_blobs(files_by_relpath: dict[str, bytes]) -> str:
     return hash_node(tree)
 
 
+def read_generated_file(repo_root: Path, relative: str) -> bytes | None:
+    path = repo_root / relative
+    if has_link_like_component(path, root=repo_root):
+        raise BuildManifestError(f"{relative}: generated path is a symlink or junction")
+    try:
+        info = path.lstat()
+    except FileNotFoundError:
+        return None
+    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+        raise BuildManifestError(f"{relative}: expected a regular file with a single link")
+    return path.read_bytes()
+
+
 def load_reference_manifest(repo_root: Path) -> dict:
-    manifest_path = repo_root / SOURCE_MAP_PATH
-    raw = None
-    if manifest_path.is_file() and not has_link_like_component(manifest_path, root=repo_root):
-        raw = manifest_path.read_bytes()
-    else:
+    raw = read_generated_file(repo_root, SOURCE_MAP_PATH)
+    if raw is None:
         try:
             raw = git_index_output(repo_root, ["cat-file", "blob", f"{COLLECTION_BASELINE_COMMIT}:{SOURCE_MAP_PATH}"])
         except SnapshotError as error:
@@ -230,26 +238,13 @@ def default_native_note(relative: str) -> str:
 def load_staged_candidate_blobs(repo_root: Path) -> tuple[dict[str, bytes], list[str]]:
     try:
         entries = staged_index_entries(repo_root)
+        files = read_index_files(repo_root, entries, exclude=GENERATED_PATHS)
     except SnapshotError as error:
         raise BuildManifestError(f"cannot read Git index: {error}") from error
 
     blobs: dict[str, bytes] = {}
     unstaged_diffs: list[str] = []
-    seen: set[str] = set()
-    for mode, object_id, relative in entries:
-        if not is_safe_repo_path(relative):
-            raise BuildManifestError(f"Git index contains an unsafe path: {relative!r}")
-        if relative in seen:
-            raise BuildManifestError(f"Git index contains a duplicate path: {relative}")
-        seen.add(relative)
-        if mode not in REGULAR_INDEX_MODES:
-            raise BuildManifestError(f"Git index path is not a regular file: {relative} (mode {mode})")
-        forbidden_reason = is_forbidden_manifest_path(relative)
-        if forbidden_reason is not None:
-            raise BuildManifestError(f"Git index contains forbidden file {relative}: {forbidden_reason}")
-        if relative in GENERATED_PATHS:
-            continue
-        raw = read_index_blob(repo_root, object_id)
+    for _, relative, raw in files:
         disk_path = repo_root / relative
         if has_link_like_component(disk_path, root=repo_root):
             raise BuildManifestError(f"{relative}: working-tree path is a symlink or junction")
@@ -537,43 +532,32 @@ def main() -> int:
     parser.add_argument("--json", action="store_true", help="Emit JSON output (always JSON for machine readability)")
     args = parser.parse_args()
 
-    repo_root = args.repo_root.resolve() if args.repo_root is not None else Path(__file__).resolve().parents[1]
     try:
+        repo_root = args.repo_root.resolve() if args.repo_root is not None else Path(__file__).resolve().parents[1]
         dev_bytes, map_bytes, summary = build_manifests(repo_root)
-    except BuildManifestError as error:
+        outputs = {DEVELOPMENT_CATALOG_PATH: dev_bytes, SOURCE_MAP_PATH: map_bytes}
+        # Check both destinations before writing either. The final --index audit
+        # separately verifies the snapshot that will actually be committed.
+        changed = [name for name, raw in outputs.items() if read_generated_file(repo_root, name) != raw]
+        if args.check:
+            summary.update(mode="check", mismatches=changed, result="FAIL" if changed else "PASS")
+        elif args.dry_run:
+            summary.update(mode="dry-run", written=False, result="PASS")
+        else:
+            for name in changed:
+                path = repo_root / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(outputs[name])
+            summary.update(
+                mode="write", result="PASS", written=bool(changed),
+                written_files=changed, unchanged_files=[name for name in outputs if name not in changed],
+            )
+    except (BuildManifestError, OSError) as error:
         print(json.dumps({"error": str(error), "result": "FAIL"}, ensure_ascii=False, sort_keys=True))
         return 1
 
-    dev_path = repo_root / DEVELOPMENT_CATALOG_PATH
-    map_path = repo_root / SOURCE_MAP_PATH
-    if args.check:
-        mismatches = []
-        if not dev_path.is_file() or dev_path.read_bytes() != dev_bytes:
-            mismatches.append(DEVELOPMENT_CATALOG_PATH)
-        if not map_path.is_file() or map_path.read_bytes() != map_bytes:
-            mismatches.append(SOURCE_MAP_PATH)
-        summary["mode"] = "check"
-        summary["mismatches"] = mismatches
-        summary["result"] = "PASS" if not mismatches else "FAIL"
-        print(json.dumps(summary, ensure_ascii=False, sort_keys=True))
-        return 0 if not mismatches else 1
-
-    if args.dry_run:
-        summary["mode"] = "dry-run"
-        summary["written"] = False
-        summary["result"] = "PASS"
-        print(json.dumps(summary, ensure_ascii=False, sort_keys=True))
-        return 0
-
-    dev_path.parent.mkdir(parents=True, exist_ok=True)
-    map_path.parent.mkdir(parents=True, exist_ok=True)
-    dev_path.write_bytes(dev_bytes)
-    map_path.write_bytes(map_bytes)
-    summary["mode"] = "write"
-    summary["written"] = True
-    summary["result"] = "PASS"
     print(json.dumps(summary, ensure_ascii=False, sort_keys=True))
-    return 0
+    return 0 if summary["result"] == "PASS" else 1
 
 
 if __name__ == "__main__":
