@@ -63,7 +63,9 @@ description: 仅适用于由 T3 Code 托管的会话。用于完整团队换代�
 
 团队由 O、Direct 由当前负责人取舍。仅当前负责人本身已运行在对应旗舰型号与合格推理档位（由已采用的策略定义）时才独立出一案并只征集另一家族；运行在常规档位（如 High）或其他未列组合时，在授权范围内分别征集双旗舰两案，不以常规档位顶替。优先复用有效同题比较，允许先验证明确的小问题、直接纠正已知偏差。选型时使用本次实际组合，双方先读共同事实与约束，不看对方辩护。诊断路径也可竞争。普通调查、局部修复和 R 不能自动抵算。若缺另一方，说明局限并保留依赖该判断的决定。
 
-触及工作流验收、授权归属、重试或暂停时，读[进展与恢复](references/coordination-and-recovery.md#user-outcome-and-real-progress)。方向争议按需用 project-reassessment，事件复盘和规则提案用 retrospective-and-rules，知识归属用 manage-project-docs。未装同伴时沿本包方法处理。
+安排或调整多个任务之间的依赖时，按下游每一步所需的产出和已验证的前提决定顺序。依赖变化时，及时告知相关负责人，调整受影响的在途工作，核对已有成果是否仍然有效。详见[分工与共享状态](references/coordination-and-recovery.md#allocation-and-shared-state)。
+
+触及工作流验收、授权归属、重试或暂停时，读[进展与恢复](references/coordination-and-recovery.md#user-outcome-and-real-progress)。方向争议按需用 project-reassessment，事件复盘和规则提案用 retrospective-and-rules，确定知识归属或维护现行方案、工作包依赖及契约时按需用 manage-project-docs。未装同伴时沿本包方法处理。
 
 交付中发现可复用的问题时，在原记录保留实际行为和结果。涉及常设规则的改进走适用的复盘方法，涉及加载或工具问题走宿主方法。
 

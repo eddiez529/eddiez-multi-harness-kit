@@ -149,7 +149,7 @@ Use existing evidence or a cheap discriminating test first. For a significant un
 
 Ordinary work needs self-checks. At every major checkpoint review useful successes, avoidable work, human assistance and the next adjustment. No separate report is needed without a finding. For substantial waste, repeated failure, user rescue, misleading results, bypasses or a three-failure pause, immediately examine both the engineering failure and the original decision with evidence available then. Prefer fixing the normal entry, check or test before adding a standing rule.
 
-When available, use project-reassessment for a disputed direction, retrospective-and-rules for incident analysis or rule proposals, and manage-project-docs for placement and recovery. Each returns its findings to the current owner without expanding authority. On handoff retain the user's outcome separately from the previous plan, the consumer reached, latest blocker, pause status, granted units and effects, writer, existing reviewer, pending choices and first safe action. Do not repeat a real side effect to verify a record.
+When available, use project-reassessment for a disputed direction, retrospective-and-rules for incident analysis or rule proposals, and manage-project-docs for knowledge placement, updates to active plans and recovery. Each returns its findings to the current owner without expanding authority. On handoff retain the user's outcome separately from the previous plan, the consumer reached, latest blocker, pause status, granted units and effects, writer, existing reviewer, pending choices and first safe action. Do not repeat a real side effect to verify a record.
 
 ### Failures And Recovery
 
@@ -185,11 +185,24 @@ Keep a tightly coupled observe/edit/run/repair loop with an endpoint able to
 complete it. Delegate independent bounded outcomes when authorized and useful;
 the original D retains delivery and the required independent review route.
 
-Identify parallel outcomes, dependencies, combined effects and integration owner.
+Identify parallel outcomes, their combined effects and the integration owner.
+Order dependent work by the specific output each downstream step needs.
+Before that step starts, verify its key assumptions and check that the output
+is ready for that use.
+
+When scope, interfaces, phasing or key assumptions change, recheck the order
+of affected work. Promptly relay relevant changes to the owners through a
+supported channel and adjust affected assignments already in flight. Before
+reusing earlier results, revalidate the parts that relied on superseded inputs
+or assumptions.
+
 Apply Shared Protections to checkouts and shared databases/services/configuration.
 Unexpected changes stop affected writing until their ownership is reconciled.
-Validate the affected combined result and reuse unaffected evidence; maintain
-common state at its canonical owner.
+Maintain common state at its canonical owner.
+
+Local or simulated checks cover only what they exercise. Validate the affected
+combined result against the agreed acceptance criteria in the actual workflow.
+Reuse unaffected evidence.
 
 ## Check Reviewer Participation
 
@@ -201,8 +214,9 @@ before relying on a verdict. A match against a reported list covers only that li
 ## Optional Project Knowledge Cooperation
 
 Use this section when an existing arrangement has a knowledge-maintenance need.
-Project Docs owns retention and placement methods when selected and available;
-locate it from the current catalog. Each Skill also works independently through
+When selected and available, Project Docs defines how to retain and organize
+knowledge, update active plans and check related dependencies and contracts.
+Locate it in the current catalog. Each Skill also works independently through
 the actual task owner and project write routes.
 
 | Actual role | Knowledge responsibility |

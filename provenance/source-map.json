@@ -1406,7 +1406,7 @@
       "destination": "release/skills-development.json",
       "kind": "repository-native",
       "note": "Generated monorepo own-Skill development catalog; distinguishes unpublished candidates from frozen stable releases in release/skills.json.",
-      "target_sha256": "d2ce585e8fd63a9ccf6db9b5e6e2c46224e048a08d1852f9ca47454e661dcb90"
+      "target_sha256": "8f5c065cc9259f5c62cb62a0cd0b99529d6ded696cd3b1d2d0e54b1480d00a3b"
     },
     {
       "destination": "release/skills.json",
@@ -2002,7 +2002,7 @@
       "destination": "skills/work-charter-t3/SKILL.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "82704d0de8f03585bd3bd017948a33ac3f1f2ebb8e0152fa6eda8c0f0e64caf6"
+      "target_sha256": "75270ab38ec25798efad3aa1d4075b927a8a6dd9a37f4c9600e9a89abd21e7af"
     },
     {
       "destination": "skills/work-charter-t3/agents/openai.yaml",
@@ -2026,7 +2026,7 @@
       "destination": "skills/work-charter-t3/references/coordination-and-recovery.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "1a564f83eed8d4e4a853a77994f61dcd271180c5e46382ee6c9d0617535b1735"
+      "target_sha256": "0bdac3006dc7a8c0ae169cefbe8be7ed03e87cb60831d187d859f06b988ccf87"
     },
     {
       "destination": "skills/work-charter-t3/references/legacy-agreements.md",
@@ -2095,7 +2095,7 @@
       "destination": "skills/work-charter/references/coordination-and-recovery.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "68dfd00e9a06b547c962a174cfc07ab07287944c7546f203f290c4ce4a7a2881"
+      "target_sha256": "be534cce4b96ffea928e62484c93ec116f70c2a66d956e551a929bc104724179"
     },
     {
       "destination": "skills/work-charter/references/legacy-agreements.md",
@@ -2119,7 +2119,7 @@
       "destination": "templates/coordination-and-recovery.in",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "e30909e79b5eb9bf4b72f370b404d08f9ef84d04e6e0f6f726f3785b482c316f"
+      "target_sha256": "0f781b8e9fd71efb48f6f0a060fd32ca43b9120d67257384a9a452902d9474ad"
     },
     {
       "destination": "templates/coordination-and-recovery.toml",
