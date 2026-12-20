@@ -1,44 +1,39 @@
-# Standalone Skills, the suite, and local configuration
+# Selective adoption, standalone Skills, and suite deployment
 
 **English** · [简体中文](single-vs-suite.md)
 
-Choose the scope based on what you want to reuse. Install a single Skill for one method. Deploy the suite for shared routing, cross-host instructions, or coordinated configuration checks. Enable private material separately for each authorized instance.
+Suppose a deployment request times out just before a handoff. How will the next person know whether the new version went live? If your deployment service tracks status by request ID, adding the ID and a status link to the ticket may be enough.
 
-## Installation options
+The [architecture overview](README.en.md#source-layout-and-runtime) points to the source for each component. The [design decisions](../decisions/README.en.md) explain the trade-offs.
 
-| Scope | Requirements | Verification |
+## Four ways to use the kit
+
+| Approach | Where to start | How to check the result |
 |---|---|---|
-| One Skill | [Standalone release](../../release/README.md) or a complete `skills/<name>/` directory from a verified commit, with applicable licenses | Discover the Skill in a fresh session, open its instructions and references, and try a real task. |
-| Public suite | Source or ZIP, Python 3.12, a stable source directory, and the target instance's configuration root | Inspect the preview before applying. Verify the entry point, Skills, and behavior on each instance. |
-| Suite with local material | The public installation plus an external private root and authorized recipients | Check both that intended instances receive the additions and that other instances do not. |
+| Selective adoption | Compare your workflow with the kit. Decide what to reuse, adapt, replace, or skip. | In the handoff example, can the next person verify the outcome without resubmitting? |
+| Standalone Skill | Get the [standalone release](../../release/README.md) or the complete `skills/<name>/` directory from a verified commit. Keep the license. | In a fresh session, find the Skill, read its instructions and relevant references, and try a real task. |
+| Public suite | Prepare the source or ZIP, Python 3.12, a stable source directory, and the target instance's configuration root. | Preview changes before applying them. Check the entry point, Skills, and behavior on each instance. |
+| Suite with a private layer | Keep local additions outside the repository. Select authorized recipients using the [host profiles](../../profiles/hosts.toml). | Verify that authorized instances can read the additions and public-only instances receive none. |
 
-The package includes its own references. Without the shared resolver, the T3 Charter still covers delivery ownership, handoff, and independent review. Cross-harness dispatch depends on the host, user permission, and available combinations. Installation grants no operational authority.
+**Which Charter applies?** Use [Work Charter T3](../../skills/work-charter-t3/SKILL.md) only in T3 Code sessions and [Work Charter](../../skills/work-charter/SKILL.md) only in standalone Codex. In standalone Claude Code, skip both packages. You can still adapt their assignment and review practices using your host's tools for delegation, continuation, and permission checks. Check the requirements of [other Skills](../../README.md#nine-skills) individually.
 
-## Host profiles
+## Using your existing systems
 
-| Profile | Native entry | Working arrangement | Workbench rehearsal |
-|---|---|---|---|
-| `desktop-codex` | `AGENTS.md` | Standalone Work Charter | Supported |
-| `native-agy` | `GEMINI.md` | Native Antigravity workflow | Manage via CLI |
-| `t3-codex` | `AGENTS.md` | Work Charter T3 | Supported |
-| `t3-agy` | `GEMINI.md` | Work Charter T3 | Supported |
-| `t3-opencode` | `AGENTS.md` | Work Charter T3, public first-party packages only | Manage via CLI |
-| `t3-claude` | `CLAUDE.md` | Work Charter T3, public first-party packages only | Manage via CLI |
-| `t3-dsh` | `AGENTS.md` | Work Charter T3, public first-party packages only | Manage via CLI |
+| Capability | What you can keep | What to verify after adapting it |
+|---|---|---|
+| [Assignment and independent review](../../skills/work-charter-t3/references/coordination-and-recovery.md#check-reviewer-participation) | Use issues and reviews to trace design, integration, and implementation work. | Does reviewer selection exclude someone who contributed to the design but committed no code? |
+| [Planning and handoffs](../../skills/manage-project-docs/SKILL.md) | Mark architecture decision records (ADRs) as draft or accepted. Track prerequisites, the current writer, pending requests, and attempts used in tickets. | If a prerequisite splits into two phases, can downstream teams tell which phase supplies what they need and when? |
+| [Model selection and quotas](../../references/shared/task-routing.md) | Let your scheduler choose models by role and pool usage by subscription. | Do preferences affect only new assignments? Does resuming work preserve bindings and recheck limits? Simulate quota exhaustion to check for self-review, unauthorized data transfers, or unapproved metered charges during fallback. |
+| [Deployment and rollback](../../publish_skills.py) | Use your configuration manager to track the source, version, and local edits for each instance. | Can you preserve local edits during an upgrade and roll back just the affected instance? |
 
-Check the [host inventory](../../profiles/hosts.toml) and [profile manifests](../../profiles). Rule scanning covers all seven recognizable profiles. Rehearsal and MCP scanning cover the three marked as supported. Applying a workbench preview changes the rehearsal copy only. Use the [setup and rollback guide](../getting-started/README.md) for live installations.
+You can use a standalone Charter with your own documentation system. [Project Knowledge & Docs](../../skills/manage-project-docs/references/maintain-and-recover.md#update-a-living-plan) explains how to trace the downstream effects of a plan change. If you skip that Skill, identify who performs this check.
 
-## Missing components and local edits
+If you reuse the suite's configuration and instructions, update references to any components you replace. For documentation, check where the [common manifest](../../profiles/common.toml) and [shared instructions](../../instructions/shared.md#shared-reading) refer to `manage-project-docs`. For a custom scheduler, replace the pre-dispatch call to `routing/resolve.py` in the [T3 instructions](../../instructions/t3-common.md) with the equivalent query.
 
-- **No private root.** Public features remain available. If explicitly requested material cannot be found, check its location and permissions. A missing source does not justify removing an installed copy.
-- **Missing external tool.** Text checks can continue without a PDF renderer. Layout remains unverified. See [external capabilities](../../external/README.md) for source and version checks.
-- **Local name collision.** Check ownership and local edits. Preserve the existing copy before deciding whether to adopt, skip, or back it up for migration.
-- **Change since preview.** Check the target again before writing. Repeat a stale preview. Recover an affected instance with its own backup and receipt while preserving other instances and work in flight.
+## Deployment and upgrades
 
-## Role eligibility and upgrades
+The public suite works without a private layer. Installation grants no operational authority. Before dispatching across harnesses, check each instance's tools, data permissions, and [role eligibility](../../references/shared/resource-routing.md). Rehearsals in the [Windows workbench](../../workbench/README.md) change only a copy. Follow the [setup and rollback guide](../getting-started/README.md) to preview, apply, or reverse changes on a live instance.
 
-When several instances list the same model, check tools, data permissions, and [role eligibility](../../references/shared/resource-routing.md) per instance. Instances using the same subscription share a billing pool.
+Before upgrading or renaming, check [ownership and local edits](../decisions/naming-migration-and-third-party.en.md). Preserve installed copies if a source is temporarily unavailable. Repeat the preview if the target changes and keep each instance's backups and receipts.
 
-Before upgrading or renaming, check [ownership and migration](../decisions/naming-migration-and-third-party.en.md). For template changes, inspect both generated packages and instance entry points. Test standalone and suite installations separately.
-
-[Architecture](README.en.md) · [Editing and verification](layers.md) · [Harness Ops](../skills/harness-ops/README.md)
+[Editing and verification](layers.md) · [External capabilities](../../external/README.md) · [Harness Ops](../skills/harness-ops/README.md)

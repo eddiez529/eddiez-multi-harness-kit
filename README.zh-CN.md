@@ -1,10 +1,12 @@
 # Eddiez Multi-Harness Kit
 
-[English](README.md) · **简体中文**　｜　[安装与回退](docs/getting-started/README.md) · [九个 Skill](#九个-skill) · [角色与模型](references/shared/task-routing.md) · [版本与下载](release/README.md)
+[English](README.md) · **简体中文**　｜　[选择性采用与适配](docs/architecture/single-vs-suite.md) · [安装与回退](docs/getting-started/README.md) · [九个 Skill](#九个-skill) · [角色与模型](references/shared/task-routing.md) · [版本与下载](release/README.md)
 
-**Eddiez Multi-Harness Kit** 是一套面向长期软件项目的跨 Harness 开发套件，以 T3 Code 为主要编排环境。它提供多 Agent 协作协议、模型路由与订阅额度管理，以及跨实例的配置分发、验证和回退工具。
+**Eddiez Multi-Harness Kit** 是我在几个长期软件项目中持续使用和改进的一套 AI 辅助开发工具。这里有多 Agent 分工、交接和独立审查的约定，按任务和订阅额度选择模型的路由策略，以及跨 Harness 分发、验证和回退配置的脚本。
 
-我用它协调 T3 下的 Codex、Antigravity、Claude Code、OpenCode 和 DeepSeek Harness（DSH），同时维护独立运行的 Codex 和 Antigravity。
+我主要用 T3 Code 协调 Codex、Antigravity、Claude Code、OpenCode 和 DeepSeek Harness（DSH），同时维护独立运行的 Codex 和 Antigravity。
+
+这些做法可以分开用。如果你的团队已经有模型网关，可以保留自己的调度服务，只借鉴这里的分工和审查方法。
 
 一套交付和审查约定可以沿用几个月，适合某个角色的模型、推理档位和可用额度却可能调整多次。如果把这些选择都写进每个项目的指令，调整一次就要修改多处，还很难保证长期运行的会话读到的是同一版本。
 
@@ -110,7 +112,7 @@ python -B -X utf8 routing/resolve.py delivery --current codex --cross --project-
 |---|---|---|
 | [Work Charter T3](docs/skills/work-charter-t3/README.zh-CN.md) | 在 T3 组织跨端协作、独立审查与团队接续 | 独立包或套件 |
 | [Work Charter](docs/skills/work-charter/README.zh-CN.md) | 在独立 Codex 中安排工作、核对授权和验收 | 独立包或套件 |
-| [项目知识与文档](docs/skills/manage-project-docs/README.zh-CN.md) | 管理决策依据、验证记录和接续入口 | 独立包或套件 |
+| [项目知识与文档](docs/skills/manage-project-docs/README.zh-CN.md) | 维护现行方案，追踪依赖变更，保留决策依据、验证记录和交接信息 | 独立包或套件 |
 | [项目与工作线重评](docs/skills/project-reassessment/README.zh-CN.md) | 复核架构假设、比较路线与后续投入 | 独立包或套件 |
 | [工作复盘与规则改进](docs/skills/retrospective-and-rules/README.zh-CN.md) | 复盘工程故障和决策过程，修订长期规则 | 独立包或套件 |
 | [飞书机器人消息与互动](docs/skills/feishu-bot-messaging/README.zh-CN.md) | 处理机器人消息、附件和回调，核对送达结果 | 独立包或套件 |
@@ -118,6 +120,6 @@ python -B -X utf8 routing/resolve.py delivery --current codex --cross --project-
 | [Harness 配置、分发与诊断](docs/skills/harness-ops/README.zh-CN.md) | 诊断多端加载、压缩恢复、换名迁移和回退 | 随套件 |
 | [GPT-6.2 Sol 执行提示](docs/skills/gpt-6-2-sol-guidance/README.zh-CN.md) | 针对指定型号的执行提示 | 随套件 |
 
-单装时取对应发行包，或从核验过的提交中取出完整的 `skills/<name>/` 目录并保留许可文件。整套部署见[安装与回退指南](docs/getting-started/README.md)。
+想把其中一部分用到自己的项目里，先看[选择性采用与适配](docs/architecture/single-vs-suite.md)。单装时取对应发行包，或从核验过的提交中取出完整的 `skills/<name>/` 目录并保留许可文件。整套部署见[安装与回退指南](docs/getting-started/README.md)。
 
 [版本记录](release/README.md) · [案例](docs/case-studies/README.md) · [评估方法](docs/evaluations/README.md) · [借鉴与致谢](ACKNOWLEDGEMENTS.md) · [来源](PROVENANCE.md) · [MIT 许可](LICENSE)

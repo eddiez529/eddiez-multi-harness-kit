@@ -1,6 +1,10 @@
 # Distribution scope
 
-This repository contains the maintainer's workflow presets and independently usable Skills. It was previously named Eddiez Skills. Published package tags retain their original contents. A change on the main branch does not create a tagged Skill release.
+The maintainer's day-to-day projects drive the design of this kit. Reusable workflows, Skills, and tools are published together here. The [adoption guide](docs/architecture/single-vs-suite.en.md) explains how to select, adapt, or replace components to fit your environment.
+
+Each independently released Skill covers its core responsibilities within its stated host and tool requirements. Adopters handle integration with their own systems and adaptation to other environments.
+
+This repository was previously named Eddiez Skills. Published package tags retain their original contents. A change on the main branch does not create a tagged Skill release.
 
 - [Instructions](instructions/shared.md) supply the common policy and conditional reading routes. The selected host fragment adds capabilities and recovery. The T3 core is generated from [its Charter](skills/work-charter-t3/SKILL.md).
 - [Profiles](profiles/common.toml) select components. [Routing](routing/policy.toml) selects new assignments. A host or user can impose tighter restrictions.

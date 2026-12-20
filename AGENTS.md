@@ -1,5 +1,8 @@
 # Agent Instructions
 
+If you are evaluating this kit for another project, use the [adoption guide](docs/architecture/single-vs-suite.en.md) to decide what to reuse, adapt, replace, or skip given that project's tools and workflow.
+The instructions below apply to maintaining this repository.
+
 ## Read for the current decision
 
 Use the relevant owner before the action it governs; reuse unchanged guidance

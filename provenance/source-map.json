@@ -53,8 +53,8 @@
           "source_path": "AGENTS.md"
         }
       ],
-      "target_normalized_sha256": "cd8abbb0bb6b902e654d92dfb4369167fd3935e4f1bd4af2d0604ba2d4d19471",
-      "target_sha256": "cd8abbb0bb6b902e654d92dfb4369167fd3935e4f1bd4af2d0604ba2d4d19471",
+      "target_normalized_sha256": "d5bd9aaebd43ab42b403f67b62fa2bd19312c432402670e20ee9e69cf8bd64a8",
+      "target_sha256": "d5bd9aaebd43ab42b403f67b62fa2bd19312c432402670e20ee9e69cf8bd64a8",
       "transform": "Collection migration; original source attribution retained."
     },
     {
@@ -79,19 +79,19 @@
       "destination": "README.md",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "729488e588b1bf2a0ed618fea1ff68400c2c4c5dbda4e980c9fdcb5b97a1be2d"
+      "target_sha256": "9a3462c323e7edba98190f7acfcd8cb30cb9de69d3d67680e9493940ceef5d54"
     },
     {
       "destination": "README.zh-CN.md",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "5491e068fca5208bcd5b8bcf283907e1a91bb7c7aabf2c29639da534ba5120f1"
+      "target_sha256": "dd1d941627b500ed6f1914178e4bde2232cedf160b22bbe4a1fe50058c4d1a99"
     },
     {
       "destination": "SCOPE.md",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "76ea3899081b3c7e4283ec11bf03931120f03d376967e3d88f34d31e3de2c927"
+      "target_sha256": "6ca7e52599e879e4437f86a0f6402f7d72e471f71cc283237f31449c0adb7ecd"
     },
     {
       "destination": "archive/source-check-v0.11.1.py.txt",
@@ -259,13 +259,13 @@
       "destination": "docs/architecture/single-vs-suite.en.md",
       "kind": "repository-native",
       "note": "Monorepo public documentation.",
-      "target_sha256": "6387dd10895d405e7868444bb4348a8ed757877f536dda23e7a502f8ff120edc"
+      "target_sha256": "ca146de9c9ad8ee488f30b4212fd0e4bd1937855f64f20e7be005b5987edba9f"
     },
     {
       "destination": "docs/architecture/single-vs-suite.md",
       "kind": "repository-native",
       "note": "Monorepo public documentation.",
-      "target_sha256": "3474591072ea0bcccdcc8b09b739d6b0a6aa9c3e6dae28fc32af48267bcd6e7f"
+      "target_sha256": "a25270cf88d19d990470b7bc46539016a01079644e44717c3919ab910b92229c"
     },
     {
       "destination": "docs/case-studies/README.md",

@@ -1,10 +1,12 @@
 # Eddiez Multi-Harness Kit
 
-**English** · [简体中文](README.zh-CN.md)　｜　[Setup and rollback](docs/getting-started/README.md) · [Nine Skills](#nine-skills) · [Roles and models](references/shared/task-routing.md) · [Versions and downloads](release/README.md)
+**English** · [简体中文](README.zh-CN.md)　｜　[Selective adoption](docs/architecture/single-vs-suite.en.md) · [Setup and rollback](docs/getting-started/README.md) · [Nine Skills](#nine-skills) · [Roles and models](references/shared/task-routing.md) · [Versions and downloads](release/README.md)
 
-**Eddiez Multi-Harness Kit** supports long-running software projects across multiple coding harnesses, with T3 Code as its primary orchestrator. It provides a protocol for multi-agent development, model routing and subscription quota management, and tools to deploy, verify, and roll back configuration across instances.
+**Eddiez Multi-Harness Kit** brings together the practices and tools I use and refine across several long-running software projects. The working agreements cover how coding agents divide work, hand it off, and review it independently. A routing policy selects models by task and available quota. Deployment scripts distribute, verify, and roll back configuration across harnesses.
 
-I use it to coordinate Codex, Antigravity, Claude Code, OpenCode, and DeepSeek Harness (DSH) in T3 while also maintaining standalone installations of Codex and Antigravity.
+I use T3 Code to coordinate Codex, Antigravity, Claude Code, OpenCode, and DeepSeek Harness (DSH). I also maintain standalone installations of Codex and Antigravity.
+
+You can adopt the parts that fit your project. For example, a team with its own model gateway can keep its scheduler and borrow the conventions for assigning and reviewing work.
 
 A team may keep the same delivery and review agreement for months while changing the models, reasoning levels, and usage budgets available to each role several times. Embedding those choices in each project's instructions makes every update a multi-project edit. Long-running sessions can easily end up working from different versions.
 
@@ -110,7 +112,7 @@ Both commands are read-only. Neither launches a thread or calls a model. Inspect
 |---|---|---|
 | [Work Charter T3](docs/skills/work-charter-t3/README.md) | Cross-harness coordination, independent review, and team handoffs in T3 | Standalone and suite |
 | [Work Charter](docs/skills/work-charter/README.md) | Delivery, authorization, and acceptance in standalone Codex | Standalone and suite |
-| [Project Knowledge & Docs](docs/skills/manage-project-docs/README.md) | Decision records, verification evidence, and continuity | Standalone and suite |
+| [Project Knowledge & Docs](docs/skills/manage-project-docs/README.md) | Keep plans current, trace dependency changes, and preserve decisions, verification evidence, and handoff notes | Standalone and suite |
 | [Project Reassessment](docs/skills/project-reassessment/README.md) | Architecture assumptions, alternatives, and further investment | Standalone and suite |
 | [Retrospective and Rules](docs/skills/retrospective-and-rules/README.md) | Engineering failures, decisions, and standing rules | Standalone and suite |
 | [Feishu Bot Messaging](docs/skills/feishu-bot-messaging/README.md) | Messages, attachments, callbacks, and delivery verification | Standalone and suite |
@@ -118,6 +120,6 @@ Both commands are read-only. Neither launches a thread or calls a model. Inspect
 | [Harness Ops](docs/skills/harness-ops/README.md) | Loading, recovery, migration, and rollback across instances | Suite |
 | [GPT-6.2 Sol Guidance](docs/skills/gpt-6-2-sol-guidance/README.md) | Execution guidance for that specific model | Suite |
 
-For a single Skill, use its release archive or take the complete `skills/<name>/` directory from a verified commit and retain the license. For the full suite, follow the [setup and rollback guide](docs/getting-started/README.md).
+To adapt parts of the kit to your project, start with the [selective adoption guide](docs/architecture/single-vs-suite.en.md). For a single Skill, use its release archive or take the complete `skills/<name>/` directory from a verified commit and retain the license. For the full suite, follow the [setup and rollback guide](docs/getting-started/README.md).
 
 [Version history](release/README.md) · [Case studies](docs/case-studies/README.md) · [Evaluation](docs/evaluations/README.md) · [Acknowledgements](ACKNOWLEDGEMENTS.md) · [Provenance](PROVENANCE.md) · [MIT license](LICENSE)
