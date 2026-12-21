@@ -21,10 +21,14 @@ why it is suitable. Use short IDs and link history/full identities.>
 
 <For a new formal agreement use arrangement-v3. For Direct name its owner. For Team name the plan owner O, the executing D or Ds and their respective outputs, and each required independent R by lead model family and reviewed outcome. Record write boundaries, integration owner, reserved decisions and each role’s carrier and return route.>
 
-<Identify the workspace, the original D for execution repairs and the corresponding R thread for each related review and integration coverage. Include approved bounded subtask scope in D’s assignment when applicable. Link a task or run where handoff or recovery depends on it.>
+<Identify the workspace, the D responsible for repairs after any transfer and the corresponding R thread for each related review and integration coverage. Include approved bounded subtask scope in D’s assignment when applicable. Link a task or run where handoff or recovery depends on it.>
 
 <For competing proposals, record material contributions, the basis for the lead
 or an inseparable blend, any limited review selection and reviewer independence.>
+
+<When using suite routing, look up current preferences, source, expiry, fallback,
+limits and new assignments by T3 project ID with `resolve.py status`. Record
+actual bindings separately. A preview describes only the stated conditions.>
 
 ## Authorized Progression
 

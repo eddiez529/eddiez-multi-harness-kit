@@ -235,7 +235,7 @@ author; saving, discoverability and observed reuse are separately evidenced.
 Continue the approved outcome through implementation, checks, required review,
 same-scope repair and agreed acceptance. Internal steps use the existing outcome
 authorization; preserve user-fixed planning-only and next-phase boundaries.
-The original author receives findings and repairs. In Team, plan findings return to O and execution findings to the responsible D. Use the [T3 review and return route](t3-sessions.md) for initial and follow-up review. Recover earlier explicit agreements through their compatibility branch.
+Return findings to the original author or the successor for explicitly transferred work. In Team, plan findings return to O and execution findings to the responsible D. Use the [T3 review and return route](t3-sessions.md) for initial and follow-up review. Recover earlier explicit agreements through their compatibility branch.
 
 A handoff identifies recipient, current checkpoint, requested action/result and
 usable return route. Choose an authorized carrier whose capability supports that
@@ -317,7 +317,7 @@ unwaivable acceptance floors.
 
 <a id="planner-executor-and-reviewer"></a>
 <a id="planner-executor-and-reviewer-l3"></a>
-The original delivery owner repairs implementation findings. Planning findings return to the planning author. R reviews the stable result and the designated owner accepts it within delegated authority. Recover earlier explicit routes through [recorded agreements](standard-ope.md).
+The original delivery owner repairs implementation findings until explicit transfer. The successor then owns repairs within the transferred scope. Planning findings return to the planning author. R reviews the stable result and the designated owner accepts it within delegated authority. Recover earlier explicit routes through [recorded agreements](standard-ope.md).
 
 For a genuine acceptance dependency, deliver one checkpoint-bound disposition:
 accepted with the next authorized action, accepted with no action, correction,

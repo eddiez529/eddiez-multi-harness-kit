@@ -58,7 +58,7 @@ These activities require different forms of independence.
 
 If the first round reveals a material disagreement, we can bring in more evidence or ask each author to revise their proposal in light of user feedback. If both agree, check whether they share an untested assumption. The owner can run a small experiment first or set both proposals aside.
 
-**When reviewing a deliverable**, an independent reviewer (R) examines a stable version and the callers it affects. The sender and reviewer separately check who contributed. A thread that drafted, combined, or implemented a design cannot formally review its own work. Ordinary reviews can use an independent thread from the same model family. When capability and available quota are comparable, prefer another family.
+**When reviewing a deliverable**, an independent reviewer (R) examines a stable version and the callers it affects. The sender and reviewer separately check who contributed. A thread that drafted, combined, or implemented a design cannot formally review its own work. Ordinary reviews can use an independent thread from the same model family. At equal quota pressure I prioritize finding defects in code reviews and a different perspective on design and user experience.
 
 An independent review of my energy modeling software found that changing a policy document left its previous applicability check intact. That check also depended on the project. **Replacing one document invalidates only that assessment. Changing the project's region or market participant requires reassessing every document.** A test limited to file replacement would miss the second case.
 

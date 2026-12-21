@@ -109,9 +109,10 @@ def report(db, source=None, restore=None):
     proposed = prior if source is None else validate(candidate, grants)
     now = datetime.now(timezone.utc)
     scopes = {}
+    column = "scope" if prefs.layout(db) == 2 else "project"
     for table in ("preference", "pool_rule"):
         if has(db, table):
-            for row in db.execute(f"SELECT DISTINCT project FROM {table} ORDER BY project"):
+            for row in db.execute(f"SELECT DISTINCT {column} FROM {table} ORDER BY {column}"):
                 scopes[row[0]] = None
     states = []
     for key in sorted(set(scopes) | {""}):
@@ -159,14 +160,103 @@ def change(source=None, restore=None, expect=None):
         return {"revision": cursor.lastrowid, "previous": view["revision"], "changes": view["changes"]}
 
 
+def _apply_settings(db, changes, now, modes):
+    seen = set()
+    for change in changes:
+        if not isinstance(change, dict) or "project_id" not in change:
+            raise ValueError("Each change needs an explicit project_id (null for global)")
+        rule = "pool" in change
+        allowed = {"project_id", "until", "clear_temporary"}
+        allowed.update(("pool", "state", "roles", "replace_temporary") if rule else ("mode", "base_only"))
+        if change.keys() - allowed or any(type(change[k]) is not bool for k in
+                                         ("clear_temporary", "base_only", "replace_temporary") if k in change):
+            raise ValueError("Invalid settings change")
+        prefs.check_project(change["project_id"])
+        key = (change["project_id"], change.get("pool"))
+        if key in seen:
+            raise ValueError("Specify each scope and setting only once")
+        seen.add(key)
+        if rule:
+            quota.write_rule(db, now, modes, **change)
+        else:
+            prefs.write(db, now, modes, **change)
+
+
+def _settings_view(db, projects, modes, now):
+    return [dict(project=project, preference=prefs._snapshot(db, project, now, modes),
+                 limits=quota.snapshot(project, db, now) if db is not None else {}) for project in projects]
+
+
+def settings(changes=None, expect=None, *, restore_layout=False):
+    """Preview on an in-memory copy. Recheck and apply the exact batch under one write lock."""
+    if changes is not None and (not isinstance(changes, list) or not changes or restore_layout):
+        raise ValueError("Expected a non-empty JSON list of changes")
+    with (reader() if expect is None else quota.transaction()) as db:
+        now = datetime.now(timezone.utc)
+        version = prefs.layout(db)
+        if restore_layout and version != 2:
+            raise ValueError("Not a layered routing database")
+        grants = {}
+        access = routes(prefs.STORE, grants)
+        modes = {"default", *(r["pool"] for r in access.values())}
+        with closing(sqlite3.connect(":memory:")) as trial:
+            prefs.copy_settings(db, trial, now)
+            if has(db, "observation"):
+                trial.execute(quota.OBSERVATIONS)
+                trial.executemany("INSERT INTO observation VALUES(?,?,?,?,?)",
+                                  db.execute("SELECT * FROM observation"))
+            if changes is not None:
+                _apply_settings(trial, changes, now, modes)
+            elif restore_layout:
+                prefs.restore_legacy(trial, now)
+            keys = {op["project_id"] for op in changes} if changes else {None}
+            if None in keys:
+                for table in prefs.TABLES:
+                    keys.update(row[0] or None for row in prefs.active_rows(db, table, now, all_scopes=True))
+            projects = sorted(keys, key=lambda k: k or "")
+            before = _settings_view(db, projects, modes, now)
+            after = _settings_view(trial, projects, modes, now)
+        view = dict(schema=version, target_schema=1 if restore_layout else 2,
+                    before=before, after=after, changes=changes)
+        view["preview"] = digest([POLICY, revision(db), access, grants, view])
+        if expect is None:
+            return view
+        if not expect or expect != view["preview"]:
+            raise ValueError("Stale settings preview. No changes applied. Preview again.")
+        if restore_layout:
+            prefs.restore_legacy(db, now)
+        else:
+            prefs.migrate(db, now)
+            if changes is not None:
+                _apply_settings(db, changes, now, modes)
+        readback = _settings_view(db, projects, modes, datetime.now(timezone.utc))
+        verified = {}
+        if (readback != after or prefs.layout(db) != view["target_schema"]
+                or routes(prefs.STORE, verified) != access or verified != grants):
+            raise ValueError("Settings or registration changed during write. Preview again.")
+        return dict(view, applied=True, readback=readback)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["audit", "preview", "apply", "rollback"])
+    parser.add_argument("action", choices=["audit", "preview", "apply", "rollback", "settings", "migrate", "restore-layout"])
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--file", type=Path)
     group.add_argument("--to", type=int)
     parser.add_argument("--expect")
     a = parser.parse_args()
+    if a.action in ("settings", "migrate", "restore-layout"):
+        if (a.action == "settings") != (a.file is not None) or a.to is not None:
+            parser.error("settings --file PATH | migrate | restore-layout [--expect HASH]")
+        try:
+            changes = json.loads(a.file.read_text(encoding="utf-8-sig")) if a.file else None
+            if a.file and not isinstance(changes, list):
+                raise ValueError("Expected a list of changes")
+            result = settings(changes, a.expect, restore_layout=a.action == "restore-layout")
+            print(json.dumps(result, ensure_ascii=False))
+        except (TypeError, ValueError, OSError, sqlite3.Error) as exc:
+            parser.error(str(exc))
+        return
     write = a.action in ("apply", "rollback")
     if (write != (a.expect is not None) or (a.action == "audit") != (a.file is None and a.to is None)
             or (a.action == "apply" and not a.file) or (a.action == "rollback" and a.to is None)):

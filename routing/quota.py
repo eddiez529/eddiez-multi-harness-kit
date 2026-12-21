@@ -13,13 +13,12 @@ else:
     from catalog import ROLES, routes, stored_roles
 
 STATES = ("normal", "tight", "reserved", "disabled", "exhausted", "unknown")
-SCHEMA = (
-    """CREATE TABLE IF NOT EXISTS pool_rule (
-       project TEXT, pool TEXT, state TEXT NOT NULL, roles TEXT NOT NULL, expires TEXT,
-       PRIMARY KEY(project,pool))""",
-    """CREATE TABLE IF NOT EXISTS observation (
+OBSERVATIONS = """CREATE TABLE IF NOT EXISTS observation (
        pool TEXT, window TEXT, remaining INTEGER NOT NULL, demand INTEGER NOT NULL,
-       until_utc TEXT NOT NULL, PRIMARY KEY(pool,window))""",
+       until_utc TEXT NOT NULL, PRIMARY KEY(pool,window))"""
+SCHEMA = (
+    prefs.V1_SQL["pool_rule"],
+    OBSERVATIONS,
     """CREATE TABLE IF NOT EXISTS allowance (
        pool TEXT PRIMARY KEY, project TEXT NOT NULL, cap INTEGER NOT NULL, expires TEXT NOT NULL)""",
     """CREATE TABLE IF NOT EXISTS spending (
@@ -51,13 +50,57 @@ def check(pool, project):
         raise ValueError("Unknown pool")
 
 
-def set_rule(pool, project, state, roles=(), until=None):
-    check(pool, project)
-    if state not in STATES or bool(roles) != (state == "reserved") or set(roles) - ROLES:
+def _check_temporary(db, scope, pool, now, state, roles, stamp, replace):
+    """A new temporary label must not silently shorten or weaken an active block."""
+    row = db.execute("SELECT state,roles,expires FROM pool_rule "
+                     "WHERE scope=? AND pool=? AND layer='temporary'", (scope, pool)).fetchone()
+    if not row or prefs.deadline(row[2]) <= now:
+        if replace:
+            raise ValueError("No active temporary rule to replace")
+        return
+    if replace or row[0] not in ("reserved", "disabled", "exhausted"):
+        return
+    old_allowed = set(stored_roles(json.loads(row[1]))) if row[0] == "reserved" else set()
+    new_allowed = (set(roles) if state == "reserved" else set()
+                   if state in ("disabled", "exhausted") else ROLES)
+    if stamp < prefs.deadline(row[2]) or new_allowed - old_allowed:
+        raise ValueError("Would weaken a temporary restriction. Confirm scope, pool and expiry "
+                         "before using --replace-temporary.")
+
+
+def write_rule(db, now, available, *, pool, project_id, state=None, roles=(), until=None,
+               clear_temporary=False, replace_temporary=False):
+    prefs.check_project(project_id)
+    if pool not in available - {"default"}:
+        raise ValueError("Unknown pool")
+    if replace_temporary and (clear_temporary or until is None):
+        raise ValueError("Replacing a temporary rule requires a new expiry and state")
+    if clear_temporary:
+        if state is not None or until is not None or roles:
+            raise ValueError("Clearing a temporary rule takes only a pool and scope")
+        db.execute("DELETE FROM pool_rule WHERE scope=? AND pool=? AND layer='temporary'",
+                   (project_id or "", pool))
+        return
+    if (state not in STATES or not isinstance(roles, (list, tuple)) or
+            bool(roles) != (state == "reserved") or set(roles) - ROLES):
         raise ValueError("Only reserved requires a nonempty allowlist of known roles")
+    stamp = prefs.deadline(until)
+    if stamp and stamp <= now:
+        raise ValueError("A future expiry with timezone is required")
+    if stamp:
+        _check_temporary(db, project_id or "", pool, now, state, roles, stamp, replace_temporary)
+    db.execute("INSERT OR REPLACE INTO pool_rule VALUES(?,?,?,?,?,?)",
+               (project_id or "", pool, state, json.dumps(sorted(set(roles))),
+                stamp.isoformat() if stamp else None, "temporary" if stamp else "base"))
+
+
+def set_rule(pool, project, state=None, roles=(), until=None, *, clear_temporary=False, replace_temporary=False):
+    check(pool, project)
     with transaction() as db:
-        db.execute("INSERT OR REPLACE INTO pool_rule VALUES(?,?,?,?,?)",
-                   (project or "", pool, state, json.dumps(sorted(set(roles))), future(until) if until else None))
+        now = datetime.now(timezone.utc)
+        prefs.migrate(db, now)
+        write_rule(db, now, prefs.modes(), pool=pool, project_id=project, state=state,
+                   roles=roles, until=until, clear_temporary=clear_temporary, replace_temporary=replace_temporary)
 
 
 def units(value, minimum=0):
@@ -90,14 +133,12 @@ def snapshot(project, db=None, now=None):
     now = now or datetime.now(timezone.utc)
     out = {}
     if "pool_rule" in tables:
-        for scope, pool, state, roles, expiry in db.execute(
-                "SELECT * FROM pool_rule WHERE project IN ('',?) ORDER BY project", (project,)):
-            if expiry and prefs.deadline(expiry) <= now:
-                continue
+        for scope, pool, state, roles, expiry, layer in prefs.active_rows(db, "pool_rule", now, project):
             if state not in STATES:
                 raise ValueError("Invalid pool state")
             allowed = stored_roles(json.loads(roles))
-            out.setdefault(pool, []).append(dict(scope=scope or "global", state=state, roles=allowed, until=expiry))
+            out.setdefault(pool, []).append(dict(scope=scope or "global", layer=layer, state=state,
+                                                  roles=allowed, until=expiry))
     if "observation" in tables:
         for pool, window, remaining, demand, expiry in db.execute("SELECT * FROM observation"):
             status = ("unknown" if prefs.deadline(expiry) <= now else "exhausted" if remaining == 0
@@ -178,7 +219,9 @@ def main():
         if action in ("observe", "authorize", "set"):
             cmd.add_argument("--until", required=action != "set")
         if action == "set":
-            cmd.add_argument("state", choices=STATES)
+            cmd.add_argument("state", nargs="?", choices=STATES)
+            cmd.add_argument("--clear-temporary", action="store_true")
+            cmd.add_argument("--replace-temporary", action="store_true")
             cmd.add_argument("--allow", nargs="+", default=[])
         elif action == "observe":
             cmd.add_argument("window")
@@ -193,7 +236,8 @@ def main():
     project = getattr(a, "project_id", None)
     try:
         if a.command == "set":
-            set_rule(a.pool, project, a.state, a.allow, a.until)
+            set_rule(a.pool, project, a.state, a.allow, a.until, clear_temporary=a.clear_temporary,
+                     replace_temporary=a.replace_temporary)
         if a.command == "observe":
             observe(a.pool, a.window, a.remaining, a.demand, a.until)
         if a.command == "authorize":

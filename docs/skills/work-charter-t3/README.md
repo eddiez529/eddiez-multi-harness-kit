@@ -47,11 +47,13 @@ Three details matter in parallel work.
 
 Compare proposals when choosing a direction. If a consequential trade-off remains unresolved, successive fixes leave the outcome unchanged, or the next experiment is costly, seek independent judgments before committing more resources. Give different model families the same facts, constraints, and criteria. When they agree, check for a shared untested assumption. Comparing designs grants no additional implementation authority.
 
+In T3, `方案竞争` normally asks for two independent proposals. A qualified lead can contribute one before seeing the others. `三方方案竞争` adds two independent critiques to an existing draft. `独立方案竞争` normally brings in three fresh contributors. Specify whether they should critique the same revision or develop solutions from the original problem.
+
 Suppose an agent has traced the full call chain and the user adds a new constraint. If the host supports it, ask the original agent to continue the analysis and explain which conclusions change. For an independent attempt to disprove a proposal, choose someone who had no part in it. A fresh session can reduce the influence of earlier conclusions, but it cannot erase a contributor’s role in the design or implementation.
 
 Formal review covers a stable design, implementation, or integrated result. The sender checks who designed, combined, and implemented it. R independently checks that history before accepting. **An agent that wrote no code may still have authored the design.** The resolver can only check the participants it was given.
 
-D submits work in Direct. O coordinates submissions in Team. Reuse a suitable independent review thread, send fixes back to the author, and return to the original R for follow-up if still eligible. Obtain user approval before creating a standing reviewer thread. Ordinary review can use an independent thread from the same family. Prefer a different family when capability and available quota are comparable. Explicit assignments and specialist review requirements take precedence.
+D submits work in Direct. O coordinates submissions in Team. Reuse a suitable independent review thread, send fixes to the author or the successor for transferred work, and return to the original R for follow-up if still eligible. Obtain user approval before creating a standing reviewer thread. A full handoff request includes that approval only for a continuing need with no suitable reviewer. At equal quota pressure, prioritize defect detection for code and a different family for design or experience. Explicit assignments and specialist review requirements take precedence.
 
 [Checking participation on both sides](../../../skills/work-charter-t3/references/coordination-and-recovery.md#check-reviewer-participation) · [Proposal selection](../../../references/shared/task-routing.md#方案竞争)
 
@@ -75,6 +77,8 @@ A long-running project can move to a fresh context while retaining verified resu
 | Second turn | Verify acceptance of the handoff and collect outstanding results from existing subtasks. | Assess current rules and direction, organize D and independent R for new work, and resume the first unfinished authorized action. |
 
 A fixed model in a project guide might reflect a user decision or an old default. The outgoing O must check before creating the successor thread so a stale template cannot preselect its own replacement. Retire confirmed obsolete defaults from use. Preserve data isolation and production safeguards while their basis is uncertain. Substantive changes to standing rules require separate confirmation.
+
+Use `刷新规则` to reread applicable changes in place while keeping the team and progress. A direct `工作转交` instruction requests the full handoff. Limit it to O explicitly if desired. Direct work transfers to a single successor.
 
 Schedules, outstanding requests, and cumulative consumption stay with the work. The original parent thread closes out its own subagents. The incoming O assigns further implementation after the transfer of write responsibility. An eligible existing R finishes pending follow-up reviews.
 

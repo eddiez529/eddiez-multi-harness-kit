@@ -54,6 +54,19 @@ neon_xhigh = ["antigravity", "gemini-4-neon", "xhigh"]
 neon      = ["antigravity", "gemini-4-neon", "high"]
 opus      = ["antigravity", "claude-opus-5-5", "high"]
 
+# 别名只指定型号，入口、资格和推理档由有效职责表约束。
+[aliases]
+as = "high"
+astra = "high"
+terra = "terra"
+neo = "neon"
+neon = "neon"
+hydrogen = "hydrogen"
+opus = "opus"
+ds = "claude_ds"
+deepseek = "claude_ds"
+glm = "dsh_glm"
+
 # manual 只在明确指定目标实例时可选，不参与自动排序和回退。
 # 有序候选。升级须显式选择，不能靠切换同池档位绕过限制。
 [t3]
@@ -92,6 +105,8 @@ review = "neon"
 
 [review_rules]
 comparable = ["ordinary", "complex"]
+code = "high"
+ui = "neon"
 
 [t3_review]
 ordinary = ["high","neon"]
@@ -100,10 +115,10 @@ critical = ["max","opus"]
 mixed = ["xhigh"]
 special = ["opus"]
 
-[proposals]
-codex = "max"
-antigravity = "neon_xhigh"
+[comparison]
+standard = ["gpt", "gemini"]
 
-[leader_qualifications]
-codex = ["max"]
-antigravity = ["neon_xhigh"]
+[proposals]
+gpt = "max"
+gemini = "neon_xhigh"
+claude = "opus"

@@ -541,3 +541,274 @@ class AttemptWindowTests(RoutingCase):
             with self.assertRaisesRegex(sqlite3.IntegrityError, "Update the attempt writer"):
                 db.execute(insert,("begin","old-writer"))
         self.assertEqual(preferences.read_preference("A")["effective"], "go")
+
+
+class SelectionTests(RoutingCase):
+    def test_named_new_and_exact_bound(self):
+        opts = dict(project_id="A", cross=True, details=True)
+        for task, level in (("implementation", "medium"), ("backend", "high"), ("analysis", "xhigh")):
+            self.assertEqual(resolve(task, "codex", model="AS", **opts)["target"]["options"],
+                             {"reasoningEffort": level})
+        named = resolve("backend", "codex", model="astra", effort="XHigh", mode="launch", **opts)
+        self.assertEqual(named["modelSelection"]["options"], {"reasoningEffort": "xhigh"})
+        self.assertTrue(named["query_constraints"]["upgrade"])
+        self.assertTrue(named["baseline_diff"]["target_changed"])
+        self.assertEqual(resolve("coordination", "codex", model="Neo", **opts)["target"]["options"],
+                         {"thought_level": "high"})
+        self.assertEqual(resolve("evidence", "codex", model="Terra", effort="xhigh", **opts)["target"],
+                         resolve("evidence", "codex", terra_xhigh=True, **opts)["target"])
+        self.assertTrue(self.choose(model="DS", harness="opencode")["query_constraints"]["manual"])
+        self.assertEqual(self.choose(effort="medium")["target"]["providerInstanceId"], "codex")
+        for args in (dict(model="nova"), dict(model="AS", effort="max"), dict(model="as", harness="opencode"),
+                     dict(model="ds", mode="continue", thread="D", harness="opencode", effort="high")):
+            with self.assertRaises(ValueError):
+                self.choose(**args)
+        self.persist('schema=1\n[choices]\nimplementation=["medium"]\nevidence=["claude_ds"]\nanalysis=["neon_xhigh"]')
+        for task, flags in (("implementation", dict(model="DS")), ("evidence", dict(terra=True)),
+                            ("analysis", dict(model="as", effort="max"))):
+            with self.assertRaises(ValueError):
+                resolve(task, "codex", **opts, **flags)
+
+    def test_review_focus_limits_and_binding(self):
+        def pick(focus, author="gpt", **extra):
+            return resolve("review", "codex", project_id="A", cross=True, details=True,
+                           author=author, focus=focus, **extra)
+        self.assertIn("warning", pick(None))
+        self.assertEqual(pick("code")["pool"], "chatgpt")
+        self.assertEqual(pick("design")["pool"], "gemini")
+        self.assertEqual(pick("ui", "deepseek", complex_work=True)["pool"], "gemini")
+        self.assertEqual(pick("ui", "gemini")["pool"], "chatgpt")
+        self.assertEqual(pick("code", different_family=True)["pool"], "gemini")
+        self.assertEqual(pick("code", mode="continue", harness="antigravity", thread="R", reviewer="R",
+                              participants=["D"], model="gemini-4-neon", effort="high")["pool"], "gemini")
+        with self.assertRaises(ValueError):
+            pick("code", critical=True, model="Opus")
+        self.assertEqual(pick("code", critical=True, model="Opus", allow_opus=True)["pool"], "gemini")
+        quota.set_rule("chatgpt", "A", "tight")
+        self.assertEqual(pick("code")["pool"], "gemini")
+
+    def test_three_independent_deliveries_only_waive_duplicate_specialist(self):
+        def pick(author, **kw):
+            return resolve("review", "codex", project_id="A", cross=True, details=True, competition=True,
+                           high_value=True, complex_work=True, author=author, **kw)["query_constraints"]["tier"]
+        families = ["gpt", "gemini", "claude"]
+        attested = dict(judged_families=families, judgment_scope="version 2; three independent receipts")
+        self.assertEqual(pick("mixed", judged_families=families), "special")
+        self.assertEqual(pick("gpt", judged_families=families[:2], judgment_scope="v2"), "special")
+        self.assertEqual(pick("gpt", **attested, require_special=True), "special")
+        with self.assertRaisesRegex(ValueError, "limited"):
+            pick("gpt", model="opus")
+        self.assertEqual(pick("mixed", **attested), "mixed")
+        self.assertEqual(pick("gpt", **attested), "complex")
+        for kwargs in (dict(different_family=True), dict(reviewer="A", participants=["A"])):
+            with self.assertRaises(ValueError):
+                pick("mixed", **attested, **kwargs)
+
+    def test_competition_seats_and_material_are_independent(self):
+        def pick(**kw):
+            return proposal_targets("codex", project_id="A", cross=True, details=True, **kw)
+        lead = dict(leader_model="gpt-6.3-astra", leader_effort="max")
+        for role, n in (("host", 2), ("author", 1)):
+            self.assertEqual(len(pick(comparison="standard", leader_role=role, **lead)["targets"]), n)
+        for material in ("draft", "problem"):
+            r = pick(comparison="independent", material=material, allow_opus=True, **lead)
+            self.assertEqual(len(r["targets"]), 3)
+            self.assertEqual(len({t["providerInstanceId"] for t in r["targets"]}), 2)
+            self.assertEqual(r["material"], material)
+        for author, expected in (("gpt-6.1-terra", ["gemini", "claude"]),
+                                 ("gemini-4-hydrogen", ["gpt", "claude"]), ("mixed", ["gpt", "gemini"])):
+            r = pick(comparison="panel", draft_author=author, leader_model="gemini-4-neon",
+                     leader_effort="high", allow_opus=True)
+            self.assertEqual([s["family"] for s in r["seats"]], expected)
+        self.assertEqual(len(pick(comparison="independent", exclude_family=["claude"])["targets"]), 2)
+        with self.assertRaisesRegex(ValueError, "limited"):
+            pick(comparison="independent")
+        quota.set_rule("chatgpt", "A", "disabled")
+        self.assertEqual(len(pick(comparison="panel", draft_author="gpt", allow_opus=True)["targets"]), 2)
+        with self.assertRaisesRegex(ValueError, "restricted"):
+            pick(comparison="independent", allow_opus=True)
+        binding = dict(mode="continue", harness="antigravity", thread="prior", model="claude-opus-5-5")
+        self.assertEqual(len(pick(**binding, effort="high", allow_opus=True)["targets"]), 1)
+        with self.assertRaises(ValueError):
+            pick(**binding, effort="xhigh", allow_opus=True)
+
+    def test_status_one_snapshot_never_writes(self):
+        from routing.resolve import status
+        with patch.object(strategy, "snapshot", wraps=strategy.snapshot) as snap:
+            view = status("codex", "A", cross=True)
+            snap.assert_called_once()
+        self.assertEqual(len(view["roles"]), 13)
+        for task, row in view["roles"].items():
+            self.assertEqual(row["target"], resolve(task, "codex", cross=True, project_id="A"))
+        self.assertFalse(self.store.exists())
+        local = self.cli("resolve", "status", "--project-id", "A", "--current", "codex")
+        self.assertNotEqual(local["roles"]["implementation"], view["roles"]["implementation"])
+        preferences.set_preference(project_id="unrelated", mode="gemini")
+        self.assertNotIn("unrelated", json.dumps(status("codex", "A")))
+        limited = status("codex", "A", cross=True, exclude="chatgpt")
+        self.assertIn("unavailable", limited["roles"]["delivery"])
+
+
+class LayeredSettingsTests(RoutingCase):
+    END = "2099-01-01T00:00:00Z"
+
+    def test_expiry_uses_all_layers_and_hidden_base(self):
+        set_pref = preferences.set_preference
+        set_pref(project_id=None, mode="go")
+        set_pref(project_id=None, mode="gemini", until="2098-12-31T22:00:00Z")
+        value = set_pref(project_id="A", mode="chatgpt", until=self.END)
+        self.assertEqual(value["after_expiry"]["effective"], "go")
+        value = set_pref(project_id="A", mode="gemini", base_only=True)
+        self.assertEqual(value["after_expiry"]["source"], "project")
+        self.assertEqual(value["effective"], "chatgpt")
+        value = set_pref(project_id="A", mode="inherit", base_only=True)
+        self.assertEqual(value["after_expiry"]["source"], "global")
+        self.assertEqual(set_pref(project_id="A", clear_temporary=True)["effective"], "gemini")
+        set_pref(project_id="A", mode="default", until=self.END)
+        self.assertEqual(set_pref(project_id="A", mode="go")["project_until"], None)
+        self.assertEqual(set_pref(project_id="A", mode="inherit")["source"], "global")
+        set_pref(project_id=None, mode="gemini", until=self.END)
+        set_pref(project_id=None, mode="default", base_only=True)
+        self.assertEqual(set_pref(project_id="A", mode="chatgpt", until=self.END)["after_expiry"]["source"], "default")
+        for invalid in (dict(mode="go", base_only=True, until=self.END), dict(clear_temporary=True, mode="go")):
+            with self.assertRaises(ValueError):
+                set_pref(project_id="A", **invalid)
+
+    def test_layers_intersect_and_expire(self):
+        def pressure(role, time=None):
+            return quota.pressure(quota.snapshot("A", now=time), "gemini", role)
+        for state in ("normal", "tight"):
+            quota.set_rule("gemini", "A", "disabled")
+            quota.set_rule("gemini", "A", state, until=self.END)
+            self.assertIsNone(pressure("testing"))
+            self.assertIsNone(pressure("testing", preferences.deadline(self.END)))
+        quota.set_rule("gemini", "A", "reserved", ["testing", "review"])
+        quota.set_rule("gemini", "A", "reserved", ["coordination", "review"], self.END)
+        self.assertEqual([pressure(r) for r in ("testing", "review", "coordination")], [None, 0, None])
+        quota.set_rule("gemini", "A", "normal")
+        self.assertIsNone(pressure("testing"))
+        quota.set_rule("gemini", "A", clear_temporary=True)
+        self.assertEqual(pressure("testing"), 0)
+
+    def test_migration_blocks_old_clients_and_round_trips_without_resurrection(self):
+        with quota.transaction() as db:
+            db.execute("INSERT INTO preference VALUES('A','go',?)", (self.END,))
+            db.execute("INSERT INTO preference VALUES('B','retired','2001-01-01T00:00:00Z')")
+            db.execute("INSERT INTO pool_rule VALUES('A','go','disabled','[]',NULL)")
+            db.execute("INSERT INTO spending VALUES('ticket','A','cash','review','codex',7,NULL)")
+        original = self.store.read_bytes()
+        view = strategy.settings()
+        self.assertEqual(view["before"], view["after"])
+        self.assertEqual(original, self.store.read_bytes())
+        strategy.settings(expect=view["preview"])
+        with quota.transaction() as db:
+            for stmt in ("DELETE FROM preference WHERE project='A'",
+                         "SELECT project, mode, until_utc FROM preference",
+                         "SELECT * FROM pool_rule WHERE project='A'",
+                         "INSERT OR REPLACE INTO pool_rule VALUES('A','go','normal','[]',NULL)",
+                         "INSERT INTO preference VALUES('A','gemini',NULL)"):
+                with self.assertRaises(sqlite3.OperationalError):
+                    db.execute(stmt)
+            self.assertEqual(db.execute("SELECT request, bound FROM spending").fetchone(), ("ticket", 7))
+        preferences.set_preference(project_id="A", mode="gemini", base_only=True)
+        with self.assertRaisesRegex(ValueError, "overlapping"):
+            strategy.settings(restore_layout=True)
+        preferences.set_preference(project_id="A", clear_temporary=True)
+        view = strategy.settings(restore_layout=True)
+        strategy.settings(restore_layout=True, expect=view["preview"])
+        with quota.transaction() as db:
+            db.execute("DELETE FROM preference WHERE project='A'")
+        strategy.settings(expect=strategy.settings()["preview"])
+        self.assertEqual(preferences.read_preference("A")["effective"], "default")
+        self.assertIsNone(quota.pressure(quota.snapshot("A"), "go", "testing"))
+
+    def test_batch_previews_and_hidden_change_conflicts_are_atomic(self):
+        changes = [dict(project_id="A", mode="chatgpt"), dict(project_id="B", mode="gemini"),
+                   dict(project_id="B", pool="chatgpt", state="disabled", until=self.END)]
+        view = strategy.settings(changes)
+        self.assertFalse(self.store.exists())
+        strategy.settings(changes, view["preview"])
+        preferences.set_preference(project_id="A", mode="go", until=self.END)
+        changes[1]["mode"] = "go"
+        view = strategy.settings(changes)
+        preferences.set_preference(project_id="A", mode="gemini", base_only=True)
+        self.assertEqual(preferences.read_preference("A")["effective"], "go")
+        with self.assertRaisesRegex(ValueError, "Stale"):
+            strategy.settings(changes, view["preview"])
+        self.assertEqual(preferences.read_preference("B")["effective"], "gemini")
+        with self.assertRaises(ValueError):
+            strategy.settings(changes + [dict(project_id=None, mode="unknown")])
+        view = strategy.settings(changes)
+        with ThreadPoolExecutor(max_workers=2) as workers:
+            jobs = [workers.submit(strategy.settings, changes, view["preview"]) for _ in range(2)]
+        self.assertEqual(sum(isinstance(job.exception(), ValueError) for job in jobs), 1)
+        self.assertEqual(preferences.read_preference("B")["effective"], "go")
+
+    def test_migrated_temporary_protections_cannot_be_silently_relaxed(self):
+        sooner = "2098-01-01T00:00:00Z"
+        with quota.transaction() as db:
+            db.execute("INSERT INTO pool_rule VALUES('A','go','disabled','[]',?)", (self.END,))
+        for state, until in (("normal", self.END), ("tight", sooner), ("exhausted", sooner)):
+            with self.assertRaisesRegex(ValueError, "weaken"):
+                quota.set_rule("go", "A", state, until=until)
+        self.assertIsNone(quota.pressure(quota.snapshot("A", now=preferences.deadline(sooner)), "go", "implementation"))
+        with strategy.reader() as db:
+            self.assertEqual(preferences.layout(db), 1)
+        strategy.settings(expect=strategy.settings()["preview"])
+        self.assertEqual(self.choose()["pool"], "chatgpt")
+        change = dict(project_id="A", pool="go", state="reserved", roles=["implementation"], until=self.END)
+        with self.assertRaisesRegex(ValueError, "weaken"):
+            strategy.settings([change])
+        batch = [dict(change, replace_temporary=True)]
+        strategy.settings(batch, strategy.settings(batch)["preview"])
+        self.assertEqual(self.choose()["pool"], "go")
+        for roles in (["review"], ["implementation", "testing"]):
+            with self.assertRaisesRegex(ValueError, "weaken"):
+                quota.set_rule("go", "A", "reserved", roles, self.END)
+        quota.set_rule("go", "A", "exhausted", until=self.END)
+        with self.assertRaises(ValueError):
+            quota.set_rule("go", "A", "normal", replace_temporary=True)
+        self.cli("quota", "set", "go", "tight", "--project-id", "A", "--until", sooner, error=True)
+        self.cli("quota", "set", "go", "tight", "--project-id", "A", "--until", sooner,
+                 "--replace-temporary")
+        self.assertEqual(quota.pressure(quota.snapshot("A"), "go", "implementation"), 1)
+
+    def test_eligibility_change_rejects_whole_batch_even_during_apply(self):
+        extra = LOCAL + '[eligible]\nimplementation=["neon"]\n'
+        self.registration.write_text(extra)
+        self.persist('schema=1\n[choices]\nimplementation=["neon","medium"]')
+        changes = [dict(project_id=k, mode="gemini") for k in ("A", "B")]
+        token = strategy.settings(changes)["preview"]
+        self.registration.write_text(LOCAL)
+        self.assertNotEqual(strategy.settings(changes)["preview"], token)
+        with self.assertRaisesRegex(ValueError, "Stale"):
+            strategy.settings(changes, token)
+        self.registration.write_text(extra)
+        original = strategy.routes
+        reads = []
+
+        def revoke_on_readback(store, grants=None):
+            if reads:
+                self.registration.write_text(LOCAL)
+            reads.append(True)
+            return original(store, grants)
+        with patch.object(strategy, "routes", side_effect=revoke_on_readback):
+            with self.assertRaisesRegex(ValueError, "registration changed"):
+                strategy.settings(changes, token)
+        for key in ("A", "B"):
+            self.assertEqual(preferences.read_preference(key)["project"], "inherit")
+
+    def test_proposals_verified_alternate_does_not_rebind_or_change_family(self):
+        self.registration.write_text(LOCAL + '[routes.second]\npool="other"\nharness="codex"\n'
+                                     'verified=["proposals"]\nbilling="subscription"\nmodels=["max"]')
+        def plan(**opts):
+            return proposal_targets("codex", project_id="A", cross=True, details=True, **opts)
+        args = dict(comparison="standard", leader_role="host")
+        self.assertEqual(plan(**args)["targets"][0]["providerInstanceId"], "codex")
+        quota.set_rule("chatgpt", "A", "disabled")
+        self.assertEqual(plan(**args)["targets"][0]["providerInstanceId"], "second")
+        with self.assertRaisesRegex(ValueError, "restricted"):
+            plan(mode="continue", harness="codex", thread="author", model="gpt-6.3-astra", effort="max")
+        quota.set_rule("other", "A", "reserved", ["review"])
+        with self.assertRaisesRegex(ValueError, "restricted"):
+            plan(**args)

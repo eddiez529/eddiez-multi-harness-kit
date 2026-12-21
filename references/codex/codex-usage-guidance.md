@@ -289,7 +289,9 @@ rules. A personal compatibility file alone does not select that policy for new w
 
 In T3 use the active independent Codex home and [T3 dispatch](../../skills/work-charter-t3/references/t3-sessions.md).
 Use the host's native or T3 route to express the selected combination. Do not
-assume Desktop's named profiles are installed in T3.
+assume Desktop's named profiles are installed in T3. Use the shared task keys
+`evidence`, `research` and `ui_operation` there. Confirm actual access to each
+source before assigning it, including permission and tools for thread history.
 
 For an authorized local review in standalone Codex, including §7.1–7.2,
 use an independent reviewer with the Codex review configuration in the shared
@@ -324,8 +326,8 @@ number of workers. Keep a small lookup, dependent sequence, or inseparable
 judgment with the parent. A required parent read stays with the parent.
 
 - Evidence includes code reading, local data, documents, paginated histories,
-  timelines, public research and source comparison. Use evidence_reader for local
-  and historical material or web_researcher for public discovery. Private or
+  timelines, public research and source comparison. On Desktop use evidence_reader for
+  local and historical material or web_researcher for public discovery. Private or
   authenticated collection stays with the authorized owner.
 - Delegate UI operation only for known targets and allowed interactions. Use
   the UI adapter where available. Route interface design as design work.

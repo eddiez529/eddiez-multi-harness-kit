@@ -44,11 +44,13 @@ A project template can restrict the harness before calling the resolver. If the 
 
 The host record establishes the accepted model, reasoning level, and tools. The resolver cannot intercept calls that bypass it. See [selection evidence](../../references/shared/routing-operations.md#selection-evidence).
 
+For a new assignment, supply only the requested model, instance or effort. Eligibility determines the remaining fields. Continuations verify the actual binding. The `status` query ranks ordinary roles on a single project snapshot under the stated dispatch conditions. Temporary preferences expire back to the applicable base. All active restrictions intersect. A preference change leaves current owners in place. For an early handoff, reconcile pending effects and transfer write ownership and repairs together.
+
 ## Independent proposal development
 
 A full reassessment normally uses flagship candidates from two model families. Compare before investing further in a major unresolved trade-off, a costly attempt after an unexplained failure, or a sequence of local improvements that misses the final goal. Authorization, data restrictions, and spending limits take precedence.
 
-A lead already running a qualifying flagship model and reasoning level can draft one proposal and solicit the other family. Otherwise, request both proposals independently. Give each side the same goals, facts, and criteria. Discuss only differences that could change the decision. Requiring both sides to assume the same unverified technical premise reduces the value of the comparison.
+In the default pair, a qualified lead counts only after drafting independently before seeing other opinions. A panel adds two families to an existing draft based on its actual lead. A fresh independent comparison normally requests three families. Select materials separately. Use the same revision for critique and isolate previous drafts for original proposals. Present disagreements and counterexamples before the coordinator's judgment.
 
 If both share a blind spot, compare preserving compatibility with a fresh design. Account for migration, verification, and rollback costs. Both proposals may be rejected. Identify gaps when one side is unavailable. Comparing proposals grants no implementation rights.
 
@@ -57,6 +59,6 @@ If both share a blind spot, compare preserving compatibility with a fresh design
 
 R must be independent of the people or agents who designed, combined, or implemented the work. The sender checks project records and R independently verifies eligibility. A result of `declared_participants_only` covers only the participants supplied to the resolver. Starting a new thread or changing model families does not establish who contributed.
 
-For ordinary review, require independence and competence first, then consider available quota. Prefer another family under comparable conditions. Apply [specialist review requirements](../../references/shared/task-routing.md) to high-value, complex competing designs and deeply integrated results with no identifiable lead family. Fill gaps in participation records first. When a required route is unavailable, retain the open decision and explain its impact.
+For ordinary review, require independence and competence first, then consider available quota. At equal quota pressure prioritize defect detection for code and another family for design and user experience. Effective independent judgments from all three families on the same decision can waive a redundant specialist designation. Required review and explicit agreements remain in force. Apply [specialist review requirements](../../references/shared/task-routing.md) to high-value, complex competing designs and deeply integrated results with no identifiable lead family. Fill gaps in participation records first. When a required route is unavailable, retain the open decision and explain its impact.
 
 [Design decisions](README.en.md) · [Workflow](../workflows/README.en.md) · [Team handoff](../../skills/work-charter-t3/references/team-handoff.md)

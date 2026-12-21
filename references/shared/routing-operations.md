@@ -44,9 +44,9 @@ PATH 指向本机差额文件。核对 changes、unavailable、scopes 和实际�
 <a id="selection-evidence"></a>
 ## 选型差异与核实范围
 
-普通新派用 `--details`，建线和续派自动附带明细。检查 `query_constraints` 的实际派发端、跨端范围、目标实例、排除池、升档和审查要求。额外限制可附 `--constraint-source user|agreement|data|tool|host|binding` 声明类别，在原工作记录保留可查依据。程序不验证权限或授权原文。`current_only` 表示未声明跨端，先确认这是否符合实际授权。
+普通新派用 `--details`，建线和续派自动附带明细。检查 `query_constraints` 的实际派发端、跨端范围、目标实例、型号与档位、排除池、升档和审查要求。额外限制可附 `--constraint-source user|agreement|data|tool|host|binding` 声明类别，在原工作记录保留可查依据。程序不验证权限或授权原文。`current_only` 表示未声明跨端，先确认这是否符合实际授权。
 
-`baseline_diff` 在同一快照内对照本职责的通常候选，去掉实例点选、手动入口及指定档位，保留跨端许可范围、资格、禁用池、审查等级和独立性要求。比较首选与增减候选，首选相同也可能缩小了后备范围。对照值仅用于解释，不能据此放开实际的数据或工具限制。只派实际获准的顶层 `target` 或 `modelSelection`。没有合规候选时停止，续派和按量请求不重新比选，不另行预占费用。竞争走专用双案入口。
+`baseline_diff` 在同一快照内对照本职责的通常候选，去掉实例点选、手动入口及点名型号和档位，保留跨端许可范围、资格、禁用池、审查等级和独立性要求。比较首选与增减候选，首选相同也可能缩小了后备范围。对照值仅用于解释，不能据此放开实际的数据或工具限制。只派实际获准的顶层 `target` 或 `modelSelection`。没有合规候选时停止，续派和按量请求不重新比选，不另行预占费用。竞争走专用席位入口。
 
 审查结果中的 `declared_participants_only` 只表示已核对申报的参与者，未报身份时为 `verify_before_binding`。双方仍须核实实际参与史。
 
@@ -59,7 +59,24 @@ python -B routing/resolve.py implementation --current codex --project-id PROJECT
 python -B routing/resolve.py review --current codex --project-id PROJECT --cross --mode continue --thread REVIEWER --reviewer REVIEWER --participant AUTHOR --author FAMILY --harness INSTANCE --model MODEL --effort EFFORT
 ```
 
-新派使用 target。已获准建线时使用 modelSelection，项目、工作目录、角色、授权和工具能力另核实。续派必须从宿主读回原线程、实例和准确的登记型号与推理档，含复审档次和原竞争条件。运行时短名要与原派单完整组合对账。复审逐一列出全部参与者。已有手动组合可续用，普通偏好不改绑。全局或项目禁止、缺资格、身份冲突或无精确组合时停止受影响调用，不以新派绕过。解析器只能校验传入的身份，不能认证宿主中的角色关系。两方方案比较按原专用入口加 `--details` 可查版本及仍需征集的组合。
+新派使用 target。已获准建线时使用 modelSelection，项目、工作目录、角色、授权和工具能力另核实。续派必须从宿主读回原线程、实例和准确的登记型号与推理档，含复审档次和原竞争条件。运行时短名要与原派单完整组合对账。复审逐一列出全部参与者。已有手动组合可续用，普通偏好不改绑。全局或项目禁止、缺资格、身份冲突或无精确组合时停止受影响调用，不以新派绕过。解析器只能校验传入的身份，不能认证宿主中的角色关系。原竞争作者自修示例为 `proposals --current codex --project-id PROJECT --cross --mode continue --thread THREAD --harness INSTANCE --model MODEL --effort EFFORT`。按原许可核对限量标志，不重排其他席位。独立评议和复评另开。
+
+<a id="settings"></a>
+## 分层设置与整批预览
+
+在同一项目或全局范围，`preferences.py` 带 `--until` 只换临时偏好，`--clear-temporary` 只清临时，`--base-only` 只改长期（可搭配项目 `inherit` 或全局 `default` 清长期）。三项互斥。未指定时写长期并清临时。到期读时重算，`layers` 显示各层，空长期层表示无可恢复记录，`after_expiry` 按同一快照预测。明确日期而无时刻的「到周日」到本地周一零时，回执写明日期及时区。限制另按[资源规则](resource-routing.md)取交集。
+
+多项目同批使用仓外 JSON 数组。每项明确 `project_id`，只有授权全局才用 `null`。同批每个范围的一项偏好或同一池规则只写一次。
+
+```json
+[{"project_id":"A","mode":"chatgpt","until":"2099-01-01T00:00:00+08:00"},
+ {"project_id":"B","mode":"inherit","base_only":true},
+ {"project_id":"B","pool":"go","state":"reserved","roles":["review"]}]
+```
+
+用 `python -B routing/strategy.py settings --file PATH` 预览原值、生效范围及到期恢复。核实授权后原命令加 `--expect HASH`。写锁内复查预览、期限、实例和额外组合资格，过期或冲突整批不写，重新预览有差异时按授权处理。核对 `readback`，通知和实际交接另行报告。单项目只查本项目，维护侧全局总览用 `audit` 按真实 ID 关联项目清单和继承者。
+
+**旧库与回退**。读操作兼容旧表且不建库。切换前核查既有策略、观测及旧调用方，保留设置回执。`strategy.py migrate` 只预览，加 `--expect HASH` 或首次获准设置时在同一事务升级两表。过期行失效，旧限时行没有长期值可推断。新版的范围字段和列数使旧端读写明确失败，先切换调用者。保留兼容端，若必须退回且没有同键双层，核实 `strategy.py restore-layout` 预览后加 `--expect HASH` 无损交回。双层重叠时拒绝降级，不用旧库覆盖票号、尝试、预占或结算。
 
 ## 有限机会与高代价重试
 
