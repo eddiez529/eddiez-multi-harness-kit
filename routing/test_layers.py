@@ -544,6 +544,32 @@ class AttemptWindowTests(RoutingCase):
 
 
 class SelectionTests(RoutingCase):
+    def test_complex_coordinator_max_is_explicit_and_role_bound(self):
+        def pick(role="complex_coordination", **options):
+            return resolve(role, "codex", project_id="A", cross=True, details=True, **options)
+
+        self.assertEqual(pick("coordination")["target"]["options"], {"thought_level": "high"})
+        for flags in ({}, {"harness": "codex"}, {"model": "AS"}):
+            self.assertEqual(pick(**flags)["target"]["options"], {"reasoningEffort": "xhigh"})
+        launch = pick("coordination", complex_work=True, upgrade=True, mode="launch")
+        self.assertEqual(launch["modelSelection"], dict(instanceId="codex", model="gpt-6.3-astra",
+                                                       options={"reasoningEffort": "max"}))
+        self.assertEqual(pick(effort="Max")["target"], launch["target"])
+        bound = dict(mode="continue", thread="O", harness="codex", model="gpt-6.3-astra", effort="max")
+        self.assertEqual(pick(**bound)["target"], launch["target"])
+        with self.assertRaisesRegex(ValueError, "not approved"):
+            pick("coordination", **bound, constraint_source="user")
+        with self.assertRaises(ValueError):
+            pick("coordination", model="AS", effort="max")
+
+        self.persist('schema=1\n[choices]\ncomplex_coordination=["neon_xhigh"]')
+        with self.assertRaises(ValueError):
+            pick(upgrade=True)
+        self.assertEqual(pick(**bound)["action"], "continue")
+        quota.set_rule("chatgpt", "A", "disabled")
+        with self.assertRaisesRegex(ValueError, "restricted"):
+            pick(**bound)
+
     def test_named_new_and_exact_bound(self):
         opts = dict(project_id="A", cross=True, details=True)
         for task, level in (("implementation", "medium"), ("backend", "high"), ("analysis", "xhigh")):
@@ -624,13 +650,33 @@ class SelectionTests(RoutingCase):
         with self.assertRaisesRegex(ValueError, "limited"):
             pick(comparison="independent")
         quota.set_rule("chatgpt", "A", "disabled")
-        self.assertEqual(len(pick(comparison="panel", draft_author="gpt", allow_opus=True)["targets"]), 2)
+        panel = pick(comparison="panel", draft_author="gpt", allow_opus=True)
+        self.assertEqual(len(panel["targets"]), 2)
         with self.assertRaisesRegex(ValueError, "restricted"):
             pick(comparison="independent", allow_opus=True)
         binding = dict(mode="continue", harness="antigravity", thread="prior", model="claude-opus-5-5")
-        self.assertEqual(len(pick(**binding, effort="high", allow_opus=True)["targets"]), 1)
+        continued = pick(**binding, effort="high", allow_opus=True)
+        self.assertEqual(continued["thread"], "prior")
+        self.assertEqual(continued["targets"], [s["target"] for s in panel["seats"] if s["family"] == "claude"])
+        with self.assertRaisesRegex(ValueError, "limited"):
+            pick(**binding, effort="high")
         with self.assertRaises(ValueError):
             pick(**binding, effort="xhigh", allow_opus=True)
+        with self.assertRaises(ValueError):
+            pick(**binding, effort="high", allow_opus=True, comparison="panel", draft_author="gpt")
+
+    def test_bound_reviewer_rechecks_identity_and_participation(self):
+        binding = dict(project_id="A", cross=True, author="gpt", focus="code", complex_work=True,
+                       mode="continue", thread="original", harness="antigravity",
+                       model="gemini-4-neon", effort="xhigh")
+
+        def follow(reviewer, participants):
+            return resolve("review", "codex", reviewer=reviewer, participants=participants, **binding)
+
+        self.assertEqual(follow("original", ["D"])["thread"], "original")
+        for reviewer, participants in (("other", ["D"]), ("original", []), ("original", ["D", "original"])):
+            with self.subTest(reviewer=reviewer, participants=participants), self.assertRaises(ValueError):
+                follow(reviewer, participants)
 
     def test_status_one_snapshot_never_writes(self):
         from routing.resolve import status

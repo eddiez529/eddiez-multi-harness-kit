@@ -82,7 +82,7 @@ stateful = {label="状态、持久化与兼容性", choices=["high"], upgrade="x
 backend = {label="后端模块", choices=["high"], upgrade="xhigh"}
 analysis = {label="架构与复杂根因", choices=["xhigh","neon_xhigh"], upgrade="max"}
 coordination = {label="日常统筹", choices=["neon","high"]}
-complex_coordination = {label="持续复杂技术决策", choices=["xhigh","neon_xhigh"]}
+complex_coordination = {label="持续复杂技术决策", choices=["xhigh","neon_xhigh"], upgrade="max"}
 
 # 独立实例沿用原配置。外部合同、已有绑定、指定型号优先于默认表。
 [codex]

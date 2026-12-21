@@ -59,7 +59,12 @@ python -B routing/resolve.py implementation --current codex --project-id PROJECT
 python -B routing/resolve.py review --current codex --project-id PROJECT --cross --mode continue --thread REVIEWER --reviewer REVIEWER --participant AUTHOR --author FAMILY --harness INSTANCE --model MODEL --effort EFFORT
 ```
 
-新派使用 target。已获准建线时使用 modelSelection，项目、工作目录、角色、授权和工具能力另核实。续派必须从宿主读回原线程、实例和准确的登记型号与推理档，含复审档次和原竞争条件。运行时短名要与原派单完整组合对账。复审逐一列出全部参与者。已有手动组合可续用，普通偏好不改绑。全局或项目禁止、缺资格、身份冲突或无精确组合时停止受影响调用，不以新派绕过。解析器只能校验传入的身份，不能认证宿主中的角色关系。原竞争作者自修示例为 `proposals --current codex --project-id PROJECT --cross --mode continue --thread THREAD --harness INSTANCE --model MODEL --effort EFFORT`。按原许可核对限量标志，不重排其他席位。独立评议和复评另开。
+新派使用 `target`。已获准建线时使用 `modelSelection`，项目、工作目录、角色、授权和工具能力另核实。当前线程继续对话无需对自身运行 `--mode continue`。向已有线程投递时，按原职责核对宿主读回的线程、实例、准确登记型号与推理档。运行时短名要与原派单完整组合对账。策略登记的手动入口和升档组合可按原资格续用，普通偏好不改绑。用户指定不能替代资格。全局或项目禁止、缺资格、身份冲突或无精确组合时停止受影响调用，不以新派绕过。
+
+委派评议、审查和复核默认新开。用户明确要求续用原评议者或审查者时，先按[会话方法](../../skills/work-charter-t3/references/t3-sessions.md#独立线程和子任务)核对父线程、交付状态与宿主能力。解析器只核对申报值，无法认证线程关系或实际参与史。
+
+- 原竞争作者修订自己的方案或用户指定原评议者续评，用 `proposals --current codex --project-id PROJECT --cross --mode continue --thread THREAD --harness INSTANCE --model MODEL --effort EFFORT`。一次只核对原席位，获准使用 Opus 时仍须加 `--allow-opus`，不重排其他席位，不新增独立判断。
+- 正式 R 复核用上例的 `review --mode continue`，补齐原审查档次和竞争条件。逐一列出参与者，重核独立性和已获授权的复核范围。
 
 <a id="settings"></a>
 ## 分层设置与整批预览

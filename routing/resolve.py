@@ -80,11 +80,11 @@ def proposal_targets(current, leader_model=None, *, leader_effort=None, cross=Fa
         if (any((leader_model, leader_effort, comparison, material, draft_author, leader_role,
                  families, exclude_family)) or not thread or not thread.strip() or thread.strip() != thread
                 or harness not in access or not model or not effort):
-            raise ValueError("作者自修须单独提供原线程及精确组合")
+            raise ValueError("续派原竞争席位须单独提供原线程及精确组合")
         family = model_family(model)
         if (family not in seats or POLICY["models"][seats[family]] !=
                 [access[harness]["harness"], model, effort]):
-            raise ValueError("原竞争作者绑定与合格席位不符")
+            raise ValueError("原线程绑定与合格竞争席位不符")
         required = [family]
     else:
         if mode != "new" or any(v is not None for v in (thread, harness, model, effort)):
