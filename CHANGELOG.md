@@ -1,5 +1,15 @@
 # Changelog
 
+## Multi-Harness · suite 0.7.0
+
+[Release inputs](release/series/suite-v0.7.0.toml) · [Routing and migration](references/shared/routing-operations.md#settings)
+
+- Consider parallel evidence collection before reading large sets of documents, code, or project history. Verify access and the sources behind key decisions.
+- Select an eligible model by name or alias, instance, or reasoning level. `resolve.py status` shows choices for 13 ordinary roles from a single project snapshot. Review routing distinguishes code, design, and user experience.
+- Work Charter for T3 Code 0.6.0 covers refreshing rules, handing off a team, and transferring repairs with delivery ownership. Project Reassessment 0.2.3 distinguishes fresh proposals from critiques of an existing draft. The comparison route supports two proposals, a panel around a draft, or fresh independent assessments.
+- **Routing database upgrade.** Use the new routing tools for all callers before migrating or writing preferences or pool rules. The first such write upgrades both tables. Older tools cannot read the new layout. Temporary preferences retain the base value, active restrictions intersect, and batch changes are rejected if the configuration or eligibility changes after preview. The `restore-layout` preview refuses to discard overlapping layers.
+- Revised the bilingual homepage, T3 and reassessment guides, workflow, and routing design notes.
+
 ## Multi-Harness · suite 0.6.3
 
 This batch covers the changes since suite 0.5.2. The 0.6.0, 0.6.1, and 0.6.2 plans remain development records. [Release inputs](release/series/suite-v0.6.3.toml)

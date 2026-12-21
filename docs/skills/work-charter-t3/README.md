@@ -4,9 +4,7 @@
 
 **Work Charter T3** is the protocol I use to organize multi-agent development in T3 Code. It works with Codex, Antigravity, Claude Code, OpenCode, and DeepSeek Harness (DSH) hosted by T3. Use it on its own or with the kit's [role selection and quota management](../../../references/shared/task-routing.md). For Codex outside T3, use [Work Charter](../work-charter/README.md).
 
-Dividing a task by module makes it easy for each agent to explain what it changed and which tests passed. It can also leave the integrated result without an owner. Projects that run for months have another problem. Write access, pending reviews, and quota already spent must survive a change of team.
-
-**Several threads can contribute to one deliverable. Someone still has to own the result.** This agreement covers assignments, write access, acceptance, and handoff together.
+Once every module has passed its tests, who integrates the pieces and checks the workflow the way a user would? I settle that question before dividing the work. The owner needs to know who is still editing the code, which requests have gone out, and which findings still need review.
 
 ## Direct and Team
 
@@ -33,7 +31,9 @@ Do not send messages to real users.
 
 O can coordinate from one harness and assign implementation and review to other authorized instances. Identify the required tools and permitted data recipients first. Then select a model based on demonstrated capability for the role, reasoning level, and available quota. Each Team role and any independent R uses a single model. A Direct delivery owner can also use an Orchestrator with separate planning and execution phases.
 
-With the suite installed, query the current project for each new assignment, launch, and continuation. Use eligible candidates for new work. For repairs or follow-up review, verify the original assignment and current eligibility. Subscription preferences leave active work in place. A standalone installation uses the host's available capabilities and the user's agreements.
+To find out whether the alert service sent the same notification twice, three agents can check separate sources. The sender’s log shows how many requests it made. Receipts show how many notifications arrived. The design record tells us which fields define “the same event.” If the agents can access their respective sources and have permission to do so, they can work in parallel. The owner matches the evidence across all three sources using the same event ID.
+
+With the suite installed, query the current project for each new assignment. For continuations, check the actual binding of the original thread and its current eligibility. A standalone installation uses the host’s available capabilities and the user’s agreements.
 
 Three details matter in parallel work.
 
@@ -45,15 +45,29 @@ Three details matter in parallel work.
 
 ## Design alternatives and independent review
 
-Compare proposals when choosing a direction. If a consequential trade-off remains unresolved, successive fixes leave the outcome unchanged, or the next experiment is costly, seek independent judgments before committing more resources. Give different model families the same facts, constraints, and criteria. When they agree, check for a shared untested assumption. Comparing designs grants no additional implementation authority.
+If retries can produce duplicate alerts, should the sender keep a record of each request, or should the recipient detect duplicate events? Before spending more time on either option, ask models from different families to compare them independently.
 
-In T3, `方案竞争` normally asks for two independent proposals. A qualified lead can contribute one before seeing the others. `三方方案竞争` adds two independent critiques to an existing draft. `独立方案竞争` normally brings in three fresh contributors. Specify whether they should critique the same revision or develop solutions from the original problem.
+| Request in T3 | Default arrangement |
+|---|---|
+| Compare proposals (方案竞争) | Obtain two independent designs. If the lead is running a qualifying flagship model at the required reasoning level and has written a proposal before seeing anyone else’s, invite one other family. Otherwise, invite both. |
+| Three-way comparison (三方方案竞争) | Compare the existing draft with two independent assessments. For a draft led by GPT, for example, ask Gemini and Claude to assess it separately. |
+| Fresh independent comparison (独立方案竞争) | The lead coordinates and synthesizes. By default, three model families start fresh sessions. Ask for original designs or say “Have all three assess the current draft independently.” |
 
-Suppose an agent has traced the full call chain and the user adds a new constraint. If the host supports it, ask the original agent to continue the analysis and explain which conclusions change. For an independent attempt to disprove a proposal, choose someone who had no part in it. A fresh session can reduce the influence of earlier conclusions, but it cannot erase a contributor’s role in the design or implementation.
+Set the question, constraints, and acceptance criteria first. For critique, provide the same revision and decision context to everyone. For original designs, preserve confirmed requirements and keep earlier drafts and assessments out of the initial round. Identify any missing perspectives if a required model is unavailable. Comparing proposals grants no additional implementation authority.
 
-Formal review covers a stable design, implementation, or integrated result. The sender checks who designed, combined, and implemented it. R independently checks that history before accepting. **An agent that wrote no code may still have authored the design.** The resolver can only check the participants it was given.
+When the user adds a constraint, the original author can revise their proposal if the host supports it. Use fresh sessions for a new independent assessment of the combined draft. A contributor to the design remains ineligible to formally review it even after switching threads.
 
-D submits work in Direct. O coordinates submissions in Team. Reuse a suitable independent review thread, send fixes to the author or the successor for transferred work, and return to the original R for follow-up if still eligible. Obtain user approval before creating a standing reviewer thread. A full handoff request includes that approval only for a continuing need with no suitable reviewer. At equal quota pressure, prioritize defect detection for code and a different family for design or experience. Explicit assignments and specialist review requirements take precedence.
+### What the reviewer checks
+
+Identify the stable revision and the main risk. In the alert console, a retry that writes two records is a code issue. Whether users can tell “sent” from “delivered” and avoid acting on the wrong status is a user experience issue.
+
+Under the kit’s policy, when quota constraints are comparable, choose a model with strong defect detection for code. For design and user experience, favor a different family from the one that led the work. The sender and R independently check participation records. User instructions, existing assignments, and required specialist reviews take precedence.
+
+Starting with the first review, R should explain how a problem can occur, what safeguards already apply, the likely impact, and whether acceptance requires a fix now. If every entry point rejects an invalid parameter, improving an internal check can go on the backlog. A real path that sends an alert to the wrong recipient can block delivery even if it rarely occurs.
+
+If the primary reviewer missed a path with serious consequences, a second independent reviewer may check that path once with authorization. After the repair, the primary reviewer verifies it using the reported reproduction steps.
+
+D submits work in Direct. O coordinates reviews in Team. Reuse an eligible independent review thread. The original author handles repairs until responsibility transfers, and the successor then handles the transferred scope. The original R follows up if still eligible. A new standing reviewer thread requires user authorization. The handoff section below explains what a full transfer authorizes.
 
 [Checking participation on both sides](../../../skills/work-charter-t3/references/coordination-and-recovery.md#check-reviewer-participation) · [Proposal selection](../../../references/shared/task-routing.md#方案竞争)
 
@@ -67,7 +81,11 @@ Whoever obtained an authorization manages the remaining allowance and its transf
 
 ## Replacing a team
 
-A long-running project can move to a fresh context while retaining verified results, decisions still in force, and outstanding responsibilities. The incoming O can independently assess whether the next phase should follow the current approach.
+Choose the request that matches what you want to change.
+
+- **New rules, same team.** Ask to refresh the rules (刷新规则). The owner checks the installed instructions, Skills, and references and explains what changes for the next step and what has yet to take effect. Assignments, progress, and completed reviews stay in place. Rereading an outdated installation cannot upgrade it.
+- **A new subscription preference.** By default it applies to the next new task. The original D finishes the current deliverable and repairs. You can ask to change D at the next checkpoint or immediately. For an immediate switch, stop new assignments in that scope, check background writes and outstanding requests, and transfer responsibility before the successor continues.
+- **A new owner or team.** Give the current O an explicit work handoff request (工作转交) to start the steps below. Replacing only O preserves the rest of the agreement. Direct work transfers to a single successor and stays Direct.
 
 | Stage | Outgoing O | Incoming O |
 |---|---|---|
@@ -78,22 +96,20 @@ A long-running project can move to a fresh context while retaining verified resu
 
 A fixed model in a project guide might reflect a user decision or an old default. The outgoing O must check before creating the successor thread so a stale template cannot preselect its own replacement. Retire confirmed obsolete defaults from use. Preserve data isolation and production safeguards while their basis is uncertain. Substantive changes to standing rules require separate confirmation.
 
-Use `刷新规则` to reread applicable changes in place while keeping the team and progress. A direct `工作转交` instruction requests the full handoff. Limit it to O explicitly if desired. Direct work transfers to a single successor.
-
 Schedules, outstanding requests, and cumulative consumption stay with the work. The original parent thread closes out its own subagents. The incoming O assigns further implementation after the transfer of write responsibility. An eligible existing R finishes pending follow-up reviews.
 
 ### Requesting a handoff
 
-If you want to replace the entire team and authorize new coordination and review threads, send the following to the current O.
+You can simply tell the current O “工作转交” or specify the scope more precisely.
 
 ```text
-Use Work Charter T3 to replace the team and audit the project rules.
-Launch a separate O as successor. I authorize a direct handoff between you.
-The new O may assign new delivery agents as needed and create an independent top-level
-review thread for initial and follow-up reviews. Continue the work already authorized.
+Hand the work over to a new coordinator. Have the incoming O discuss the next
+phase with me first. Keep pending follow-up reviews with the original R.
 ```
 
-For a single task, a coordinator-only change, or a rules audit, specify that narrower scope. See the [nine steps for team replacement](../../../skills/work-charter-t3/references/team-handoff.md) and [resuming existing work](../../../skills/work-charter-t3/references/t3-sessions.md#session-recovery).
+A full transfer authorizes direct coordination between the outgoing and incoming owners. The new O assigns D as work arises. Reuse an eligible independent top-level R first. The request authorizes creating a new top-level R only if ongoing review is necessary and no suitable reviewer is available. Replacing only O keeps the team the same size. Asking whether a handoff would help starts a discussion.
+
+See the [nine steps for team replacement](../../../skills/work-charter-t3/references/team-handoff.md) and [resuming existing work](../../../skills/work-charter-t3/references/t3-sessions.md#session-recovery).
 
 ## Install and check
 

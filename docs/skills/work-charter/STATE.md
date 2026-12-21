@@ -1,6 +1,6 @@
 # Work Charter State
 
-The [suite 0.6.3 plan](../../../release/series/suite-v0.6.3.toml) pairs Work Charter 0.15.1 with Work Charter for T3 Code 0.5.3. Keep standalone and T3 agreements separate. Check the [version guide](../../../release/README.md) and [source](../../../skills/work-charter/SKILL.md) before selecting a revision.
+The [suite 0.7.0 plan](../../../release/series/suite-v0.7.0.toml) retains standalone Work Charter 0.15.1 and updates Work Charter for T3 Code to 0.6.0. Keep standalone and T3 agreements separate. Check the [version guide](../../../release/README.md) and [source](../../../skills/work-charter/SKILL.md) before selecting a revision.
 
 ## Earlier revisions
 

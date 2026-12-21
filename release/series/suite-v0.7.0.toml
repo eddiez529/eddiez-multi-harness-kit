@@ -1,0 +1,84 @@
+# Version targets only. See GitHub Releases for publication status.
+schema = 1
+suite = "0.7.0"
+summary = """
+## Routing, independent review, and project handoffs
+
+- **Parallel investigation.** Before reading a large collection, the lead considers which sources authorized agents can check independently. The lead verifies the evidence behind consequential decisions.
+- **Model selection.** Specify the model, instance, or reasoning level you care about. The resolver fills in the rest from eligible combinations. Run `python -B -X utf8 routing/resolve.py status --current codex --project-id PROJECT` with your actual project ID to inspect 13 ordinary roles. This reads local settings without querying subscription balances or starting models.
+- **Design and review.** Compare two proposals, add two critiques to an existing draft, or request three fresh assessments. Choose code reviewers for defect detection and favor a different model family for design and user experience. Formal reviewers must remain independent of the work.
+- **Continuity.** Refresh applicable rules in place or hand work over to a successor. A preference change affects new work. A transfer of responsibility also transfers repairs in that scope.
+
+**Upgrade note for T3 routing users.** The new tools read the old database. Switch all callers before migrating or writing preferences or pool rules. The first such write upgrades both tables. Temporary preferences now expire back to the applicable base. Active restrictions apply together. Older routing tools cannot read the upgraded settings. Preview `python -B routing/strategy.py migrate` before switching. The `restore-layout` preview refuses a lossy downgrade when two active layers overlap.
+
+Updated standalone downloads include Work Charter for T3 Code v0.6.0 and Project Reassessment v0.2.3."""
+summary_zh = """
+## 模型选型、独立审查与项目接续
+
+- **并行调查。** 阅读大量材料前，先判断哪些来源可以交给有权限的 Agent 分头核对。负责人回查影响决定的关键证据。
+- **按职责选型。** 用户可以只指定型号、实例或推理档位，其余条件从合规组合中补齐。把 `PROJECT` 换成真实项目 ID，运行 `python -B -X utf8 routing/resolve.py status --current codex --project-id PROJECT` 查看 13 类普通任务的新派首选。命令只读本机设置，不查询订阅余额或启动模型。
+- **方案与审查。** 可以比较两份方案、请两家评议现稿，或请三家在新会话里独立判断。代码审查优先考虑缺陷发现能力，方案与界面体验优先异组。正式审查仍须由未参与该成果的人承担。
+- **项目接续。** 「刷新规则」保留团队和进度，「工作转交」按指定范围移交。调整偏好只影响新派，明确交权后由接任者承担相应返修。
+
+**T3 路由升级注意事项。** 新工具能读取旧库。迁移或写入偏好及额度池规则前，先把各个调用入口切到新版。首次写入这两类设置中的任一项都会升级两张表。临时偏好到期后按届时有效的设置恢复，各层限制同时生效。旧工具无法读取升级后的设置。切换前可用 `python -B routing/strategy.py migrate` 预览。若同一项仍有两层同时生效，`restore-layout` 会拒绝有损降级。
+
+本次更新两个独立包，包括 Work Charter T3 v0.6.0 和项目与工作线重评 v0.2.3。"""
+
+[baseline]
+"feishu-bot-messaging-v0.1.0" = "2c8bfc359279d2b82bfd9bc6e7b96a420f48d2f2"
+"manage-project-docs-v0.9.3" = "8c0b061c729d6bee9642925c6e89766aaf3217d1"
+"project-reassessment-v0.2.2" = "8c0b061c729d6bee9642925c6e89766aaf3217d1"
+"retrospective-and-rules-v0.2.0" = "3756fd5b10c9056392954ab738317cdd0ebc0c89"
+"suite-v0.6.3" = "8c0b061c729d6bee9642925c6e89766aaf3217d1"
+"use-powershell-safely-v0.3.8" = "2c8bfc359279d2b82bfd9bc6e7b96a420f48d2f2"
+"work-charter-t3-v0.5.3" = "8c0b061c729d6bee9642925c6e89766aaf3217d1"
+"work-charter-v0.15.1" = "8c0b061c729d6bee9642925c6e89766aaf3217d1"
+
+[skills.feishu-bot-messaging]
+name = "Feishu Bot Messaging"
+version = ""
+sha256 = "2ab3612cd8f23b87a6981f55b9acd7b31f13f300990ae12be8d399694ec673d6"
+
+[skills.gpt-6-2-sol-guidance]
+name = "GPT-6.2 Sol Guidance"
+version = ""
+sha256 = "09ffdd94707ae00a2cd728769744f9101ab6e4574cd2b707bc3da38221f572ed"
+
+[skills.harness-ops]
+name = "Harness Ops"
+version = ""
+sha256 = "31f0ecc1e1a92b60d38014776688eaf781528daf38e097bfeb2fd2e6d136c556"
+
+[skills.manage-project-docs]
+name = "Project Knowledge & Docs"
+version = ""
+sha256 = "5a23d68c6bb9891bcff0005e428cf998f10610744e973b8a3135f2cea48f7f1d"
+
+[skills.project-reassessment]
+name = "Project Reassessment"
+version = "0.2.3"
+sha256 = "527a915cb3e6aa69728d6d0195577be16945fb6fd2cf04849ca68b803c5f7166"
+summary = "Choose between independent designs and critiques of an existing draft. Keep prior drafts out of fresh design sessions, compare counterexamples, and record which perspectives are missing before the lead recommends a direction."
+summary_zh = "区分独立构思和评议现稿。从头设计时隔离旧稿，评议现稿时提供同一版本。先对照各方的反例和未覆盖的视角，再说明负责人的取舍。"
+
+[skills.retrospective-and-rules]
+name = "Retrospective and Rules"
+version = ""
+sha256 = "be6a033ac52a7ad7461230e6b18f91b9fbb79a63d4ecfafa9e236f913b112383"
+
+[skills.use-powershell-safely]
+name = "Use PowerShell Safely"
+version = ""
+sha256 = "4b010ecf65b42d856c9492876d33e6d4b1ae42946abde2ec1b717d7578c08b51"
+
+[skills.work-charter]
+name = "Work Charter"
+version = ""
+sha256 = "5cdf0619c6663c0a7bec475315ae4d9d7c373f6b54c65e6fc12f1885aa0e45c6"
+
+[skills.work-charter-t3]
+name = "Work Charter for T3 Code"
+version = "0.6.0"
+sha256 = "87fdd2d6e8bea7dccc081df6d137f1b55646790bfff13996c996692e19f6af1d"
+summary = "Refresh rules without changing the team, hand off a project, or transfer one delivery at a checkpoint. The successor takes over repairs in the transferred scope. The guide also covers three forms of proposal comparison, review priorities for code and design, and a single authorized check of a specific gap."
+summary_zh = "支持原地刷新规则、完整交接和按节点移交单项工作。交权后，接任者负责相应返修。补充三种方案竞争方式、代码与设计审查的侧重点，以及经授权对明确缺口补查一次的做法。"

@@ -24,17 +24,23 @@ Manual correction can help isolate a defect. A corrected file cannot establish t
 
 Use Direct when one owner can investigate, implement, verify, and repair. Use Team when different threads coordinate and implement the work. O defines priorities, interfaces, integration, and overall acceptance. Each D owns an agreed result. Reuse valid agreements and avoid introducing separate process documents for small tasks.
 
+Before reading a large set of materials, identify the questions that can be answered independently. For an export problem, one agent can check field definitions, another can trace the generator, and a third can check how the receiving application parses dates and amounts. Split the investigation when each agent has permission and tools to read the relevant sources and doing so saves time or context. The owner can usually look up a single field name faster.
+
+Each investigator returns findings, source locations, and gaps. The owner checks the decisive sources and traces the same record through export and import. For example, the exporter writes 23:30 Beijing time without a time zone. The receiving application reads it as UTC and converts it to 07:30 the next day in Beijing. Both modules could pass their own format tests.
+
 Work may split by module, but write scope also covers shared configuration, databases, interfaces, and external services. Give each overlap one writer. Reconcile commits, uncommitted work, and requests already sent at handoff. Installation, production deployment, external writes, and significant expense require authority covering those effects.
 
 In T3, establish the role and permitted data scope, then [query candidates or verify the assignment](../../references/shared/routing-operations.md) for the current project. Check where tool and model constraints came from. Ordinary preferences affect only interchangeable new work. Retain existing authors, reviewers, and pauses.
 
 ## Introduce independent judgment at the right stage
 
-**Design selection.** For a material disagreement that a cheap test cannot settle, give different model families the same facts and preserve their initial independent conclusions. Focus discussion on conditions that could change the choice. Resolve decisions reserved to the user before implementation.
+**Design selection.** If an inexpensive test cannot settle a material disagreement, give models from different families the same goals and evidence and ask each for a proposal. When assessing a draft, give everyone the same revision and keep their first judgments independent. Focus on disagreements that could change the choice. Return decisions reserved to the user before implementation.
 
 **Acceptance.** The author checks the normal path, a counterexample that exposes the original defect, and known affected callers. Ordinary reversible changes can be self-checked. Security, permissions, data protection, production effects, core behavior, project review requirements, and explicit user requests call for independent read-only review of a stable result.
 
-The sender and R check participation separately. Anyone who drafted, combined, or implemented a design cannot review that same result. Return design findings to O and implementation findings to the actual author. Reuse valid evidence on follow-up and check whether the fix introduced a new condition or invalidated an earlier conclusion.
+The sender and R check participation separately. Anyone who drafted, integrated, or implemented a result is ineligible to review it independently. For each finding, check how it can occur, which safeguards apply, and the actual consequences before deciding whether it affects acceptance.
+
+In Team, design findings go to O. The original D repairs implementation issues until the scope transfers. The successor then handles repairs in that scope, including defects discovered after the handoff. Keep the original author in the participation record. The original R, if still independent, checks the fix and affected callers and reuses evidence that remains valid.
 
 ## Retry, pause, and recovery
 
@@ -49,6 +55,10 @@ Even successful local repairs can leave delivery stalled. [Reassess the approach
 
 ## Handoff and completion
 
-A routine handoff retains the goal, version, applicable decisions, consumed resources, unresolved effects, and next check. The successor compares the record with primary evidence and the runtime. Keep verification that still applies. A full team replacement uses a [two-turn handoff](../../skills/work-charter-t3/references/team-handoff.md), starting with read-only reconciliation and followed by explicit transfer and acknowledgment.
+If only the rules have changed in a T3 project, ask to refresh the rules (刷新规则). The current owner reads the relevant changes and keeps progress intact. When model preferences change, new independent tasks use the new policy. By default the original D finishes the current delivery and any repairs.
+
+To replace D early, arrange a handoff at the next verifiable checkpoint. For an immediate switch, stop new assignments in that scope and check who is still writing and which requests have gone out. Transfer responsibility for writes and pending work before the successor continues. Reconcile uncertain external effects before resubmitting a request.
+
+An explicit work handoff request (工作转交) in Team starts a [two-turn handoff](../../skills/work-charter-t3/references/team-handoff.md). The incoming O first checks the evidence read-only. Both owners then agree and confirm where responsibility transfers. Preserve the goal, current version, applicable decisions, resources consumed, pending effects, and next check. Direct work transfers to one successor.
 
 Review major milestones briefly. Unexpected resource use, user intervention to correct course, drift, or three consecutive failures calls for a [formal retrospective](../skills/retrospective-and-rules/README.md) covering both program behavior and the decisions made at the time. Fix preventable problems in the code or verification tool that owns them. Retain project knowledge using the [documentation guide](../skills/manage-project-docs/README.md). Obtain confirmation of material standing rule changes before the applicable review, distribution, and verification.

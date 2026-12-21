@@ -2,21 +2,21 @@
 
 **English** · [简体中文](README.zh-CN.md)　｜　[Selective adoption](docs/architecture/single-vs-suite.en.md) · [Setup and rollback](docs/getting-started/README.md) · [Nine Skills](#nine-skills) · [Roles and models](references/shared/task-routing.md) · [Versions and downloads](release/README.md)
 
-**Eddiez Multi-Harness Kit** brings together the practices and tools I use and refine across several long-running software projects. The working agreements cover how coding agents divide work, hand it off, and review it independently. A routing policy selects models by task and available quota. Deployment scripts distribute, verify, and roll back configuration across harnesses.
+**Eddiez Multi-Harness Kit** is the set of AI development tools I use across several long-running software projects. I use T3 Code to coordinate Codex, Antigravity, Claude Code, OpenCode, and DeepSeek Harness (DSH). I also maintain standalone installations of Codex and Antigravity.
 
-I use T3 Code to coordinate Codex, Antigravity, Claude Code, OpenCode, and DeepSeek Harness (DSH). I also maintain standalone installations of Codex and Antigravity.
+A project can keep the same integration owner and acceptance criteria for months. Which model to use for the next task, and how much reasoning it needs, depend on the work and the quota available that day.
 
-I built the kit for my own development work. This repository shows the conventions, model preferences, and tools I actually use, along with the reasoning behind some of those choices.
-
-If your team already has a model gateway, you can keep your scheduler and borrow the conventions for dividing and reviewing work. If you use several coding tools, you might only need the configuration and rollback scripts. The [adoption guide](docs/architecture/single-vs-suite.en.md) explains what you can use separately and where to adapt it.
-
-A team may keep the same delivery and review agreement for months while changing the models, reasoning levels, and usage budgets available to each role several times. Embedding those choices in each project's instructions makes every update a multi-project edit. Long-running sessions can easily end up working from different versions.
+For example, I can give Gemini priority for new work on one project this week. The original developer finishes the module already in progress, and the same reviewer follows up on it. When the preference expires, the previous routing policy takes effect again. I can manage all of this in one place.
 
 ## Architecture
 
-I maintain the working agreements, model selection policy, and host configuration separately.
+I built the kit for my own development work. I maintain three parts separately because I use them together but change them at different rates.
 
-**Work Charter** assigns responsibility for delivery and acceptance. **Routing policy** selects a combination of harness, model, and reasoning level for the task, subject to instance capabilities and resource limits. **Distribution tools** assemble each installation's instructions and Skills from shared sources. T3 Code manages projects, worktrees, threads, and dispatch across harnesses.
+- **Work Charter** defines who designs, implements, integrates, and accepts the work, and how responsibilities transfer.
+- **Routing policy** selects an eligible harness, model, and reasoning level for a task, given the capabilities of each instance and the available resources.
+- **Distribution tools** assemble instructions and Skills from shared sources and keep installation and rollback records for each instance.
+
+T3 Code manages projects, worktrees, threads, and dispatch across harnesses.
 
 ```mermaid
 flowchart TD
@@ -32,56 +32,64 @@ flowchart TD
     I --> E
 ```
 
-Projects that use the shared resolver pick up a change in candidate order on their next dispatch query. A change to a common review rule has a different verification path. It needs checks against generated standalone packages, host entry points, and actual session behavior. Reordering candidates locally requires no new kit release.
+If your team already has a model gateway, you can keep your scheduler and borrow the conventions for dividing and reviewing work. If you use several coding tools, you might only need the configuration and rollback scripts. The [adoption guide](docs/architecture/single-vs-suite.en.md) explains the dependencies and where to adapt each part.
 
 ## Capabilities and design decisions
 
 ### 1. Dividing work and retaining delivery ownership
 
-**Direct** works well when one person or agent can own the full outcome. They can delegate a focused investigation or test and still take responsibility for delivery.
+In **Direct**, one delivery owner (D) investigates, implements, verifies, and fixes the result. Even a single owner can delegate parts of an investigation that others can complete independently.
 
 **Team** suits projects with several parallel workstreams that need to come together. The coordinator (O) defines scope, interfaces, and acceptance criteria. Delivery owners (D) implement, test, and fix their parts. Only one party writes to the same code, configuration, or shared data at a time.
 
-If a plan says “the comparison view depends on the finance module,” I want to know exactly what the front end needs to plot cumulative cash flow. When does each period start and end? Which sign denotes an outflow? In which period do we record the initial investment? Once those conventions are stable, the front end can use sample data. If the back end changes the reporting periods later, the coordinator needs to tell the developer working on the chart and check what needs rework.
+In my energy modeling software, the net present value for a single project checked out, yet the comparison chart showed cumulative cash flow turning positive too early. Comparing the chart with the cash flow statement period by period revealed that the chart had left out the construction costs.
 
-For acceptance, compare the curve with the same project’s cash flow statement, period by period. In my energy modeling software, we independently verified the net present value for a single project, yet the comparison chart showed cumulative cash flow turning positive too early. The chart had left out the construction costs.
+For this kind of investigation, one agent can trace the net present value calculation, another can check which fields the comparison view reads, and a third can look up the original decisions about the construction period. If each agent has the necessary access and tools, they can work in parallel. The owner then checks the sources that matter to the conclusion.
 
-You can divide the work by module. Test the result along the path a user actually takes.
+During development, it helps to get specific about what “the comparison view depends on the finance module” means. When does each period start and end? Which sign denotes an outflow? In which period do we record the initial investment? Once the interface is stable, the front end can use sample data. If the back end changes the reporting periods, the developer working on the chart needs to know.
+
+For acceptance, check the entire curve against a real project. **You can divide work by module. Test the result along the path a user actually takes.**
 
 [Work Charter T3](docs/skills/work-charter-t3/README.md) · [Standalone Work Charter](docs/skills/work-charter/README.md) · [Development workflow](docs/workflows/README.en.md)
 
 ### 2. Comparing proposals and reviewing work independently
 
-These activities require different forms of independence.
+When diagnosing a bug, it makes sense to divide the evidence among several investigators. When deciding whether to redesign the calculation module, I give models from different families **the same facts and constraints** and ask each to judge where the problem lies and how much to change.
 
-**When comparing designs**, I give models from different families the same goals, evidence, constraints, and acceptance criteria. Each develops its own view. I separate decisions the user has confirmed from assumptions we still need to test and suggestions of my own. That gives each model room to challenge the current design.
+With Work Charter T3 installed, you can make three kinds of requests in a project conversation. Available models depend on your permissions and quota.
 
-If the first round reveals a material disagreement, we can bring in more evidence or ask each author to revise their proposal in light of user feedback. If both agree, check whether they share an untested assumption. The owner can run a small experiment first or set both proposals aside.
+| Request | Who contributes |
+|---|---|
+| Compare proposals (方案竞争) | Usually two model families. If the lead qualifies and has independently drafted a solution before seeing other opinions, invite just the other family. Otherwise, invite both. |
+| Three-way comparison (三方方案竞争) | Start with an existing draft. Invite two families to assess it, based on which family led the design. |
+| Fresh independent comparison (独立方案竞争) | The lead organizes and synthesizes the results. By default, three families each start in a fresh session and form their own judgment. |
 
-**When reviewing a deliverable**, an independent reviewer (R) examines a stable version and the callers it affects. The sender and reviewer separately check who contributed. A thread that drafted, combined, or implemented a design cannot formally review its own work. Ordinary reviews can use an independent thread from the same model family. At equal quota pressure I prioritize finding defects in code reviews and a different perspective on design and user experience.
+For a fresh comparison, ask for three original designs or say “Have all three assess the current draft independently.” For a critique, give everyone the same revision. For original designs, share confirmed requirements and hold back earlier drafts and opinions until the first round is complete. Even unanimous recommendations can rest on the same untested assumption.
 
-An independent review of my energy modeling software found that changing a policy document left its previous applicability check intact. That check also depended on the project. **Replacing one document invalidates only that assessment. Changing the project's region or market participant requires reassessing every document.** A test limited to file replacement would miss the second case.
+**Formal review** depends on who actually contributed. Anyone who designed, combined, or implemented the work is ineligible to review it. Among qualified reviewers facing similar quota constraints, I prioritize defect detection for code and a different model family from the author’s for design and user experience.
+
+For example, what happens to an applicability check when a policy document changes? In the energy model, replacing the document invalidates the assessment of the corresponding provisions. Changing the project’s region or the party trading in the market requires reassessing every document. A test limited to file replacement could easily miss the second case.
 
 [Design rationale](docs/decisions/t3-coordination-and-routing.en.md) · [Independent comparison](skills/project-reassessment/references/independent-comparison.md)
 
 ### 3. Choosing models, reasoning levels, and subscriptions by role
 
-Routing tracks the role, harness instance, model, reasoning level, and quota pool separately.
+Under the [public policy](routing/policy.toml), Astra defaults to Medium for a local change, High for back-end work, and XHigh for complex analysis. If I ask for “AS for the back end,” the resolver fills in the instance and reasoning level for that role. If no combination meets the explicit requirements, it reports the constraints.
 
-For example, when OpenCode, Claude Code, and DSH use the same OpenCode Go subscription, they draw on a shared quota. We verify each instance separately for the tasks it can handle. Even with the same model, switching harnesses can change which project instructions it receives, which Skills it discovers, and which tools it can call.
+The harness matters, too. Instances can differ in which instructions they load, which tools they offer, and which tasks they have been verified to handle. When OpenCode, Claude Code, and DSH use one OpenCode Go subscription, **all three draw on the same quota, and each qualifies separately for its roles**.
 
-| Change | Where to manage it | Effect on active work |
-|---|---|---|
-| Public role definitions and defaults | [Public policy](routing/policy.toml) | Ships with the kit. Projects can refer to it without copying a model table. |
-| Persistent changes to local priorities | [Versioned local policy](references/shared/routing-operations.md) | Preview, apply, and roll back. Participating projects query the active version before dispatch. |
-| Temporary pressure, exhaustion, or reserved capacity | [Resource limits and preferences](references/shared/resource-routing.md) | Ordinary preferences reorder interchangeable candidates for new tasks. Global and project limits apply together. |
-| Repairs by the original author or follow-up by the assigned R | [Continuation checks](references/shared/routing-operations.md) | Check the actual assignment and current eligibility. Resuming work preserves the assigned identity. |
-
-The coordinator's model does not determine the entire team's selection. Query the actual project before a new assignment, launch, or continuation. Preferences cannot relax data permissions, spending limits, or review independence.
+| What you want to change | Effect on subsequent work |
+|---|---|
+| [Which model a role normally uses](references/shared/routing-operations.md) | Preview and activate a new priority order locally. Projects using the shared resolver pick it up at the next dispatch without a new kit release. |
+| [Which subscription a project should favor this week](references/shared/routing-operations.md#settings) | Only ordinary new assignments with eligible alternatives change order. When the preference expires, the resolver rechecks the project and global settings then in force. |
+| [Which tasks can use reserved quota](references/shared/resource-routing.md) | All active limits apply together. If a pool is reserved for review, temporarily marking it as tight still leaves it unavailable for development. |
+| [Who finishes a task in progress](skills/work-charter-t3/references/team-handoff.md#额度调整与-d-接管) | By default the original owner finishes it. To switch early, reconcile changes and outstanding requests first. Once responsibility transfers, the successor handles repairs in that scope. |
 
 ### 4. Continuity and team replacement
 
-In T3, a user can initiate a [full team handoff](skills/work-charter-t3/references/team-handoff.md) with one request. A new O starts in a separate thread and checks the worktree, runtime, outstanding requests, and attempts already spent, read-only. The outgoing O defines the scope of transfer and stops writing within it. The incoming O acknowledges the transfer before organizing further work. Each outstanding subtask, review, and external request retains a named owner.
+If the rules have changed and the team is still a good fit, ask the current thread to **refresh the rules** (刷新规则). The owner checks the installed version, reads the changes that affect the next step, and keeps the current assignments and progress.
+
+To replace the team, request a **work handoff** (工作转交) in the T3 coordinator’s thread. The incoming O starts with a read-only check of the worktree, runtime, outstanding requests, and attempts already spent. The outgoing O defines the scope and stops writing within it. The incoming O acknowledges the transfer before organizing further work. To replace just the coordinator, say “change only O.”
 
 **Check the authority behind project rules before choosing a successor.** A template that preselects a harness can make every routing query succeed without ever considering other eligible candidates. Even if the project guide, task template, and handoff notes all agree, trace the constraint back to a user decision, a data restriction, or a historical default.
 
@@ -119,14 +127,19 @@ When verifying a deployment, distinguish what the session received at startup fr
 
 ## Inspect a project's routing decision
 
-Run these commands from the repository root with Python 3.12. The first lists public defaults. The second queries candidates for cross-module delivery of an agreed design from T3 Codex. Replace `PROJECT` with the actual project ID and keep `--cross` only if cross-harness dispatch is authorized.
+Run the following commands from the repository root with Python 3.12. These examples assume T3 Codex is the caller. Replace `PROJECT` with the actual project ID. Keep `--cross` only when cross-harness dispatch is authorized.
 
 ```sh
 python -B -X utf8 routing/resolve.py matrix
-python -B -X utf8 routing/resolve.py delivery --current codex --cross --project-id PROJECT --details
+python -B -X utf8 routing/resolve.py status --current codex --project-id PROJECT --cross
+python -B -X utf8 routing/resolve.py backend --current codex --project-id PROJECT --cross --model AS --effort xhigh --details
 ```
 
-Both commands are read-only. Neither launches a thread or calls a model. Inspect `query_constraints` for the supplied limits and `baseline_diff` for changes in the first choice and alternatives within the same permission scope. The resolver cannot authenticate the original authorization or intercept dispatches that bypass it. The [attempt ledger](references/shared/routing-operations.md) protects only submission points that use it.
+- `matrix` lists the public defaults.
+- `status` uses a single snapshot to show the first choice for each of 13 ordinary roles, the preference and its source, expiry, expected fallback, and restrictions. It tells you who would get a new assignment under those conditions.
+- The third command requests Astra XHigh for back-end work. Inspect `query_constraints` for the supplied conditions and `baseline_diff` to see how the request changed the candidates.
+
+These commands only read local settings. They neither start a model nor request balances from a provider. Check the host’s records for work already in progress. The resolver cannot intercept calls that bypass it, and the [attempt ledger](references/shared/routing-operations.md) covers only submission points that use it.
 
 ## Nine Skills
 

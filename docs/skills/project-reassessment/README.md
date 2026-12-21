@@ -28,11 +28,18 @@ Establish whether “rebuild in one minute” was a user commitment or an early 
 
 For a full reassessment, independently consider what you would design from scratch today. Then bring reusable assets, migration costs, backward compatibility, parallel validation, and rollback requirements back into the comparison. Keeping the system, narrowing scope, and pausing investment are all possible conclusions.
 
-Where authority, data access, budget, and host capabilities permit, a full reassessment defaults to independent proposals from flagship models in two different families. Give both the same facts and criteria. Check for shared assumptions when conclusions converge. If one side is missing, identify the perspective left untested.
+Where authority, data access, budget, and host capabilities permit, a full reassessment defaults to independent proposals from flagship models in two different families. If a draft already exists, keep it and invite two other families to critique it. If the earlier discussion may have narrowed the options, ask three families to start fresh sessions and have the lead summarize their disagreements.
 
-When asking models for independent designs, give each the same facts, confirmed user requirements, and acceptance criteria. Leave room for each to develop its own approach. When asking them to assess an existing design, provide the full proposal and the context behind the decisions.
+**The question determines what evidence each participant receives.** Consider the indexing delay again.
 
-If the user adds an important requirement or new evidence could change the choice, invite the original authors to revise their proposals separately. Look for what changed in their assessments, why it changed, and which remaining disagreements still affect the decision.
+| Purpose | Material to share | Question for each participant |
+|---|---|---|
+| Choose an approach from scratch | Timestamps for the save, queue, index write, and first successful lookup, plus confirmed requirements and resource limits. Hold back the earlier design. | If developers need to find newly edited symbols sooner, what would you measure next? |
+| Assess an existing proposal | The same facts, plus the same revision of the incremental rebuild proposal and the reasons for it. Hold back the other assessments. | How could users still wait fifteen minutes even if every rebuild finished in under a minute? |
+
+When the recommendations agree, look for shared assumptions. Two proposals might both optimize the rebuild algorithm without measuring how long jobs wait to start. One complete timing trace could tell you more than another proposal.
+
+After the user adds a constraint or new evidence appears, the original authors can revise their proposals separately. Explain which judgments changed and why before giving the lead’s recommendation. For a genuinely independent reassessment of the combined draft, use fresh sessions. If a necessary perspective is missing, identify which conclusions remain uncertain.
 
 A useful recommendation explains the strongest objection, the evidence that could change the decision, and the least expensive check that distinguishes the options. Reassessment grants no additional implementation authority. A designer cannot serve as the independent reviewer of that result.
 
