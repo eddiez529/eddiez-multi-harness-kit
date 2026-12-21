@@ -1,5 +1,14 @@
 # Changelog
 
+## Multi-Harness · suite 0.7.1
+
+[Release inputs](release/series/suite-v0.7.1.toml) · [T3 assignments and follow-ups](docs/skills/work-charter-t3/README.md)
+
+- Work Charter for T3 Code 0.6.1 explains how to finish a rule refresh interrupted by context compaction. Delegated follow-up reviews start fresh by default. Users can request the original reviewer when the host supports it and the thread and reviewer remain eligible. The original review allowance still applies.
+- Project Reassessment 0.2.4 distinguishes asking the same reviewers what changed their minds from seeking a new independent assessment of a revised proposal.
+- T3 coordinators responsible for ongoing complex decisions can use Astra Max on explicit request. Astra still defaults to XHigh for that role. The resolver checks the original role and active quota limits on follow-up assignments.
+- Updated the English and Chinese homepages, T3 and reassessment guides, and daily workflow examples.
+
 ## Multi-Harness · suite 0.7.0
 
 [Release inputs](release/series/suite-v0.7.0.toml) · [Routing and migration](references/shared/routing-operations.md#settings)

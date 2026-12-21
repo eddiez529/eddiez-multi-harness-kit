@@ -40,7 +40,11 @@ In T3, establish the role and permitted data scope, then [query candidates or ve
 
 The sender and R check participation separately. Anyone who drafted, integrated, or implemented a result is ineligible to review it independently. For each finding, check how it can occur, which safeguards apply, and the actual consequences before deciding whether it affects acceptance.
 
-In Team, design findings go to O. The original D repairs implementation issues until the scope transfers. The successor then handles repairs in that scope, including defects discovered after the handoff. Keep the original author in the participation record. The original R, if still independent, checks the fix and affected callers and reuses evidence that remains valid.
+In Team, design findings go to O. The original D repairs implementation issues until the scope transfers. The successor then handles repairs in that scope, including defects discovered after the handoff. Keep the original author in the participation record.
+
+In T3, an eligible standing R continues to handle follow-up reviews. A delegated follow-up review starts in a new session by default. To use the original reviewer again, ask explicitly and check the [conditions for reusing the thread](../../skills/work-charter-t3/references/t3-sessions.md#独立线程和子任务).
+
+For the time zone issue above, export the same 23:30 record again. Read it back in the receiving application using Beijing time and confirm that it still shows 23:30 on the original date. If several export paths share the time zone conversion code, check the affected paths too. Reuse any evidence that remains valid.
 
 ## Retry, pause, and recovery
 

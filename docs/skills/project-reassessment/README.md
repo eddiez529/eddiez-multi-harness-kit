@@ -39,7 +39,9 @@ Where authority, data access, budget, and host capabilities permit, a full reass
 
 When the recommendations agree, look for shared assumptions. Two proposals might both optimize the rebuild algorithm without measuring how long jobs wait to start. One complete timing trace could tell you more than another proposal.
 
-After the user adds a constraint or new evidence appears, the original authors can revise their proposals separately. Explain which judgments changed and why before giving the lead’s recommendation. For a genuinely independent reassessment of the combined draft, use fresh sessions. If a necessary perspective is missing, identify which conclusions remain uncertain.
+After the user adds a constraint or new evidence appears, the original authors can revise their proposals separately. Suppose the full timing trace shows that the job spent thirteen of the fifteen minutes in the queue. Give the original reviewers that trace and the same revised draft. Ask each one, “Would you still prioritize incremental rebuilds? How much time would your approach save the user?”
+
+Explain which judgments changed and why before giving the lead’s recommendation. Asking the same reviewers again makes it easier to see how the evidence changed their assessment. To assess the combined draft free of the earlier discussion, start fresh sessions and withhold previous opinions. If a necessary perspective is missing, identify which conclusions remain uncertain.
 
 A useful recommendation explains the strongest objection, the evidence that could change the decision, and the least expensive check that distinguishes the options. Reassessment grants no additional implementation authority. A designer cannot serve as the independent reviewer of that result.
 

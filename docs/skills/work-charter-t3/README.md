@@ -33,7 +33,9 @@ O can coordinate from one harness and assign implementation and review to other 
 
 To find out whether the alert service sent the same notification twice, three agents can check separate sources. The sender’s log shows how many requests it made. Receipts show how many notifications arrived. The design record tells us which fields define “the same event.” If the agents can access their respective sources and have permission to do so, they can work in parallel. The owner matches the evidence across all three sources using the same event ID.
 
-With the suite installed, query the current project for each new assignment. For continuations, check the actual binding of the original thread and its current eligibility. A standalone installation uses the host’s available capabilities and the user’s agreements.
+With the suite installed, query the current project for each new assignment. Before sending more work to an existing thread, check its model, reasoning level, and eligibility for the role it actually performs. A standalone installation uses the host’s available capabilities and the user’s agreements.
+
+Under the [public policy](../../../routing/policy.toml), Astra defaults to XHigh when O regularly makes complex technical decisions. You can request Max explicitly for that role. If you manually switch a routine coordinator to Max, you can still talk to it in the same session. A follow-up assignment from another thread will fail the eligibility check for routine coordination.
 
 Three details matter in parallel work.
 
@@ -55,7 +57,11 @@ If retries can produce duplicate alerts, should the sender keep a record of each
 
 Set the question, constraints, and acceptance criteria first. For critique, provide the same revision and decision context to everyone. For original designs, preserve confirmed requirements and keep earlier drafts and assessments out of the initial round. Identify any missing perspectives if a required model is unavailable. Comparing proposals grants no additional implementation authority.
 
-When the user adds a constraint, the original author can revise their proposal if the host supports it. Use fresh sessions for a new independent assessment of the combined draft. A contributor to the design remains ineligible to formally review it even after switching threads.
+When the user adds a constraint, the original author can revise their proposal if the host supports it. You can also go back to the thread that delegated the assessment and ask, “Have the same two reviewers check the revised draft separately. If the alert arrived but the acknowledgment was lost, would a retry send the user a second alert?”
+
+Once the previous round is complete, each reviewer can assess the same revision in their original thread if the host supports it and the thread still qualifies. Neither sees the other’s comments from this round. Naming the same models alone doesn’t guarantee you’ll get the same threads.
+
+Use fresh sessions for a new independent assessment of the combined draft. A contributor to the design remains ineligible to formally review it even after switching threads.
 
 ### What the reviewer checks
 
@@ -67,7 +73,10 @@ Starting with the first review, R should explain how a problem can occur, what s
 
 If the primary reviewer missed a path with serious consequences, a second independent reviewer may check that path once with authorization. After the repair, the primary reviewer verifies it using the reported reproduction steps.
 
-D submits work in Direct. O coordinates reviews in Team. Reuse an eligible independent review thread. The original author handles repairs until responsibility transfers, and the successor then handles the transferred scope. The original R follows up if still eligible. A new standing reviewer thread requires user authorization. The handoff section below explains what a full transfer authorizes.
+D submits work in Direct. O coordinates reviews in Team. The original author handles repairs until responsibility transfers, and the successor then handles the transferred scope.
+
+- **Standing R.** Reuse the agreed review thread if the reviewer is still eligible. A new standing reviewer thread requires user authorization. The handoff section below explains what a full transfer authorizes.
+- **Delegated R.** A follow-up review starts in a new session by default. To request the original reviewer, say “Have the reviewer who found the issue check this fix.” The owner checks the [conditions for reusing the thread](../../../skills/work-charter-t3/references/t3-sessions.md#独立线程和子任务). Both the sender and R confirm that R is still independent. If the user authorized only one check, another round needs approval.
 
 [Checking participation on both sides](../../../skills/work-charter-t3/references/coordination-and-recovery.md#check-reviewer-participation) · [Proposal selection](../../../references/shared/task-routing.md#方案竞争)
 
@@ -83,7 +92,8 @@ Whoever obtained an authorization manages the remaining allowance and its transf
 
 Choose the request that matches what you want to change.
 
-- **New rules, same team.** Ask to refresh the rules (刷新规则). The owner checks the installed instructions, Skills, and references and explains what changes for the next step and what has yet to take effect. Assignments, progress, and completed reviews stay in place. Rereading an outdated installation cannot upgrade it.
+- **New rules, same team.** Ask to refresh the rules (刷新规则). You can usually do this without compacting the conversation first. The owner checks the installed instructions, Skills, and references and explains what changes for the next step and what has yet to take effect. Assignments, progress, and completed reviews stay in place. Rereading an outdated installation cannot upgrade it.
+  You can also ask to “compact first, then refresh” (先压缩再刷新). If only the user can trigger compaction, the owner explains how. If compaction interrupts a refresh, the owner rechecks the instruction file and reads any key passages missing from the restored context, even if the summary says they were already read. If compaction happens after the refresh is complete, recover only what the next step needs.
 - **A new subscription preference.** By default it applies to the next new task. The original D finishes the current deliverable and repairs. You can ask to change D at the next checkpoint or immediately. For an immediate switch, stop new assignments in that scope, check background writes and outstanding requests, and transfer responsibility before the successor continues.
 - **A new owner or team.** Give the current O an explicit work handoff request (工作转交) to start the steps below. Replacing only O preserves the rest of the agreement. Direct work transfers to a single successor and stays Direct.
 
@@ -96,7 +106,7 @@ Choose the request that matches what you want to change.
 
 A fixed model in a project guide might reflect a user decision or an old default. The outgoing O must check before creating the successor thread so a stale template cannot preselect its own replacement. Retire confirmed obsolete defaults from use. Preserve data isolation and production safeguards while their basis is uncertain. Substantive changes to standing rules require separate confirmation.
 
-Schedules, outstanding requests, and cumulative consumption stay with the work. The original parent thread closes out its own subagents. The incoming O assigns further implementation after the transfer of write responsibility. An eligible existing R finishes pending follow-up reviews.
+Schedules, outstanding requests, and cumulative consumption stay with the work. The original parent thread closes out its own subagents. The incoming O assigns further implementation after the transfer of write responsibility. If the assigned standing R is still eligible, they finish any pending reviews.
 
 ### Requesting a handoff
 

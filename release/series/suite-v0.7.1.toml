@@ -1,0 +1,80 @@
+# Version targets only. See GitHub Releases for publication status.
+schema = 1
+suite = "0.7.1"
+summary = """
+## Following up with the original reviewers
+
+- **Revised drafts.** Ask the same reviewers to revisit their objections in their original threads. For a fresh assessment, start new sessions and keep earlier opinions out of the first round.
+- **Formal review.** An eligible standing reviewer keeps pending reviews. Delegated follow-up reviews still start fresh by default. You can explicitly request the original reviewer when the host supports it and the thread, independence, and authorization checks pass.
+- **Rule refresh.** If compaction interrupts a refresh, the owner rechecks the instruction file and reads any missing rules needed for the next step.
+- **T3 routing.** Astra still defaults to XHigh for ongoing complex coordination. You can now request Max explicitly for that role. Routine coordination and quota restrictions are unchanged.
+
+Includes Work Charter for T3 Code v0.6.1 and Project Reassessment v0.2.4. If you’re upgrading T3 routing from a version earlier than v0.7.0, read the [database migration notes](https://github.com/eddiez529/eddiez-multi-harness-kit/releases/tag/suite-v0.7.0) before writing settings."""
+summary_zh = """
+## 让原评议者继续看修订稿
+
+- **方案续评。** 可以明确请上轮评议者各自在原会话里核对修订稿，看看先前的反例是否仍然成立。若要重新独立判断，另开会话，先不提供此前的意见。
+- **正式复审。** 已绑定且仍然合格的常驻审查者继续负责未结复审。委派复核默认新开会话。明确要求原审查者继续时，先核实宿主支持、线程归属、独立性和授权范围。
+- **刷新规则。** 刷新中途发生压缩时，负责人重新核对指令入口，补读下一步需要的关键条款。
+- **T3 选型。** 持续负责复杂技术决策的统筹者使用 Astra 时，默认仍为 XHigh，现在可明确指定 Max。日常统筹和额度限制保持不变。
+
+本次更新 Work Charter T3 v0.6.1 和项目与工作线重评 v0.2.4。使用 T3 路由从 v0.7.0 之前的版本升级时，写入设置前请先看[数据库迁移说明](https://github.com/eddiez529/eddiez-multi-harness-kit/releases/tag/suite-v0.7.0)。"""
+
+[baseline]
+"feishu-bot-messaging-v0.1.0" = "2c8bfc359279d2b82bfd9bc6e7b96a420f48d2f2"
+"manage-project-docs-v0.9.3" = "8c0b061c729d6bee9642925c6e89766aaf3217d1"
+"project-reassessment-v0.2.3" = "73373749d7516f154df3cd1057b4f0cf2c028ccb"
+"retrospective-and-rules-v0.2.0" = "3756fd5b10c9056392954ab738317cdd0ebc0c89"
+"suite-v0.7.0" = "73373749d7516f154df3cd1057b4f0cf2c028ccb"
+"use-powershell-safely-v0.3.8" = "2c8bfc359279d2b82bfd9bc6e7b96a420f48d2f2"
+"work-charter-t3-v0.6.0" = "73373749d7516f154df3cd1057b4f0cf2c028ccb"
+"work-charter-v0.15.1" = "8c0b061c729d6bee9642925c6e89766aaf3217d1"
+
+[skills.feishu-bot-messaging]
+name = "Feishu Bot Messaging"
+version = ""
+sha256 = "2ab3612cd8f23b87a6981f55b9acd7b31f13f300990ae12be8d399694ec673d6"
+
+[skills.gpt-6-2-sol-guidance]
+name = "GPT-6.2 Sol Guidance"
+version = ""
+sha256 = "09ffdd94707ae00a2cd728769744f9101ab6e4574cd2b707bc3da38221f572ed"
+
+[skills.harness-ops]
+name = "Harness Ops"
+version = ""
+sha256 = "31f0ecc1e1a92b60d38014776688eaf781528daf38e097bfeb2fd2e6d136c556"
+
+[skills.manage-project-docs]
+name = "Project Knowledge & Docs"
+version = ""
+sha256 = "5a23d68c6bb9891bcff0005e428cf998f10610744e973b8a3135f2cea48f7f1d"
+
+[skills.project-reassessment]
+name = "Project Reassessment"
+version = "0.2.4"
+sha256 = "e67572eb17aa47849b541fa28f1814c56447c8423db30fe32fc395e3b350c4b7"
+summary = "Give the same revised draft to the original reviewers and ask how the new evidence affects their recommendations. Use fresh sessions to test the combined draft independently. A follow-up adds no new independent assessment and cannot replace formal review."
+summary_zh = "将同一版修订稿交给上轮评议者，分别核对新证据改变了哪些判断。需要对合稿重新独立评议时另开会话。原评议者续评不增加独立意见的数量，也不能替代正式审查。"
+
+[skills.retrospective-and-rules]
+name = "Retrospective and Rules"
+version = ""
+sha256 = "be6a033ac52a7ad7461230e6b18f91b9fbb79a63d4ecfafa9e236f913b112383"
+
+[skills.use-powershell-safely]
+name = "Use PowerShell Safely"
+version = ""
+sha256 = "4b010ecf65b42d856c9492876d33e6d4b1ae42946abde2ec1b717d7578c08b51"
+
+[skills.work-charter]
+name = "Work Charter"
+version = ""
+sha256 = "5cdf0619c6663c0a7bec475315ae4d9d7c373f6b54c65e6fc12f1885aa0e45c6"
+
+[skills.work-charter-t3]
+name = "Work Charter for T3 Code"
+version = "0.6.1"
+sha256 = "b340292318d420789942b2b9bd761ab7829d0c1346024c468f841e2b1ae75a33"
+summary = "If compaction interrupts a rule refresh, recheck the installed instructions and recover the key passages before continuing. A delegated follow-up review starts fresh by default. To bring back the original reviewer, ask explicitly in the parent thread. The previous work must be complete, the host must support reuse, and the reviewer must still qualify. Reusing a thread grants no extra review rounds."
+summary_zh = "刷新规则时遇到上下文压缩，恢复后核对安装状态，补读关键条款。委派复核默认新开会话。想请原审查者继续，在原先发起委派的会话里明确提出。先确认原任务已交付、宿主支持续用且审查者仍然合格。续用线程不增加获准次数。"

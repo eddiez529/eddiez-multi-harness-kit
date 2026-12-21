@@ -66,6 +66,8 @@ With Work Charter T3 installed, you can make three kinds of requests in a projec
 
 For a fresh comparison, ask for three original designs or say “Have all three assess the current draft independently.” For a critique, give everyone the same revision. For original designs, share confirmed requirements and hold back earlier drafts and opinions until the first round is complete. Even unanimous recommendations can rest on the same untested assumption.
 
+After a revision, I might ask, “Have the same two reviewers take another look separately. Do their counterexamples still hold?” If I suspect the problem lies outside the calculation module, I start fresh sessions and hold back the proposed redesign. I give each reviewer just the cash flow statement, the comparison chart, and the agreed calculation rules, then ask them to find the first period where the figures disagree.
+
 **Formal review** depends on who actually contributed. Anyone who designed, combined, or implemented the work is ineligible to review it. Among qualified reviewers facing similar quota constraints, I prioritize defect detection for code and a different model family from the author’s for design and user experience.
 
 For example, what happens to an applicability check when a policy document changes? In the energy model, replacing the document invalidates the assessment of the corresponding provisions. Changing the project’s region or the party trading in the market requires reassessing every document. A test limited to file replacement could easily miss the second case.
