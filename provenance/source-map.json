@@ -53,8 +53,8 @@
           "source_path": "AGENTS.md"
         }
       ],
-      "target_normalized_sha256": "e494527ad8a021544edd5d50cecba0b399766e38927716db0e5013ef76a5b94a",
-      "target_sha256": "e494527ad8a021544edd5d50cecba0b399766e38927716db0e5013ef76a5b94a",
+      "target_normalized_sha256": "c2ce65d14a91b573cb74b0d3f41369db417af57ecdce1e9eb5fb17369b738ee4",
+      "target_sha256": "c2ce65d14a91b573cb74b0d3f41369db417af57ecdce1e9eb5fb17369b738ee4",
       "transform": "Collection migration; original source attribution retained."
     },
     {

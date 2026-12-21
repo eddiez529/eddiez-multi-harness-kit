@@ -22,6 +22,21 @@ already loaded. Do not read this entire list before every edit.
 
 For changes to the suite use [Scope](SCOPE.md), the [setup guide](docs/getting-started/README.md) and the [design decisions](docs/decisions/README.md). The Work Charter package records above describe that package. Keep host entry fragments in instructions, shared decisions in their method owners and selection values in routing/policy.toml. Keep the public role defaults in Git and personal overrides outside it. Run `python -B scripts/sync_layers.py` after changing shared protections, Charter templates or routing defaults. See [the layer guide](docs/architecture/layers.md). Keep runtime state and personal adaptations outside this checkout.
 
+## Review public documentation after major changes
+
+After a major feature, architecture or workflow change, review the GitHub
+profile, both language versions of the repository README, each Skill's guide
+and related public documentation before recommending a push or release.
+
+Check whether readers can tell what the kit is for, what sets it apart and
+how it works in practice. Identify outdated claims and new capabilities worth
+highlighting. Decide what to keep, update, rewrite or trim on each page.
+
+For substantive changes, explain the recommendations and show the user the
+Chinese drafts first. Update the English versions after the user confirms the
+Chinese drafts. If no substantive changes are needed, briefly explain why and
+leave the text as it is.
+
 ## Scope and ownership
 
 - Keep each installable Skill under its own `skills/<slug>/` directory. Keep guides in `docs/skills/<slug>/`.
