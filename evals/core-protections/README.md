@@ -14,6 +14,4 @@ wording change violated policy. Re-evaluate the affected core scenarios; whitesp
 changes normalize away. A contradictory action or bad evidence returns FAIL.
 A bound assessment and valid package return PASS. No phrase list is matched.
 
-The host and Project Docs components run only when their root and witness are
-explicitly supplied. Standalone Charter checks do not require either installation.
-These are static semantic scenarios, not production-effect or general efficacy tests.
+The current witness covers the shared instructions, T3 entry and Charter methods together. CP16 checks the current project entry. CP17 checks dispatch and role selection. Prior evidence in [history](history/) applies to the corresponding earlier source. Verify real host loading and behavior separately.

@@ -1,8 +1,17 @@
-skills = ["feishu-bot-messaging", "gpt-6-2-sol-guidance", "manage-project-docs", "project-reassessment", "retrospective-and-rules", "use-powershell-safely"]
+skills = ["feishu-bot-messaging", "use-powershell-safely", "harness-ops", "work-charter-t3"]
 external = ["pdf", "zhihu"]
-private = ["personal-infra-ops", "workstation-toolchain"]
+private = ["personal-infra-ops"]
 
 [renamed]
 harness-ops = "multi-harness"
 feishu-bot-messaging = "feishu"
-gpt-6-2-sol-guidance = "gpt-family-corrections"
+
+[merged]
+manage-project-docs = "work-charter-t3"
+project-reassessment = "work-charter-t3"
+retrospective-and-rules = "work-charter-t3"
+workstation-toolchain = "personal-infra-ops"
+
+[retired]
+gpt-6-2-sol-guidance = "gpt-6-2-sol.md"
+gpt-family-corrections = "gpt-6-2-sol.md"

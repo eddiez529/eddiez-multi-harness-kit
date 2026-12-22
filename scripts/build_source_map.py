@@ -17,6 +17,7 @@ from check_repository import (
     EXPECTED_HISTORICAL_ORIGINS_SHA256,
     EXPECTED_SOURCE_TREE,
     MONOREPO_PRODUCT,
+    RETIRED, RETIRED_SHA256, retired_digest,
     PRODUCT,
     SnapshotError,
     blob_sha1,
@@ -41,7 +42,7 @@ from check_skill_packages import (
     expected_based_on_stable,
     package_matches_descriptor,
 )
-from manage_install import candidate_package_digest
+from package_identity import candidate_package_digest
 
 
 SOURCE_MAP_PATH = "provenance/source-map.json"
@@ -335,15 +336,15 @@ def build_development_catalog(
         slug = parts[1]
         if slug not in OWN_SKILL_SLUGS:
             raise BuildManifestError(
-                f"unauthorized skill under skills/ outside the 9 own skills: {slug}"
+                f"unauthorized skill under skills/ outside the active Skill allowlist: {slug}"
             )
         rel_in_skill = "/".join(parts[2:])
         skill_blobs.setdefault(slug, {})[rel_in_skill] = raw
 
-    missing_historical = sorted(HISTORICAL_PUBLISHED_SKILLS - set(skill_blobs))
-    if missing_historical:
+    missing_current = sorted(OWN_SKILL_SLUGS - set(skill_blobs))
+    if missing_current:
         raise BuildManifestError(
-            f"historically published skills missing from staged skills/: {missing_historical}"
+            f"active skills missing from staged skills/: {missing_current}"
         )
 
     skills_section: dict[str, dict] = {}
@@ -407,6 +408,13 @@ def build_manifests(repo_root: Path) -> tuple[bytes, bytes, dict]:
     blobs, unindexed = load_staged_candidate_blobs(repo_root)
     stable_catalog, descriptors = verify_staged_safety_and_frozen_history(blobs)
 
+    retired = reference_manifest.get("retired_entries")
+    if retired is None:
+        retired = [dict(entry, last_suite="suite-v0.8.0") for entry in reference_manifest["entries"]
+                   if entry["destination"] == RETIRED]
+    if retired_digest(retired) != RETIRED_SHA256 or RETIRED in blobs:
+        raise BuildManifestError("invalid retired source record")
+    historical_origins.pop(RETIRED, None)
     missing_origins = sorted(set(historical_origins) - set(blobs))
     if missing_origins:
         raise BuildManifestError(
@@ -486,7 +494,8 @@ def build_manifests(repo_root: Path) -> tuple[bytes, bytes, dict]:
             "and frozen historical release descriptors"
         ),
         "product": MONOREPO_PRODUCT,
-        "schema": "monorepo-public-candidate-provenance/v3",
+        "schema": "monorepo-public-candidate-provenance/v4",
+        "retired_entries": retired,
         "skill_development_catalog": DEVELOPMENT_CATALOG_PATH,
         "source_commit": BASELINE,
         "source_tree": EXPECTED_SOURCE_TREE,

@@ -685,11 +685,27 @@ def source_mapping_sha256(manifest: dict) -> str:
     return sha256(encoded)
 
 
+RETIRED = "skills/work-charter/agents/openai.yaml"
+RETIRED_SHA256 = "30421f6932388fce2ee3970eda62a3992dd49b03dc21df5243edf21b308af150"
+
+
+def retired_sources(manifest):
+    """Only the reviewed historical record may leave the live inventory."""
+    result = manifest.get("retired_entries", [])
+    if not isinstance(result, list):
+        return []
+    return result
+
+
+def retired_digest(records):
+    return sha256(json.dumps(records, sort_keys=True, separators=(",", ":")).encode())
+
+
 def historical_origins_sha256(manifest: dict) -> str:
     origins: dict[str, object] = {}
     entries = manifest.get("entries")
     if isinstance(entries, list):
-        for entry in entries:
+        for entry in entries + retired_sources(manifest):
             if not isinstance(entry, dict):
                 continue
             destination = entry.get("destination")
@@ -719,7 +735,9 @@ def historical_origins_sha256(manifest: dict) -> str:
 
 def validate_manifest_identity(manifest: dict, failures: list[str]) -> str:
     schema = manifest.get("schema")
-    if schema == "monorepo-public-candidate-provenance/v3":
+    if schema == "monorepo-public-candidate-provenance/v4":
+        if retired_digest(retired_sources(manifest)) != RETIRED_SHA256:
+            failures.append("invalid retired source record")
         if (
             manifest.get("product") != MONOREPO_PRODUCT
             or manifest.get("legacy_product") != PRODUCT
@@ -736,7 +754,7 @@ def validate_manifest_identity(manifest: dict, failures: list[str]) -> str:
             or manifest.get("skill_development_catalog") != "release/skills-development.json"
         ):
             failures.append("provenance skill catalog pointer mismatch")
-        return "v3"
+        return "v4"
     if schema != "standalone-skill-provenance/v2":
         failures.append("provenance manifest schema mismatch")
     if manifest.get("product") != PRODUCT or manifest.get("source_commit") != BASELINE:
@@ -782,7 +800,7 @@ def iter_manifest_source_records(manifest: dict):
     entries = manifest.get("entries")
     if not isinstance(entries, list):
         return
-    for entry in entries:
+    for entry in entries + retired_sources(manifest):
         if not isinstance(entry, dict):
             continue
         if entry.get("kind") == "exact-git-blob":
@@ -1357,7 +1375,7 @@ def run_adversarial_matrix() -> int:
         _run_adversarial_cases(execute_case, template_root)
 
     result = {
-        "product": MONOREPO_PRODUCT if (ROOT / "provenance" / "source-map.json").exists() and '"monorepo-public-candidate-provenance/v3"' in (ROOT / "provenance" / "source-map.json").read_text(encoding="utf-8", errors="replace") else PRODUCT,
+        "product": MONOREPO_PRODUCT if (ROOT / "provenance" / "source-map.json").exists() and '"monorepo-public-candidate-provenance/v4"' in (ROOT / "provenance" / "source-map.json").read_text(encoding="utf-8", errors="replace") else PRODUCT,
         "matrix_cases": case_results,
         "failures": matrix_failures,
         "result": "PASS" if not matrix_failures else "FAIL",
@@ -1377,7 +1395,7 @@ def _run_adversarial_cases(execute_case, template_root: Path) -> None:
             manifest_schema = current_manifest["schema"]
     except (OSError, UnicodeDecodeError, json.JSONDecodeError):
         pass
-    is_v3 = manifest_schema == "monorepo-public-candidate-provenance/v3"
+    is_v4 = manifest_schema == "monorepo-public-candidate-provenance/v4"
 
     def append_locator(repo, locator):
         path = repo / "README.md"
@@ -1460,7 +1478,7 @@ def _run_adversarial_cases(execute_case, template_root: Path) -> None:
                 entry for entry in manifest["entries"] if entry.get("kind") == "repository-native"
             ).update({"target_sha256": "0" * 64}),
         ),
-        "target SHA-256 mismatch" if is_v3 else "provenance source mapping mismatch",
+        "target SHA-256 mismatch" if is_v4 else "provenance source mapping mismatch",
     )
     execute_case(
         "rewrite-source-schema",
@@ -1552,7 +1570,15 @@ def _run_adversarial_cases(execute_case, template_root: Path) -> None:
         lambda repo: (repo / "README.md").unlink(),
         "missing mapped files",
     )
-    if is_v3:
+    if is_v4:
+        execute_case("remove-retired-origin",
+                     lambda repo: mutate_manifest(repo, lambda data: data.update(retired_entries=[])),
+                     "invalid retired source record")
+        execute_case("change-retired-origin",
+                     lambda repo: mutate_manifest(repo, lambda data: data["retired_entries"][0].update(
+                         destination="unrelated/file.md")),
+                     "invalid retired source record")
+
         def tamper_frozen_release(repo):
             target = repo / "release" / "work-charter" / "v0.13.1-candidate.json"
             data = target.read_bytes() + b"\n"
@@ -1587,6 +1613,7 @@ def _run_adversarial_cases(execute_case, template_root: Path) -> None:
         def inject_forbidden_receipt(repo):
             receipt = repo / "skills" / "work-charter" / ".work-charter-install.json"
             raw = b'{"receipt": true}\n'
+            receipt.parent.mkdir(exist_ok=True)
             receipt.write_bytes(raw)
             mutate_manifest(
                 repo,
@@ -1635,7 +1662,7 @@ def _run_adversarial_cases(execute_case, template_root: Path) -> None:
         execute_case(
             "unauthorized-skill-root",
             inject_unauthorized_skill,
-            "own 9-skill allowlist",
+            "own four-Skill allowlist",
         )
 
 
@@ -1925,6 +1952,8 @@ def check_repository(
     if source_repository is not None:
         verify_source_object_membership(source_repository, manifest, failures)
     valid_destinations = [value for value in destinations if isinstance(value, str)]
+    if schema_version == "v4" and RETIRED in valid_destinations:
+        failures.append("retired source present in active inventory")
     if len(valid_destinations) != len(set(valid_destinations)):
         failures.append("duplicate provenance destination")
     expected_files = {value for value in valid_destinations if is_safe_repo_path(value)} | {"provenance/source-map.json"}
@@ -1997,7 +2026,7 @@ def check_repository(
         read_json,
     )
 
-    if schema_version == "v3":
+    if schema_version == "v4":
         verify_frozen_historical_releases(root, entries_by_destination, failures)
         if DEVELOPMENT_CATALOG_PATH not in entries_by_destination:
             failures.append(f"{DEVELOPMENT_CATALOG_PATH}: missing from provenance manifest")
@@ -2006,7 +2035,7 @@ def check_repository(
     skills = {path.name for path in skills_root.iterdir() if path.is_dir()} if skills_root.is_dir() else set()
     try:
         catalog = read_json(root / "release" / "skills.json")
-        if schema_version == "v3":
+        if schema_version == "v4":
             dev_path = root / DEVELOPMENT_CATALOG_PATH
             if not dev_path.is_file() or has_link_like_component(dev_path, root=root):
                 failures.append(f"{DEVELOPMENT_CATALOG_PATH}: missing or link-like")
@@ -2014,7 +2043,7 @@ def check_repository(
                 dev_catalog = read_json(dev_path)
                 unauthorized = sorted(skills - OWN_SKILL_SLUGS)
                 if unauthorized:
-                    failures.append(f"unexpected Skill roots outside own 9-skill allowlist: {unauthorized}")
+                    failures.append(f"unexpected Skill roots outside own four-Skill allowlist: {unauthorized}")
                 failures.extend(
                     check_packages(
                         root,
@@ -2037,7 +2066,7 @@ def check_repository(
     except (OSError, ValueError, TypeError) as error:
         failures.append(f"Skill catalog unreadable: {error}")
 
-    if schema_version == "v3":
+    if schema_version == "v4":
         for slug in sorted(skills & OWN_SKILL_SLUGS):
             check_skill_package_structure(
                 root,
@@ -2059,7 +2088,7 @@ def check_repository(
     fixtures_root = root / "evals" / "fixtures"
     cases = {path.name for path in cases_root.glob("*.md")} if cases_root.is_dir() else set()
     fixtures = {path.name for path in fixtures_root.iterdir() if path.is_dir()} if fixtures_root.is_dir() else set()
-    if schema_version == "v3":
+    if schema_version == "v4":
         missing_cases = sorted(EXPECTED_CASES - cases)
         missing_fixtures = sorted(EXPECTED_FIXTURES - fixtures)
         if missing_cases:
@@ -2073,9 +2102,9 @@ def check_repository(
             failures.append(f"fixture set mismatch: {sorted(fixtures)}")
 
     return {
-        "product": MONOREPO_PRODUCT if schema_version == "v3" else PRODUCT,
+        "product": MONOREPO_PRODUCT if schema_version == "v4" else PRODUCT,
         "schema": manifest.get("schema"),
-        "mode": "monorepo-v3" if schema_version == "v3" else "standalone-v2",
+        "mode": "monorepo-v4" if schema_version == "v4" else "standalone-v2",
         "source_commit": BASELINE,
         "mapped_files": len(entries),
         "source_membership_check": "requested" if source_repository is not None else "not_requested",

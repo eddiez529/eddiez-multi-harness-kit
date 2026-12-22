@@ -799,7 +799,7 @@ evidence. Historical candidates, failures and recovery records retain their scop
 ## Current implementation
 
 Canonical editable source is the 6-file package under
-[`skills/work-charter/`](../../../skills/work-charter/). It originated from
+[`skills/work-charter/`](https://github.com/eddiez529/eddiez-multi-harness-kit/tree/suite-v0.8.0/skills/work-charter/). It originated from
 `80910a8b2375a11be897e9660c4b00a06d00dd13`; changed package, evaluation,
 documentation, and checker files carry their recorded transformations and are bound to their
 current hashes in the provenance manifest. Unchanged mapped material retains

@@ -1,4 +1,4 @@
 interface:
   display_name: "Work Charter for T3 Code"
-  short_description: "Coordinate delivery, review and recovery across T3 sessions"
+  short_description: "Deliver, maintain plans and history, reassess, review and hand off in T3"
   default_prompt: "Use $work-charter-t3 to verify this T3 session, recover the agreement and deliver through the approved roles."

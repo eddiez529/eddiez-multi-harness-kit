@@ -3,7 +3,7 @@
 from __future__ import annotations
 import argparse
 import hashlib
-import importlib.util
+
 import json
 import re
 import sys
@@ -55,7 +55,7 @@ def section(root, location):
 def expected_cases(spec, component):
     rules = spec.get("rules")
     ids = {f"CP{i:02d}" for i in range(1, 18)}
-    if not isinstance(rules, list) or len(rules) != 17:
+    if spec.get("schema") != "core-protections/v2" or not isinstance(rules, list) or len(rules) != 17:
         raise ValueError("exactly 17 core rules required")
     if {r.get("id") for r in rules} != ids:
         raise ValueError("core rule IDs missing or duplicated")
@@ -73,7 +73,7 @@ def expected_cases(spec, component):
             if not all(isinstance(case.get(k), str) and case[k].strip()
                        for k in ["prompt", "expected"]):
                 raise ValueError("scenario requires a prompt and expected action")
-        required_components = {"host", "docs"} if rule["id"] == "CP16" else {"host", "charter"}
+        required_components = {"charter"}
         locations = rule.get("locations")
         if not isinstance(locations, dict) or set(locations) != required_components:
             raise ValueError("required component coverage missing")
@@ -138,60 +138,26 @@ def assess(spec, component, root, witness):
             "scope": "Source-bound semantic assessment; no deployment or runtime-effect proof"}
 
 def package_identity(root=None):
-    # Reuse the already maintained package/path validator; no installation calls.
-    target_root = Path(root) if root is not None else ROOT
-    spec = importlib.util.spec_from_file_location("core_install_identity", ROOT / "scripts/manage_install.py")
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    pointer = load_json(safe_file(target_root, "release/current.json"))
-    metadata = module.candidate_metadata(target_root, pointer["version"])
-    if pointer["candidate"] != "release/v" + pointer["version"] + "-candidate.json":
-        raise ValueError("candidate pointer mismatch")
-    historical = load_json(safe_file(target_root, "release/historical-files.json"))
-    for relative, expected in historical["files"].items():
-        if digest(safe_file(target_root, relative).read_bytes()) != expected:
+    from check_skill_packages import inspect_packages
+    target = Path(root or ROOT)
+    failures, details = inspect_packages(target, selected="work-charter-t3")
+    if failures:
+        raise ValueError(", ".join(failures))
+    for relative, expected in load_json(safe_file(target, "release/historical-files.json"))["files"].items():
+        if digest(safe_file(target, relative).read_bytes()) != expected:
             raise ValueError("historical release changed: " + relative)
+    return details["skills"]["work-charter-t3"]
 
-    dev_catalog_path = target_root / "release" / "skills-development.json"
-    if dev_catalog_path.exists():
-        dev_catalog = load_json(safe_file(target_root, "release/skills-development.json"))
-        dev_entry = dev_catalog.get("skills", {}).get("work-charter")
-        based_on = dev_entry.get("based_on_stable") if isinstance(dev_entry, dict) else None
-        if isinstance(based_on, dict) and based_on.get("diverged_from_stable"):
-            dev_metadata = module.candidate_metadata(target_root, "development")
-            module.package_files(target_root, dev_metadata, dev_metadata["package"]["tree"])
-            return {
-                "mode": "monorepo-development",
-                "release_state": dev_metadata["release_state"],
-                "based_on_version": pointer["version"],
-                "based_on_tree": metadata["package"]["tree"],
-                "version": "development",
-                "file_count": dev_metadata["package"]["file_count"],
-                "tree": dev_metadata["package"]["tree"],
-                "package_sha256": dev_metadata["package"]["sha256"],
-                "historical_files_checked": len(historical["files"]),
-            }
-
-    module.package_files(target_root, metadata, metadata["package"]["tree"])
-    return {
-        "mode": "frozen-stable",
-        "version": pointer["version"],
-        "file_count": metadata["package"]["file_count"],
-        "tree": metadata["package"]["tree"],
-        "historical_files_checked": len(historical["files"]),
-    }
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true")
-    parser.add_argument("--component", choices=["charter", "host", "docs"], default="charter")
+    parser.add_argument("--component", choices=["charter"], default="charter")
     parser.add_argument("--root", type=Path)
     parser.add_argument("--witness", type=Path)
     parser.add_argument("--prepare", action="store_true", help="Print scenario inputs without expected answers")
     args = parser.parse_args()
     root = args.root or ROOT
-    if args.component != "charter" and args.root is None:
-        parser.error("--root is required for an explicitly selected external component")
     spec = load_json(SPEC)
     rules, cases = expected_cases(spec, args.component)
     if args.prepare:

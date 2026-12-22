@@ -201,7 +201,7 @@ class LayerDelivery(unittest.TestCase):
                 self.assertEqual(now.count("规则不能仅凭自身声明"), 1)
                 self.assertEqual("不能单独证明用户指定" in now, name.startswith("t3-"))
                 self.assertEqual(core.render_instruction(now, body), now)
-        for pkg in ("work-charter", "work-charter-t3"):
+        for pkg in ("work-charter-t3",):
             directory = src.ROOT / "skills" / pkg
             entry = (directory / "SKILL.md").read_text("utf8")
             link = "references/coordination-and-recovery.md#check-reviewer-participation"
@@ -251,8 +251,9 @@ class LayerDelivery(unittest.TestCase):
             (h.root/h.instruction).write_text(text,encoding="utf8")
             for slug, folder in core.packages(h.name).items():
                 shutil.copytree(folder,h.root/h.skills/slug)
-        self.assertEqual(len(core.instances()),3)
-        self.assertEqual(len(core.scan_instances()),7)
+        self.assertEqual({i.name for i in core.instances()}, {"t3-codex", "t3-agy"})
+        self.assertEqual(len(core.scan_instances()),5)
+        self.assertFalse(set(src.TARGETS) & src.FROZEN)
         first = rule_review.scan()
         self.assertIn("不判定业务项目", rule_review.pending(first)["scope_note"])
         self.assertEqual(set(first["coverage"].values()), {"scanned"})
@@ -291,6 +292,31 @@ class LayerDelivery(unittest.TestCase):
         with patch.object(review, "collect", return_value=({},{})):
             self.assertNotEqual(review.scan(hosts[:1])["items"][id_]["status"],"已消失")
             self.assertEqual(review.scan(hosts)["items"][id_]["status"],"已消失")
+
+
+    @unittest.skipUnless(sys.platform == "win32", "Windows workbench")
+    def test_frozen_findings_stay_open_after_active_rescan(self):
+        with patch.dict(sys.modules, {"core": core}):
+            from workbench import rule_review as review
+        hosts = [core.instance(n) for n in src.TARGETS]
+        data = review.read_queue()
+        for key, names in (("old", ["desktop-codex"]), ("mixed", ["native-agy", "t3-agy"])):
+            id_ = review.digest(key)[:16]
+            data["items"][id_] = dict(id=id_, kind="检查发现", title=key, paths=["file"],
+                                      instances=names, status="待处理", version="v1",
+                                      first_seen="earlier", history=[], scenario="test")
+        data["coverage"] = {"desktop-codex": "scanned", "native-agy": "scanned"}
+        review.save_queue(data)
+        shared = dict(kind="检查发现", title="mixed", instances=["t3-agy"], paths=["file"],
+                      version="v1", scenario="test")
+        with patch.object(review, "collect", return_value=({}, {"mixed": shared})):
+            current = review.scan(hosts)
+        self.assertEqual(set(current["frozen"]), src.FROZEN)
+        for key in ("old", "mixed"):
+            id_ = review.digest(key)[:16]
+            self.assertTrue(set(current["items"][id_]["instances"]) & src.FROZEN)
+            with self.assertRaisesRegex(ValueError, "先完整复扫"):
+                review.record(id_, "v1", "done", "one profile", True)
 
     def test_outside_provider_roots_rejected_before_io(self):
         for path in [self.root.parent/"outside", self.root/".." / "outside",

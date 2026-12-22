@@ -63,7 +63,7 @@ The [profile inventory](../../profiles/common.toml) selects public, local and ex
 
 | Instance | Native Skill directory | Managed Charter |
 |---|---|---|
-| Codex Desktop | `~/.codex/skills/` | `work-charter` |
+| Independent hosts | Matching frozen snapshot | No active release target |
 | T3 Codex | `skills/ in the configured Codex home` | `work-charter-t3` |
 | Standalone Antigravity | `~/.gemini/config/skills/` | — |
 | T3 Antigravity | `config/skills/` under the active `antigravity` provider profile | `work-charter-t3` |
@@ -84,12 +84,7 @@ instructions before the next action that needs them. A surviving catalog entry
 proves discovery only. Verify catalog visibility, body loading and
 post-compaction behavior separately.
 
-Use [`work-charter-t3`](../../skills/work-charter-t3/SKILL.md) for confirmed
-T3-hosted sessions and [`work-charter`](../../skills/work-charter/SKILL.md) for
-standalone Codex. Evaluate hosting before selecting an entry when both are
-visible. Standalone non-Codex sessions use their own workflow and may read
-the named recovery or review sections routed by Shared Reading. Those
-sections are method references with no Charter selection or dispatch effect.
+Use [Work Charter T3](../../skills/work-charter-t3/SKILL.md) only for confirmed T3 sessions. Standalone hosts use their matching frozen sources.
 Shared Writing selects any correction by the actual running model across
 harnesses. [Task routing](task-routing.md) supplies defaults for new work
 and Subagents. The selected Charter owns responsibilities and review.
@@ -104,7 +99,7 @@ a Skill whose content AGENTS repeats, keep these layers:
 | Harness | Host mechanics, role dispatch and recovery | The applicable instance fragment and host Reference |
 | Model | Corrections for a named running model | The native model Skill or its Shared Reading fallback |
 
-Use the applicable Work Charter for assignment, protected effects, review and acceptance in the current delivery. Use [rule improvement](../../skills/retrospective-and-rules/references/change-rules.md) to identify the responsible rule owner, check conflicting decisions and define acceptance cases. Project Docs routes knowledge to the project owner. Use [Multi-Harness](../../skills/harness-ops/SKILL.md) for actual host entry points, recovery, tools and publishing when the change needs them.
+Use the applicable Work Charter for assignment, protected effects, review and acceptance in the current delivery. Use [rule improvement](../../skills/work-charter-t3/references/change-rules.md) to identify the responsible rule owner, check conflicting decisions and define acceptance cases. Project Docs routes knowledge to the project owner. Use [Multi-Harness](../../skills/harness-ops/SKILL.md) for actual host entry points, recovery, tools and publishing when the change needs them.
 
 | Maintenance location | Reader and effect to check |
 |---|---|

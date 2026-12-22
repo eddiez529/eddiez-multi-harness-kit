@@ -1,3 +1,0 @@
-[binding]
-standalone = ""
-t3 = "\nUse these selectors only for a selected compatibility policy. Resolve each\nreview against its actual author and outcome under the [T3 review rules](t3-sessions.md).\nPreserve existing approved reviewer bindings. If a frozen selection conflicts\nwith independence or author-group coverage, resolve it with the decision owner\nbefore the affected review.\n"

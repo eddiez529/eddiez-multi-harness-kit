@@ -1,6 +1,12 @@
 # Work Charter State
 
-The [suite 0.8.0 plan](../../../release/series/suite-v0.8.0.toml) includes standalone Work Charter 0.15.2 and Work Charter for T3 Code 0.6.2. Keep standalone and T3 agreements separate. Check the [version guide](../../../release/README.md) and [source](../../../skills/work-charter/SKILL.md) before selecting a revision.
+Current T3 source and maintenance are described in the [integration decision](../../decisions/charter-suite.md) and [verification guide](../../../AGENTS.md#verification). The standalone records below apply to their stated versions.
+
+The [suite 0.8.0 plan](../../../release/series/suite-v0.8.0.toml) includes standalone Work Charter 0.15.2 and Work Charter for T3 Code 0.6.2. Keep standalone and T3 agreements separate. Check the [version guide](../../../release/README.md) and [source](https://github.com/eddiez529/eddiez-multi-harness-kit/tree/suite-v0.8.0/skills/work-charter/SKILL.md) before selecting a revision.
+
+## Current candidate
+
+The T3 suite now provides four public Skills, with project records, reassessment and retrospectives in [Work Charter T3](../../../skills/work-charter-t3/SKILL.md). Use [the integration decision](../../decisions/charter-suite.md) and [migration notes](../../../skills/work-charter-t3/references/migration.md). Installation and publication require separate evidence.
 
 ## Earlier revisions
 
@@ -30,7 +36,7 @@ not claim a public release at that earlier point.
 Core semantic assertions cover only the selected safeguards and positive/negative
 action scenarios. Mechanical checks validate source binding, file inventory and
 reachable references; they do not match legacy prose.
-[Current source](../../../skills/work-charter/SKILL.md) and
+[Current source](https://github.com/eddiez529/eddiez-multi-harness-kit/tree/suite-v0.8.0/skills/work-charter/SKILL.md) and
 [package provenance](../../../PROVENANCE.md) are the maintained owners.
 
 ## Historical Evidence

@@ -1,8 +1,8 @@
 # Eddiez Multi-Harness Kit
 
-[English](README.md) · **简体中文**　｜　[选择性采用与适配](docs/architecture/single-vs-suite.md) · [安装与回退](docs/getting-started/README.md) · [九个 Skill](#九个-skill) · [角色与模型](references/shared/task-routing.md) · [版本与下载](release/README.md)
+[English](README.md) · **简体中文**　｜　[选择性采用与适配](docs/architecture/single-vs-suite.md) · [安装与回退](docs/getting-started/README.md) · [口令速查](docs/commands.md) · [四个公开 Skill](#四个公开-skill) · [角色与模型](references/shared/task-routing.md) · [版本与下载](release/README.md)
 
-**Eddiez Multi-Harness Kit** 是我在几个长期软件项目里共用的一套 AI 辅助开发工具。我主要用 T3 Code 协调 Codex、Antigravity、Claude Code、OpenCode 和 DeepSeek Harness（DSH），同时维护独立运行的 Codex 和 Antigravity。
+**Eddiez Multi-Harness Kit** 是我在几个长期软件项目里共用的一套 AI 辅助开发工具。我主要用 T3 Code 协调 Codex、Antigravity、Claude Code、OpenCode 和 DeepSeek Harness（DSH）。
 
 同一个项目里，谁负责集成、按什么标准验收，几个月都可能不变。下一项工作用哪个模型、开多高的推理档位，则要看具体任务和当时的订阅余量。
 
@@ -50,7 +50,7 @@ flowchart TD
 
 验收时仍要用真实项目核对整条曲线。**分工可以按模块拆，验收要沿用户实际使用的路径走。**
 
-[Work Charter T3](docs/skills/work-charter-t3/README.zh-CN.md) · [独立版 Work Charter](docs/skills/work-charter/README.zh-CN.md) · [日常工作流](docs/workflows/README.md)
+[Work Charter T3](docs/skills/work-charter-t3/README.zh-CN.md) · [日常工作流](docs/workflows/README.md)
 
 ### 2. 跨模型方案比较与独立审查
 
@@ -72,7 +72,7 @@ flowchart TD
 
 例如，替换一份政策文件后，原来的适用性确认还能不能保留？在测算软件里，替换文件要撤销对应条款的确认。改变项目地区或交易主体则要重核全部依据。两种操作都能让原结论失效，影响范围却不同。只测文件替换，很容易漏掉后一种情况。
 
-[方案比较与审查的设计依据](docs/decisions/t3-coordination-and-routing.md) · [独立比较方法](skills/project-reassessment/references/independent-comparison.md)
+[方案比较与审查的设计依据](docs/decisions/t3-coordination-and-routing.md) · [独立比较方法](skills/work-charter-t3/references/independent-comparison.md)
 
 ### 3. 按角色选择模型、推理档位和订阅
 
@@ -113,7 +113,7 @@ flowchart TD
 
 [项目与工作线重评](docs/skills/project-reassessment/README.zh-CN.md) · [工作复盘与规则改进](docs/skills/retrospective-and-rules/README.zh-CN.md) · [尝试账本](routing/attempts.py)
 
-### 6. 七种宿主配置的分发、验证与回退
+### 6. 五个 T3 实例的分发、验证与回退
 
 [组装工具](skill_sources.py)按[实例档案](profiles/hosts.toml)选择共享指令、宿主适配、Charter 和完整的 Skill 目录。自有包、可选的仓外私有资料与[第三方依赖](external/README.md)分别管理。各端保留自己的原生配置入口。
 
@@ -150,23 +150,17 @@ python -B -X utf8 routing/resolve.py backend --current codex --project-id PROJEC
 - 第三条查询明确指定 Astra XHigh 做后端时的结果。用 `query_constraints` 核对传入条件，用 `baseline_diff` 查看这次点名改变了哪些候选。
 
 三条命令只查询本机配置，不启动模型，也不向供应商查询余额。已在运行的任务由宿主记录确认。解析器无法拦截绕过它的调用，[尝试账本](references/shared/routing-operations.md)也只保护已接入的提交点。
+## 四个公开 Skill
 
-## 九个 Skill
+[查看口令速查](docs/commands.md)或在套件根目录运行 `python -B scripts/mh_help.py help 方案竞争`。本地查询不发消息，不调用模型。也可以直接说出你想做的事。
 
-[GitHub Releases](https://github.com/eddiez529/eddiez-multi-harness-kit/releases) 提供整套 ZIP 和七个独立发行包。各包按内容变化独立更新，版本号可以与套件不同。
+| 功能入口 | 使用场景 |
+|---|---|
+| [Work Charter T3](docs/skills/work-charter-t3/README.zh-CN.md) | 协调交付、审查、接续和体检。随交付同步[项目文档与历史](docs/skills/manage-project-docs/README.zh-CN.md)，也可单独[重评路线](docs/skills/project-reassessment/README.zh-CN.md)、[复盘或审议规则](docs/skills/retrospective-and-rules/README.zh-CN.md) |
+| [Harness Ops](docs/skills/harness-ops/README.zh-CN.md) | 排查多端加载、迁移和回退 |
+| [PowerShell](docs/skills/use-powershell-safely/README.zh-CN.md) | 核实 Windows 命令和执行环境 |
+| [飞书机器人](docs/skills/feishu-bot-messaging/README.zh-CN.md) | 消息、菜单、回调与回执 |
 
-| 中文指南 | 主要用途 | 发行方式 |
-|---|---|---|
-| [Work Charter T3](docs/skills/work-charter-t3/README.zh-CN.md) | 在 T3 组织跨端协作、独立审查与团队接续 | 独立包或套件 |
-| [Work Charter](docs/skills/work-charter/README.zh-CN.md) | 在独立 Codex 中安排工作、核对授权和验收 | 独立包或套件 |
-| [项目知识与文档](docs/skills/manage-project-docs/README.zh-CN.md) | 维护现行方案，追踪依赖变更，保留决策依据、验证记录和交接信息 | 独立包或套件 |
-| [项目与工作线重评](docs/skills/project-reassessment/README.zh-CN.md) | 复核架构假设、比较路线与后续投入 | 独立包或套件 |
-| [工作复盘与规则改进](docs/skills/retrospective-and-rules/README.zh-CN.md) | 复盘工程故障和决策过程，修订长期规则 | 独立包或套件 |
-| [飞书机器人消息与互动](docs/skills/feishu-bot-messaging/README.zh-CN.md) | 处理机器人消息、附件和回调，核对送达结果 | 独立包或套件 |
-| [PowerShell 执行与排错](docs/skills/use-powershell-safely/README.zh-CN.md) | 排查 Windows 命令、编码、进程与 WSL 交互 | 独立包或套件 |
-| [Harness 配置、分发与诊断](docs/skills/harness-ops/README.zh-CN.md) | 诊断多端加载、压缩恢复、换名迁移和回退 | 随套件 |
-| [GPT-6.2 Sol 执行提示](docs/skills/gpt-6-2-sol-guidance/README.zh-CN.md) | 针对指定型号的执行提示 | 随套件 |
-
-想把其中一部分用到自己的项目里，先看[选择性采用与适配](docs/architecture/single-vs-suite.md)。单装时取对应发行包，或从核验过的提交中取出完整的 `skills/<name>/` 目录并保留许可文件。整套部署见[安装与回退指南](docs/getting-started/README.md)。
+新批次以套件为发行单位，历史单包保留原版本。可按[采用指南](docs/architecture/single-vs-suite.md)提取方法。
 
 [版本记录](release/README.md) · [案例](docs/case-studies/README.md) · [评估方法](docs/evaluations/README.md) · [借鉴与致谢](ACKNOWLEDGEMENTS.md) · [来源](PROVENANCE.md) · [MIT 许可](LICENSE)

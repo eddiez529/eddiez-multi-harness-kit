@@ -263,6 +263,8 @@ class Workbench(tk.Tk):
         coverage = data.get("coverage", {})
         count = sum(v == "scanned" for v in coverage.values())
         scope = f"{count}/{len(coverage)} 个实例" if coverage else "历史覆盖待核"
+        if data.get("frozen"):
+            scope += " · 冻结，按旧快照核对 " + "、".join(data["frozen"])
         self.rule_status.set(f"{len(self.rule_items)} 项待办 · {scope} · 最近成功扫描 {detail}{failure}")
         self.show_rule_task()
         return data

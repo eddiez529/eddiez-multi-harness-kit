@@ -1,1 +1,2 @@
-skills = ["harness-ops", "work-charter-t3"]
+# Additional selections for this instance only.
+skills = []

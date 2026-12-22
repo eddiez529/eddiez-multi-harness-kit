@@ -139,7 +139,9 @@ def collect(targets, *, mcp_key=None):
                     flag("broken-anchor", path, instance, "共享指令章节缺失", text, fragment)
             if kind in {"指令源", "现役指令"}:
                 for link in set(REPO_ROUTE.findall(text)):
-                    if not (core.REPO / link).is_file() and not (core.sources.private_root() and (core.sources.private_root() / link).is_file()):
+                    if (not (core.REPO / link).is_file() and
+                            (instance in core.sources.PUBLIC_ONLY or not core.sources.private_root() or
+                             not (core.sources.private_root() / link).is_file())):
                         flag("broken", path, instance, "指令引用缺失", link, link)
             for route in set(OLD_ROUTE.findall(text)):
                 flag("old-route", path, instance, "核查旧 Codex 规则路径", route, route)
@@ -147,10 +149,13 @@ def collect(targets, *, mcp_key=None):
 
     for target in targets:
         name = target.name
+        if name in core.sources.FROZEN:
+            continue
         source = core.REPO / "instructions"
         parts = [document(path, name, "指令源") for path in (source / "shared.md", source / f"{name}.md")]
         if name.startswith("t3-"):
             document(source / "t3-common.md", name, "指令源")
+            document(source / "t3-charter.md", name, "指令源")
         if name.endswith("codex"):
             document(source / "codex-common.md", name, "指令源")
         entry = target.root / target.instruction
@@ -265,7 +270,8 @@ def scan(targets=None):
         at = now()
         stage = "读取实例配置"
         try:
-            targets = core.scan_instances() if targets is None else tuple(targets)
+            targets = core.scan_instances() if targets is None else tuple(
+                t for t in targets if t.name not in core.sources.FROZEN)
             if not targets:
                 raise ScanError("没有可扫描的实例")
             stage = "盘点实例的指令、Reference、Skill 与 MCP"
@@ -278,6 +284,7 @@ def scan(targets=None):
         covered = {t.name for t in targets}
         data["coverage"] = {name: ("scanned" if name in covered else "not-scanned")
                             for name in core.sources.TARGETS}
+        data["frozen"] = sorted(core.sources.FROZEN)
         previous = data["inventory"]
         # An omitted host is unknown, not evidence that its files or findings vanished.
         inventory.update({k: v for k,v in previous.items() if v["instance"] not in covered})
@@ -287,6 +294,7 @@ def scan(targets=None):
             if not affected:
                 continue
             paths = [core.SOURCE / "work-charter-t3/SKILL.md", core.REPO / "instructions/shared.md",
+                     core.REPO / "instructions/t3-charter.md", core.REPO / "instructions/t3-common.md",
                      *(core.REPO / f"instructions/{n}.md" for n in affected)]
             paths.extend(core.SOURCE / "work-charter-t3/references" / method for method in CHARTER_METHODS)
             if key in {"team-binding", "reviewer"}:
@@ -296,7 +304,6 @@ def scan(targets=None):
                               core.REPO / "routing/policy.toml", core.REPO / "routing/resolve.py"])
             if key == "compaction":
                 paths.append(core.REPO / "references/t3-antigravity/context-recovery.md")
-                paths.append(core.REPO / "instructions/t3-common.md")
             path_strings = [path.as_posix() for path in paths]
             selected = {key: v["hash"] for key, v in inventory.items()
                         if v["path"] in path_strings and v["instance"] in affected}
@@ -347,9 +354,11 @@ def record(id_, version, conclusion, evidence, close):
         item = data["items"].get(id_)
         if not item or item["version"] != version or item["status"] not in {"待处理", "待复核"}:
             raise ValueError("事项或来源版本已变化，请重新读取")
-        if item["kind"] == "检查发现" and any(
-                data.get("coverage", {}).get(n) == "not-scanned" for n in item["instances"]):
-            raise ValueError("先完整复扫受影响实例")
+        if item["kind"] == "检查发现":
+            if set(item["instances"]) & core.sources.FROZEN:
+                raise ValueError("先完整复扫受影响实例，冻结项须按对应版本核验")
+            if any(data.get("coverage", {}).get(n) != "scanned" for n in item["instances"]):
+                raise ValueError("先完整复扫受影响实例")
         if item.get("result"):
             item["history"].append({"version": version, **item["result"]})
         at = now()

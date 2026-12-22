@@ -15,7 +15,8 @@ def config(path):
 
 HOSTS = config("profiles/hosts.toml")
 ENTRY_NAMES = {key: host["entry"] for key, host in HOSTS.items()}
-TARGETS = tuple(HOSTS)
+FROZEN = frozenset(k for k, spec in HOSTS.items() if spec.get("frozen"))
+TARGETS = tuple(k for k in HOSTS if k not in FROZEN)
 PUBLIC_ONLY = frozenset(key for key, host in HOSTS.items() if host.get("public_only"))
 if not {"t3-opencode", "t3-claude", "t3-dsh"} <= PUBLIC_ONLY or any(
         HOSTS[k].get("mcp") or HOSTS[k].get("rehearsal") for k in PUBLIC_ONLY):
@@ -42,8 +43,11 @@ PROFILES = {
     key: checked(COMMON["skills"] + config(f"profiles/{key}.toml")["skills"])
     for key in TARGETS
 }
+for slug, owner in COMMON["merged"].items():
+    if owner not in COMMON["skills"] + COMMON["private"]:
+        raise ValueError("Unknown merge destination")
 for group in PROFILES.values():
-    checked([*group, *COMMON["external"], *COMMON["private"], *COMMON["renamed"].values()])
+    checked([*group, *COMMON["external"], *COMMON["private"], *COMMON["renamed"].values(), *COMMON["merged"], *COMMON["retired"]])
 
 
 def check_location(path):
@@ -74,8 +78,15 @@ def local_config(root):
     return json.loads(check_location(root / "local.json").read_bytes())
 
 
+def skill_file(raw_path):
+    path = Path(os.path.normpath(Path(raw_path).expanduser()))
+    return path if path.name.casefold() == "skill.md" else path / "SKILL.md"
+
+
 def origins(profile, local=None, cache=None):
     """Return a unique candidate root for every selected package."""
+    if profile in FROZEN:
+        raise ValueError("Use the original frozen snapshot")
     public = PROFILES[profile]
     if profile in PUBLIC_ONLY:
         return {n: ("public", ROOT / "skills" / n) for n in public}
@@ -94,6 +105,8 @@ def origins(profile, local=None, cache=None):
     choices = {n: ("public", ROOT / "skills" / n) for n in public}
     if local:
         for name in checked(settings.get("private", {}).get(profile, [])):
+            if name in COMMON["merged"]:
+                raise ValueError(f"Prepare the merged private Skill and selection first: {name}")
             if name not in COMMON["private"]:
                 raise ValueError(f"Unsupported private source: {name}")
             choices[name] = ("private", local / "skills" / name)
@@ -119,24 +132,21 @@ LOCAL_HEADER = "## 本机补充"
 
 
 def resident_core(shared):
-    base = ROOT / "skills/work-charter-t3"
-    body = (base / "SKILL.md").read_text(encoding="utf-8-sig").strip()
-    start, end = "<!-- resident:begin -->", "<!-- resident:end -->"
-    if body.count(start) != 1 or body.count(end) != 1 or body.index(start) >= body.index(end):
-        raise ValueError("Invalid resident markers")
-    core = body.split(start)[1].split(end)[0].strip()
+    """Validate the instruction owners before assembling a T3 profile."""
+    core = _fragment(ROOT / "instructions/t3-charter.md")
     for term in ("**Direct**", "**Team**", "**独立审查 R**", "未参与被审成果",
-                 "T3 额度偏好", "单模型", "一名 O", "一个负责人", "稳定目标", "长期项目规则"):
+                 "单模型", "一名 O", "一个负责人", "稳定目标", "长期项目规则",
+                 "顶层 R", "多轮复用", "参与史", "原 R"):
         if term not in core:
             raise ValueError(f"Missing resident requirement: {term}")
     for prefix in SHARED_PROTECTIONS:
-        paragraphs = [line[2:] for line in body.splitlines() if line.startswith("- " + prefix)]
-        if (len(paragraphs) != 1 or core.count(prefix) or shared.splitlines().count(paragraphs[0]) != 1):
-            raise ValueError(f"Missing or inconsistent protection: {prefix}")
-    if "内层业务重试、并行派单共用同一个上限" not in shared:
-        raise ValueError("Missing retry protection")
-    core = re.sub(r"\]\(((?:assets|references)/)", lambda m: "](" + base.as_posix() + "/" + m[1], core)
-    return core
+        if sum(line.startswith(prefix) for line in shared.splitlines()) != 1 or prefix in core:
+            raise ValueError(f"Missing or repeated protection: {prefix}")
+    for term in ("内层业务重试、并行派单共用同一个上限", "无法限制内部消耗时先拆成受控单步",
+                 "计划不得增设验收要求", "仅跑相关检查", "无需重问", "单次选型不改长期配置"):
+        if term not in shared:
+            raise ValueError(f"Missing shared instruction: {term}")
+    return core.removeprefix("# T3 Work Charter").strip()
 
 
 # The editor keeps only these two public drafts. Generated rules and local
@@ -185,7 +195,10 @@ def compose(profile, local=None, *, drafts=None):
     if public:
         front.append("本档案只用公开套件，无私有授权段是正常状态。不得借用其他实例的授权、配置、记忆、账户或工具。意外继承或能力不足时只停相关动作并报告。")
     if t3:
-        front.append(_fragment(ROOT / "instructions/t3-common.md").replace("{{ROOT}}", ROOT.as_posix()))
+        routing = _fragment(ROOT / "instructions/t3-common.md").replace("{{ROOT}}", ROOT.as_posix())
+        if not all(k in routing for k in ("不得据此预筛", "已耗次数", "--mode continue", "projectId")):
+            raise ValueError("Incomplete dispatch safeguards")
+        front.append(routing)
     front.append(rules)
     tail = []
     if t3:

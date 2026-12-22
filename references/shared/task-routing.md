@@ -97,7 +97,7 @@ python -B -X utf8 routing/resolve.py <任务键> --current <派发端> --project
 
 Team O 或 Direct 负责人在权限、数据与费用许可内组织只读比较。全面重评默认双旗舰。重大路线仍存疑、首败原因未明且下一步稀缺或昂贵、修订后同一目标再败且旧解释不足、局部持续成功却与整体交付脱节时，默认在追加投入前比较。便宜的确定性验证可先做。明确偏差可直接改，已知瞬态故障按获准策略处理。已有有效同题独立判断可复用。不得以普通取证、局部实施或 R 通过代替独立比较。
 
-由 `proposals` 按家族解析。`--comparison` 确定席位，`--material problem|draft` 独立决定从零构思或评同一稿。按[独立比较方法](../../skills/project-reassessment/references/independent-comparison.md)隔离材料，同一实例可有多个家族。
+由 `proposals` 按家族解析。`--comparison` 确定席位，`--material problem|draft` 独立决定从零构思或评同一稿。按[独立比较方法](../../skills/work-charter-t3/references/independent-comparison.md)隔离材料，同一实例可有多个家族。
 
 | 指令 | 采用的席位 | 默认材料 |
 |---|---|---|

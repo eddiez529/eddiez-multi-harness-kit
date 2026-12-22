@@ -1,14 +1,14 @@
-# 修改一次，验证实际入口
+# 规则分层与生成
 
-从要改变的行为选择维护处。独立安装包保留完整文件，在主仓生成，单装不需要生成工具或本机配置。
+五个 T3 档案共用公开核心，各自保留适配片段。两个独立档案沿用各自最后验证的完整版本。
 
-| 变动 | 维护位置 | 如何确认 |
+| 要改的内容 | 维护位置 | 核查 |
 |---|---|---|
-| 共享红线与读取路由 | [共享片段](../../instructions/shared.md) | 重新生成 T3 单装保护段，检查各实例常驻内容 |
-| 两版 Charter 的通用方法 | templates 里的同名 .in 与各端 .toml 差额 | 同一模板生成两包中四份同名参考页。验证两包可独立读取 |
-| 旧协议角色键 | 独立 Charter 的默认 YAML | 派生 T3 兼容文件。只在协议选用时解释，不参与新派 |
-| T3 责任和接续 | [T3 Charter](../../skills/work-charter-t3/SKILL.md) 及其会话参考 | 保留单装全文。套件抽取常驻标记内的职责，另从 instructions/t3-common.md 加载查询入口 |
-| Codex 共用约定 | instructions/codex-common.md | 独立与 T3 入口分别保留浏览器及宿主差额 |
+| 共享保护 | [共享片段](../../instructions/shared.md)和 [T3 入口](../../instructions/t3-common.md) | 组装各端并检查实际可见范围 |
+| 职责与方法 | [常驻职责](../../instructions/t3-charter.md)和 [Work Charter T3](../../skills/work-charter-t3/SKILL.md) | 正文处理交付和按需读取，常驻只保留首次行动所需条件 |
+| 公开用法 | [口令目录](../../catalog/commands.toml) | 生成公开速查和 Charter 索引，终端从同版目录读取 |
+| 项目文档和历史 | [文档方法](../../skills/work-charter-t3/references/project-docs.md) | 从现行方案查回旧版本和变更理由，检查受影响的下游 |
+| 宿主差额 | [各端片段](../../instructions/) | 按档案分别验证配置根、私人范围和禁用项 |
 | 宿主范围和权限 | [宿主档案](../../profiles/hosts.toml) 与各端清单 | 维护工具只核对必要回执，内容层按实例限制私人来源 |
 | 新派、建线和续派 | [策略维护手册](../../references/shared/routing-operations.md) | 对比版本、真实项目、绑定、请求与实际受理组合。临时偏好不重写配置源 |
 | 执行中止损 | 实际提交的循环或调用方 | 按同一验收条件计数，换负责人不重置。用失败、并发和续派反例验证 |

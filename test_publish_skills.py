@@ -15,13 +15,11 @@ import publish_skills as publisher
 class CurrentProfileTests(unittest.TestCase):
     def test_real_plans_distinguish_shared_skills_and_host_charters(self):
         charters = {
-            "desktop-codex": {"work-charter"},
             "t3-codex": {"work-charter-t3"},
             "t3-agy": {"work-charter-t3"},
             "t3-opencode": {"work-charter-t3"},
             "t3-dsh": {"work-charter-t3"},
             "t3-claude": {"work-charter-t3"},
-            "native-agy": set(),
         }
         with tempfile.TemporaryDirectory() as td:
             destination = Path(td) / "skills"
@@ -29,7 +27,8 @@ class CurrentProfileTests(unittest.TestCase):
                 with self.subTest(profile=profile):
                     plan = publisher.get_plan(destination, publisher.PROFILES[profile])
                     changes = plan["changes"]
-                    self.assertIn("project-reassessment", changes)
+                    self.assertEqual(set(changes), {"work-charter-t3", "feishu-bot-messaging",
+                                                   "harness-ops", "use-powershell-safely"})
                     self.assertEqual(set(changes) & {"work-charter", "work-charter-t3"}, expected)
 
 

@@ -1,5 +1,7 @@
 # Work Charter Verification
 
+Current T3 source and maintenance are described in the [integration decision](../../decisions/charter-suite.md) and [verification guide](../../../AGENTS.md#verification). The standalone records below apply to their stated versions.
+
 For 0.15.2, verify the package inventory, the [source-bound scenarios](../../../evals/core-protections/README.md) and the [suite release set](../../../release/README.md). Use independent source readings for changed protections. Include conflicting handoff records and both sides of the reviewer participation check. Check actual host behavior separately.
 
 For staged delivery, check that a limited trial preserves the agreed next use without enabling it early. For a partial approval, verify which other decisions remain open.
@@ -22,7 +24,7 @@ The [v0.13.0 source descriptor](../../../release/v0.13.0-candidate.json) identif
 Core semantic assertions cover only the selected safeguards and positive/negative
 action scenarios. Mechanical checks validate source binding, file inventory and
 reachable references; they do not match legacy prose.
-[Current source](../../../skills/work-charter/SKILL.md) and
+[Current source](https://github.com/eddiez529/eddiez-multi-harness-kit/tree/suite-v0.8.0/skills/work-charter/SKILL.md) and
 [package provenance](../../../PROVENANCE.md) are the maintained owners.
 
 Use repository/metadata checks and the source-bound core assessment. The full

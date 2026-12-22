@@ -4,7 +4,7 @@
 
 这套工作方法适用于一位 Agent 独立交付，也适用于多条工作线并行开发。两种安排共用同一个判断标准。项目最终使用的入口、输入和结果，决定哪些工作必须做、哪些证据足够验收。
 
-[架构总览](../architecture/README.md) · [设计取舍](../decisions/README.md) · [Work Charter T3](../skills/work-charter-t3/README.zh-CN.md) · [独立版 Work Charter](../skills/work-charter/README.zh-CN.md)
+[架构总览](../architecture/README.md) · [设计取舍](../decisions/README.md) · [Work Charter T3](../skills/work-charter-t3/README.zh-CN.md) · [独立版 Work Charter](../skills/work-charter-t3/README.zh-CN.md)
 
 ## 明确交付条件
 

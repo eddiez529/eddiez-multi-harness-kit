@@ -26,11 +26,11 @@ first check whether the profile intends it. Trace any unexpected difference to i
 source and leave the installed directories untouched.
 ```
 
-## Seven suite profiles
+## Five active and two frozen profiles
 
 The [host inventory](../../../profiles/hosts.toml) covers standalone Codex and Antigravity plus Codex, Antigravity, OpenCode, Claude Code, and DSH under T3. T3 OpenCode, T3 Claude Code, and T3 DSH receive public first-party packages and public instructions only. An independent installation of this Skill can inspect the actual environment without the suite inventory.
 
-The [Windows workbench](../../../workbench/README.md) scans rules across the seven recognized profiles. Rehearsal and MCP scanning cover three. These checks reveal configuration differences between the suite and the instance. Project-specific rule authority still requires separate verification.
+The [Windows workbench](../../../workbench/README.md) scans rules across five T3 profiles. Rehearsal and MCP scanning cover two. Check the standalone hosts against their frozen snapshots. These checks reveal configuration differences between the suite and the instance. Project-specific rule authority still requires separate verification.
 
 To see whether an old version is still in use, check selected directories, launch scripts, and deployment receipts with the suite’s [local inventory tool](../../../workbench/inventory.en.md). This check covers different sources from the workbench’s rule scan. If you installed this Skill on its own, you can check the same evidence manually.
 

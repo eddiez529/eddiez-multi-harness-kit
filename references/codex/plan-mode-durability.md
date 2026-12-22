@@ -31,7 +31,7 @@
 - 当前检查点和下一讨论点。
 
 Current Entry 的顶部摘要同时不超过 300 字符和 6 个非空行，后接紧凑快照；
-历史依据链接至原位置。规则来源为 Project Docs 的 [Current Entry](../../skills/manage-project-docs/references/maintain-and-recover.md#current-entry)。
+历史依据链接至原位置。规则来源为 Project Docs 的 [Current Entry](../../skills/work-charter-t3/references/maintain-and-recover.md#current-entry)。
 决定使用已有 ID 或可靠章节/消息 locator，全文哈希留在回执。
 
 ## 3. 遥测来源与安全边界
@@ -130,11 +130,9 @@ task/source locator、未读片段和缺失决定取最小必要历史，沿 usa
 主动 context rotation、自动压缩和新任务分别遵循宿主机制。
 需要加载更新规则时按 Phase §6.4 使用新运行；记录实际加载证据及当前理解。
 
-## 9. 与 Planner / Executor 的关系
+## 9. 计划与交付
 
-Direct 的 D 维护自己的规划和当前入口。选定 Team / 旧合同沿
-[条件分支](phase-team-compatibility.md)，由实际规划 writer 维护合同，
-按其真实批准点进入实施。cold 提供入口，warm 传差额，recovery 核对状态。
+Direct 由 D 维护当前入口。Team 默认由 O 负责共享状态和历史收尾。冷启动给入口，接续给差额，恢复核对真实状态。
 
 ## 10. 遥测不可用时的语义回退
 

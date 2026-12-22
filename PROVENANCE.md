@@ -6,9 +6,7 @@
 
 ## Multi-Harness release sets
 
-[Release plans](release/series/) bind intended versions to all nine package digests. The directory includes historical candidates. New plans also pin the previously verified suite and independent tags to their commits. The suite contains the committed public tree. Each independent ZIP contains the package directory and the root license.
-
-The [release workflow](release/README.md#maintainers) records the source commit, intended tags and artifact checksums. Verify publication against the corresponding GitHub tags, releases and uploaded assets. On recovery, compare that same build with the remote state.
+[Release plans](release/series/) bind the suite to the package digests at its own commit. Schema 1 also records independent releases. Schema 2 publishes one suite with four public Skills and the public documentation decisions. Preserve earlier candidates and release evidence.
 
 The historical manifests below remain frozen. The generated development inventory compares source with that historical baseline only. Its approval and publication fields do not track the separate suite release process.
 
@@ -36,18 +34,16 @@ and receipts remain immutable and hash-verified.
 Reproducible monorepo candidate manifests are generated from the staged Git
 index via `python -B scripts/build_source_map.py`:
 
-- `provenance/source-map.json` (`monorepo-public-candidate-provenance/v3`)
+- `provenance/source-map.json` (`monorepo-public-candidate-provenance/v4`)
   preserves every baseline origin attribution from commit
   `80910a8b2375a11be897e9660c4b00a06d00dd13` (transitioning edited exact blobs
   to `standalone-normalized-text-rewrite` without dropping origin records) and
   binds all current public repository files without recording private paths,
   credentials, Git internals, code-graph indexes, caches, or host install
-  receipts.
+  receipts. The separate `retired_entries` list binds the former standalone Charter agent metadata to its last suite and original attribution. Check historical origins across both lists.
 - `release/skills-development.json` (`monorepo-skill-development-catalog/v1`)
-  records the nine repository-owned Skills (`work-charter`, `work-charter-t3`,
-  `use-powershell-safely`, `manage-project-docs`, `harness-ops`,
-  `feishu-bot-messaging`, `gpt-6-2-sol-guidance`, `project-reassessment`,
-  `retrospective-and-rules`) and explicitly distinguishes `MATCHES_FROZEN_STABLE`
+  records the four current directories (`work-charter-t3`, `harness-ops`,
+  `use-powershell-safely` and `feishu-bot-messaging`) and explicitly distinguishes `MATCHES_FROZEN_STABLE`
   from `UNPUBLISHED_DEVELOPMENT_CANDIDATE`. Modified or new development
   candidates never claim prior stable tags, historical approval, or publication.
 
@@ -72,7 +68,7 @@ The historical manifest retains the v0.13.0 descriptor.
 This local successor derives from the verified eight-file v0.12.1 package. The release descriptor identifies the source package. The format for new agreements changes independently of model configuration. Previous release descriptors retain their original bytes.
 ## v0.12.1 source candidate
 
-The candidate and its file inventory are bound by release/current.json and the source map. New rule text, conditional references and core-assessment tooling are repository-native revisions. Earlier release artifacts are pinned by release/historical-files.json. The candidate descriptor records reviewed local installation; publication remains unperformed. [State](docs/skills/work-charter/STATE.md#current-candidate) distinguishes this candidate from the retained release.
+The candidate and its file inventory are bound by release/current.json and the source map. New rule text, conditional references and core-assessment tooling are repository-native revisions. Earlier release artifacts are pinned by release/historical-files.json. The candidate descriptor records reviewed local installation; publication remains unperformed. [State](docs/skills/work-charter/STATE.md#earlier-revisions) distinguishes this candidate from the retained release.
 
 ## Project knowledge cooperation source follow-up
 

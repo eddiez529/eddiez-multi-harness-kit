@@ -175,16 +175,14 @@ class InventoryTests(unittest.TestCase):
                 _, files, tree = install.package_files(frozen_root, metadata, metadata["package"]["tree"])
                 self.assertEqual(set(files), install.EXPECTED_FILES)
                 self.assertEqual(tree, metadata["package"]["tree"])
-            dev_catalog = ROOT / "release" / "skills-development.json"
-            if dev_catalog.exists():
-                dev_metadata = install.candidate_metadata(ROOT, install.DEVELOPMENT_VERSION)
-                _, dev_files, dev_tree = install.package_files(
-                    ROOT,
-                    dev_metadata,
-                    dev_metadata["package"]["tree"],
-                )
-                self.assertEqual(dev_tree, dev_metadata["package"]["tree"])
-                self.assertIn("SKILL.md", dev_files)
+            with self.assertRaises(install.LifecycleError):
+                install.candidate_metadata(ROOT, install.DEVELOPMENT_VERSION)
+
+    def test_integrated_delivery_is_the_development_identity(self):
+        report = core.package_identity()
+        self.assertEqual(report["file_count"], len(list(
+            f for f in (ROOT / "skills/work-charter-t3").rglob("*") if f.is_file()
+        )))
 
     def test_old_descriptors_still_parse(self):
         for version in ["0.11.1", "0.11.0"]:

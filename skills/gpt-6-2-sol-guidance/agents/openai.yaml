@@ -1,7 +1,0 @@
-interface:
-  display_name: "GPT-6.2 Sol 执行提示"
-  short_description: "仅在 GPT-6.2 Sol 会话中校准目标理解、方法自主与完成判据"
-  default_prompt: "仅在当前会话实际运行型号为 GPT-6.2 Sol 时应用 $gpt-6-2-sol-guidance，按用户目标校准执行方法和范围；其他型号跳过。"
-
-policy:
-  allow_implicit_invocation: true

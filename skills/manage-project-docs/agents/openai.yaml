@@ -1,7 +1,0 @@
-interface:
-  display_name: "Project Knowledge & Docs"
-  short_description: "Maintain project knowledge, rule ownership, docs, and handoffs"
-  default_prompt: "Use $manage-project-docs to decide what project knowledge needs preserving, align rules, implementation, and docs at their right owners, and keep handoffs usable by later work."
-
-policy:
-  allow_implicit_invocation: true

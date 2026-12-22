@@ -9,19 +9,11 @@ import re
 import subprocess
 from pathlib import Path
 
-from manage_install import candidate_package_digest, git_tree_hash, is_link_like, sha256
+from package_identity import candidate_package_digest, git_tree_hash, is_link_like, sha256
 
 
 OWN_SKILL_SLUGS = frozenset({
-    "feishu-bot-messaging",
-    "gpt-6-2-sol-guidance",
-    "harness-ops",
-    "manage-project-docs",
-    "project-reassessment",
-    "retrospective-and-rules",
-    "use-powershell-safely",
-    "work-charter",
-    "work-charter-t3",
+    "feishu-bot-messaging", "harness-ops", "use-powershell-safely", "work-charter-t3",
 })
 HISTORICAL_PUBLISHED_SKILLS = frozenset({
     "manage-project-docs",
@@ -456,10 +448,10 @@ def inspect_packages(
 
     unauthorized = sorted(set(dev_skills) - OWN_SKILL_SLUGS)
     if unauthorized:
-        failures.append(f"{DEVELOPMENT_CATALOG_PATH}: unauthorized skills outside own 9-skill allowlist: {unauthorized}")
-    missing_historical = sorted(set(catalog) - set(dev_skills))
-    if missing_historical:
-        failures.append(f"{DEVELOPMENT_CATALOG_PATH}: missing historically published skills: {missing_historical}")
+        failures.append(f"{DEVELOPMENT_CATALOG_PATH}: unauthorized skills outside own four-Skill allowlist: {unauthorized}")
+    missing_current = sorted(OWN_SKILL_SLUGS - set(dev_skills))
+    if missing_current:
+        failures.append(f"{DEVELOPMENT_CATALOG_PATH}: missing current skills: {missing_current}")
 
     if selected is None:
         skills_root = root / "skills"
@@ -477,7 +469,7 @@ def inspect_packages(
                 disk_skills.add(child.name)
             unauthorized_disk = sorted(disk_skills - OWN_SKILL_SLUGS)
             if unauthorized_disk:
-                failures.append(f"unexpected Skill roots outside own 9-skill allowlist: {unauthorized_disk}")
+                failures.append(f"unexpected Skill roots outside own four-Skill allowlist: {unauthorized_disk}")
             if disk_skills != set(dev_skills):
                 failures.append(
                     f"skills/ directory set {sorted(disk_skills)} does not match "

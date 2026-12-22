@@ -1,14 +1,17 @@
-"""Build standalone Charter files and the public policy reference from their owners."""
+"""Generate the public command pages and routing defaults from their owners."""
+from __future__ import annotations
+
 import argparse
 from pathlib import Path
 import re
 import sys
-import tomllib
+from functools import lru_cache
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from routing.resolve import matrix
-from skill_sources import SHARED_PROTECTIONS
+from scripts.mh_help import catalog
+import skill_sources
 
 
 def read(name):
@@ -21,24 +24,75 @@ def section(text, start, end, body):
     return text.split(start)[0] + start + "\n" + body + "\n" + end + text.split(end)[1]
 
 
+def anchors(text):
+    for line in text.splitlines():
+        if re.match(r"^#{1,6} ", line):
+            yield re.sub(r"[^\w -]", "", line.split(" ", 1)[1].strip().lower()).replace(" ", "-")
+        yield from re.findall(r'<a id="([^"]+)">', line)
+
+
+def validate_methods(data):
+    @lru_cache(None)
+    def heads(path):
+        return list(anchors(read(path)))
+
+    for item in data["command"]:
+        for dest in (item["method"], *item.get("also", [])):
+            path, _, anchor = dest.partition("#")
+            if not re.fullmatch(r"(?:skills|references)/(?:[\w-]+/)*[\w-]+\.md", path):
+                raise ValueError(f"Invalid method: {dest}")
+            if heads(path).count(anchor) != 1:
+                raise ValueError(f"Missing or ambiguous action: {dest}")
+    # Links within the installed Charter must survive a heading rename.
+    root = ROOT / "skills/work-charter-t3"
+    for src in root.rglob("*.md"):
+        if src.name == "command-index.md":
+            continue
+        for link in re.findall(r"\]\(([^)]+)\)", src.read_text(encoding="utf-8")):
+            if "://" in link:
+                continue
+            target, _, fragment = link.partition("#")
+            p = (src.parent / target).resolve() if target else src
+            if not p.is_relative_to(root) or (not p.is_file() and p != root / "references/command-index.md"):
+                raise ValueError(f"Broken reference: {src.name} {link}")
+            if fragment and heads(p).count(fragment) != 1:
+                raise ValueError(f"Broken anchor: {src.name} {link}")
+
+
+def pages(data, *, navigation):
+    title = "方法导航" if navigation else "常用口令速查"
+    lines = ["# Multi-Harness · " + title, "",
+             f"公开目录 {data['revision']} · 本版用法。部署、启用状态和授权另行确认。",
+             "", "只查帮助不执行列出的动作。按真实意图、对象和范围办理，示例、引用和否定不触发。"]
+    if not navigation:
+        lines += ["", "直接阅读无需模型。终端可在套件根目录运行 "
+                  "`python -B scripts/mh_help.py list` 或 `python -B scripts/mh_help.py help 方案竞争`。"
+                  "发送“功能清单”会使用对话模型。"]
+    for primary, heading in ((True, "常用入口"), (False, "其他可以点名的功能")):
+        lines += ["", "## " + heading, "", "| 分类 | 关键词 | 效果 | 说明 | 方法 |", "|---|---|---|---|---|"]
+        for c in data["command"]:
+            if c["primary"] != primary:
+                continue
+            label = " / ".join([c["name"], *c.get("aliases", [])])
+            paths = [c["method"], *c.get("also", [])]
+            if navigation:
+                links = " · ".join("`" + p + "`" for p in paths)
+            else:
+                links = " · ".join(f"[{p.split('#')[-1]}](../{p})" for p in paths)
+            lines.append(f"| {c['group']} | {label} | {c['effect']} | {c['summary']} | {links} |")
+    if navigation:
+        lines += ["", "路径以同版套件为准。skills/ 下优先用本实例已启用的同名包。"
+                  "权限、选型与时限按方法原文。禁用、冲突、版本不符时不能靠此表绕过。"]
+    return "\n".join(lines) + "\n"
+
+
 def outputs():
-    for name in ("coordination-and-recovery", "legacy-agreements", "role-model-configuration", "standard-ope"):
-        template = read(f"templates/{name}.in")
-        variants = tomllib.loads(read(f"templates/{name}.toml"))
-        if sorted(re.findall(r"^{{([a-z]+)}}$", template, re.M)) != sorted(variants):
-            raise ValueError(f"Check slots in {name}")
-        for variant, package in [("standalone","work-charter"), ("t3","work-charter-t3")]:
-            result = re.sub(r"^{{([a-z]+)}}\n", lambda m: variants[m[1]][variant], template, flags=re.M)
-            yield f"skills/{package}/references/{name}.md", result
-    key = "assets/role-models.default.yaml"
-    yield "skills/work-charter-t3/" + key, read("skills/work-charter/" + key)
-    target = "skills/work-charter-t3/SKILL.md"
-    shared = read("instructions/shared.md").splitlines()
-    paragraphs = []
-    for prefix in SHARED_PROTECTIONS:
-        line, = [s for s in shared if s.startswith(prefix)]
-        paragraphs.append("- " + line)
-    yield target, section(read(target), "<!-- shared:begin -->", "<!-- shared:end -->", "\n".join(paragraphs))
+    data = catalog()
+    validate_methods(data)
+    for name in skill_sources.TARGETS:
+        skill_sources.instruction_body(name, local="")
+    yield "docs/commands.md", pages(data, navigation=False)
+    yield "skills/work-charter-t3/references/command-index.md", pages(data, navigation=True)
     page = "references/shared/task-routing.md"
     yield page, section(read(page), "<!-- routing:begin -->", "<!-- routing:end -->", matrix())
 
@@ -49,10 +103,13 @@ def main():
     args = parser.parse_args()
     different = []
     for filename, expected in outputs():
-        if (ROOT / filename).read_bytes() != expected.encode():
+        destination = ROOT / filename
+        if destination.is_symlink() or destination.is_junction():
+            raise ValueError("Linked output: " + filename)
+        if not destination.exists() or destination.read_bytes() != expected.encode():
             different.append(filename)
             if not args.check:
-                (ROOT / filename).write_bytes(expected.encode())
+                destination.write_bytes(expected.encode())
     if args.check and different:
         raise SystemExit("Rebuild derived content: " + ", ".join(different))
     print("PASS", different)

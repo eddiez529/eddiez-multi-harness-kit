@@ -164,32 +164,32 @@ class RoutingTests(unittest.TestCase):
         page = read("references/shared/task-routing.md")
         table = page.split("<!-- routing:begin -->")[1].split("<!-- routing:end -->")[0]
         self.assertEqual(matrix(), table.strip())
-        self.assertIn("references/shared/task-routing.md", read("instructions/shared.md"))
+        self.assertIn("references/shared/task-routing.md", read("instructions/t3-common.md"))
         self.assertIn("shared/task-routing.md", read("references/codex/codex-usage-guidance.md"))
 
     def test_t3_core_and_model_trigger(self):
-        section = "## 选择工作安排"
-        charter = read("skills/work-charter-t3/SKILL.md").split(section)[1].split("<!-- resident:end -->")[0]
         import skill_sources
-        root = (skill_sources.ROOT / "skills/work-charter-t3").as_posix() + "/"
-        for name in ("t3-agy", "t3-codex", "t3-opencode", "t3-claude", "t3-dsh"):
-            entry = skill_sources.instruction_body(name).replace(root, "")
-            self.assertEqual(entry.count(section + charter.rstrip()), 1)
-            self.assertLess(entry.index("/routing/resolve.py"), entry.index(section))
+        charter = read("instructions/t3-charter.md").strip()
+        root = skill_sources.ROOT.as_posix()
+        for name in skill_sources.TARGETS:
+            entry = skill_sources.instruction_body(name)
+            self.assertEqual(entry.count(charter.replace("](../", "](" + root + "/")), 1)
+            self.assertLess(entry.index("/routing/resolve.py"), entry.index("# T3 Work Charter"))
+            self.assertEqual("仅实际运行 GPT-6.2 Sol" in entry, name == "t3-codex")
         shared = read("instructions/shared.md")
-        triggers = [line for line in shared.splitlines() if "gpt-6-2-sol-guidance" in line]
+        triggers = [line for line in read("instructions/codex-common.md").splitlines() if "gpt-6-2-sol.md" in line]
         self.assertEqual(len(triggers), 1)
         self.assertIn("仅实际运行 GPT-6.2 Sol", triggers[0])
         self.assertIn("首次输出前", triggers[0])
         self.assertIn("其他型号跳过", triggers[0])
         self.assertIn("skills/<slug>/SKILL.md", shared)
-        self.assertIn("执行偏航用 project-reassessment", shared)
-        self.assertTrue((ROOT / "skills/project-reassessment/SKILL.md").is_file())
+        self.assertIn("方向重评、复盘和规则审议读 work-charter-t3", shared)
+        self.assertTrue((ROOT / "skills/work-charter-t3/references/reassessment.md").is_file())
         self.assertIn("允许使用同家族的独立审查线程", charter)
         self.assertIn("未参与被审成果设计、实现或融合", charter)
         self.assertNotIn("Astra", triggers[0])
         self.assertNotIn("Running a GPT-family", shared)
-        self.assertIn("projectId", charter)
+        self.assertIn("projectId", read("instructions/t3-common.md"))
         sessions = read("skills/work-charter-t3/references/t3-sessions.md")
         self.assertNotIn("辅助取证按实际派发者所在端选择", sessions)
         self.assertIn("项目", sessions)

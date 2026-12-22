@@ -1,7 +1,0 @@
-interface:
-  display_name: "Work Charter"
-  short_description: "Carry authorized outcomes through to delivery"
-  default_prompt: "Use $work-charter to continue the authorized outcome, reuse the applicable agreement, and resolve methods and handoffs within its real boundaries."
-
-policy:
-  allow_implicit_invocation: true

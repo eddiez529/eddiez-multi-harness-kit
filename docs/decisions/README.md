@@ -1,5 +1,7 @@
 # 关键设计决策
 
+[交付、文档与套件发行 · Integrated delivery and distribution](charter-suite.md)
+
 [English](README.en.md) · **简体中文**
 
 本目录记录架构选择背后的约束、代价和重新评估条件。模型目录、订阅情况和本机配置会独立变化，因此文档保留选择方法和维护入口。某个项目下一次会采用哪条路线，以当前配置和该项目的查询结果为准。

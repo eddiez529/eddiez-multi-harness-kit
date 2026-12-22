@@ -16,7 +16,7 @@ from zipfile import ZipFile, ZipInfo
 
 from check_repository import SnapshotError, git_index_output, is_safe_repo_path, is_forbidden_manifest_path
 from check_skill_packages import OWN_SKILL_SLUGS
-from manage_install import candidate_package_digest
+from package_identity import candidate_package_digest
 
 ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = "eddiez529/eddiez-multi-harness-kit"
@@ -25,6 +25,9 @@ STANDALONE = frozenset({
     "retrospective-and-rules", "use-powershell-safely", "work-charter", "work-charter-t3",
 })
 SUITE_ONLY = frozenset({"harness-ops", "gpt-6-2-sol-guidance"})
+# Historical classifications are immutable. New batches carry no per-Skill targets.
+LEGACY_SKILLS = STANDALONE | SUITE_ONLY
+DOC_PAGES = ("profile", "readme", "guides")
 VERSION = re.compile(r"(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)", re.ASCII)
 COMMIT = re.compile(r"[0-9a-f]{40}")
 
@@ -46,7 +49,7 @@ def read_snapshot(commit):
     require(COMMIT.fullmatch(commit), "Supply the full commit ID")
     require(git("rev-parse", "HEAD").decode().strip() == commit, "Checkout differs from requested commit")
     require(not git("status", "--porcelain", "--untracked-files=all"), "Commit the intended files first")
-    for command in (["build_source_map.py", "--check"],
+    for command in (["sync_layers.py", "--check"], ["build_source_map.py", "--check"],
                     ["check_repository.py", "--json", "--index", "--verify-stable-history"],
                     ["check_source_contract.py", "--json"]):
         subprocess.run([sys.executable, "-B", str(ROOT / "scripts" / command[0]), *command[1:]],
@@ -82,13 +85,14 @@ def read_tree(commit):
     return content
 
 
-def inventory(files):
+def inventory(files, *, legacy=False):
     """Day-to-day packaging checks have no dependency on a numbered release."""
-    require(STANDALONE.isdisjoint(SUITE_ONLY) and (STANDALONE | SUITE_ONLY) == OWN_SKILL_SLUGS,
+    require(STANDALONE.isdisjoint(SUITE_ONLY) and (STANDALONE | SUITE_ONLY) == LEGACY_SKILLS,
             "Classify every first-party Skill exactly once")
     catalog = json.loads(files["release/skills-development.json"])["skills"]
     folders = {path.split("/")[1] for path in files if path.startswith("skills/")}
-    require(folders == set(catalog) == OWN_SKILL_SLUGS, "Incomplete or unknown Skill set")
+    expected = LEGACY_SKILLS if legacy else OWN_SKILL_SLUGS
+    require(folders == set(catalog) == expected, "Incomplete or unknown Skill set")
     for slug in sorted(catalog):
         prefix = f"skills/{slug}/"
         actual = {k[len(prefix):]: sha(v) for k, v in files.items() if k.startswith(prefix)}
@@ -101,21 +105,42 @@ def inventory(files):
     return catalog
 
 
+def check_documents(files, plan):
+    docs = plan.get("public_docs", {})
+    for page in DOC_PAGES:
+        status = docs.get(page, "")
+        require(isinstance(status, str) and status in {"updated", "unchanged", "deferred"}
+                and isinstance(docs.get(page + "_reason"), str) and docs[page + "_reason"].strip(),
+                f"Record the {page} decision and reason before publication")
+    targets = docs.get("targets")
+    require(isinstance(targets, list) and targets, "Declare the reviewed public targets")
+    from sync_layers import anchors
+    for link in [*targets, "README.md", "README.zh-CN.md", "docs/commands.md"]:
+        name, _, fragment = link.partition("#")
+        require(name.endswith(".md") and files.get(name, b"").strip(), f"Missing public target {name}")
+        if fragment:
+            require(list(anchors(files[name].decode("utf8"))).count(fragment) == 1,
+                    f"Missing or ambiguous public anchor {link}")
+
+
 def load_plan(files, version):
     require(VERSION.fullmatch(version), "Expected a numeric suite version")
     plan = tomllib.loads(files[f"release/series/suite-v{version}.toml"].decode())
-    catalog = inventory(files)
-    require(plan["schema"] == 1 and plan["suite"] == version, "Wrong release series")
-    require(set(plan["skills"]) == OWN_SKILL_SLUGS, "Incomplete or unknown Skill set")
+    schema = plan["schema"]
+    catalog = inventory(files, legacy=schema == 1)
+    require(type(schema) is int and schema in {1, 2} and plan["suite"] == version, "Wrong release series")
+    require(set(plan["skills"]) == set(catalog), "Incomplete or unknown Skill set")
     for slug, spec in plan["skills"].items():
         require(spec["sha256"] == catalog[slug]["package_sha256"], f"Unreviewed package change for {slug}")
         require(spec["version"] == "" or VERSION.fullmatch(spec["version"]), f"Invalid version for {slug}")
-        require(not spec["version"] or slug in STANDALONE, f"Suite-only Skill has a version: {slug}")
+        require(not spec["version"] or (schema == 1 and slug in STANDALONE), f"Suite-only Skill has a version: {slug}")
         require(isinstance(spec.get("name"), str) and spec["name"].strip(), f"Missing name for {slug}")
     for name, spec in [("suite", plan), *plan["skills"].items()]:
         if name == "suite" or spec["version"]:
             for field in ("summary", "summary_zh"):
                 require(isinstance(spec.get(field), str) and spec[field].strip(), f"Missing {field} for {name}")
+    if schema == 2:
+        check_documents(files, plan)
     return plan
 
 
@@ -167,7 +192,7 @@ def build(files, version, commit):
         assets[tag + ".md"] = notes.encode()
         records.append(dict(tag=tag, title=title, latest=not slug, asset=filename,
                             sha256=sha(data), files=len(entries), notes=tag + ".md"))
-    index = dict(schema=1, commit=commit, suite=suite, releases=records)
+    index = dict(schema=plan["schema"], commit=commit, suite=suite, releases=records)
     assets["release-set.json"] = (json.dumps(index, indent=2, ensure_ascii=False) + "\n").encode()
     assets["SHA256SUMS"] = "".join(f"{sha(data)}  {path}\n" for path, data in sorted(assets.items())).encode()
     return assets
@@ -367,22 +392,30 @@ def baseline(commit, tags, releases):
 
 
 def compute_plan(files, base):
-    current = inventory(files)
-    changed = sorted(s for s in STANDALONE if current[s]["package_sha256"] != base["packages"][s])
-    license_changes = sorted(s for s in STANDALONE if sha(files["LICENSE"]) != base["licenses"][s])
+    legacy = set(json.loads(files["release/skills-development.json"])["skills"]) == LEGACY_SKILLS
+    current = inventory(files, legacy=legacy)
+    independent = STANDALONE if legacy else frozenset()
+    changed = sorted(s for s in independent if current[s]["package_sha256"] != base["packages"][s])
+    license_changes = sorted(s for s in independent if sha(files["LICENSE"]) != base["licenses"][s])
+    if not legacy and files["LICENSE"] != base["previous"]["LICENSE"]:
+        license_changes.append("suite")
     # Adding a proposed series file and refreshing its map cannot justify its own release.
     def source(snapshot):
         return {k: v for k, v in snapshot.items()
                 if not k.startswith("release/series/") and k != "provenance/source-map.json"}
 
     return dict(baseline=base["tags"], suite_changed=source(files) != source(base["previous"]),
-                changed=changed, unchanged=sorted(STANDALONE.difference(changed)),
-                license_changed=license_changes, suite_only=sorted(SUITE_ONLY))
+                schema=1 if legacy else 2, changed=changed, unchanged=sorted(independent.difference(changed)),
+                license_changed=license_changes, suite_only=sorted(set(current) - independent),
+                public_docs={name: "unverified" for name in DOC_PAGES})
 
 
 def check_plan(plan, comparison, existing_tags):
     """New publication only. Neither historical rebuilds nor retries choose new versions."""
+    require(plan["schema"] == comparison["schema"], "Wrong release schema")
     selected = {name for name, spec in plan["skills"].items() if spec["version"]}
+    if plan["schema"] == 2:
+        require(not selected, "Only the suite may be released")
     changed = set(comparison["changed"])
     require(comparison["suite_changed"], "No suite changes to release")
     require(not changed - selected, f"Missing independent releases: {sorted(changed - selected)}")
@@ -426,12 +459,17 @@ def draft(files, comparison, previous):
     previous_suite = latest_tags(base, None)["suite"]
     prior = tomllib.loads(previous[f"release/series/{previous_suite}.toml"].decode())
     rows = ["# Version targets only. Fill in the release notes before building.",
-            "schema = 1", f'suite = "{versions["suite"]}"', 'summary = ""', 'summary_zh = ""']
+            f'schema = {comparison["schema"]}', f'suite = "{versions["suite"]}"', 'summary = ""', 'summary_zh = ""']
     if comparison["license_changed"]:
         rows.append("# Review LICENSE changes for " + ", ".join(comparison["license_changed"]))
+    if comparison["schema"] == 2:
+        rows.extend(["", "[public_docs]", "# updated / unchanged / deferred with scope and reason",
+                     'targets = ["README.md", "README.zh-CN.md", "docs/commands.md"]'])
+        for key in DOC_PAGES:
+            rows.extend([f'{key} = "unverified"', f'{key}_reason = ""'])
     rows.extend(["", "[baseline]"])
     rows.extend(f'"{tag}" = "{commit}"' for tag, commit in base.items())
-    for slug, spec in sorted(inventory(files).items()):
+    for slug, spec in sorted(inventory(files, legacy=comparison["schema"] == 1).items()):
         rows.extend(["", f"[skills.{slug}]", "name = " + json.dumps(prior["skills"][slug]["name"]),
                      f'version = "{versions.get(slug, "")}"', f'sha256 = "{spec["package_sha256"]}"'])
         if slug in versions:
@@ -476,7 +514,12 @@ def main():
     try:
         commit = args.commit or git("rev-parse", "HEAD").decode().strip()
         # A prior batch may need reconciliation after HEAD has advanced.
-        files = read_tree(commit) if args.plan or args.reconcile else read_snapshot(commit)
+        files = read_tree(commit) if args.plan or args.reconcile or args.verify else read_snapshot(commit)
+        if args.verify:
+            if load_plan(files, args.suite)["schema"] == 1:
+                require(local_tags().get("suite-v" + args.suite) == commit, "Historical tag mismatch")
+            else:
+                files = read_snapshot(commit)
         if args.plan or args.output:
             source, tags, releases = history(args)
             base = baseline(commit, tags, releases)
@@ -488,7 +531,9 @@ def main():
                     print(json.dumps(dict(commit=commit, source=source, **comparison,
                                           suggested_versions=suggestions(files, comparison))))
                 return 0
-            check_plan(load_plan(files, args.suite), comparison, set(tags) | set(local_tags()))
+            release = load_plan(files, args.suite)
+            require(release["schema"] == 2, "Schema 1 is historical only")
+            check_plan(release, comparison, set(tags) | set(local_tags()))
             if comparison["license_changed"]:
                 print("Review LICENSE changes for " + ", ".join(comparison["license_changed"]), file=sys.stderr)
         assets = build(files, args.suite, commit)

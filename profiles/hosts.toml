@@ -1,5 +1,6 @@
 # Native entry, layout, disclosure and rehearsal are independent decisions.
 [desktop-codex]
+frozen = true
 title = "Codex Desktop"
 entry = "AGENTS.md"
 layout = "desktop"
@@ -14,6 +15,7 @@ mcp = "config.toml"
 rehearsal = true
 
 [native-agy]
+frozen = true
 title = "Standalone Antigravity"
 entry = "GEMINI.md"
 layout = "gemini"

@@ -97,7 +97,8 @@ class Distribution(unittest.TestCase):
         self.assertNotIn("private-only",data)
         self.assertNotIn("{{",data)
         self.assertEqual(data.count("同一验收条件连续三次"),1)
-        self.assertIn("工作安排", data)
+        self.assertIn("**Direct**", data)
+        self.assertIn("**Team**", data)
         restore = entries.execute(key,target,restore=result["receipt"])
         entries.execute(key,target,restore=result["receipt"], apply_plan=restore["plan_sha256"])
         self.assertFalse(target.exists())
@@ -129,10 +130,10 @@ class Distribution(unittest.TestCase):
 
     def test_incomplete_core_rejected(self):
         real = Path.read_text
-        for term in ("<!-- resident:end -->","同一验收条件连续三次","**独立审查 R**"):
+        for term in ("多轮复用","同一验收条件连续三次","**独立审查 R**"):
             def missing(p, *args, **kwargs):
                 body = real(p,*args,**kwargs)
-                return body.replace(term,"") if p.name == "SKILL.md" else body
+                return body.replace(term,"") if p.name in {"shared.md","t3-charter.md"} else body
             with patch.object(Path,"read_text",missing), self.assertRaises(ValueError):
                 sources.compose("t3-opencode")
 
@@ -254,7 +255,7 @@ class Distribution(unittest.TestCase):
         compile(app, "app.pyw", "exec")
 
     def test_duplicate_source_is_not_order_dependent(self):
-        self.fixture(self.local / "skills/manage-project-docs")
+        self.fixture(self.local / "skills/work-charter-t3")
         with self.assertRaisesRegex(ValueError, "Multiple providers"):
             sources.origins(self.key, self.local)
 
@@ -262,7 +263,8 @@ class Distribution(unittest.TestCase):
         for profile in sources.TARGETS:
             shared, specific = sources.compose(profile)
             joined = shared + "\n" + specific
-            self.assertIn("single-writer maintenance entry", shared)
+            self.assertIn("单写者入口维护", shared)
+            self.assertIn("只读调查、独立 R", shared)
             self.assertNotIn("Codex writes and maintains code graph indexes", joined)
             self.assertNotIn("Shell** (always works)", joined)
             self.assertNotIn("code-review-graph", joined.lower())

@@ -185,13 +185,34 @@ def disabled_paths(profile, target):
     paths = set()
     for row in data.get("skills", {}).get("config", []):
         if row.get("path") and row.get("enabled") is False:
-            path = Path(row["path"]).expanduser()
-            paths.add(path if path.name.casefold() == "skill.md" else path / "SKILL.md")
+            paths.add(sources.skill_file(row["path"]))
     return paths
 
 
-def profile_plan(target, profile, local=None, cache=None, baseline=None):
+def removal_routes(profile):
+    # A retired public source and a private merge are never interchangeable.
+    owners = set(sources.PROFILES[profile])
+    if profile not in sources.PUBLIC_ONLY:
+        owners.update(sources.COMMON["private"])
+    return {**{v: k for k, v in sources.COMMON["renamed"].items() if k in owners},
+            **{k: None for k in sources.COMMON["retired"]},
+            **{k: v for k, v in sources.COMMON["merged"].items() if v in owners}}
+
+
+def proven_ownership(plan):
+    """Older receipts also listed matching, untouched third-party copies."""
+    if plan.get("ownership_schema") == 2:
+        return dict(plan["managed"])
+    return {n: files for n, files in plan["managed"].items()
+            if files and plan.get("changes", {}).get(n, {}).get("new") == files
+            and plan["changes"][n].get("old") != files}
+
+
+def profile_plan(target, profile, local=None, cache=None, baseline=None, *,
+                 ownership_receipts=(), confirmed_retirements=()):
     """Build one immutable view for CLI, workbench and audit. Never install on preview."""
+    if profile not in sources.TARGETS:
+        raise ValueError("Use the matching frozen snapshot or an active profile")
     target = sources.check_location(Path(target)).resolve()
     if target.is_relative_to(SOURCE.parent):
         raise ValueError('Cannot publish into the distribution checkout')
@@ -212,16 +233,42 @@ def profile_plan(target, profile, local=None, cache=None, baseline=None):
             if (path.name != "plan.json" or path.parent.parent != target.parent
                     or not path.parent.name.startswith("skill-publish-")):
                 raise ValueError("Unexpected local receipt location")
-    if baseline:
-        previous = json.loads(sources.check_location(Path(baseline)).read_bytes())
+    if ownership_receipts and not baseline:
+        raise ValueError("Additional evidence requires the current baseline")
+    gaps = {}
+    for index, receipt in enumerate((*((baseline,) if baseline else ()), *ownership_receipts)):
+        path = sources.check_location(Path(receipt))
+        if (path.name != "plan.json" or path.parent.parent != target.parent
+                or not path.parent.name.startswith("skill-publish-")):
+            raise ValueError("Unexpected ownership receipt location")
+        previous = json.loads(path.read_bytes())
         plan = previous.get('plan', {})
         if (previous.get('status') != 'applied' or plan.get('target') != str(target)
                 or plan.get('profile') != profile):
             raise ValueError('Baseline must be the applied receipt for this target and profile')
-        known = plan['managed']
+        verified = proven_ownership(plan)
+        if index == 0:
+            if plan.get("ownership_schema") == 2:
+                # Current receipts are authoritative, including omitted or retired names.
+                known = verified
+            else:
+                # A legacy receipt could mark a matching, untouched copy as managed.
+                # Accept earlier proof only for the exact bytes of such a claim.
+                gaps = {n: files for n, files in plan["managed"].items()
+                        if files and n not in plan.get("changes", {})}
+                known = {**{k: v for k, v in known.items() if k in gaps and gaps[k] == v}, **verified}
+        else:
+            known.update({k: v for k, v in verified.items() if k in gaps and v == gaps[k]})
     disabled = disabled_paths(profile, target)
     choices = sources.origins(profile, root, cache)
-    result = dict(profile=profile, target=str(target), changes={}, inventory={}, managed={})
+    routes = removal_routes(profile)
+    for old_name, receiver in routes.items():
+        if (receiver in choices and target / old_name / "SKILL.md" in disabled
+                and target / receiver / "SKILL.md" not in disabled):
+            raise ValueError(f"Disabled Skill needs explicit disposition: {old_name}")
+    result = dict(profile=profile, target=str(target), changes={}, inventory={}, managed={},
+                  ownership_schema=2, removals={}, confirmed_retirements=sorted(confirmed_retirements),
+                  disable_check="config" if profile.endswith("codex") else "unverified")
     for name, (kind, folder) in choices.items():
         old = manifest(target / name)
         new = manifest(folder) if folder else None
@@ -256,27 +303,54 @@ def profile_plan(target, profile, local=None, cache=None, baseline=None):
             raise ValueError('Source and target cannot overlap')
         if old is not None and old != new and old != known.get(name):
             raise ValueError(f'Unmanaged or changed installation: {name}, installed {digest(old)}, expected {digest(new)}')
-        result['managed'][name] = new
-        retired = sources.COMMON['renamed'].get(name)
-        if retired:
-            prior = manifest(target / retired)
-            if prior is not None:
-                if target / retired / "SKILL.md" in disabled and target / name / "SKILL.md" not in disabled:
-                    raise ValueError(f'Disabled Skill needs explicit disablement under the new name: {retired}')
-                if old is not None:
-                    raise ValueError(f'Both names installed: {retired}, {name}')
-                if prior != known.get(retired):
-                    raise ValueError(f'Unmanaged or changed previous name: {retired}')
-                result['changes'][retired] = dict(old=prior, new=None)
-                item['retire'] = retired
+        if old is None or known.get(name) == old:
+            result['managed'][name] = new
+        else:
+            item["actual_source"] = "unmanaged-matching"
+        retired = sources.COMMON["renamed"].get(name)
+        if retired and manifest(target / retired) is not None:
+            if old is not None:
+                raise ValueError(f"Both names installed: {retired}, {name}")
+            item["retire"] = retired
         item['state'] = ('current' if old == new else
                          'rename' if 'retire' in item else 'update' if old else 'install')
         if old != new:
             result['changes'][name] = dict(old=old, new=new)
+    # Install the receiving package first. Only then retire a proven old copy.
+    for name, receiver in routes.items():
+        old = manifest(target / name)
+        if old is None:
+            continue
+        if known.get(name) != old:
+            raise ValueError(f"Unproven ownership or modified retired Skill: {name}")
+        if receiver and receiver not in result["managed"]:
+            raise ValueError(f"Missing managed merge destination: {receiver}")
+        if target / name / "SKILL.md" in disabled:
+            if not receiver or target / receiver / "SKILL.md" not in disabled:
+                raise ValueError(f"Disabled Skill needs explicit disposition: {name}")
+        if not profile.endswith("codex") and name not in confirmed_retirements:
+            raise ValueError(f"Confirm host enablement before retiring {name}")
+        result["removals"][name] = {"receiver": receiver, "before": digest(old)}
+        result["changes"][name] = {"old": old, "new": None}
+        result["inventory"][name] = {
+            "state": ("rename" if name in sources.COMMON["renamed"].values() else
+                      "merge" if receiver else "retire"), "source": "installed",
+            "actual_source": "managed", "required": False, "source_sha256": None,
+            "last_verified": owner.get("verification", {}).get(profile, {}).get(name),
+            "path": None, "loaded": "disabled" if target / name / "SKILL.md" in disabled else "unverified",
+            "installed": True, "installed_sha256": digest(old), "receiver": receiver,
+        }
+    if profile.endswith("codex"):
+        result["disabled_names"] = sorted(name for name in result["inventory"]
+                                          if target / name / "SKILL.md" in disabled)
+    if set(confirmed_retirements) - result["removals"].keys():
+        raise ValueError("Unexpected retirement confirmation")
     return result
 
 
-def restore_plan(target, profile, receipt):
+def restore_plan(target, profile, receipt, *, confirmed_retirements=()):
+    if profile not in sources.TARGETS:
+        raise ValueError("Use the matching frozen snapshot or an active profile")
     target = sources.check_location(Path(target)).resolve()
     path = sources.check_location(Path(receipt)).resolve()
     transaction = path.parent
@@ -289,12 +363,35 @@ def restore_plan(target, profile, receipt):
             or prev['target'] != str(target) or prev.get('restore')):
         raise ValueError('Not a matching applied receipt')
     changes, inventory = {}, {}
-    managed = dict(prev['managed'])
-    valid = set(sources.PROFILES[profile]) | set(sources.COMMON['renamed'].values())
+    managed = proven_ownership(prev).copy()
+    routes = removal_routes(profile)
+    retiring = {name for name, delta in prev["changes"].items() if delta["new"] is None}
+    if not retiring <= routes.keys():
+        raise ValueError("Unrecognized restoration scope")
+    disabled = disabled_paths(profile, target)
+    checked = set(prev["changes"]) | {routes[n] for n in retiring if routes[n]}
+    disabled_now = sorted(n for n in checked if target / n / "SKILL.md" in disabled)
+    confirm = retiring
+    if profile.endswith("codex") and "disabled_names" in prev:
+        if disabled_now != sorted(checked.intersection(prev["disabled_names"])):
+            raise ValueError("Disabled Skill configuration changed since publication")
+        confirm = set()
+    if set(confirmed_retirements) != confirm:
+        raise ValueError(f"Confirm host enablement again before restoring: {sorted(confirm)}")
+    valid = set(sources.PROFILES[profile])
+    if prev.get("ownership_schema") != 2:
+        valid.update(sources.COMMON["renamed"].values())
     if profile not in sources.PUBLIC_ONLY:
         valid.update(sources.COMMON['private'] + sources.COMMON['external'])
     for name, delta in reversed(list(prev['changes'].items())):
-        if name not in valid or manifest(target / name) != delta['new']:
+        migration = prev.get("removals", {}).get(name)
+        if (prev.get("ownership_schema") == 2 and name in routes
+                and delta["new"] is None and delta["old"]
+                and migration == {"receiver": routes[name], "before": digest(delta["old"])}
+                and (not routes[name] or routes[name] in managed)):
+            valid.add(name)
+        if (name not in valid or manifest(target / name) != delta['new']
+                or (delta["new"] is not None and managed.get(name) != delta["new"])):
             raise ValueError(f'Cannot restore changed target: {name}')
         folder = sources.check_location(transaction / 'backup' / name)
         if manifest(folder) != delta['old']:
@@ -306,7 +403,8 @@ def restore_plan(target, profile, receipt):
         else:
             managed[name] = delta['old']
     return dict(profile=profile, target=str(target), changes=changes, managed=managed,
-                inventory=inventory, restore=str(path))
+                inventory=inventory, ownership_schema=2, restore=str(path),
+                disabled_names=disabled_now, confirmed_retirements=sorted(confirm))
 
 
 def digest(plan: dict) -> str:
@@ -400,6 +498,10 @@ def main() -> None:
     parser.add_argument('--external-root', type=Path)
     parser.add_argument('--baseline', type=Path, help='Previously applied plan.json')
     parser.add_argument('--restore', type=Path, help='Reverse an applied transaction with a fresh preview')
+    parser.add_argument("--ownership-receipt", type=Path, action="append", default=[],
+                        help="Earlier applied sibling transaction proving installation, repeatable")
+    parser.add_argument("--confirmed-retirement", action="append", default=[],
+                        help="Name checked for disablement before removal or restoration when automatic checks are unavailable")
     args = parser.parse_args()
     target = args.target
     if os.name == 'nt' and is_windows_network_path(target):
@@ -420,10 +522,13 @@ def main() -> None:
     names = PROFILES[args.profile]
     def build():
         if args.restore:
-            return restore_plan(target, args.profile, args.restore)
+            return restore_plan(target, args.profile, args.restore,
+                                confirmed_retirements=args.confirmed_retirement)
         if args.profile not in sources.PROFILES:
             return get_plan(target, names)
-        return profile_plan(target, args.profile, args.private_root, args.external_root, args.baseline)
+        return profile_plan(target, args.profile, args.private_root, args.external_root, args.baseline,
+                            ownership_receipts=args.ownership_receipt,
+                            confirmed_retirements=args.confirmed_retirement)
 
     def show(plan):
         print(json.dumps(dict(profile=args.profile, target=str(target), changes=list(plan["changes"]),

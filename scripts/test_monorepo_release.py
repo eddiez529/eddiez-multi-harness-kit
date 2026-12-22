@@ -97,11 +97,10 @@ def create_baseline_clone(destination: Path) -> Path:
     if completed.returncode != 0:
         raise AssertionError(f"git clone failed: {completed.stderr}")
     run_git(repo, "checkout", "--quiet", "-B", "test-monorepo-migration", BASELINE_COMMIT)
-    for relative in OWNED_TOOLING_FILES:
-        src = ROOT / relative
-        dst = repo / relative
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(src, dst)
+    # Rebuild the original nine-package migration and installer samples with
+    # their pinned schema-1/v3 tools. The active v4 tree is tested separately.
+    run_git(repo, "checkout", "92612a2ea58dee56ae31f236958b33ca1da1ac06",
+            "--", *OWNED_TOOLING_FILES)
     return repo
 
 

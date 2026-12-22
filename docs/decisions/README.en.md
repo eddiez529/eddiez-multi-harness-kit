@@ -1,5 +1,7 @@
 # Design decisions
 
+[交付、文档与套件发行 · Integrated delivery and distribution](charter-suite.md)
+
 **English** · [简体中文](README.md)
 
 These notes explain the constraints, trade-offs, and conditions for revisiting architectural decisions. Model catalogs, subscriptions, and local settings change independently. Use these documents for the selection method and its owner. Check the effective configuration and the project's current query for the actual route.

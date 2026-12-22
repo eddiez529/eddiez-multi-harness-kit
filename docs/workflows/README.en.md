@@ -4,7 +4,7 @@
 
 One agent can deliver independently, or a team can work in parallel. Both arrangements use the same standard. The inputs, entry point, and outcome the user actually relies on determine what work and evidence are needed.
 
-[Architecture](../architecture/README.en.md) · [Design decisions](../decisions/README.en.md) · [Work Charter T3](../skills/work-charter-t3/README.md) · [Standalone Work Charter](../skills/work-charter/README.md)
+[Architecture](../architecture/README.en.md) · [Design decisions](../decisions/README.en.md) · [Work Charter T3](../skills/work-charter-t3/README.md) · [Standalone Work Charter](../skills/work-charter-t3/README.md)
 
 ## Define the outcome
 

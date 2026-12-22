@@ -64,9 +64,9 @@ separately.
 Use the installed method section for the current action, whether or not Work
 Charter is selected for delivery:
 
-- [Failures And Recovery](../../skills/work-charter/references/coordination-and-recovery.md#failures-and-recovery)
+- [Failures And Recovery](../../skills/work-charter-t3/references/coordination-and-recovery.md#failures-and-recovery)
   for choosing the next recovery action.
-- [Evidence Scope And Integrity](../../skills/work-charter/references/coordination-and-recovery.md#evidence-scope-and-integrity)
+- [Evidence Scope And Integrity](../../skills/work-charter-t3/references/coordination-and-recovery.md#evidence-scope-and-integrity)
   for reconciling an uncertain effect.
 
 Read only the section needed for that action. Use the task's actual delivery
@@ -253,7 +253,7 @@ actual loading and workflow acceptance retain their observed scope.
 ## 4. Authority, Lesson Placement, And Maintenance
 
 Follow established project routing for ordinary facts. Use
-[Project Docs](../../skills/manage-project-docs/SKILL.md) for retention, placement,
+[Project Docs](../../skills/work-charter-t3/references/project-docs.md) for retention, placement,
 reuse or governance judgment.
 
 Keep one-off diagnostics in task/current state, product rules at the confirmed
@@ -269,7 +269,7 @@ remaining gap.
 
 ### 4.2 Experience Distillation
 
-For a period review or a cross-layer rule change, use [Retrospective and Rules](../../skills/retrospective-and-rules/SKILL.md). For project knowledge placement use [Project Docs](../../skills/manage-project-docs/SKILL.md). Keep reply-only discussion in the reply. Existing authority covers ordinary project maintenance. Material standing-rule changes require the user's concrete confirmation. Verify the changed meaning and affected readers.
+For a period review or a cross-layer rule change, use [Retrospective and Rules](../../skills/work-charter-t3/references/retrospective-and-rules.md). For project knowledge placement use [Project Docs](../../skills/work-charter-t3/references/project-docs.md). Keep reply-only discussion in the reply. Existing authority covers ordinary project maintenance. Material standing-rule changes require the user's concrete confirmation. Verify the changed meaning and affected readers.
 
 ## 5. Compatibility And Revalidation
 

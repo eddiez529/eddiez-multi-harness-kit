@@ -34,7 +34,7 @@ def fixture_plan(files, selected):
 def synthetic_files(changed=()):
     files = {"LICENSE": b"test"}
     entries = {}
-    for slug in sorted(rs.OWN_SKILL_SLUGS):
+    for slug in sorted(rs.LEGACY_SKILLS):
         contents = b"new" if slug in changed else b"old"
         paths = {"SKILL.md": rs.sha(contents)}
         files[f"skills/{slug}/SKILL.md"] = contents
@@ -70,14 +70,20 @@ class ReleaseSetTests(unittest.TestCase):
             for item in (root / base).rglob("*"):
                 if item.is_file():
                     cls.files[item.relative_to(root).as_posix()] = item.read_bytes()
-        fixture_plan(cls.files, rs.STANDALONE)
+        for name in ("README.md", "README.zh-CN.md", "docs/commands.md"):
+            cls.files[name] = (root / name).read_bytes()
+        fixture_plan(cls.files, set())
+        path = f"release/series/suite-v{FIRST}.toml"
+        cls.files[path] = cls.files[path].replace(b"schema = 1", b"schema = 2") + (
+            b'\n[public_docs]\ntargets = ["docs/commands.md"]\n' +
+            b"".join(f'{p} = "unchanged"\n{p}_reason = "test fixture"\n'.encode() for p in rs.DOC_PAGES))
         cls.plan = rs.load_plan(cls.files, FIRST)
         cls.commit = TARGET
 
     def build(self, files=None, version=None):
         return rs.build(files or self.files, version or self.version, self.commit)
 
-    def test_two_levels_and_exact_skill_payloads(self):
+    def test_suite_only_exact_payload(self):
         assets = self.build()
         rows = json.loads(assets["release-set.json"])["releases"]
         versioned = {slug: spec["version"] for slug, spec in self.plan["skills"].items() if spec["version"]}
@@ -103,14 +109,68 @@ class ReleaseSetTests(unittest.TestCase):
                 for key, value in expected.items():
                     self.assertEqual(archive.read(key), value)
 
+
+    def test_current_plan_requires_document_decisions_and_exact_targets(self):
+        plan = self.plan
+        docs = plan["public_docs"]
+        for patch_set in ({"profile": "unverified"}, {"readme_reason": " "},
+                          {"targets": []}, {"targets": ["README.md#unknown-anchor"]}):
+            with self.assertRaises(ValueError):
+                rs.check_documents(self.files, {**plan, "public_docs": {**docs, **patch_set}})
+
+    def test_two_suite_batches_after_independent_releases(self):
+        first = synthetic_files()
+        fixture_plan(first, rs.STANDALONE)
+        tags, releases = published(rs.build(first, FIRST, PRIOR))
+        trees = {PRIOR: first}
+        def history(*args):
+            if args[0] == "show":
+                oid, path = args[1].split(":")
+                return trees[oid][path]
+            return b""
+
+        latest = {k: v for k, v in self.files.items() if not k.startswith("release/series/")}
+        with patch.object(rs, "git", side_effect=history), patch.object(rs, "read_tree", side_effect=trees.__getitem__):
+            for number, oid in enumerate(("c" * 40, TARGET)):
+                base = rs.baseline(oid, tags, releases)
+                if number:
+                    latest = {**latest, "LICENSE": b"new license"}
+                comparison = rs.compute_plan(latest, base)
+                self.assertEqual(comparison["schema"], 2)
+                self.assertEqual(comparison["changed"], [])
+                if number:
+                    self.assertEqual(comparison["license_changed"], ["suite"])
+                text = rs.draft(latest, comparison, base["previous"])
+                self.assertIn('profile = "unverified"', text)
+                text = (text.replace('summary = ""', 'summary = "Release"')
+                        .replace('summary_zh = ""', 'summary_zh = "更新"')
+                        .replace('"unverified"', '"updated"').replace('_reason = ""', '_reason = "covered"'))
+                plan = tomllib.loads(text)
+                version = plan["suite"]
+                latest = {**latest, f"release/series/suite-v{version}.toml": text.encode()}
+                rs.check_plan(plan, comparison, tags)
+                current_tags, current_releases = published(rs.build(latest, version, oid))
+                self.assertEqual(set(current_tags), {f"suite-v{version}"})
+                trees[oid] = latest
+                tags.update(current_tags)
+                releases.update(current_releases)
+            self.assertFalse(rs.compute_plan(latest, rs.baseline(TARGET, tags, releases))["suite_changed"])
+            promised = f"{DOCS}-v{FIRST}"
+            with self.assertRaisesRegex(ValueError, "MISSING"):
+                rs.baseline(TARGET, {k:v for k,v in tags.items() if k != promised},
+                            {k:v for k,v in releases.items() if k != promised})
+            releases[promised]["assets"] = []
+            with self.assertRaisesRegex(ValueError, promised):
+                rs.baseline(TARGET, tags, releases)
+
     def test_missing_files(self):
         for key in ("LICENSE", "skills/feishu-bot-messaging/SKILL.md",
-                    "docs/skills/project-reassessment/README.zh-CN.md"):
+                    "docs/skills/work-charter-t3/README.zh-CN.md"):
             with self.subTest(key=key), self.assertRaises(ValueError):
                 self.build({k: v for k, v in self.files.items() if k != key})
 
     def test_empty_guide_or_license(self):
-        for key in ("LICENSE", f"docs/skills/{DOCS}/README.md", f"docs/skills/{DOCS}/README.zh-CN.md"):
+        for key in ("LICENSE", "docs/skills/work-charter-t3/README.md", "docs/skills/work-charter-t3/README.zh-CN.md"):
             with self.subTest(key=key), self.assertRaisesRegex(ValueError, "Missing"):
                 self.build({**self.files, key: b"  \n"})
 
@@ -219,7 +279,7 @@ class PlanningTests(unittest.TestCase):
                 rs.load_plan(files, FIRST)
         with patch.object(rs, "SUITE_ONLY", rs.SUITE_ONLY | {DOCS}):
             with self.assertRaisesRegex(ValueError, "Classify"):
-                rs.inventory(self.files)
+                rs.inventory(self.files, legacy=True)
         for key in (b'summary = "Test"', 'summary_zh = "测试"'.encode()):
             path = f"release/series/suite-v{FIRST}.toml"
             document = self.previous[path].replace(key, key.split(b'=')[0] + b'= "  "')
@@ -327,7 +387,7 @@ class PlanningTests(unittest.TestCase):
             folder = Path(tmp) / "output"
             rs.write_new(folder, assets)
             with patch.object(rs, "history", side_effect=AssertionError("verify consulted mutable history")), \
-                    patch.object(rs, "read_snapshot", return_value=files), redirect_stdout(io.StringIO()), \
+                    patch.object(rs, "read_tree", return_value=files), patch.object(rs, "local_tags", return_value=tags), redirect_stdout(io.StringIO()), \
                     patch.object(rs.sys, "argv", ["rs", "--commit", TARGET, "--suite", version, "--verify", str(folder)]):
                 self.assertEqual(rs.main(), 0)
 

@@ -1,16 +1,18 @@
 # Work Charter Design
 
+Current T3 source and maintenance are described in the [integration decision](../../decisions/charter-suite.md) and [verification guide](../../../AGENTS.md#verification). The standalone records below apply to their stated versions.
+
 ## v0.15.1 task dependencies
 
-[Work allocation](../../../skills/work-charter/references/coordination-and-recovery.md#allocation-and-shared-state) follows the specific output each downstream step needs. An interface change can affect work already in progress. The coordinator alerts the affected owners and checks which results remain valid.
+[Work allocation](https://github.com/eddiez529/eddiez-multi-harness-kit/tree/suite-v0.8.0/skills/work-charter/references/coordination-and-recovery.md#allocation-and-shared-state) follows the specific output each downstream step needs. An interface change can affect work already in progress. The coordinator alerts the affected owners and checks which results remain valid.
 
 ## v0.15.0 candidate
 
-[Reconciliation](../../../skills/work-charter/references/coordination-and-recovery.md#minimum-read-and-reconciliation-order) starts before a disputed rule can determine the reviewer or evidence. Preserve legitimate limits when their history is incomplete. Check actual participation on both sides of a review.
+[Reconciliation](https://github.com/eddiez529/eddiez-multi-harness-kit/tree/suite-v0.8.0/skills/work-charter/references/coordination-and-recovery.md#minimum-read-and-reconciliation-order) starts before a disputed rule can determine the reviewer or evidence. Preserve legitimate limits when their history is incomplete. Check actual participation on both sides of a review.
 
 ## v0.13.0 flexible Team
 
-A separate orchestrator and one or more delivery owners form a Team. Scope and written authority determine roles, parallel work and acceptance. [The arrangement](../../../skills/work-charter/SKILL.md#least-sufficient-work-arrangement) and [selected model policy](../../../skills/work-charter/references/role-model-configuration.md) govern new agreements. Earlier design entries describe their recorded releases.
+A separate orchestrator and one or more delivery owners form a Team. Scope and written authority determine roles, parallel work and acceptance. [The arrangement](https://github.com/eddiez529/eddiez-multi-harness-kit/tree/suite-v0.8.0/skills/work-charter/SKILL.md#least-sufficient-work-arrangement) and [selected model policy](https://github.com/eddiez529/eddiez-multi-harness-kit/tree/suite-v0.8.0/skills/work-charter/references/role-model-configuration.md) govern new agreements. Earlier design entries describe their recorded releases.
 ## v0.12.0 compact rules and core safeguards
 
 Current entries are short, history is linked, and conditional details load only for their actual use. Standing-rule decisions stay with the user. Core source evaluation uses a small declared scenario set and source-grounded independent answers rather than fixed legacy sentences. Remaining prose receives human review.
@@ -381,7 +383,7 @@ below describe their original package defaults.
 
 Bounds consequential Codex work by outcome, authority, evidence, recovery,
 independent review, and proportional coordination. The canonical installable source is
-[`skills/work-charter/`](../../../skills/work-charter/). Package instructions, references,
+[`skills/work-charter/`](https://github.com/eddiez529/eddiez-multi-harness-kit/tree/suite-v0.8.0/skills/work-charter/). Package instructions, references,
 assets, and metadata originated from `80910a8b2375a11be897e9660c4b00a06d00dd13`.
 The source map preserves exact historical origin while classifying changed
 repository-native files honestly. Immutable release objects retain the exact
@@ -395,7 +397,7 @@ startup authorization reuse and prompt expression, with configuration details
 owned only by the required coordination reference. The prior
 [v0.6.2 candidate](../../../release/v0.6.2-candidate.json) adds the bounded
 guardrail-necessity and auxiliary-cost guidance in
-[Contract And Proposal Changes](../../../skills/work-charter/references/coordination-and-recovery.md#contract-and-proposal-changes).
+[Contract And Proposal Changes](https://github.com/eddiez529/eddiez-multi-harness-kit/tree/suite-v0.8.0/skills/work-charter/references/coordination-and-recovery.md#contract-and-proposal-changes).
 The entrypoint carries the essential rule and the existing Charter template
 provides a short prompt. Explicit requirements keep their authority; these
 additions do not create roles, forms, or approval gates. Defaults, schema, and
@@ -407,7 +409,7 @@ level-role reasoning defaults by user decision: explicit L0 Reviewer medium,
 L3/L4 Planner high, and L4 Orchestrator xhigh. Other level objects and all general
 compatibility fallbacks retain their values. This is configuration tuning, not
 a new model evaluation. It retains the prior
-[v0.6.4 candidate](../../../release/v0.6.4-candidate.json), which uses a [lightweight entry](../../../skills/work-charter/SKILL.md#lightweight-entry-and-material-changes)
+[v0.6.4 candidate](../../../release/v0.6.4-candidate.json), which uses a [lightweight entry](https://github.com/eddiez529/eddiez-multi-harness-kit/tree/suite-v0.8.0/skills/work-charter/SKILL.md#lightweight-entry-and-material-changes)
 from supplied context. Without an applicable Charter, requested assessment or
 material need, ordinary work stays L0 without a governance read, carrier or
 role. An applying role reads the complete shorter shared body and only the

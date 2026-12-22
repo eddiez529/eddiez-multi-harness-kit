@@ -1,8 +1,8 @@
 # Eddiez Multi-Harness Kit
 
-**English** · [简体中文](README.zh-CN.md)　｜　[Selective adoption](docs/architecture/single-vs-suite.en.md) · [Setup and rollback](docs/getting-started/README.md) · [Nine Skills](#nine-skills) · [Roles and models](references/shared/task-routing.md) · [Versions and downloads](release/README.md)
+**English** · [简体中文](README.zh-CN.md)　｜　[Selective adoption](docs/architecture/single-vs-suite.en.md) · [Setup and rollback](docs/getting-started/README.md) · [Command guide](docs/commands.md) · [Four public Skills](#four-public-skills) · [Roles and models](references/shared/task-routing.md) · [Versions and downloads](release/README.md)
 
-**Eddiez Multi-Harness Kit** is the set of AI development tools I use across several long-running software projects. I use T3 Code to coordinate Codex, Antigravity, Claude Code, OpenCode, and DeepSeek Harness (DSH). I also maintain standalone installations of Codex and Antigravity.
+**Eddiez Multi-Harness Kit** is the set of AI development tools I use across several long-running software projects. I use T3 Code to coordinate Codex, Antigravity, Claude Code, OpenCode, and DeepSeek Harness (DSH).
 
 A project can keep the same integration owner and acceptance criteria for months. Which model to use for the next task, and how much reasoning it needs, depend on the work and the quota available that day.
 
@@ -50,7 +50,7 @@ During development, it helps to get specific about what “the comparison view d
 
 For acceptance, check the entire curve against a real project. **You can divide work by module. Test the result along the path a user actually takes.**
 
-[Work Charter T3](docs/skills/work-charter-t3/README.md) · [Standalone Work Charter](docs/skills/work-charter/README.md) · [Development workflow](docs/workflows/README.en.md)
+[Work Charter T3](docs/skills/work-charter-t3/README.md) · [Development workflow](docs/workflows/README.en.md)
 
 ### 2. Comparing proposals and reviewing work independently
 
@@ -72,7 +72,7 @@ After a revision, I might ask, “Have the same two reviewers take another look 
 
 For example, what happens to an applicability check when a policy document changes? In the energy model, replacing the document invalidates the assessment of the corresponding provisions. Changing the project’s region or the party trading in the market requires reassessing every document. A test limited to file replacement could easily miss the second case.
 
-[Design rationale](docs/decisions/t3-coordination-and-routing.en.md) · [Independent comparison](skills/project-reassessment/references/independent-comparison.md)
+[Design rationale](docs/decisions/t3-coordination-and-routing.en.md) · [Independent comparison](skills/work-charter-t3/references/independent-comparison.md)
 
 ### 3. Choosing models, reasoning levels, and subscriptions by role
 
@@ -113,7 +113,7 @@ Review major milestones briefly. Unexpected consumption, user intervention to co
 
 [Project Reassessment](docs/skills/project-reassessment/README.md) · [Retrospective and Rules](docs/skills/retrospective-and-rules/README.md) · [Attempt ledger](routing/attempts.py)
 
-### 6. Deployment, verification, and rollback across seven profiles
+### 6. Deployment, verification, and rollback across five T3 profiles
 
 The [assembler](skill_sources.py) uses [host profiles](profiles/hosts.toml) to select shared instructions, host adaptations, the applicable Charter, and complete Skill directories. First-party packages, optional private material outside the repository, and [third-party dependencies](external/README.md) have separate owners. Each host keeps its native configuration entry point.
 
@@ -150,23 +150,17 @@ python -B -X utf8 routing/resolve.py backend --current codex --project-id PROJEC
 - The third command requests Astra XHigh for back-end work. Inspect `query_constraints` for the supplied conditions and `baseline_diff` to see how the request changed the candidates.
 
 These commands only read local settings. They neither start a model nor request balances from a provider. Check the host’s records for work already in progress. The resolver cannot intercept calls that bypass it, and the [attempt ledger](references/shared/routing-operations.md) covers only submission points that use it.
+## Four public Skills
 
-## Nine Skills
+Read the [command guide](docs/commands.md) or run `python -B scripts/mh_help.py help charter` at the suite root. Local lookup runs offline without a model. In a conversation, describe the outcome in your own words.
 
-[GitHub Releases](https://github.com/eddiez529/eddiez-multi-harness-kit/releases) provides the complete kit and seven standalone packages. Each package has its own release cycle and version.
+| Entry | When to use it |
+|---|---|
+| [Work Charter T3](docs/skills/work-charter-t3/README.md) | Deliver, review, inspect or hand off work. Update [plans and decisions](docs/skills/manage-project-docs/README.md) during delivery. You can also [reassess a direction](docs/skills/project-reassessment/README.md) or [review an incident or rule](docs/skills/retrospective-and-rules/README.md) independently. |
+| [Harness Ops](docs/skills/harness-ops/README.md) | Diagnose discovery, deployment and recovery |
+| [PowerShell](docs/skills/use-powershell-safely/README.md) | Check command and runtime boundaries on Windows |
+| [Feishu](docs/skills/feishu-bot-messaging/README.md) | Handle messages, menus, callbacks and receipts |
 
-| Guide | Purpose | Availability |
-|---|---|---|
-| [Work Charter T3](docs/skills/work-charter-t3/README.md) | Cross-harness coordination, independent review, and team handoffs in T3 | Standalone and suite |
-| [Work Charter](docs/skills/work-charter/README.md) | Delivery, authorization, and acceptance in standalone Codex | Standalone and suite |
-| [Project Knowledge & Docs](docs/skills/manage-project-docs/README.md) | Keep plans current, trace dependency changes, and preserve decisions, verification evidence, and handoff notes | Standalone and suite |
-| [Project Reassessment](docs/skills/project-reassessment/README.md) | Architecture assumptions, alternatives, and further investment | Standalone and suite |
-| [Retrospective and Rules](docs/skills/retrospective-and-rules/README.md) | Engineering failures, decisions, and standing rules | Standalone and suite |
-| [Feishu Bot Messaging](docs/skills/feishu-bot-messaging/README.md) | Messages, attachments, callbacks, and delivery verification | Standalone and suite |
-| [Use PowerShell Safely](docs/skills/use-powershell-safely/README.md) | Quoting, encodings, process behavior, and WSL | Standalone and suite |
-| [Harness Ops](docs/skills/harness-ops/README.md) | Loading, recovery, migration, and rollback across instances | Suite |
-| [GPT-6.2 Sol Guidance](docs/skills/gpt-6-2-sol-guidance/README.md) | Execution guidance for that specific model | Suite |
-
-To adapt parts of the kit to your project, start with the [selective adoption guide](docs/architecture/single-vs-suite.en.md). For a single Skill, use its release archive or take the complete `skills/<name>/` directory from a verified commit and retain the license. For the full suite, follow the [setup and rollback guide](docs/getting-started/README.md).
+New releases ship one suite. Existing standalone releases remain at their original versions. [Adapt selected methods](docs/architecture/single-vs-suite.en.md) to your tools.
 
 [Version history](release/README.md) · [Case studies](docs/case-studies/README.md) · [Evaluation](docs/evaluations/README.md) · [Acknowledgements](ACKNOWLEDGEMENTS.md) · [Provenance](PROVENANCE.md) · [MIT license](LICENSE)

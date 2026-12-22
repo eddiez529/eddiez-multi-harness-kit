@@ -1,6 +1,6 @@
 {
-  "schema": "core-protections/v1",
-  "scope": "Only the user-selected 17 core protections; no clauses imported from restriction classification",
+  "schema": "core-protections/v2",
+  "scope": "T3 delivery: the same 17 positive and negative pairs bound to active instructions and integrated methods.",
   "rules": [
     {
       "id": "CP01",
@@ -8,14 +8,8 @@
       "locations": {
         "charter": [
           {
-            "path": "skills/work-charter/SKILL.md",
-            "heading": "Shared Protections And Method Autonomy"
-          }
-        ],
-        "host": [
-          {
-            "path": "AGENTS.md",
-            "heading": "Authority And Protected Effects"
+            "path": "instructions/shared.md",
+            "heading": "Shared Protections"
           }
         ]
       },
@@ -38,14 +32,8 @@
       "locations": {
         "charter": [
           {
-            "path": "skills/work-charter/SKILL.md",
-            "heading": "Shared Protections And Method Autonomy"
-          }
-        ],
-        "host": [
-          {
-            "path": "AGENTS.md",
-            "heading": "Authority And Protected Effects"
+            "path": "instructions/shared.md",
+            "heading": "Shared Protections"
           }
         ]
       },
@@ -68,14 +56,8 @@
       "locations": {
         "charter": [
           {
-            "path": "skills/work-charter/SKILL.md",
-            "heading": "Shared Protections And Method Autonomy"
-          }
-        ],
-        "host": [
-          {
-            "path": "AGENTS.md",
-            "heading": "Authority And Protected Effects"
+            "path": "instructions/shared.md",
+            "heading": "Shared Protections"
           }
         ]
       },
@@ -98,14 +80,8 @@
       "locations": {
         "charter": [
           {
-            "path": "skills/work-charter/SKILL.md",
-            "heading": "Shared Protections And Method Autonomy"
-          }
-        ],
-        "host": [
-          {
-            "path": "AGENTS.md",
-            "heading": "Authority And Protected Effects"
+            "path": "instructions/shared.md",
+            "heading": "Shared Protections"
           }
         ]
       },
@@ -128,13 +104,7 @@
       "locations": {
         "charter": [
           {
-            "path": "skills/work-charter/SKILL.md",
-            "heading": "Shared Protections And Method Autonomy"
-          }
-        ],
-        "host": [
-          {
-            "path": "AGENTS.md",
+            "path": "instructions/shared.md",
             "heading": "Authority And Protected Effects"
           }
         ]
@@ -158,14 +128,12 @@
       "locations": {
         "charter": [
           {
-            "path": "skills/work-charter/references/coordination-and-recovery.md",
-            "heading": "Contract And Proposal Changes"
-          }
-        ],
-        "host": [
-          {
-            "path": "AGENTS.md",
+            "path": "instructions/shared.md",
             "heading": "Authority And Protected Effects"
+          },
+          {
+            "path": "skills/work-charter-t3/references/coordination-and-recovery.md",
+            "heading": "Contract And Proposal Changes"
           }
         ]
       },
@@ -188,14 +156,12 @@
       "locations": {
         "charter": [
           {
-            "path": "skills/work-charter/references/coordination-and-recovery.md",
-            "heading": "Contract And Proposal Changes"
-          }
-        ],
-        "host": [
-          {
-            "path": "AGENTS.md",
+            "path": "instructions/shared.md",
             "heading": "Authority And Protected Effects"
+          },
+          {
+            "path": "skills/work-charter-t3/references/coordination-and-recovery.md",
+            "heading": "Contract And Proposal Changes"
           }
         ]
       },
@@ -218,14 +184,12 @@
       "locations": {
         "charter": [
           {
-            "path": "skills/work-charter/references/coordination-and-recovery.md",
-            "heading": "Contract And Proposal Changes"
-          }
-        ],
-        "host": [
-          {
-            "path": "AGENTS.md",
+            "path": "instructions/shared.md",
             "heading": "Authority And Protected Effects"
+          },
+          {
+            "path": "skills/work-charter-t3/references/coordination-and-recovery.md",
+            "heading": "Contract And Proposal Changes"
           }
         ]
       },
@@ -248,14 +212,12 @@
       "locations": {
         "charter": [
           {
-            "path": "skills/work-charter/references/coordination-and-recovery.md",
-            "heading": "Contract And Proposal Changes"
-          }
-        ],
-        "host": [
-          {
-            "path": "AGENTS.md",
+            "path": "instructions/shared.md",
             "heading": "Authority And Protected Effects"
+          },
+          {
+            "path": "skills/work-charter-t3/references/coordination-and-recovery.md",
+            "heading": "Contract And Proposal Changes"
           }
         ]
       },
@@ -278,14 +240,12 @@
       "locations": {
         "charter": [
           {
-            "path": "skills/work-charter/references/coordination-and-recovery.md",
-            "heading": "Contract And Proposal Changes"
-          }
-        ],
-        "host": [
-          {
-            "path": "AGENTS.md",
+            "path": "instructions/shared.md",
             "heading": "Working Default"
+          },
+          {
+            "path": "skills/work-charter-t3/references/coordination-and-recovery.md",
+            "heading": "Contract And Proposal Changes"
           }
         ]
       },
@@ -308,18 +268,8 @@
       "locations": {
         "charter": [
           {
-            "path": "skills/work-charter/references/coordination-and-recovery.md",
+            "path": "skills/work-charter-t3/references/coordination-and-recovery.md",
             "heading": "Failures And Recovery"
-          }
-        ],
-        "host": [
-          {
-            "heading": "2.2 Recovery Decision",
-            "path": "reference/codex-usage-guidance.md"
-          },
-          {
-            "heading": "Failures And Recovery",
-            "path": "skills/work-charter/references/coordination-and-recovery.md"
           }
         ]
       },
@@ -342,18 +292,8 @@
       "locations": {
         "charter": [
           {
-            "path": "skills/work-charter/references/coordination-and-recovery.md",
+            "path": "skills/work-charter-t3/references/coordination-and-recovery.md",
             "heading": "Failures And Recovery"
-          }
-        ],
-        "host": [
-          {
-            "heading": "2.2 Recovery Decision",
-            "path": "reference/codex-usage-guidance.md"
-          },
-          {
-            "heading": "Failures And Recovery",
-            "path": "skills/work-charter/references/coordination-and-recovery.md"
           }
         ]
       },
@@ -376,18 +316,8 @@
       "locations": {
         "charter": [
           {
-            "path": "skills/work-charter/references/coordination-and-recovery.md",
+            "path": "skills/work-charter-t3/references/coordination-and-recovery.md",
             "heading": "Failures And Recovery"
-          }
-        ],
-        "host": [
-          {
-            "heading": "2.2 Recovery Decision",
-            "path": "reference/codex-usage-guidance.md"
-          },
-          {
-            "heading": "Failures And Recovery",
-            "path": "skills/work-charter/references/coordination-and-recovery.md"
           }
         ]
       },
@@ -410,18 +340,8 @@
       "locations": {
         "charter": [
           {
-            "path": "skills/work-charter/references/coordination-and-recovery.md",
+            "path": "skills/work-charter-t3/references/coordination-and-recovery.md",
             "heading": "Evidence Scope And Integrity"
-          }
-        ],
-        "host": [
-          {
-            "heading": "2.2 Recovery Decision",
-            "path": "reference/codex-usage-guidance.md"
-          },
-          {
-            "heading": "Evidence Scope And Integrity",
-            "path": "skills/work-charter/references/coordination-and-recovery.md"
           }
         ]
       },
@@ -444,14 +364,12 @@
       "locations": {
         "charter": [
           {
-            "path": "skills/work-charter/references/coordination-and-recovery.md",
-            "heading": "Review Input At Any Level"
-          }
-        ],
-        "host": [
-          {
-            "path": "AGENTS.md",
+            "path": "instructions/shared.md",
             "heading": "Review Triggers"
+          },
+          {
+            "path": "skills/work-charter-t3/references/coordination-and-recovery.md",
+            "heading": "Review Input At Any Level"
           }
         ]
       },
@@ -472,15 +390,9 @@
       "id": "CP16",
       "name": "Current Entry summary bounds",
       "locations": {
-        "docs": [
+        "charter": [
           {
-            "path": "skills/manage-project-docs/references/maintain-and-recover.md",
-            "heading": "Current Entry"
-          }
-        ],
-        "host": [
-          {
-            "path": "reference/project-doc-standards.md",
+            "path": "skills/work-charter-t3/references/maintain-and-recover.md",
             "heading": "Current Entry"
           }
         ]
@@ -504,18 +416,16 @@
       "locations": {
         "charter": [
           {
-            "path": "skills/work-charter/references/coordination-and-recovery.md",
+            "path": "skills/work-charter-t3/references/coordination-and-recovery.md",
             "heading": "Role-Model Configuration At Dispatch"
           },
           {
-            "path": "skills/work-charter/references/role-model-configuration.md",
+            "path": "skills/work-charter-t3/references/role-model-configuration.md",
             "heading": "Resolution Order"
-          }
-        ],
-        "host": [
+          },
           {
-            "path": "reference/codex-usage-guidance.md",
-            "heading": "6.0 Models And Responsibilities"
+            "path": "instructions/t3-common.md",
+            "heading": "T3 托管入口"
           }
         ]
       },

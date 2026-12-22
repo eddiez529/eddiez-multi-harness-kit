@@ -123,6 +123,6 @@ A full transfer authorizes direct coordination between the outgoing and incoming
 
 See the [nine steps for team replacement](../../../skills/work-charter-t3/references/team-handoff.md) and [resuming existing work](../../../skills/work-charter-t3/references/t3-sessions.md#session-recovery).
 
-## Install and check
+## Documentation and setup
 
-Look for `work-charter-t3-v` on the [releases page](https://github.com/eddiez529/eddiez-multi-harness-kit/releases) or select a reviewed commit if the version you want is not available. Source lives in [`skills/work-charter-t3/`](../../../skills/work-charter-t3/). Keep the whole folder together and confirm that a new session can discover and read `work-charter-t3`.
+Delivery includes the [current plan and decision history](../../../skills/work-charter-t3/references/plan-and-allocation.md). Requests for historical evidence, reassessment or a retrospective can stand alone. See [commands](../../commands.md) and [setup](../../getting-started/README.md).

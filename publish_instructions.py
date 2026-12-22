@@ -16,7 +16,7 @@ def sha(data):
 
 def prepare(profile, target, local=None, restore=None):
     target = sources.check_location(target).resolve()
-    if profile not in sources.ENTRY_NAMES:
+    if profile not in sources.TARGETS:
         raise ValueError("Unknown target")
     expected = sources.ENTRY_NAMES[profile]
     if target.name != expected or target.is_relative_to(sources.ROOT) or not target.parent.is_dir():

@@ -44,6 +44,8 @@ class Instance:
 
 
 def instance(name: str, providers=None) -> Instance:
+    if name in sources.FROZEN:
+        raise ValueError("冻结实例请按原快照核对")
     spec = sources.HOSTS[name]
     layout = spec["layout"]
     if layout == "desktop":
@@ -95,13 +97,14 @@ def instance(name: str, providers=None) -> Instance:
 
 def instances() -> tuple[Instance, ...]:
     providers = json.loads((T3_HOME / "settings.json").read_bytes())["providerInstances"]
-    return tuple(instance(k, providers) for k, spec in sources.HOSTS.items() if spec.get("rehearsal"))
+    return tuple(instance(k, providers) for k, spec in sources.HOSTS.items() if k in sources.TARGETS and spec.get("rehearsal"))
 
 
 def scan_instances():
     providers = json.loads((T3_HOME / "settings.json").read_bytes())["providerInstances"]
     result = []
-    for key, spec in sources.HOSTS.items():
+    for key in sources.TARGETS:
+        spec = sources.HOSTS[key]
         if key.startswith("t3-") and spec["layout"] not in providers and spec["layout"] != "antigravity":
             continue
         host = instance(key, providers)
@@ -235,6 +238,8 @@ def production_preview(instance):
                     f"  现役摘要 {item['installed_sha256']}")
         if item.get("retire"):
             rows.append(f"  迁出旧名 {item['retire']}")
+        if item.get("receiver"):
+            rows.append(f"  合入 {item['receiver']}")
     return "\n".join(rows)
 
 
@@ -266,7 +271,7 @@ def local_skills(instance: Instance) -> tuple[set[str], set[str]]:
         paths.extend((root / ".system").glob("*/SKILL.md"))
         raw = read(instance.root / instance.mcp) or b""
         config = tomllib.loads(raw.decode("utf-8-sig")).get("skills", {}).get("config", [])
-        disabled = {os.path.normcase(os.path.normpath(str(item["path"])))
+        disabled = {os.path.normcase(os.path.normpath(str(sources.skill_file(item["path"]))))
                     for item in config if item.get("path") and item.get("enabled") is False}
     on, off = set(), set()
     for path in paths:

@@ -2,7 +2,7 @@
 
 Use the shared Skill entry and the sections needed for the current decision.
 [Shared Protections And Method Autonomy](../SKILL.md#shared-protections-and-method-autonomy)
-is the portable protection owner. Host adapters supply execution mechanics.
+connects the installed rules to the delivery methods. Read the applicable host entry first.
 
 ## Minimum Read And Reconciliation Order
 
@@ -79,8 +79,7 @@ The user confirms concrete new, materially changed, relaxed or retired standing
 project rules and their scope before they take effect, regardless of filename.
 Keep unconfirmed proposals outside active instructions. Maintain ordinary facts,
 verified procedures and evidence within task authority; faithful recording of a
-confirmed rule uses that existing confirmation. Project Docs can guide placement;
-this decision rule remains available in standalone Charter use. Check proposed
+confirmed rule uses that existing confirmation. Use [project documentation](project-docs.md) for placement. Check proposed
 rules against existing ones. Bring overlapping clauses to the user together
 with a proposal to merge or retire them.
 
@@ -164,7 +163,7 @@ Use existing evidence or a cheap discriminating test first. For a significant un
 
 Ordinary work needs self-checks. At every major checkpoint review useful successes, avoidable work, human assistance and the next adjustment. No separate report is needed without a finding. For substantial waste, repeated failure, user rescue, misleading results, bypasses or a three-failure pause, immediately examine both the engineering failure and the original decision with evidence available then. Prefer fixing the normal entry, check or test before adding a standing rule.
 
-When available, use project-reassessment for a disputed direction, retrospective-and-rules for incident analysis or rule proposals, and manage-project-docs for knowledge placement, updates to active plans and recovery. Each returns its findings to the current owner without expanding authority. On handoff retain the user's outcome separately from the previous plan, the consumer reached, latest blocker, pause status, granted units and effects, writer, existing reviewer, pending choices and first safe action. Do not repeat a real side effect to verify a record.
+Use [reassessment](reassessment.md), [retrospectives and rule changes](retrospective-and-rules.md) or [project documentation](project-docs.md) for the affected decision. Each returns its findings to the current owner without expanding authority. On handoff retain the user's outcome separately from the previous plan, the consumer reached, latest blocker, pause status, granted units and effects, writer, existing reviewer, pending choices and first safe action. Do not repeat a real side effect to verify a record.
 
 ### Failures And Recovery
 
@@ -229,13 +228,9 @@ assignment. The reviewer independently checks their own participation before
 examining the result and declines if involved. Check unresolved identity gaps
 before relying on a verdict. A match against a reported list covers only that list.
 
-## Optional Project Knowledge Cooperation
+## Project Knowledge Cooperation
 
-Use this section when an existing arrangement has a knowledge-maintenance need.
-When selected and available, Project Docs defines how to retain and organize
-knowledge, update active plans and check related dependencies and contracts.
-Locate it in the current catalog. Each Skill also works independently through
-the actual task owner and project write routes.
+[Project documentation](project-docs.md) applies to material changes. Update the current source, its consumers and [decision history](plan-and-allocation.md) during delivery.
 
 | Actual role | Knowledge responsibility |
 |---|---|
@@ -335,7 +330,7 @@ unwaivable acceptance floors.
 
 <a id="planner-executor-and-reviewer"></a>
 <a id="planner-executor-and-reviewer-l3"></a>
-The original delivery owner repairs implementation findings until explicit transfer. The successor then owns repairs within the transferred scope. Planning findings return to the planning author. R reviews the stable result and the designated owner accepts it within delegated authority. Recover earlier explicit routes through [recorded agreements](standard-ope.md).
+The original delivery owner repairs implementation findings until explicit transfer. The successor then owns repairs within the transferred scope. Planning findings return to the planning author. R reviews the stable result and the designated owner accepts it within delegated authority. Recover earlier explicit routes through [recorded agreements](migration.md).
 
 For a genuine acceptance dependency, deliver one checkpoint-bound disposition:
 accepted with the next authorized action, accepted with no action, correction,
@@ -367,11 +362,7 @@ Apply Project Rule Decisions to standing project-rule changes. Otherwise:
   their existing decision owner. An approved class migration covers its members.
 - Enforced host restrictions follow actual host permission mechanisms.
 
-Existing v1/L0-L4 contracts retain their agreed structure until approved migration.
-At a safely recoverable checkpoint, compare the material delta and reuse valid
-decisions. Preserve current writer and in-flight work via Shared Protections.
-Use [legacy compatibility](legacy-agreements.md) only for such an agreement.
-Personal model-file conversion is a distinct authorized operation.
+Resume an earlier agreement through [migration](migration.md). Preserve obligations, not obsolete execution modes. Model-file conversion requires its own authority.
 
 ### User Changes, Pause And Withdrawal
 
@@ -428,4 +419,4 @@ missing, invalid or unsupported input stops the affected dispatch.
 
 Read [Role-Model Configuration](role-model-configuration.md) to resolve the actual
 responsibility, complete object, source priority and host parameter mapping.
-Schema v1 and old-level selectors load its compatibility section only when used.
+Use [migration](migration.md) only to reconcile earlier selectors before dispatch.

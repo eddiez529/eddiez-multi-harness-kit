@@ -14,6 +14,8 @@ Reference the applicable shared protections rather than copying their definition
 
 ## Current State And Adjustable Proposal
 
+<Replace the current snapshot. Keep the summary within 300 Unicode code points and six non-empty logical lines. Link the plan, work packages, outstanding change and decision history where they live. Carry forward current obligations and unresolved effects.>
+
 <Coherent current snapshot, evidence, relevant unknowns, reusable route and
 why it is suitable. Use short IDs and link history/full identities.>
 

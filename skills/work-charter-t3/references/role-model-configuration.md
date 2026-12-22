@@ -24,25 +24,15 @@ Determine the agreement semantics before choosing a role selector. For a new arr
 | Team O | `phased.orchestrator` |
 | Independent review of O's planning product | `phased.reviewer` |
 
-Use these selectors only for a selected compatibility policy. Resolve each
+Only apply the selectors when the user, an applicable agreement or an explicit
+host policy selects this configuration. For older agreements check
+[the read-only mapping](#read-only-selection-migration). Resolve each
 review against its actual author and outcome under the [T3 review rules](t3-sessions.md).
 Preserve existing approved reviewer bindings. If a frozen selection conflicts
 with independence or author-group coverage, resolve it with the decision owner
 before the affected review.
 
 Use the existing lookup order and complete-object rules. For schema v1 use the Direct L0/L1/L2 agreement test for delivery and delivery review, and the existing L4 mapping for O and planning review. A thread's display name does not choose a model or confer authority. Contract format and model configuration schema are separate. Preserve frozen selections.
-
-For a recorded arrangement-v2, select by actual responsibility:
-
-| Responsibility | Selector |
-|---|---|
-| Direct D (primary), standalone or under O, and its R | direct.primary / direct.reviewer |
-| Selected Team P, E and its R | team.planner / team.executor / team.reviewer |
-| O and R reviewing O's planning product | phased.orchestrator / phased.reviewer |
-
-D maps to primary; host main is normalized to primary at the boundary.
-Arrangement-v1 Phased P/E/R retain their phased selector. Frozen combinations
-take precedence over a later source change.
 
 ## Complete Objects And Schema v2
 
@@ -66,7 +56,7 @@ alias, not an accepted YAML key.
 
 Exhaust the selected user source before consulting package defaults. In each v2
 source use arrangement_overrides.<arrangement>.<role>, then roles.<role>.
-An applicable old contract checks its legacy_level_overrides.<level>.<role> first.
+During migration check the recorded level override first to recover the previous selection.
 A user general-role object outranks a package arrangement object.
 
 Use the first present complete object. Only primary may fall back to the host
@@ -75,9 +65,25 @@ remains. Record requested combination UNSPECIFIED and runtime UNKNOWN until
 observed. A required non-primary role without an object stops delivery.
 Use the primary's own object rather than borrowing executor/planner.
 
-## Schema v1 And Old-Level Compatibility
+## Read-only Selection Migration
 
-Load this section for an actual v1 source or old-level contract.
+Use this section only to reconstruct a previously selected policy. Match the actual
+responsibility and original agreement before looking up the configuration.
+
+| Recorded responsibility | Arrangement selector in schema v2 | Level in schema v1 |
+|---|---|---|
+| Arrangement-v2 Team P, E and R | team.planner, team.executor, team.reviewer | l3 |
+| Arrangement-v1 Phased P, E and R | phased.planner, phased.executor, phased.reviewer | l4 |
+| O and review of O's planning product | phased.orchestrator, phased.reviewer | l4 |
+| Arrangement-v2 Direct D and delivery R, including under O | direct.primary, direct.reviewer | use the recorded level or the l0/l1/l2 comparison below |
+
+For an old level contract look up that exact role in the recorded level first.
+In schema v1 fall back to its general role within the same source. In schema v2
+use legacy_level_overrides first, then the corresponding arrangement override
+and general role. Preserve complete frozen combinations. Compare the effective
+values with the original selection before handing responsibility to a current
+role. A conflict or unverifiable mapping stops only that assignment. The table
+does not enable legacy dispatch.
 
 Schema v1 has integer schema_version: 1 and only roles and level_overrides;
 at least one must be present. Its historically empty role maps fall through.
@@ -89,10 +95,8 @@ Both v1 level_overrides and v2 legacy_level_overrides use this matrix:
 | l3 | planner, executor, reviewer |
 | l4 | orchestrator, planner, executor, reviewer |
 
-For a schema v1 old contract, use its exact level object then its general role
-in each source. For a schema v2 old contract, use the level, arrangement, general
-order in Source Priority And Lookup above. With a v1 source, the recorded v2 Team's P/E/R use l3. O and O-product R use l4. Arrangement-v1 Phased P/E/R retain l4.
-For each v3 delivery or delivery-review selector, including one within a Team, compare effective l0/l1/l2 objects in that source:
+Use the previous level, arrangement and general entries only to reconstruct the effective old selection. For O and review of planning use l4 orchestrator and reviewer. Never launch the old roles.
+For each v3 delivery or delivery-review selector, including one within a Team, and Direct without a recorded level in schema v1, compare effective l0/l1/l2 objects in that source:
 level override, else general role, else missing. Continue only when all three are
 structurally equal in provider/model/parameters or all missing. All missing moves
 to the next source. A difference or present/missing mix needs one consolidated

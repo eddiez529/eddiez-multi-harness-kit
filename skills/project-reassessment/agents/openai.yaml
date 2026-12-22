@@ -1,7 +1,0 @@
-interface:
-  display_name: "项目与工作线重评"
-  short_description: "重审项目方向、架构与投入价值，质疑执行中局部偏航，并组织独立方案比较"
-  default_prompt: "使用 $project-reassessment 核对事实与前提，评估项目方向、执行中局部偏航或独立候选方案，并给出继续、调整或暂停建议。"
-
-policy:
-  allow_implicit_invocation: true
