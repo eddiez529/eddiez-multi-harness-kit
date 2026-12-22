@@ -59,6 +59,13 @@ the established successor can be repaired within maintenance scope. A competing
 owner or uncovered structural choice is a concrete proposal. Complete covered
 repairs and return their checked outcome.
 
+When maintaining startup instructions, compare the project entry's size and
+last required section with what a fresh session actually received. Check the
+host entry separately. If clipped, recover the affected source before relying
+on it. Keep the essential constraints and routes visible and move lengthy
+procedures to their owners within editing authority. Size alone only flags
+an entry to check.
+
 ## First Adoption
 
 First adoption establishes a governance responsibility map. A first necessary

@@ -22,6 +22,7 @@ STATE = Path(os.environ.get("LOCALAPPDATA", HOME)) / "MultiHarnessWorkbench"
 sys.path.insert(0, str(REPO))
 import skill_sources as sources
 from publish_skills import SOURCE, manifest, profile_plan, verify_native_volume, digest
+from workbench.operation_receipt import Operation
 
 BEGIN = "<!-- multi-harness:begin -->"
 END = "<!-- multi-harness:end -->"
@@ -487,7 +488,9 @@ class Rehearsal:
         if not plan:
             return None
         base = self.root / self.instance.skills
+        operation = Operation(self.root, "rehearse-skills", base)
         backup = Path(tempfile.mkdtemp(prefix="skills-", dir=self.root))
+        operation.event("reserve-rollback", backup)
         touched = []
         try:
             for name, (before, after) in plan.items():
@@ -495,6 +498,7 @@ class Rehearsal:
                 staged = backup / ("new-" + name)
                 if after is not None:
                     shutil.copytree(packages(self.instance.name)[name], staged)
+                    operation.event("stage", staged)
                     if manifest(staged) != after:
                         raise ValueError(f"源码已变化：{name}")
                 if manifest(target) != before:
@@ -502,8 +506,11 @@ class Rehearsal:
                 if before is not None:
                     target.rename(backup / name)
                 touched.append(name)
+                if before is not None:
+                    operation.event("backup", backup / name)
                 if after is not None:
                     staged.rename(target)
+                    operation.event("install", target)
             self.record(selected)
         except Exception:
             for name in reversed(touched):
@@ -513,6 +520,10 @@ class Rehearsal:
                 if (backup / name).exists():
                     (backup / name).rename(target)
             raise
+        try:
+            operation.event("keep-rollback", backup, final=True)
+        except (OSError, ValueError) as error:
+            raise RuntimeError(f"演练已应用，回执待对账，请核实 {backup}") from error
         return backup
 
 

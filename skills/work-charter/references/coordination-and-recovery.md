@@ -103,7 +103,11 @@ Agents verify technical facts and capability. Use exact identifiers when they
 distinguish the object or permission.
 
 One owner asks each material question and retains the original question, answer
-locator and accepted scope. Partial approval covers the accepted portion.
+locator and accepted scope. When asking several questions together, match each
+answer to the choice it settles. Agreement on a deadline leaves the handling of
+late input open unless already decided. Use reversible technical defaults within
+authority and identify them as such. Leave changes to the user-visible contract,
+permissions, external effects or material costs to the decision owner.
 Use Shared Protections for missing approval and
 [User Changes, Pause And Withdrawal](#user-changes-pause-and-withdrawal) for withdrawals. Where the host
 requires action-local consent, the actual action task obtains it; other roles
@@ -116,6 +120,12 @@ D owns the authorized outcome through exploration, implementation, recovery and
 delivery. Keep final outcome, earliest useful result and acceptance floor distinct.
 Before significant investment, compare reuse and remaining delivery cost,
 including transfer, deployment, recovery, coordination and user attention.
+Before committing to a costly interface, data shape, permission or state model,
+trace one confirmed later use through to its consumer. Separate what must work
+now, what the foundation must already allow and what can wait. Identify the
+remaining migration and recommend a choice if the tradeoff matters. Keep current
+access narrow without making a trial restriction permanent. Prefer a simple,
+replaceable design when change is cheap or later needs are speculative.
 Failed premises, repeated non-progress or duplicated capability trigger comparison
 of concrete alternatives.
 
@@ -135,11 +145,16 @@ At a significant decision, compare the latest confirmed outcome and current stag
 
 For automation, trace a representative input from the agreed trigger through validation to actual use. A manually created example proves only that example. A manual trigger, substitute or offline replay proves only the parts exercised. Change a relevant input and check what must change and what must remain fixed. Check empty results against input completeness. Preserve legitimate constants and agreed human steps. Do not buy another real run just to demonstrate repeatability. Report any unverified step.
 
+For a consequential claim, ask whether the same check would pass if the claim
+were false. Use the cheapest distinguishing control. Confirm an object exists
+before treating invisibility as isolation. To verify a rate limit, check that
+the running worker loaded it and the test actually reached it.
+
 ### Authority, attempts and recovery
 
 The person who obtains a business grant manages it until explicit transfer. A team usually asks through O. A separate grant to a delivery owner stays with that owner. Reconcile additions to the same shared budget with the existing manager. Each pool has one release decision, even if another task executes the last attempt. Local host consent applies only to the action. Preserve the original decision, scope, units, allocations, consumed, remaining and outstanding effects when relevant. Unknown effects block only possible duplicates. Estimates and application timeouts do not create user deadlines.
 
-Count the first failed attempt and each new meaningful attempt at the same acceptance condition. Three consecutive failures require a pause and a user decision before further work on that condition. Do not reset on a new patch, prompt, branch, model, owner, or compression. A diagnostic probe or multiple assertions in one run do not each count. Repeated real submissions inside a loop do count. Account for resource use independently. Use bounded backoff only for known transient errors with safe repeatability. After two failed fixes, test their shared premise before another attempt. A tighter limit or an unjustified retry stops earlier. Partial observability is acceptable when outside evidence identifies the blocker and how this attempt changes it. Never spend a scarce attempt solely for diagnosis.
+Count the first failed attempt and each new meaningful attempt at the same acceptance condition. Three consecutive failures require a pause and a user decision before further work on that condition. Do not reset on a new patch, prompt, branch, model, owner, or compression. A diagnostic probe or multiple assertions in one run do not each count. Repeated real submissions inside a loop do count. Account for resource use independently. Use bounded backoff only for known transient errors with safe repeatability. After two failed fixes, check whether the changes reached the failing path and test the shared premise before another attempt. A tighter limit or an unjustified retry stops earlier. Partial observability is acceptable when outside evidence identifies the blocker and how this attempt changes it. Never spend a scarce attempt solely for diagnosis.
 
 The owner stops dependent dispatch and repairs, reconciles running effects, preserves evidence and starts an event retrospective. Explain the remaining gap, attempts, actual cost, alternatives, recommendation and resumption condition. Independent authorized work and loss prevention continue. Silence or late results never resume paused work. Explicit continuation reopens up to three attempts unless the user specifies otherwise, subject to all existing limits. Preserve the cumulative history. Only verified passage clears the failure streak. An executor that alone sees internal submissions must enforce the bound there. State what cannot be observed or interrupted.
 
@@ -186,6 +201,9 @@ complete it. Delegate independent bounded outcomes when authorized and useful;
 the original D retains delivery and the required independent review route.
 
 Identify parallel outcomes, their combined effects and the integration owner.
+Check for shared state, budgets and stop conditions even across separate
+directories. Decide separately when investigation, trials and implementation can
+proceed in parallel.
 Order dependent work by the specific output each downstream step needs.
 Before that step starts, verify its key assumptions and check that the output
 is ready for that use.

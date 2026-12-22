@@ -65,6 +65,8 @@ Team 由 O、Direct 由当前负责人组织并取舍。「方案竞争」默认
 
 先核实共同事实和判断标准。构思隔离旧稿，评稿同版，不附他人的辩护。无法满足时说明缺口。可复用有效同题比较，先验证明确的小问题、直接纠正已知偏差。普通调查、局部修复和 R 不能自动抵算。具体投递见[会话方法](references/t3-sessions.md)，有 `project-reassessment` 时沿用其独立比较方法。
 
+定下高迁移成本的方案前，按[分阶段交付](references/coordination-and-recovery.md#end-to-end-delivery-and-parallel-workstreams)核对后续用途。多项选择一起答复时按[用户决定](references/coordination-and-recovery.md#human-decisions)逐项核对。
+
 安排或调整多个任务之间的依赖时，按下游每一步所需的产出和已验证的前提决定顺序。依赖变化时，及时告知相关负责人，调整受影响的在途工作，核对已有成果是否仍然有效。详见[分工与共享状态](references/coordination-and-recovery.md#allocation-and-shared-state)。
 
 触及工作流验收、授权归属、重试或暂停时，读[进展与恢复](references/coordination-and-recovery.md#user-outcome-and-real-progress)。方向争议按需用 project-reassessment，事件复盘和规则提案用 retrospective-and-rules，确定知识归属或维护现行方案、工作包依赖及契约时按需用 manage-project-docs。未装同伴时沿本包方法处理。

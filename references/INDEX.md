@@ -9,6 +9,7 @@
 - [phase-session-workflow](codex/phase-session-workflow.md)
 - [phase-team-compatibility](codex/phase-team-compatibility.md)
 - [plan-mode-durability](codex/plan-mode-durability.md)
+- [environment-setup](shared/environment-setup.md) · 安装范围、存量治理与定向反查
 - [git-workspace-lifecycle](shared/git-workspace-lifecycle.md)
 - [langgraph-application-guidance](shared/langgraph-application-guidance.md)
 - [multi-harness-coordination](shared/multi-harness-coordination.md)

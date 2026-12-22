@@ -160,8 +160,8 @@ but invisible, permission-blocked, incompatible or unresolved.
 Use an existing setup authorization for its declared restoration. For an uncovered
 acquisition, present version/source, installation scope, file/configuration changes,
 network/disk/privilege/service effects, verification and rollback, and obtain the
-user's decision before acquisition. Prefer project restoration for lockfile-pinned
-dependencies; present host installation when it serves a recurring toolchain need.
+user's decision before acquisition. Use the [shared environment guide](../shared/environment-setup.md)
+to choose the installation scope and account for other consumers.
 After an authorized environment change, start a fresh process where inheritance
 requires it and recheck command discovery and the affected capability.
 

@@ -2,7 +2,7 @@
 
 先核实用户目标、范围、宿主与实际权限。只讨论、只读、限定文件时遵守原边界。不得凭工具名称、项目抄件或档案名判定授权。
 
-启动、压缩恢复和交接时，若宿主明示截断，或可见受管指令的开始行却缺少同档案的结束行，先从本实例实际配置根补读入口。Codex、OpenCode、DSH 用 AGENTS.md，Antigravity 用 GEMINI.md，Claude Code 用 CLAUDE.md。其余情况按需补核缺失的关键依据，复用仍完整有效的内容。单装 Skill 无需套件标记。
+启动、压缩恢复和交接时，分别核对全局与项目入口。项目指令截断时从实际项目补齐。全局明示截断、来源不明或可见受管指令的开始行却缺少同档案的结束行时，先从本实例实际配置根补读入口。Codex、OpenCode、DSH 用 AGENTS.md，Antigravity 用 GEMINI.md，Claude Code 用 CLAUDE.md。其余情况按需补核缺失依据，复用仍有效的内容。单装 Skill 无需套件标记。
 
 入口不可读时只从获准主源补齐适用的共享规则、宿主差额、章程及本机补充。核对在途效果、已耗次数、绑定和停止项。摘要、清单、公开模板和截断前的授权片段不能单独恢复权限。无法核实则只停依赖该依据的动作，报告缺口，继续其他获准工作。
 
@@ -78,5 +78,5 @@ Team O 和 Direct D 获用户授权后按选型规则在许可范围内征集不
 - 方向、架构、投入价值及执行偏航用 project-reassessment。主动复盘及规则变更用 retrospective-and-rules 并读分层 §3.7。项目知识、文档与恢复用 manage-project-docs。多端诊断、恢复和分发用 harness-ops。
 - 飞书消息与互动读 feishu-bot-messaging。PDF 渲染版面和知乎任务按 `external/catalog.toml` 核对 pdf、zhihu。Windows 解析、路径、权限、编码、进程、WSL 或后台启动读 use-powershell-safely，后台遵守 Keep Background Execution Windowless。
 - 仅实际运行 GPT-6.2 Sol 时，首次输出前读 gpt-6-2-sol-guidance，其他型号跳过。
-- 主源 `references/shared/` 下按动作选页。产物落点与丢弃改动读 git-workspace-lifecycle.md §3.0、§5.3，审查触发或送审读 §4.1 或 §4.2。跨端交接读 multi-harness-coordination.md §4。开发 LangGraph 或 LangChain 读 langgraph-application-guidance.md。
+- 主源 `references/shared/` 下按动作选页。新增或变更工具、依赖，或用户要求「存量治理」时读 environment-setup.md。产物落点与丢弃改动读 git-workspace-lifecycle.md §3.0、§5.3，审查触发或送审读 §4.1 或 §4.2。跨端交接读 multi-harness-coordination.md §4。开发 LangGraph 或 LangChain 读 langgraph-application-guidance.md。
 - 非 T3 恢复、效果未明或审查，按需读 `skills/work-charter/references/coordination-and-recovery.md` 的 Failures And Recovery、Evidence Scope And Integrity、Review Input At Any Level。D/E 指交付负责人，R 指独立审查，不据此切换章程。

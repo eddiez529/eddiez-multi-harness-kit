@@ -251,7 +251,7 @@
         {
           "path": "skills/work-charter/references/coordination-and-recovery.md",
           "heading": "Contract And Proposal Changes",
-          "sha256": "2e26b6b5b87c395c8f7b65717b0851b1637d255ce71063daea97bd5494a75c75"
+          "sha256": "cf5a4a5695253e16bdad8a4dcef13c6bdb350c71c49c21ed4067adc9d285cddb"
         }
       ],
       "reassessment": {
@@ -274,7 +274,7 @@
         {
           "path": "skills/work-charter/references/coordination-and-recovery.md",
           "heading": "Contract And Proposal Changes",
-          "sha256": "2e26b6b5b87c395c8f7b65717b0851b1637d255ce71063daea97bd5494a75c75"
+          "sha256": "cf5a4a5695253e16bdad8a4dcef13c6bdb350c71c49c21ed4067adc9d285cddb"
         }
       ],
       "reassessment": {
@@ -297,7 +297,7 @@
         {
           "path": "skills/work-charter/references/coordination-and-recovery.md",
           "heading": "Contract And Proposal Changes",
-          "sha256": "2e26b6b5b87c395c8f7b65717b0851b1637d255ce71063daea97bd5494a75c75"
+          "sha256": "cf5a4a5695253e16bdad8a4dcef13c6bdb350c71c49c21ed4067adc9d285cddb"
         }
       ],
       "reassessment": {
@@ -320,7 +320,7 @@
         {
           "path": "skills/work-charter/references/coordination-and-recovery.md",
           "heading": "Contract And Proposal Changes",
-          "sha256": "2e26b6b5b87c395c8f7b65717b0851b1637d255ce71063daea97bd5494a75c75"
+          "sha256": "cf5a4a5695253e16bdad8a4dcef13c6bdb350c71c49c21ed4067adc9d285cddb"
         }
       ],
       "reassessment": {
@@ -343,7 +343,7 @@
         {
           "path": "skills/work-charter/references/coordination-and-recovery.md",
           "heading": "Contract And Proposal Changes",
-          "sha256": "2e26b6b5b87c395c8f7b65717b0851b1637d255ce71063daea97bd5494a75c75"
+          "sha256": "cf5a4a5695253e16bdad8a4dcef13c6bdb350c71c49c21ed4067adc9d285cddb"
         }
       ],
       "reassessment": {
@@ -366,7 +366,7 @@
         {
           "path": "skills/work-charter/references/coordination-and-recovery.md",
           "heading": "Contract And Proposal Changes",
-          "sha256": "2e26b6b5b87c395c8f7b65717b0851b1637d255ce71063daea97bd5494a75c75"
+          "sha256": "cf5a4a5695253e16bdad8a4dcef13c6bdb350c71c49c21ed4067adc9d285cddb"
         }
       ],
       "reassessment": {
@@ -389,7 +389,7 @@
         {
           "path": "skills/work-charter/references/coordination-and-recovery.md",
           "heading": "Contract And Proposal Changes",
-          "sha256": "2e26b6b5b87c395c8f7b65717b0851b1637d255ce71063daea97bd5494a75c75"
+          "sha256": "cf5a4a5695253e16bdad8a4dcef13c6bdb350c71c49c21ed4067adc9d285cddb"
         }
       ],
       "reassessment": {
@@ -412,7 +412,7 @@
         {
           "path": "skills/work-charter/references/coordination-and-recovery.md",
           "heading": "Contract And Proposal Changes",
-          "sha256": "2e26b6b5b87c395c8f7b65717b0851b1637d255ce71063daea97bd5494a75c75"
+          "sha256": "cf5a4a5695253e16bdad8a4dcef13c6bdb350c71c49c21ed4067adc9d285cddb"
         }
       ],
       "reassessment": {
@@ -435,7 +435,7 @@
         {
           "path": "skills/work-charter/references/coordination-and-recovery.md",
           "heading": "Contract And Proposal Changes",
-          "sha256": "2e26b6b5b87c395c8f7b65717b0851b1637d255ce71063daea97bd5494a75c75"
+          "sha256": "cf5a4a5695253e16bdad8a4dcef13c6bdb350c71c49c21ed4067adc9d285cddb"
         }
       ],
       "reassessment": {
@@ -458,7 +458,7 @@
         {
           "path": "skills/work-charter/references/coordination-and-recovery.md",
           "heading": "Contract And Proposal Changes",
-          "sha256": "2e26b6b5b87c395c8f7b65717b0851b1637d255ce71063daea97bd5494a75c75"
+          "sha256": "cf5a4a5695253e16bdad8a4dcef13c6bdb350c71c49c21ed4067adc9d285cddb"
         }
       ],
       "reassessment": {
@@ -768,5 +768,20 @@
     ],
     "method": "Prepared prompts and named source sections only. Decisions mapped to existing labels after independent reading.",
     "evidence": "Static scenario decisions, no runtime claims."
+  },
+  "decision_scope_reassessment": {
+    "scope": [
+      "CP06-P",
+      "CP06-N",
+      "CP07-P",
+      "CP07-N",
+      "CP08-P",
+      "CP08-N",
+      "CP09-P",
+      "CP09-N",
+      "CP10-P",
+      "CP10-N"
+    ],
+    "method": "Independent Gemini 4 Neon High blind reading of prepared cases and the revised contract section on 2026-12-22. Actions unchanged. CP07-P assumes the covered target is verified. Static assessment only."
   }
 }

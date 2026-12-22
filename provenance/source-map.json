@@ -568,7 +568,7 @@
       "destination": "evals/core-protections/witness-charter.json",
       "kind": "repository-native",
       "note": "Monorepo public evaluation specification or fixture.",
-      "target_sha256": "1f0e0f9fe75d8e5af8333e95a44edb1bca7d70d844fdcc465283ca5128d97a1c"
+      "target_sha256": "c03d8ee5d5d7ef55435a44f1c71a4d3bda7ec73541743276e0f547731234347b"
     },
     {
       "destination": "evals/fixtures/cold-resume/AGENTS.md",
@@ -1094,7 +1094,7 @@
       "destination": "instructions/shared.md",
       "kind": "repository-native",
       "note": "Monorepo public instruction source.",
-      "target_sha256": "5bffc2ebbad7abfaf5b225a982e69e62b1c34633c39c3d58ca1f9cd3e6a2c07f"
+      "target_sha256": "9670100539f371e5cc6fbe22b071ef9f1bba4e36368cd56977638c0d0c9aebd0"
     },
     {
       "destination": "instructions/t3-agy.md",
@@ -1214,7 +1214,7 @@
       "destination": "references/INDEX.md",
       "kind": "repository-native",
       "note": "Monorepo public reference documentation.",
-      "target_sha256": "3078b6fac5e566b98b0793216473c7bdbbb93f6aef22459725c9ab59837cbd9a"
+      "target_sha256": "4c545592221db00f6b97c89a92c193e654e2f7e82582eb748c31b0756dd57d1e"
     },
     {
       "destination": "references/antigravity/host-operations.md",
@@ -1232,7 +1232,7 @@
       "destination": "references/codex/codex-usage-guidance.md",
       "kind": "repository-native",
       "note": "Monorepo public reference documentation.",
-      "target_sha256": "a9a4757d2ec7c587da49a8113760b2c58ba78a754b890ebd15ef63310ef7c7b5"
+      "target_sha256": "af062624cc03e546de83127bcf5886a4b82b56713e72a9e3a856a9e7cd89f521"
     },
     {
       "destination": "references/codex/git-workspace-codex.md",
@@ -1259,10 +1259,16 @@
       "target_sha256": "890bc94850c98448f6f75ce40d852d5978111df680f1c782400e52ea6ac404f3"
     },
     {
+      "destination": "references/shared/environment-setup.md",
+      "kind": "repository-native",
+      "note": "Monorepo public reference documentation.",
+      "target_sha256": "bf2b7d1b7269658c415d3a689f6ed0258e76edea008451cffdcf80370ae06496"
+    },
+    {
       "destination": "references/shared/git-workspace-lifecycle.md",
       "kind": "repository-native",
       "note": "Monorepo public reference documentation.",
-      "target_sha256": "b3cb96b2512e6f74dc59000c0207bcff5bbc7e4e3138dd472caa60a47f848205"
+      "target_sha256": "3015021b0e140207ea41d05671ad15277addeae2a6b1359ca6f644afe640e354"
     },
     {
       "destination": "references/shared/langgraph-application-guidance.md",
@@ -1298,13 +1304,13 @@
       "destination": "references/shared/task-routing.md",
       "kind": "repository-native",
       "note": "Monorepo public reference documentation.",
-      "target_sha256": "ea7d1634e707978c0e52686fc2a55b4faec44f6400cb9fee3544ab1ea58360e3"
+      "target_sha256": "15bc0b2816881ae8e3f98b2236441e62c0abdfe63a09c9ceab66ec9b1f2c993b"
     },
     {
       "destination": "references/t3-antigravity/context-recovery.md",
       "kind": "repository-native",
       "note": "Monorepo public reference documentation.",
-      "target_sha256": "eccde6df52d091fbc1b24bcaf9a3f3228e442d654f858e656538eb2f43d8f551"
+      "target_sha256": "76422921437bfe438431fb6a25d41e9505fa20f6caf0bd5d44f2d45617252819"
     },
     {
       "destination": "release/README.md",
@@ -1424,7 +1430,7 @@
       "destination": "release/skills-development.json",
       "kind": "repository-native",
       "note": "Generated monorepo own-Skill development catalog; distinguishes unpublished candidates from frozen stable releases in release/skills.json.",
-      "target_sha256": "4b5cc4cf82dd4c7f221d92c3ecae45625ae9df558882235867e71b380c75150d"
+      "target_sha256": "80acdcf3f1182b13de84938d83762c49e6da69dc8bfdced5378357c09dd62fe0"
     },
     {
       "destination": "release/skills.json",
@@ -1924,7 +1930,7 @@
       "destination": "skills/manage-project-docs/references/audit-and-adopt.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "eb5de85bd11a128ea9c2e388e4c6aa541ea7c9d3cb908eb1a955b0c1302a7613"
+      "target_sha256": "620390b478a3f9f8f575e22063899f4e2d0b2506e24e8a956699985ad811cd80"
     },
     {
       "destination": "skills/manage-project-docs/references/learn-and-reuse.md",
@@ -2020,7 +2026,7 @@
       "destination": "skills/work-charter-t3/SKILL.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "97a9f509f59eaf5a11aed4e336bfbeec4c6927afa4e3b14f23f60a072363d87f"
+      "target_sha256": "89ba5c3a44a43d6c9649f730083e3860c4d558ca9805086d96ee4f84828fd687"
     },
     {
       "destination": "skills/work-charter-t3/agents/openai.yaml",
@@ -2044,7 +2050,7 @@
       "destination": "skills/work-charter-t3/references/coordination-and-recovery.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "b83a6be88eed7f6b29b2ffa1e2e5f3c402828f2ded3fc3266c5aa058f6cafff3"
+      "target_sha256": "d56d767e2ba5a895a86ea71bcfec5cbccb2d56bd4df127c8c6ab746b48ac4c5d"
     },
     {
       "destination": "skills/work-charter-t3/references/legacy-agreements.md",
@@ -2113,7 +2119,7 @@
       "destination": "skills/work-charter/references/coordination-and-recovery.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "be534cce4b96ffea928e62484c93ec116f70c2a66d956e551a929bc104724179"
+      "target_sha256": "ab741adbf34fec65d25b3b73529d30a37a2c897974a093747a44a9680caa0ad5"
     },
     {
       "destination": "skills/work-charter/references/legacy-agreements.md",
@@ -2137,7 +2143,7 @@
       "destination": "templates/coordination-and-recovery.in",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "63300a903a7c96da74a2bb2c7923b108b2f25aa186a3ad99e47f45114a545ddc"
+      "target_sha256": "6f742217670f8e6ea1176ba5b358041d503ecfbc13c3cfc8a1a6bca7ebbba6fd"
     },
     {
       "destination": "templates/coordination-and-recovery.toml",
@@ -2215,7 +2221,25 @@
       "destination": "workbench/core.py",
       "kind": "repository-native",
       "note": "Monorepo public workbench component.",
-      "target_sha256": "36e618b0046b2549cb262b800769473c21e7d091ecb7d1ed750dedeb548d1fa1"
+      "target_sha256": "9cb17a2c262e61e57e8f107e0a6f7320ba7fbd1b5d5e5530494d88e6893da617"
+    },
+    {
+      "destination": "workbench/inventory.md",
+      "kind": "repository-native",
+      "note": "Monorepo public workbench component.",
+      "target_sha256": "22689cbc2484f0ce6e316674b6b7bef01c7d120e4a3dd96d4a53892a1fec41f9"
+    },
+    {
+      "destination": "workbench/inventory.py",
+      "kind": "repository-native",
+      "note": "Monorepo public workbench component.",
+      "target_sha256": "70b959bd91abb2ad60a9a39cc1d9d5a3755b312202d7a826fbbaf3012e9efdee"
+    },
+    {
+      "destination": "workbench/operation_receipt.py",
+      "kind": "repository-native",
+      "note": "Monorepo public workbench component.",
+      "target_sha256": "bdb83690faf31d303d323e9ab16af30ea1465d4160a8e25bbbf5108dcb82847f"
     },
     {
       "destination": "workbench/rule-review-design.md",
@@ -2234,6 +2258,12 @@
       "kind": "repository-native",
       "note": "Monorepo public workbench component.",
       "target_sha256": "3703cbbb9db7e6435d65093af9fe97af41505e9fedffc8c05256aff018fbca4a"
+    },
+    {
+      "destination": "workbench/test_inventory.py",
+      "kind": "repository-native",
+      "note": "Monorepo public workbench component.",
+      "target_sha256": "e4a350c32de6af4d531abe99f13196896595c41c8b8ad951851984e665f25784"
     }
   ],
   "legacy_product": "work-charter",
