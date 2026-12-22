@@ -45,6 +45,8 @@ docs/
   VERIFICATION.md      Acceptance criteria, sample inputs, and links to evidence
 ```
 
+To check the project instructions, pick a rule near the end of the file that changes what an agent should do. See whether a fresh session can state it accurately before opening the file. For example, a failed export may require checking the original request first. If agents consistently have to reopen the file to find that rule, move it and the recovery link closer to the top. Keep detailed steps in `RUNBOOK.md`.
+
 The [current status entry](../../../skills/manage-project-docs/references/maintain-and-recover.md#current-entry) summarizes progress, the blocker, and the next action in at most 300 characters and six nonempty lines. Leave detailed evidence at its source. For an export submitted without a receipt, retain the original request location, attempts used, and who will reconcile the result. The next session checks that request before considering another submission. A renamed task still carries its acceptance goal and any active stop.
 
 ```text

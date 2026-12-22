@@ -30,11 +30,15 @@ $harness-ops
 
 [Windows 工作台](../../../workbench/README.md)的规则扫描覆盖可识别的七类实例，演练和 MCP 扫描覆盖其中三类。扫描结果能说明套件与实例配置的差异，不能裁定业务项目里的每条规则是否有效。
 
+如果要查某个旧版本是否仍被使用，可以用套件的[本地对账工具](../../../workbench/inventory.md)检查指定目录、启动脚本和发布回执。工作台的规则扫描和环境对账各有自己的检查范围，单装本 Skill 时可按相同思路核对已有记录。
+
 ## 换名、升级与回退
 
 换名需要同时核对原目录归属、手工修改、新目录冲突和已有禁用状态。新名称出现在清单上，旧名称也可能仍在被发现。用户禁用过的包尤其需要检查，避免迁移后重新启用。
 
 先只读预览，按风险在隔离目录验证，再逐实例切换。保留原版本、入口和回执。一个实例需要回退时，保留其他实例的状态、项目偏好和未决任务。
+
+假设连续两次发布，第一次只更新 A，第二次只更新 B。要把两个包都退回最初版本，就得找到两次发布各自留下的回执和备份。只保留第二次的备份，A 就缺了恢复所需的文件。
 
 [运行诊断与验证](../../../skills/harness-ops/references/runtime-verification.md) · [压缩恢复与交接](../../../skills/harness-ops/references/compaction-recovery.md) · [迁移与发布](../../../skills/harness-ops/references/migration-and-distribution.md) · [安装与回退](../../getting-started/README.md) · [分发架构](../../architecture/README.md)
 

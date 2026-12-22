@@ -1,0 +1,86 @@
+# Version targets only. See GitHub Releases for publication status.
+schema = 1
+suite = "0.8.0"
+summary = """
+## Check dependencies before retiring an old installation
+
+- **Local inventory.** Compare declared directories with what is actually present, save snapshots on demand, and trace references and potential rollback dependencies. A partial reading preserves the last complete observation. Neither command moves or deletes inspected files.
+- **Delivery decisions.** Check a confirmed future use before fixing an interface. Separate trial permissions from long-term capabilities and keep unanswered choices open. Check shared queues and retry budgets before parallel work.
+- **Startup and recovery.** Check global and project instructions independently. Skill rehearsals and inventory exports now record their writes.
+
+See the [inventory guide](https://github.com/eddiez529/eddiez-multi-harness-kit/blob/suite-v0.8.0/workbench/inventory.en.md). Includes Work Charter 0.15.2, Work Charter for T3 Code 0.6.2, and Project Knowledge & Docs 0.9.4."""
+summary_zh = """
+## 清理旧安装前，先查谁还在用
+
+- **存量治理。** 比较目录现状与项目声明，按需保存快照，反查指定来源的引用与回退依赖。部分读取保留上次完整观察。工具不会自动移动或删除被查文件。
+- **分阶段交付。** 定接口前先用已确认的后续场景检验设计，分开处理试用权限与长期能力。用户逐项确认的决定分别生效。并行工作前核对共享队列和重试额度。
+- **启动与恢复。** 分别检查全局指令和项目规则。Skill 演练及快照导出会记录写入回执。
+
+见[本地对账说明](https://github.com/eddiez529/eddiez-multi-harness-kit/blob/suite-v0.8.0/workbench/inventory.md)。本次更新 Work Charter 0.15.2、Work Charter T3 0.6.2 和项目知识与文档 0.9.4。"""
+
+[baseline]
+"feishu-bot-messaging-v0.1.0" = "2c8bfc359279d2b82bfd9bc6e7b96a420f48d2f2"
+"manage-project-docs-v0.9.3" = "8c0b061c729d6bee9642925c6e89766aaf3217d1"
+"project-reassessment-v0.2.4" = "1454721b1cdf354677284c13cf3dcf77e9ffcbbe"
+"retrospective-and-rules-v0.2.0" = "3756fd5b10c9056392954ab738317cdd0ebc0c89"
+"suite-v0.7.1" = "1454721b1cdf354677284c13cf3dcf77e9ffcbbe"
+"use-powershell-safely-v0.3.8" = "2c8bfc359279d2b82bfd9bc6e7b96a420f48d2f2"
+"work-charter-t3-v0.6.1" = "1454721b1cdf354677284c13cf3dcf77e9ffcbbe"
+"work-charter-v0.15.1" = "8c0b061c729d6bee9642925c6e89766aaf3217d1"
+
+[skills.feishu-bot-messaging]
+name = "Feishu Bot Messaging"
+version = ""
+sha256 = "2ab3612cd8f23b87a6981f55b9acd7b31f13f300990ae12be8d399694ec673d6"
+
+[skills.gpt-6-2-sol-guidance]
+name = "GPT-6.2 Sol Guidance"
+version = ""
+sha256 = "09ffdd94707ae00a2cd728769744f9101ab6e4574cd2b707bc3da38221f572ed"
+
+[skills.harness-ops]
+name = "Harness Ops"
+version = ""
+sha256 = "31f0ecc1e1a92b60d38014776688eaf781528daf38e097bfeb2fd2e6d136c556"
+
+[skills.manage-project-docs]
+name = "Project Knowledge & Docs"
+version = "0.9.4"
+sha256 = "97c8ec167f95f3284e28d2bcacfcf194180384ecd32da963089bc30c4e1d6625"
+summary = """
+Check the last required section of project instructions against what a fresh session received. Recover missing text and keep essential constraints visible when moving detailed procedures to their owner."""
+summary_zh = """
+用新会话实际收到的内容核对项目入口末尾的重要约束。发现截断时补读原件，拆分详细流程时保留必要约束和读取指引。"""
+
+[skills.project-reassessment]
+name = "Project Reassessment"
+version = ""
+sha256 = "e67572eb17aa47849b541fa28f1814c56447c8423db30fe32fc395e3b350c4b7"
+
+[skills.retrospective-and-rules]
+name = "Retrospective and Rules"
+version = ""
+sha256 = "be6a033ac52a7ad7461230e6b18f91b9fbb79a63d4ecfafa9e236f913b112383"
+
+[skills.use-powershell-safely]
+name = "Use PowerShell Safely"
+version = ""
+sha256 = "4b010ecf65b42d856c9492876d33e6d4b1ae42946abde2ec1b717d7578c08b51"
+
+[skills.work-charter]
+name = "Work Charter"
+version = "0.15.2"
+sha256 = "059fd0449a30103ab689bd6c651db7bb425774892cb78918b17229f4ce922ba3"
+summary = """
+Walk through a confirmed later use before committing to an interface. Separate trial access from future capabilities, check shared resources across workstreams, and verify that fixes reached the failing step."""
+summary_zh = """
+定接口前走通一个已确认的后续场景，区分试用权限和长期能力。并行工作前核对共享资源，重试前检查修复是否真正作用于出错步骤。"""
+
+[skills.work-charter-t3]
+name = "Work Charter for T3 Code"
+version = "0.6.2"
+sha256 = "2179315ea06ccec66e5fb8be8b89e8c63092a1d0eb7155ea9463874dbeb47a29"
+summary = """
+The coordinator checks future uses before finalizing a design, tracks which decisions a reply settles, and accounts for shared state and retry budgets across tasks."""
+summary_zh = """
+统筹者在定稿前核对后续用途，逐项确认用户答复的有效范围，并在并行派发前检查共享状态及重试额度。"""

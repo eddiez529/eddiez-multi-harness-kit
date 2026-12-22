@@ -10,6 +10,10 @@
 
 本机选型变更、跨项目审计及回退见[策略维护手册](../../references/shared/routing-operations.md)。
 
+安装前先确认谁会运行这个工具。开发机上的 Python 通常可以共用。应用运行时需要的 Uvicorn 等依赖，由项目声明版本并在对应环境中验证。自包含发行还要在没有预装这些工具的目标环境里验收。详见[安装范围与存量治理](../../references/shared/environment-setup.md)。
+
+Check which account and environment will run the tool. Projects can usually share the development machine’s Python interpreter. Declare runtime dependencies such as Uvicorn in the project and verify them in its own environment. Test self-contained releases on a target without those tools preinstalled. See [installation scope and inventory](../../references/shared/environment-setup.md).
+
 单装只需 [Skill 目录](../../skills) 内的一整包。整套预设需要 Python 3.12、稳定的本地源目录和目标宿主已确认的配置根。以下命令均在仓库根运行。工作台使用 Windows 和 Tk，命令行分发还支持通过原生卷检查的 Linux 文件系统。
 
 - `desktop-codex` 选择独立 Charter，`t3-codex` 和 `t3-agy` 选择 T3 Charter。

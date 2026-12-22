@@ -1,5 +1,14 @@
 # Changelog
 
+## Multi-Harness · suite 0.8.0
+
+[Release inputs](release/series/suite-v0.8.0.toml) · [Inventory CLI](workbench/inventory.en.md)
+
+- Compare local declarations with observed directories, trace references and possible rollback dependencies, and preserve the last complete observation when a check is incomplete. Skill rehearsals and snapshot exports now record their writes.
+- Work Charter 0.15.2 and Work Charter for T3 Code 0.6.2 separate trial access from future requirements, check shared resources before parallel work, and track which choices a user actually approved.
+- Project Knowledge & Docs 0.9.4 checks whether a fresh session received the project rules that affect the next action. The suite checks project and global instructions separately.
+- Updated the bilingual homepages and guides, including examples of parallel evidence gathering, installation scope, and rollback across multiple deployments.
+
 ## Multi-Harness · suite 0.7.1
 
 [Release inputs](release/series/suite-v0.7.1.toml) · [T3 assignments and follow-ups](docs/skills/work-charter-t3/README.md)

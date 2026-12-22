@@ -15,6 +15,7 @@ The kit manages collaboration agreements, model routing, and host configuration 
 | Roles and resources | [Policy and resolver](../../routing) | Eligible candidates for a role under actual resource and capability constraints, including whether an existing assignment can continue |
 | Host adaptation | [Profiles](../../profiles/hosts.toml) and [distribution manifests](../../profiles) | Native entry points, layout, package selection, access to private material, and rehearsal support |
 | Installation and recovery | [Instruction publisher](../../publish_instructions.py), [Skill publisher](../../publish_skills.py), and [workbench](../../workbench/README.md) | Preview, drift detection, managed copies, receipts, and per-instance rollback |
+| Environment inventory | [Local CLI](../../workbench/inventory.en.md) | Compare snapshots of selected sources, trace references, and identify potential rollback dependencies |
 | Release and verification | [Versions](../../release/README.md), [provenance](../../PROVENANCE.md), and [evaluation](../evaluations/README.md) | Package contents, origins, verification methods, and limits of the evidence |
 
 The root [AGENTS.md](../../AGENTS.md) guides maintainers of this repository. Hosts load global instructions assembled from [instructions](../../instructions) and related sources. Suite installations use an instance profile. For one Skill, take its complete directory and required license files.

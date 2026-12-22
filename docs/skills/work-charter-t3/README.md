@@ -19,6 +19,8 @@ Both arrangements support an independent reviewer **R**. Authors check ordinary 
 
 Consider a change to backend retries, console status, and delivery verification for alerts. All three modules can pass their tests without proving that the recipient gets one notification. In Team, O arranges a complete check covering both duplicate delivery after a timeout and accidental suppression of the next distinct event. Agree on that outcome before dividing the work.
 
+Suppose the first release sends alerts only to the user, and group delivery is already planned for the next release. Before finalizing the design, O identifies what needs to be in place now. The team can define event ownership, delivery destinations, and viewing permissions separately while enabling only private messages. Group delivery and menu actions can wait.
+
 ```text
 $work-charter-t3
 Update the alert service under our existing agreement. Verify delivery at a test recipient.
@@ -31,7 +33,7 @@ Do not send messages to real users.
 
 O can coordinate from one harness and assign implementation and review to other authorized instances. Identify the required tools and permitted data recipients first. Then select a model based on demonstrated capability for the role, reasoning level, and available quota. Each Team role and any independent R uses a single model. A Direct delivery owner can also use an Orchestrator with separate planning and execution phases.
 
-To find out whether the alert service sent the same notification twice, three agents can check separate sources. The sender’s log shows how many requests it made. Receipts show how many notifications arrived. The design record tells us which fields define “the same event.” If the agents can access their respective sources and have permission to do so, they can work in parallel. The owner matches the evidence across all three sources using the same event ID.
+To find out whether the alert service sent the same notification twice, three agents can check separate sources. The sender’s log shows how many requests it made. Receipts show how many notifications arrived. The design record tells us which fields define “the same event.” For a first pass, use lightweight agents with the necessary access to locate records in parallel and flag contradictions or gaps. The owner checks the original evidence against the same event ID. If design revisions conflict, use deeper analysis to establish which decision still applies.
 
 With the suite installed, query the current project for each new assignment. Before sending more work to an existing thread, check its model, reasoning level, and eligibility for the role it actually performs. A standalone installation uses the host’s available capabilities and the user’s agreements.
 
@@ -40,7 +42,7 @@ Under the [public policy](../../../routing/policy.toml), Astra defaults to XHigh
 Three details matter in parallel work.
 
 - **Workspace.** A separate worktree starts from a specified commit. Supply a complete, controlled snapshot when work depends on uncommitted changes. R needs to see the same version as the sender, including new files.
-- **Write scope.** Give one party write access to any overlapping code, configuration, or data at a time. If two delivery owners need to change the same interface, agree on the contract and the integration owner first.
+- **Write scope.** Give one party write access to any overlapping code, configuration, or data at a time. If two delivery owners need to change the same interface, agree on the contract and the integration owner first. Even in separate worktrees, two tasks may share a delivery queue or the last authorized retry. Agents can read logs in parallel while one owner coordinates any resend.
 - **Reporting.** Distinguish a queued request, a completed thread, and an accepted result. Choose one return path per task and check the artifacts, verification records, and remaining gaps.
 
 [Threads and workspaces](../../../skills/work-charter-t3/references/t3-sessions.md) · [Agreement template](../../../skills/work-charter-t3/assets/work-charter.md) · [Optional routing policy](../../../references/shared/task-routing.md)

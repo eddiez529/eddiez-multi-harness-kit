@@ -21,6 +21,10 @@
 
 一次 T3 Antigravity 冷启动观测中，29,566 字节的文件只有前 23,959 字节可见。宿主清单里的 `observed_prefix_bytes` 仅对该档案启用保守回归检查。它不能预测宿主按字符、行或 Token 截断的方式。调整前应在同一环境重测。实测时区分初始可见、工具补读、压缩后恢复和实际行动。普通完整输入不应重复读取，静默截断要在依赖授权前补核，公开专用端不需要本机授权段。验证派发时还要核实项目、绑定及路由查询。
 
+全局入口首尾齐全时，项目目录的指令仍可能单独被截断。定位时分别记录两份指令在启动时可见的末段，并与磁盘原文核对。已知断点就从断点前补读，版本或断点不清楚时重读受影响的入口。
+
+The host can truncate project instructions even when the global block is complete. For each source, record the last section visible at startup and compare it with the file on disk. Read from just before a known cutoff. If the version or cutoff is uncertain, reread the affected file.
+
 ## 哪些规则对本次工作有效
 
 先辨明实际权限、用户决定、共享方法和项目例外。多处复制同一份旧表不能证明用户冻结过型号。一个找不到原对话的客户资料限制，又不能仅凭这一点撤销。接续时只追溯能改变当前行动的疑点，保留保护，继续无关工作。

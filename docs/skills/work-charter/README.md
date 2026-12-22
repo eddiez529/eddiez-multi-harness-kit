@@ -14,6 +14,14 @@ Both arrangements support independent review. Assign one writer at a time to ove
 
 When planning parallel work, identify the exact output each downstream task needs and the step that needs it. Once an interface is stable, the UI team can start with sample data and keep the real integration test on the acceptance checklist. If the interface or delivery order changes, tell the people working on the affected tasks and check which results still hold.
 
+## Separating the first release from long-term requirements
+
+Suppose a report goes only to its owner during a trial. The next release must support other recipients and group chats. You can limit the trial to private messages while walking through the next release’s delivery flow before finalizing the interface.
+
+If the recipient ID determines ownership, who owns a report sent to a group? Model the report owner, delivery destination, and read permissions separately. Keep delivery restricted to the owner for now. Group delivery and menu actions can wait.
+
+If future requirements are uncertain or the implementation is easy to replace, keep it simple.
+
 ## Expressing business semantics in an acceptance test
 
 A settings page can implement “Restore defaults” by copying today's default into the user's settings or by deleting the user's override. Both look identical immediately after the reset. To test inheritance, change the upstream default again.
@@ -35,6 +43,8 @@ and the value used by the scheduler. Check that new jobs follow the global setti
 and frozen jobs retain their values. If you divide the work, name the interface owner,
 integration owner, and person responsible for verifying the final behavior.
 ```
+
+If the user only confirms that new jobs should follow the global setting, check the existing agreement before changing older jobs. If it leaves that question open, explain the consequences of each option, recommend one, and ask the user to decide.
 
 ## Checking agreements and reviewer eligibility
 

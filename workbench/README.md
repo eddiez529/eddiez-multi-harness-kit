@@ -12,9 +12,17 @@ T3 Antigravity 实例页还可查看 CodeGraph 的历史会话验收回执，并
 
 界面「应用预览」写入 %LOCALAPPDATA%/MultiHarnessWorkbench/rehearsal。初始演练基线来自现役入口、已发布的白名单 Skill 和符合条件的 CodeGraph 命令配置。指令演练将当前 Git 候选或界面草稿与该实例演练基线比较。其他 MCP 服务和凭据留在现役配置。
 
+应用 Skill 演练计划时，工作台会记录暂存、备份、安装和回退目录。若最终回执没有写完，先核对演练目录和已安装清单，确认哪些改动已经生效。
+
+When you apply a Skill rehearsal plan, the workbench records staging, backup, installation, and the rollback directory. If the final receipt is incomplete, compare the rehearsal directory with the managed inventory before deciding which changes took effect.
+
 「引入审查」页集中处理新 Skill 和 MCP，可从各自的页面进入。接受本地目录、入口文件或 HTTPS 来源。可以复制审查任务给 T3 或其他 Harness，再导入 JSON 对象或手工保存结果。候选 Skill 整理到 Git 主源后，才会出现在发布勾选列表。详细源码及引用的审查在目标 Harness 中继续完成。
 
 「规则审查」页按[宿主清单](../profiles/hosts.toml)扫描七端的指令、方法页、路由实现和 Skill，区分已扫描和未扫描的实例、查看和复制待办。共用源的同一发现合并显示受影响实例。复制待办附只读核查边界及带版本的回填命令。工作台打开后检查是否需要复扫，以上次成功扫描起计默认一天，不开窗口时可从命令行扫描。清单位于 `%LOCALAPPDATA%/MultiHarnessWorkbench/rule-review.json`，含最近成功扫描时间、失败状态与诊断、覆盖清单和未结项。
+
+要查工作区和依赖变化，可按需运行[环境对账命令](inventory.md)。启用本地历史后，工具会为新快照导出留下回执。两次扫描之间创建又删除的文件，可能一次都看不到。
+
+Use the [inventory CLI](inventory.en.md) to check workspace and dependency changes on demand. With local history enabled, new snapshot exports leave receipts. Files created and removed between scans may never appear.
 
 扫描比较配置、文件和引用，也检查共享指令锚点、段落顺序和已知截断风险。已安装本机补充时请用相同的 MULTI_HARNESS_PRIVATE 启动扫描。未指定时会提示无法比较本机层。空清单不能证明业务项目规则正确或授权有效。
 

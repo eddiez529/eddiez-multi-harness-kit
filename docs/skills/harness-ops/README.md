@@ -32,11 +32,15 @@ The [host inventory](../../../profiles/hosts.toml) covers standalone Codex and A
 
 The [Windows workbench](../../../workbench/README.md) scans rules across the seven recognized profiles. Rehearsal and MCP scanning cover three. These checks reveal configuration differences between the suite and the instance. Project-specific rule authority still requires separate verification.
 
+To see whether an old version is still in use, check selected directories, launch scripts, and deployment receipts with the suite’s [local inventory tool](../../../workbench/inventory.en.md). This check covers different sources from the workbench’s rule scan. If you installed this Skill on its own, you can check the same evidence manually.
+
 ## Renames, upgrades, and rollback
 
 Check ownership of the old directory, local edits, name collisions, and disabled status. A newly discovered name can coexist with an obsolete one. Pay particular attention to packages a user disabled before the rename.
 
 Preview read-only, validate in isolation according to risk, then switch authorized instances individually. Retain prior versions, entry points, and receipts. When rolling back one instance, preserve the others, project preferences, and unresolved work.
+
+Suppose one deployment updates only package A and the next updates only B. Restoring both packages to their original versions requires receipts and backups from both deployments. Keeping only the latest backup leaves you without the files needed to restore A.
 
 [Runtime verification](../../../skills/harness-ops/references/runtime-verification.md) · [Compaction recovery and handoff](../../../skills/harness-ops/references/compaction-recovery.md) · [Migration and deployment](../../../skills/harness-ops/references/migration-and-distribution.md) · [Setup and rollback](../../getting-started/README.md) · [Architecture](../../architecture/README.en.md)
 

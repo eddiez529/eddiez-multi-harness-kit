@@ -15,6 +15,7 @@
 | 角色与资源 | [路由策略及解析器](../../routing) | 给定职责、实例能力和资源条件下的候选，以及已有绑定能否继续使用 |
 | 宿主适配 | [实例档案](../../profiles/hosts.toml)和[分发清单](../../profiles) | 原生入口、目录布局、适用包、私有资料范围及演练能力 |
 | 安装与恢复 | [指令分发](../../publish_instructions.py)、[Skill 分发](../../publish_skills.py)与[工作台](../../workbench/README.md) | 预览、差异检查、受管副本、回执与按实例回退 |
+| 环境对账 | [本地命令行工具](../../workbench/inventory.md) | 核对指定来源、比较快照、反查引用与回退依赖 |
 | 发行与验证 | [版本记录](../../release/README.md)、[来源清单](../../PROVENANCE.md)和[评估方法](../evaluations/README.md) | 可发布的包、文件来源、验证方法及证据覆盖范围 |
 
 根目录的 [AGENTS.md](../../AGENTS.md) 面向本仓维护者。宿主实际加载的全局指令从 [instructions](../../instructions) 等来源生成。安装整个套件时按实例组装，单独安装某个 Skill 时取该包的完整目录及所需许可文件。

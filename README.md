@@ -44,7 +44,7 @@ In **Direct**, one delivery owner (D) investigates, implements, verifies, and fi
 
 In my energy modeling software, the net present value for a single project checked out, yet the comparison chart showed cumulative cash flow turning positive too early. Comparing the chart with the cash flow statement period by period revealed that the chart had left out the construction costs.
 
-For this kind of investigation, one agent can trace the net present value calculation, another can check which fields the comparison view reads, and a third can look up the original decisions about the construction period. If each agent has the necessary access and tools, they can work in parallel. The owner then checks the sources that matter to the conclusion.
+For this kind of investigation, one agent can trace the net present value calculation, another can check which fields the comparison view reads, and a third can look up the original decisions about the construction period. I usually ask lightweight agents with the right access to make a first pass in parallel. They point to the original records, flag contradictions, and identify gaps. The owner then checks the figures against the source data for the same project and period.
 
 During development, it helps to get specific about what “the comparison view depends on the finance module” means. When does each period start and end? Which sign denotes an outflow? In which period do we record the initial investment? Once the interface is stable, the front end can use sample data. If the back end changes the reporting periods, the developer working on the chart needs to know.
 
@@ -103,7 +103,7 @@ Keep the project plan current, too. When the approach changes, revise the affect
 
 Decide separately whether the technical approach remains sound and whether another attempt is justified. Even a series of valid fixes can leave the actual deliverable out of reach. Recheck the assumptions and priorities behind the work. A full reassessment normally compares independent proposals from flagship models in two families, subject to permission and resources.
 
-After two consecutive failed attempts against one acceptance condition, test the common assumptions. After the third, pause related repairs, retries, and dispatches. Review the failure and bring evidence and options to the user. Stop earlier if the critical failure is opaque, the cost is high, or opportunities are scarce.
+After two consecutive failed attempts against one acceptance condition, first check whether the last fix reached the failing step. Then test the assumptions both attempts relied on. After the third, pause related repairs, retries, and dispatches. Review the failure and bring evidence and options to the user. Stop earlier if the critical failure is opaque, the cost is high, or opportunities are scarce.
 
 If the user approves one more attempt, resuming the work allows exactly one.
 
@@ -121,11 +121,19 @@ The [publisher](publish_skills.py) previews the differences, recomputes the plan
 
 During one cold start of Antigravity under T3, the instructions on disk were 29,566 bytes long. The model received only the first 23,959 bytes. The requirement to check routing before assigning work was in the missing section.
 
-The kit now marks the beginning and end of each managed instruction block with the instance name. If an agent sees the opening marker without the matching closing marker, or the host reports truncation, its first step is to read the instructions from that instance’s configuration directory.
+The kit now marks the beginning and end of each managed instruction block with the instance name. Check global and project instructions separately. If the agent sees the opening marker but the closing marker is missing, it reads the global instructions from that instance’s configuration directory. If the host reports that it cut off the project rules, the agent reads the relevant file in the current checkout.
 
 When verifying a deployment, distinguish what the session received at startup from what the agent read later. Check separately whether it can recover the instructions after context compaction and whether it actually queries the router before assigning work.
 
 [Architecture](docs/architecture/README.en.md) · [Harness Ops](docs/skills/harness-ops/README.md) · [Windows workbench](workbench/README.md)
+
+### 7. Checking workspaces and dependencies
+
+After a tool upgrade, can you delete the old directory? While tidying up a server, I found two services still using binaries from an application that had stopped running. Removing its installation directory could have taken down both DNS and the reverse proxy at the next restart.
+
+With the suite installed, ask the agent to review existing assets (`存量治理`). You can narrow the request to one tool. The agent checks installation paths, launchers, project declarations, and recovery records within the agreed scope. It considers three questions separately. Which files do you still need? Are they worth moving? Where should new files go?
+
+You can also run the [local inventory tool](workbench/inventory.en.md) directly. On its first run, `scan` compares directory contents with your declarations. Save snapshots to compare changes over time. Use `inspect` to check specific sources, such as launch scripts that may still reference an old path. If the search finds no references, check what it covered. Moving files, uninstalling software, and deleting data each require appropriate authorization.
 
 ## Inspect a project's routing decision
 
