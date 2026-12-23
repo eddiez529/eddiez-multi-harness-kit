@@ -35,9 +35,9 @@ O can coordinate from one harness and assign implementation and review to other 
 
 To find out whether the alert service sent the same notification twice, three agents can check separate sources. The sender’s log shows how many requests it made. Receipts show how many notifications arrived. The design record tells us which fields define “the same event.” For a first pass, use lightweight agents with the necessary access to locate records in parallel and flag contradictions or gaps. The owner checks the original evidence against the same event ID. If design revisions conflict, use deeper analysis to establish which decision still applies.
 
-With the suite installed, query the current project for each new assignment. Before sending more work to an existing thread, check its model, reasoning level, and eligibility for the role it actually performs. A standalone installation uses the host’s available capabilities and the user’s agreements.
+When the user specifies a model, instance or reasoning level in the project, use known defaults for missing fields and skip automatic selection and its candidate list. Permissions, host capabilities, reviewer independence, existing bindings and pauses still apply. Otherwise, use the project's current routing policy. Before sending more work to an existing thread, check its model, reasoning level, and eligibility for the role it actually performs. A standalone installation uses the host’s available capabilities and the user’s agreements.
 
-Under the [public policy](../../../routing/policy.toml), Astra defaults to XHigh when O regularly makes complex technical decisions. You can request Max explicitly for that role. If you manually switch a routine coordinator to Max, you can still talk to it in the same session. A follow-up assignment from another thread will fail the eligibility check for routine coordination.
+Under the [public policy](../../../routing/policy.toml), Astra defaults to XHigh when O regularly makes complex technical decisions. You can request Max explicitly for that role. If you manually switch a routine coordinator to Max, you can still talk to it in the same session. An automatic follow-up assignment from another thread will fail the eligibility check for routine coordination.
 
 Three details matter in parallel work.
 

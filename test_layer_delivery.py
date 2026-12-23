@@ -9,6 +9,7 @@ import unittest
 from unittest.mock import patch
 
 import publish_skills as pub
+import publish_instructions as instructions
 import skill_sources as src
 from workbench import core
 from scripts import sync_layers
@@ -190,6 +191,25 @@ class LayerDelivery(unittest.TestCase):
             link = (src.ROOT/"instructions/shared.md").as_posix()
             entry.write_bytes((text + f"[bad]({link}#nonexistent)").encode())
             self.assertIn("broken-anchor", codes())
+
+    def test_routing_only_preserves_existing_public_layout(self):
+        for name in src.PUBLIC_ONLY:
+            text, _ = core.instruction_preview(name, "keep local notes\r\n", None)
+            source = src.ROOT.as_posix()
+            legacy = text.replace(source, "previous-root").replace("先区分用户指定与自动选型", "原规则")
+            upgraded, _ = instructions.routing_preview(name, legacy)
+            self.assertEqual(instructions.routing_preview(name, upgraded)[0], upgraded)
+            self.assertIn("跳过自动选型脚本", upgraded)
+            self.assertNotIn("previous-root/routing/resolve.py", upgraded)
+            self.assertNotIn("previous-root/references/shared/task-routing.md", upgraded)
+            self.assertEqual(upgraded.split("## Working Default")[1], legacy.split("## Working Default")[1])
+            self.assertIn("keep local notes", upgraded)
+            with self.assertRaises(ValueError):
+                instructions.routing_preview(name, legacy.replace("## T3 托管入口", "other"))
+            with self.assertRaises(ValueError):
+                instructions.routing_preview(name, legacy.replace("/task-routing.md", "/other.md"))
+        with self.assertRaises(ValueError):
+            instructions.routing_preview("t3-codex", "")
 
     def test_stale_rule_is_replaced_at_the_owner_and_not_reintroduced(self):
         old = "Old default claims to be a permanent role binding."

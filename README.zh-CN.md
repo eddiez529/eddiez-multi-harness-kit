@@ -92,7 +92,7 @@ flowchart TD
 
 ### 3. 按角色选择模型、推理档位和订阅
 
-按[公开策略](routing/policy.toml)，点名 Astra 做局部实施、后端开发和复杂分析，默认推理档位分别是 Medium、High 和 XHigh。用户只说「让 AS 做后端」，路由就能按后端职责补齐入口和档位。明确指定的条件无法同时满足时，会列出限制原因。
+按[公开策略](routing/policy.toml)，点名 Astra 做局部实施、后端开发和复杂分析，默认推理档位分别是 Medium、High 和 XHigh。如果我说「让 AS 做后端」，负责人就按已知默认组合补齐入口和档位，跳过自动选型。没有点名时，跨模块交付、后端和状态任务默认先选 Astra High，也可以按项目偏好和额度转给 Neon High。复杂摘要的 Gemini 候选是 Neon XHigh。
 
 模型在哪个 Harness 里运行也很重要。不同实例能看到的项目指令、能用的工具和验证过的任务类型可能不同。OpenCode、Claude Code 和 DSH 接入同一份 OpenCode Go 订阅时，**三个入口共用额度，各自验证能力**。
 

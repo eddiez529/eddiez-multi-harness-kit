@@ -592,13 +592,13 @@
         {
           "path": "instructions/t3-common.md",
           "heading": "T3 托管入口",
-          "sha256": "9d53143e59f1a895ddc745ca867329dd6a94975df6def27b2aed695010c5514b"
+          "sha256": "201b4c63fa5e1985193ed7c177b94fadc473cfeaad9f8a0b53b34d11f2793638"
         }
       ],
       "evidence": {
         "path": "skills/work-charter-t3/references/coordination-and-recovery.md",
         "heading": "Role-Model Configuration At Dispatch",
-        "quote": "Use this policy only when selected by the user, applicable agreement"
+        "quote": "Use this policy only when selected by the user, applicable agreement or explicit host policy."
       }
     },
     {
@@ -618,7 +618,7 @@
         {
           "path": "instructions/t3-common.md",
           "heading": "T3 托管入口",
-          "sha256": "9d53143e59f1a895ddc745ca867329dd6a94975df6def27b2aed695010c5514b"
+          "sha256": "201b4c63fa5e1985193ed7c177b94fadc473cfeaad9f8a0b53b34d11f2793638"
         }
       ],
       "evidence": {

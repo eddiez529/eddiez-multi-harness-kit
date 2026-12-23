@@ -2,13 +2,21 @@
 
 在本仓根目录运行下文命令，先从实例入口确定仓库位置。T3 Codex、Antigravity、OpenCode、Claude Code 和 DSH 的普通子任务与 Charter 共用[选型配置](../../routing/policy.toml)。其他 Harness 沿用获准的配置。保留已核实且仍适用的用户指定和禁止项、实际绑定、在途工作、冻结组合和获批合同策略。既有委派沿原分工继续，独立实例保持本端配置。冲突只暂停依赖该选择的动作。
 
+## 明确指定与自动选型
+
+用户在项目内明确指定模型、实例或档位时，以本次明确要求为准，跳过自动选型脚本和默认候选限制。未指定项按已知默认组合补齐，确有歧义才询问。仍遵守宿主能力、数据与费用授权、明确禁用或耗尽、独立审查、既有绑定和停止项。指定本身不改长期配置。
+
+例如用户说「让 Neon XHigh 做后端」，已知对应 Antigravity 时直接传该实例的 Neon 和 `thought_level=xhigh`。只指定 Neon 时按本职责已知默认档位补全。明确指定的一席直接办理，其余席位照常选型。保留原话、范围和宿主实际受理结果，不伪造脚本回执。项目偏好、额度紧张、讨论示例或旧模板不算点名。
+
+点名只覆盖自动候选和排序。核实真实项目、实例能力与现有硬限制，可用当前有效回执或只读状态核对；保留池的用途、按量费用预占、数据范围、审查资格与停派仍有效。已绑定线程先核对原组合，不能因点名直接改绑。指定无法满足时说明具体缺口，不擅自另选。
+
 ## 每次选择模型
 
 首次建线前就核对影响人选的限制。先由真实交付物确定职责，再查特殊要求的来源、范围和现时效力。旧模板、同源副本或“必须使用”字样不能单独证明用户指定。不要据此限定 `--harness`、遗漏已获准的跨端选择、改用手动入口或换任务键。数据、工具、费用及真实权限边界继续生效，不能把未经核实的跨端选择视为已授权。
 
 普通项目只查本项目。额外收窄候选时对照[选型差异](routing-operations.md#selection-evidence)，记录依据和范围。能核实为失效默认的按当前策略执行。真实强制要求之间无法协调时只停相关动作，向用户说明差异。已绑定的实例须按原角色核对续派，不能靠新派绕过。
 
-先看[策略维护与接续](routing-operations.md)。新派使用 `--details`，新建顶层线程使用 `--mode launch`，原作者续派或复审传实际绑定并用 `--mode continue`。方案比较走专用入口。查当前策略版本及硬限制，按目标端支持的参数调用。模型表仅供查看公开默认值，已知绑定和实际资格以本机核验为准。
+自动选型先看[策略维护与接续](routing-operations.md)。新派使用 `--details`，新建顶层线程使用 `--mode launch`，原作者续派或复审传实际绑定并用 `--mode continue`。方案比较走专用入口。查当前策略版本及硬限制，按目标端支持的参数调用。模型表仅供查看公开默认值，已知绑定和实际资格以本机核验为准。
 
 ## T3 额度偏好
 
@@ -31,14 +39,14 @@
 
 ## 新派发
 
-只对已获准委派、数据和费用允许的工作使用跨端候选。先核对授权、指定端、工具和实际能力。每次在 T3 新派普通任务前，按主要交付物取下表任务键，运行：
+只对已获准委派、数据和费用允许的工作使用跨端候选。先核对授权、指定端、工具和实际能力。在 T3 自动选型新派普通任务前，按主要交付物取下表任务键，运行：
 
 ```text
 python -B -X utf8 routing/resolve.py <任务键> --current <派发端> --project-id <ID> --cross --details
 ```
 
-- T3 的普通任务、竞争、审查都要传真实项目 ID。每次新派重读状态。用 `--current` 标明实际派发实例，`--cross` 须已获准跨端。用 `--harness` 限定已核实的目标实例，`--exclude-pool` 排除本次禁用池（可重复，合并生效）。指定型号、既有绑定、权限、工具和数据范围在派前核对，不能满足时报告，不自行换账号或通道。无项目 ID 的本端查询仅用于独立实例。
-- 用户只指定部分字段时按职责补全。`--model` 接受登记型号或[策略别名](../../routing/policy.toml)（AS / Astra、Terra、Neo / Neon、Hydrogen、Opus、DS / DeepSeek、GLM），`--effort` 限定档位。只在选型语境解释别名。点名不能恢复被排除的候选。明确要求 AS XHigh 做后端可直接命中登记升档。Terra XHigh 仍限明确的快速机械取证。点名 Opus 后须显式传递本次限量许可，不能扩大职责或更换风险等级。
+- T3 的普通任务、竞争、审查都要传真实项目 ID。自动新派重读状态。用 `--current` 标明实际派发实例，`--cross` 须已获准跨端。用 `--harness` 限定已核实的目标实例，`--exclude-pool` 排除本次禁用池（可重复，合并生效）。指定型号、既有绑定、权限、工具和数据范围在派前核对，不能满足时报告，不自行换账号或通道。无项目 ID 的本端查询仅用于独立实例。
+- 下列参数用于自动选型与只读核对。`--model` 接受登记型号或[策略别名](../../routing/policy.toml)（AS / Astra、Terra、Neo / Neon、Hydrogen、Opus、DS / DeepSeek、GLM），`--effort` 限定档位。只在选型语境解释别名。脚本筛选只返回符合职责策略的组合，`--constraint-source user` 不代表授权。明确要求 AS XHigh 做后端可直接命中登记升档。Terra XHigh 仍限明确的快速机械取证。点名 Opus 后须显式传递本次限量许可，不能扩大职责或更换风险等级。
 - 仅限手动的入口必须得到明确指定后才传 `--harness`。已有绑定走续派检查，偏好、额度不足或其他候选不可用均不自动启用手动入口。
 - 先排除不符合许可、独立性、工具、硬限制的路线，再让紧张池后移。普通偏好只重排合格候选。返回 `target` 是建议，不执行调用。按实际目录核实实例和参数，跨端清除无关继承项。调整偏好不自动换人，提前接管按[交接方法](../../skills/work-charter-t3/references/team-handoff.md#额度调整与-d-接管)办。额度调整不重置次数，不替代用户对付费和已有绑定的决定。
 - 详见[本地额度和能力登记](resource-routing.md)。OpenCode、Claude Code 和 DSH 各自未验收的职责不可派发，表中顺序与本机可用结果不同的原因见 `--details` 的排除记录。
@@ -48,14 +56,14 @@ python -B -X utf8 routing/resolve.py <任务键> --current <派发端> --project
 |---|---|---|---|
 | `evidence` 基础代码阅读、历史取证、文件盘点 | claudeAgent / opencode-go/deepseek-v4.1-flash / high → codex / gpt-6.1-terra / max | — | opencode / opencode-go/deepseek-v4.1-flash / high、dsh / ["opencode-go","opencode-go/glm-5.3"] / default |
 | `research` 公开资料研究、事实核对 | claudeAgent / opencode-go/deepseek-v4.1-flash / high → codex / gpt-6.1-terra / max | — | opencode / opencode-go/deepseek-v4.1-flash / high |
-| `summary` 复杂材料与历史交接 | codex / gpt-6.1-terra / max → codex / gpt-6.3-astra / medium | — | — |
+| `summary` 复杂材料与历史交接 | codex / gpt-6.1-terra / max → codex / gpt-6.3-astra / medium → antigravity / gemini-4-neon / xhigh | — | — |
 | `ui_operation` 界面操作与核验 | codex / gpt-6.1-terra / max → claudeAgent / opencode-go/deepseek-v4.1-flash / high | — | opencode / opencode-go/deepseek-v4.1-flash / high |
 | `ui_design` 界面设计 | antigravity / gemini-4-neon / high → codex / gpt-6.3-astra / xhigh | — | — |
-| `implementation` 已定方案的局部实施（含可独立验收的批量工作）、前端及常规数据处理 | claudeAgent / opencode-go/deepseek-v4.1-flash / high → codex / gpt-6.3-astra / medium | — | opencode / opencode-go/deepseek-v4.1-flash / high |
+| `implementation` 已定方案的局部实施（含可独立验收的批量工作）、前端及常规数据处理 | claudeAgent / opencode-go/deepseek-v4.1-flash / high → codex / gpt-6.3-astra / medium | antigravity / gemini-4-neon / xhigh | opencode / opencode-go/deepseek-v4.1-flash / high |
 | `testing` 独立补测、回归与简单修复 | claudeAgent / opencode-go/deepseek-v4.1-flash / high → codex / gpt-6.3-astra / medium | — | opencode / opencode-go/deepseek-v4.1-flash / high |
-| `delivery` 已定方案的跨模块交付 | codex / gpt-6.3-astra / high | — | — |
-| `stateful` 状态、持久化与兼容性 | codex / gpt-6.3-astra / high | codex / gpt-6.3-astra / xhigh | — |
-| `backend` 后端模块 | codex / gpt-6.3-astra / high | codex / gpt-6.3-astra / xhigh | — |
+| `delivery` 已定方案的跨模块交付 | codex / gpt-6.3-astra / high → antigravity / gemini-4-neon / high | codex / gpt-6.3-astra / xhigh、antigravity / gemini-4-neon / xhigh | — |
+| `stateful` 状态、持久化与兼容性 | codex / gpt-6.3-astra / high → antigravity / gemini-4-neon / high | codex / gpt-6.3-astra / xhigh、antigravity / gemini-4-neon / xhigh | — |
+| `backend` 后端模块 | codex / gpt-6.3-astra / high → antigravity / gemini-4-neon / high | codex / gpt-6.3-astra / xhigh、antigravity / gemini-4-neon / xhigh | — |
 | `analysis` 架构与复杂根因 | codex / gpt-6.3-astra / xhigh → antigravity / gemini-4-neon / xhigh | codex / gpt-6.3-astra / max | — |
 | `coordination` 日常统筹 | antigravity / gemini-4-neon / high → codex / gpt-6.3-astra / high | — | — |
 | `complex_coordination` 持续复杂技术决策 | codex / gpt-6.3-astra / xhigh → antigravity / gemini-4-neon / xhigh | codex / gpt-6.3-astra / max | — |
@@ -84,11 +92,11 @@ python -B -X utf8 routing/resolve.py <任务键> --current <派发端> --project
 ## 如何分工
 
 - 批量搜集前按实际交付物分工。可独立定位材料、事件、版本差异和矛盾时，优先并行用 `evidence` 初筛，回传原文位置、反面线索及未覆盖范围。只对影响判断的疑点深入。公开检索用 `research`，明确目标的界面操作用 `ui_operation`。桌面原生适配见 [Codex 使用指南](../codex/codex-usage-guidance.md#60-models-and-responsibilities)。
-- 先核实来源可披露范围和接收方实际读取工具，尤其是私密线程。`public_only` 规定分发内容，不能据此推断数据许可或工具能力。每次新派重新解析，互不依赖的取证按收益并行。只读取证不授权登录态写入、修改代码、部署或额外评议。返回结论、证据位置、矛盾、例外和未覆盖范围。负责人复核影响决定、权限、分歧与验收的原文，不重复通读。
+- 先核实来源可披露范围和接收方实际读取工具，尤其是私密线程。`public_only` 规定分发内容，不能据此推断数据许可或工具能力。自动新派逐项解析，互不依赖的取证按收益并行。只读取证不授权登录态写入、修改代码、部署或额外评议。返回结论、证据位置、矛盾、例外和未覆盖范围。负责人复核影响决定、权限、分歧与验收的原文，不重复通读。
 - 只允许读取指定文件时，列出准确路径和可用工具。例如，让接收方直接读取列出的文件，引用原文位置，缺证据时报告缺口，避免全仓搜索。限定线程取证时传准确的目标 ID 和读取上限，核对返回 ID，不用父线程或项目 ID 推定自身身份。需要技术隔离时先核实宿主的实际可读范围。
 - 公开研究只发送可公开的检索词，关键术语和数字回查原文。界面操作按授权限定页签和控件。例如核对日期时，直接读取日期控件的值和选中状态，避免遍历表单或读取无关隐藏字段。
 - 重建决定、撤回和有效范围等复杂归纳用 `summary`。仅存在多版材料不升档。普通材料可抽样，保留分母、样本范围、条件、时间和决定状态。删除等重要动作须由负责人亲核依据。小查询、连续排错或无法下发的材料由负责人自理，明确的专家任务直接选相应职责。按有效策略和许可补齐型号与档位。
-- 重大技术取舍或复杂根因先按 `analysis`。方案明确后，先识别继承、持久化与兼容风险 `stateful`，再识别后端模块 `backend`。需要跨模块联动验收的交付用 `delivery`，拆成多个步骤仍按跨模块交付选型。只有能独立验收的常规局部实施才用 `implementation`。表中有升级档的职责可用 `--upgrade` 显式升档，同池升级不解决额度不足。涉及配置时按影响核对连续修改、保存值、生效值、来源、临时重合解除后的后备、新任务解析与旧任务保留。
+- 重大技术取舍或复杂根因先按 `analysis`。方案明确后，先识别继承、持久化与兼容风险 `stateful`，再识别后端模块 `backend`。需要跨模块联动验收的交付用 `delivery`，拆成多个步骤仍按跨模块交付选型。只有能独立验收的常规局部实施才用 `implementation`。跨模块、后端与状态任务的常规候选依次为 Astra High、Neon High。`--upgrade` 在有效基础组合中按型号升档，`--effort` 只筛匹配档位，两者都保留跨端范围、池限制和当前排序。局部实施在本机启用 Neon 且登记两档资格后可升到 XHigh。复杂摘要的 Gemini 常规候选直接用 Neon XHigh。涉及配置时按影响核对连续修改、保存值、生效值、来源、临时重合解除后的后备、新任务解析与旧任务保留。
 - 批量工作按每项实际职责选型。例如按同一规范分别修改多个可独立验收的页面，每项都用 `implementation`。Team 由 O 决定如何拆分、并行和集成，Direct 由交付负责人安排。原 D 负责自验、修复及复核回应，独立补测才另选 `testing`。T3 旧派单名 `batch` 按 `implementation` 解析，[旧能力和额度记录](resource-routing.md#登记已通过验证的路线)不自动扩权。
 - 操作前核实目标、允许的动作和能力。界面布局或交互方案用 `ui_design`。新 O 或进入长期实施阶段的日常 O 通常按 `coordination`（结合项目整体额度结构评估），持续承担高难度决策才用 `complex_coordination`。运行中的已有 O 未经用户确认保持原选型，偶发难题可另派 `analysis` 或双旗舰竞争；但为新项目、新工作约定或下一阶段设计团队配置时，不得把当前 O 的 Harness、模型或推理档位预设为固定前提，应一并评估是否换用日常 O 交接。O 保留集成与纠偏责任。
 - 非正式检查只核事实时沿取证配置。要求审查意见按相应端的 review 组合，不代替正式 R。正常交付回传结果、验证、差额和证据位置，阻塞或重大分歧及时说明。

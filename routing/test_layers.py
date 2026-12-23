@@ -103,7 +103,9 @@ class LivePolicyTests(RoutingCase):
             route = resolve("summary", current, mode="launch", **options)
             self.assertEqual(route["modelSelection"], {
                 "instanceId":"codex", "model":"gpt-6.3-astra", "options":{"reasoningEffort":"high"}})
-            self.assertEqual(route["alternatives"], [old["target"], *old["alternatives"]])
+            # This override deliberately narrows the role to the two original GPT models.
+            self.assertEqual(route["alternatives"], [old["target"], old["alternatives"][0]])
+            self.assertEqual(old["alternatives"][1]["model"], "gemini-4-neon")
             for target in [route["target"], *route["alternatives"]]:
                 bound = resolve("summary", current, mode="continue", thread="handoff",
                                 harness="codex", model=target["model"],
@@ -595,6 +597,64 @@ class SelectionTests(RoutingCase):
             with self.assertRaises(ValueError):
                 resolve(task, "codex", **opts, **flags)
 
+    def test_delivery_upgrades_follow_model_order_pressure_and_binding(self):
+        opts = dict(cross=True, project_id="A", details=True)
+        for role in ("backend", "stateful", "delivery"):
+            def pick(**kw):
+                return resolve(role, "codex", **opts, **kw)
+            with self.subTest(role=role):
+                self.assertEqual(pick()["pool"], "chatgpt")
+                self.assertEqual(pick(upgrade=True)["pool"], "chatgpt")
+                target = pick(model="Neo", effort="XHigh", mode="launch")
+                self.assertEqual(target["modelSelection"], dict(instanceId="antigravity",
+                    model="gemini-4-neon", options={"thought_level": "xhigh"}))
+                self.assertTrue(target["query_constraints"]["upgrade"])
+                self.assertTrue(target["baseline_diff"]["target_changed"])
+                binding = dict(mode="continue", thread="D", harness="antigravity",
+                               model="gemini-4-neon", effort="xhigh")
+                self.assertEqual(pick(**binding)["target"], target["target"])
+                with self.assertRaises(ValueError):
+                    pick(model="neon", effort="xhigh", harness="codex")
+                with self.assertRaises(ValueError):
+                    pick(model="neon", effort="xhigh", exclude="gemini")
+                for state in ("tight", "reserved", "exhausted", "disabled"):
+                    quota.set_rule("chatgpt", "A", state, ["review"] if state=="reserved" else [])
+                    self.assertEqual(pick()["target"]["options"], {"thought_level":"high"})
+                    self.assertEqual(pick(effort="xhigh")["target"], target["target"])
+                    self.assertEqual(pick(upgrade=True)["target"], target["target"])
+                quota.set_rule("chatgpt", "A", "normal")
+                self.persist(f'schema=1\n[choices]\n{role}=["neon","high"]')
+                self.assertEqual(pick(upgrade=True)["pool"], "gemini")
+                self.persist(f'schema=1\n[choices]\n{role}=["high"]')
+                with self.assertRaises(ValueError):
+                    pick(model="Neo", effort="xhigh")
+                self.assertEqual(pick(**binding)["target"], target["target"])
+                quota.set_rule("gemini", "A", "exhausted")
+                with self.assertRaises(ValueError):
+                    pick(**binding)
+                quota.set_rule("gemini", "A", "normal")
+                self.persist("schema=1")
+
+    def test_implementation_upgrade_is_local_and_explicit(self):
+        source = 'schema=1\n[choices]\nimplementation=["claude_ds","neon","medium"]'
+        opts = dict(model="neon", effort="xhigh")
+        self.registration.write_text(LOCAL+'[eligible]\nimplementation=["neon"]')
+        self.persist(source)
+        with self.assertRaises(ValueError):
+            self.choose(**opts)
+        self.registration.write_text(LOCAL+'[eligible]\nimplementation=["neon","neon_xhigh"]')
+        preferences.set_preference(project_id="A", mode="gemini")
+        self.assertEqual(self.choose()["target"]["options"], {"thought_level":"high"})
+        self.assertEqual(self.choose(**opts)["target"]["options"], {"thought_level":"xhigh"})
+        self.assertEqual(self.choose(upgrade=True)["target"], self.choose(**opts)["target"])
+        with self.assertRaises(ValueError):
+            self.persist('schema=1\n[choices]\nimplementation=["neon_xhigh"]')
+        self.persist(CHANGE)
+        with self.assertRaises(ValueError):
+            self.choose(**opts)
+        self.assertEqual(self.choose(mode="continue", thread="D", harness="antigravity",
+                                    model="gemini-4-neon", effort="xhigh")["action"], "continue")
+
     def test_review_focus_limits_and_binding(self):
         def pick(focus, author="gpt", **extra):
             return resolve("review", "codex", project_id="A", cross=True, details=True,
@@ -692,7 +752,9 @@ class SelectionTests(RoutingCase):
         preferences.set_preference(project_id="unrelated", mode="gemini")
         self.assertNotIn("unrelated", json.dumps(status("codex", "A")))
         limited = status("codex", "A", cross=True, exclude="chatgpt")
-        self.assertIn("unavailable", limited["roles"]["delivery"])
+        self.assertEqual(limited["roles"]["delivery"]["pool"], "gemini")
+        stopped = status("codex", "A", cross=True, exclude=["chatgpt", "gemini"])
+        self.assertIn("unavailable", stopped["roles"]["delivery"])
 
 
 class LayeredSettingsTests(RoutingCase):

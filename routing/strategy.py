@@ -67,6 +67,9 @@ def validate(source, grants, blocked=None):
                     or len(keys) != len(set(keys))):
                 raise ValueError(f"Invalid candidates for {role}")
             allowed = set(baseline) | set(grants.get(role, ()))
+            if section == "choices":
+                # A local grant for an upgrade must not make it an automatic fallback.
+                allowed.difference_update(row.get("upgrades", {}).values())
             if set(keys) - allowed or (section == "review" and set(keys) != set(baseline)):
                 if blocked is None:
                     raise ValueError(f"Candidates outside approved scope: {role}")

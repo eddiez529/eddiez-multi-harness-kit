@@ -28,10 +28,10 @@ DS = dict(providerInstanceId="claudeAgent", model="opencode-go/deepseek-v4.1-fla
           options={"effort":"high"})
 NX = {**NEON, "options":{"thought_level":"xhigh"}}
 EXPECTED = {
-    "evidence": (DS, TERRA), "research": (DS, TERRA), "summary": (TERRA, MEDIUM),
+    "evidence": (DS, TERRA), "research": (DS, TERRA), "summary": (TERRA, MEDIUM, NX),
     "ui_operation": (TERRA, DS), "ui_design": (NEON, XHIGH),
     "implementation": (DS, MEDIUM), "testing": (DS, MEDIUM),
-    "delivery": (HIGH,), "stateful": (HIGH,), "backend": (HIGH,),
+    "delivery": (HIGH, NEON), "stateful": (HIGH, NEON), "backend": (HIGH, NEON),
     "analysis": (XHIGH, NX), "coordination": (NEON, HIGH), "complex_coordination": (XHIGH, NX),
 }
 
@@ -148,10 +148,8 @@ class PreferenceTests(unittest.TestCase):
         self.assertEqual(resolve("evidence", "codex", harness="codex", **opts), TERRA)
         self.assertEqual(resolve("evidence", "codex", project_id="p"), TERRA)
         self.assertEqual(resolve("implementation", "antigravity", exclude="gemini", **opts), MEDIUM)
-        with self.assertRaises(ValueError):
-            resolve("summary", "antigravity", project_id="p")
-        with self.assertRaises(ValueError):
-            resolve("summary", "antigravity", harness="antigravity", **opts)
+        self.assertEqual(resolve("summary", "antigravity", project_id="p"), NX)
+        self.assertEqual(resolve("summary", "antigravity", harness="antigravity", **opts), NX)
         self.assertEqual(resolve("coordination", "antigravity", complex_work=True, **opts), NX)
         self.assertEqual(resolve("evidence", "antigravity", terra=True, **opts), TERRA)
         self.assertEqual(resolve("evidence", "codex", terra_xhigh=True, **opts), codex("xhigh", "gpt-6.1-terra"))
@@ -166,7 +164,7 @@ class PreferenceTests(unittest.TestCase):
             ("evidence", dict(terra=True, exclude="chatgpt")),
             ("delivery", dict(terra_xhigh=True)),
             ("review", dict(author="gpt", different_family=True, exclude="gemini")),
-            ("summary", dict(exclude="chatgpt")),
+            ("summary", dict(exclude=["chatgpt", "gemini"])),
             ("ui_design", dict(harness="antigravity", exclude="gemini")),
         ]:
             with self.assertRaises(ValueError):
@@ -208,7 +206,8 @@ class PreferenceTests(unittest.TestCase):
         self.assertEqual(cli("resolve", *args), HIGH)
         cli("resolve", *args, "--harness", "opencode", bad=True)
         cli("resolve", *args, "--harness", "claudeAgent", bad=True)
-        cli("resolve", *args, "--exclude-pool", "chatgpt", bad=True)
+        self.assertEqual(cli("resolve", *args, "--exclude-pool", "chatgpt"), NEON)
+        cli("resolve", *args, "--exclude-pool", "chatgpt", "--exclude-pool", "gemini", bad=True)
         info = cli("resolve", *old)
         self.assertEqual(info["task"], "implementation")
         self.assertEqual(info["target"], DS)

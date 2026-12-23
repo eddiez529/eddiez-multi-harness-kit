@@ -68,21 +68,21 @@ deepseek = "claude_ds"
 glm = "dsh_glm"
 
 # manual 只在明确指定目标实例时可选，不参与自动排序和回退。
-# 有序候选。升级须显式选择，不能靠切换同池档位绕过限制。
+# choices 只列自动候选。upgrades 按基础组合逐项映射，仅在显式升档时参与。
 [t3]
 evidence = {label="基础代码阅读、历史取证、文件盘点", choices=["claude_ds","terra"], manual=["ds","dsh_glm"], extend=true}
 research = {label="公开资料研究、事实核对", choices=["claude_ds","terra"], manual=["ds"], extend=true}
-summary = {label="复杂材料与历史交接", choices=["terra","medium"], extend=["high"]}
+summary = {label="复杂材料与历史交接", choices=["terra","medium","neon_xhigh"], extend=["high"]}
 ui_operation = {label="界面操作与核验", choices=["terra","claude_ds"], manual=["ds"], extend=true}
 ui_design = {label="界面设计", choices=["neon","xhigh"]}
-implementation = {label="已定方案的局部实施（含可独立验收的批量工作）、前端及常规数据处理", choices=["claude_ds","medium"], manual=["ds"], extend=true}
+implementation = {label="已定方案的局部实施（含可独立验收的批量工作）、前端及常规数据处理", choices=["claude_ds","medium"], manual=["ds"], extend=true, upgrades={neon="neon_xhigh"}}
 testing = {label="独立补测、回归与简单修复", choices=["claude_ds","medium"], manual=["ds"], extend=true}
-delivery = {label="已定方案的跨模块交付", choices=["high"]}
-stateful = {label="状态、持久化与兼容性", choices=["high"], upgrade="xhigh"}
-backend = {label="后端模块", choices=["high"], upgrade="xhigh"}
-analysis = {label="架构与复杂根因", choices=["xhigh","neon_xhigh"], upgrade="max"}
+delivery = {label="已定方案的跨模块交付", choices=["high","neon"], upgrades={high="xhigh",neon="neon_xhigh"}}
+stateful = {label="状态、持久化与兼容性", choices=["high","neon"], upgrades={high="xhigh",neon="neon_xhigh"}}
+backend = {label="后端模块", choices=["high","neon"], upgrades={high="xhigh",neon="neon_xhigh"}}
+analysis = {label="架构与复杂根因", choices=["xhigh","neon_xhigh"], upgrades={xhigh="max"}}
 coordination = {label="日常统筹", choices=["neon","high"]}
-complex_coordination = {label="持续复杂技术决策", choices=["xhigh","neon_xhigh"], upgrade="max"}
+complex_coordination = {label="持续复杂技术决策", choices=["xhigh","neon_xhigh"], upgrades={xhigh="max"}}
 
 # 独立实例沿用原配置。外部合同、已有绑定、指定型号优先于默认表。
 [codex]

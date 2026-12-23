@@ -92,7 +92,7 @@ For example, what happens to an applicability check when a policy document chang
 
 ### 3. Choosing models, reasoning levels, and subscriptions by role
 
-Under the [public policy](routing/policy.toml), Astra defaults to Medium for a local change, High for back-end work, and XHigh for complex analysis. If I ask for “AS for the back end,” the resolver fills in the instance and reasoning level for that role. If no combination meets the explicit requirements, it reports the constraints.
+Under the [public policy](routing/policy.toml), Astra defaults to Medium for a local change, High for back-end work, and XHigh for complex analysis. If I ask for “AS for the back end,” the lead uses the known defaults for that assignment and skips automatic selection. Otherwise, cross-module delivery, back-end and stateful work prefer Astra High and can move to Neon High based on project preferences and quota. Complex summaries use Neon XHigh on the Gemini route.
 
 The harness matters, too. Instances can differ in which instructions they load, which tools they offer, and which tasks they have been verified to handle. When OpenCode, Claude Code, and DSH use one OpenCode Go subscription, **all three draw on the same quota, and each qualifies separately for its roles**.
 

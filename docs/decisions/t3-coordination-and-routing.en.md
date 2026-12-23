@@ -44,7 +44,7 @@ Before changing several projects at once, the [maintenance tool](../../reference
 
 Use `status` to inspect the first choice for all 13 ordinary roles under one snapshot. Supply the current project ID, the calling instance, and the authorized cross-harness scope. Different conditions can produce different candidates.
 
-For a new assignment, you can specify just the model, instance, or reasoning level. The resolver fills in the rest from eligible combinations. Use `--details` for ordinary new work, `--mode launch` for a top-level thread, and `--mode continue` to check the actual binding for author repairs or follow-up review. Supply the real project ID in each case. Independent proposals use the dedicated `proposals` route.
+Follow an explicit project instruction for the model, instance or reasoning level directly, subject to the [remaining constraints](../../references/shared/task-routing.md#明确指定与自动选型). For automatic selection, use `--details` for ordinary new work, `--mode launch` for a top-level thread, and `--mode continue` to check the actual binding for author repairs or follow-up review. Supply the real project ID in each case. Independent proposals use the dedicated `proposals` route.
 
 A project template can restrict the harness before calling the resolver. If the restricted harness is also today's first choice, checking the final model name may reveal nothing. The alternatives can show that an eligible route was excluded.
 

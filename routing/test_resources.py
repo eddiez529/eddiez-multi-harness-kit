@@ -61,7 +61,7 @@ class Resources(unittest.TestCase):
         quota.set_rule("chatgpt", None, "tight")
         self.assertEqual(self.pick("evidence")["providerInstanceId"], "claudeAgent")
         self.assertEqual(self.pick("research")["providerInstanceId"], "codex")
-        self.assertEqual(self.pick("backend")["providerInstanceId"], "codex")
+        self.assertEqual(self.pick("backend")["providerInstanceId"], "antigravity")
 
     def test_evidence_prefers_verified_go_and_respects_eligibility(self):
         self.local('[verified]\nclaudeAgent=["evidence"]')
@@ -232,8 +232,9 @@ class Resources(unittest.TestCase):
         self.extra("chatgpt")
         quota.observe("chatgpt","short",1,5,UNTIL)
         quota.observe("chatgpt","week",0,2,UNTIL)
+        self.assertEqual(self.pick("backend")["providerInstanceId"], "antigravity")
         with self.assertRaises(ValueError):
-            self.pick("backend")
+            self.pick("backend", exclude="gemini")
         self.extra("second")
         self.assertEqual(self.pick("backend")["providerInstanceId"], "backup")
         quota.observe("chatgpt","week",9,2,UNTIL)

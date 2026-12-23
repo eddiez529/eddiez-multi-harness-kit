@@ -182,6 +182,13 @@ def proposal_targets(current, leader_model=None, *, leader_effort=None, cross=Fa
     return needed
 
 
+def _upgrades(row, choices, grants):
+    """Keep effective base order. A local-only base also needs the higher tier granted."""
+    upgrades = row.get("upgrades", {})
+    return [upgrades[key] for key in choices if key in upgrades
+            and (key in row["choices"] or upgrades[key] in grants)]
+
+
 def resolve(task, current, *, cross=False, harness=None, complex_work=False, author=None,
             standalone=False, competition=False, high_value=False, terra=False,
             project_id=None, details=False, exclude=None, terra_xhigh=False,
@@ -279,16 +286,18 @@ def resolve(task, current, *, cross=False, harness=None, complex_work=False, aut
     else:
         if complex_work:
             task = "complex_coordination"
-        if task not in TASKS or (upgrade and "upgrade" not in TASKS[task]):
+        if task not in TASKS or (upgrade and not TASKS[task].get("upgrades")):
             raise ValueError("无此任务或升级档位")
         if not continuing and task in context["blocked"]:
             raise ValueError(f"Check qualification for {task}")
         row = TASKS[task]
         choices = context["policy"]["choices"][task]
+        grants = context["grants"].get(task, ())
         if continuing:
             # Existing bindings survive ordinary preference changes, never lost qualifications.
-            choices = list(dict.fromkeys([*row["choices"], *context["grants"].get(task, ()),
-                                          *row.get("manual", ()), *([row["upgrade"]] if "upgrade" in row else [])]))
+            qualified = [*row["choices"], *grants]
+            choices = list(dict.fromkeys([*qualified, *row.get("manual", ()),
+                                          *_upgrades(row, qualified, grants)]))
             if task == "evidence" and "terra_fast" not in choices:
                 choices.append("terra_fast")
         else:
@@ -297,18 +306,26 @@ def resolve(task, current, *, cross=False, harness=None, complex_work=False, aut
                         or (terra_xhigh and task != "evidence") or "terra" not in choices):
                     raise ValueError("不适用的 Terra 档位")
                 choices = ["terra_fast" if terra_xhigh else "terra"]
-            elif upgrade or (effort and "upgrade" in row and effort == POLICY["models"][row["upgrade"]][2]):
-                key = row["upgrade"]
-                if not any(POLICY["models"][k][:2] == POLICY["models"][key][:2] for k in choices):
-                    raise ValueError("当前职责策略已排除升级所需的基础组合")
-                choices = [key]
-                upgrade = True
+            elif upgrade:
+                choices = _upgrades(row, choices, grants)
+                if not choices:
+                    raise ValueError("当前职责策略已排除升级所需的基础组合或档位")
             elif (task == "evidence" and "terra" in choices and requested == combination("terra")["model"]
                   and effort == POLICY["models"]["terra_fast"][2]):
                 choices = ["terra_fast"]
                 terra_xhigh = True
-            elif harness:
-                choices = [*choices, *row.get("manual", ())]
+            else:
+                # Match the requested tier across all permitted routes. Never replace a
+                # matching ordinary or manual choice with a different model's upgrade.
+                extra = _upgrades(row, choices, grants) if effort else []
+                if harness:
+                    choices = [*choices, *row.get("manual", ())]
+                if effort:
+                    normal = [k for k in choices if POLICY["models"][k][2] == effort]
+                    elevated = [k for k in extra if POLICY["models"][k][2] == effort]
+                    if elevated:
+                        choices = list(dict.fromkeys([*normal, *elevated]))
+                        upgrade = True
 
     metered = request is not None or bound is not None
     if metered and (not harness or not request or bound is None or not project_id
@@ -449,7 +466,7 @@ def matrix():
     lines = ["| T3 职责 | 按通常顺序列出候选 | 显式升级 | 仅限明确指定实例 |", "|---|---|---|---|"]
     for key, row in TASKS.items():
         ordered = " → ".join(map(label, row["choices"]))
-        extra = label(row["upgrade"]) if "upgrade" in row else "—"
+        extra = "、".join(map(label, row.get("upgrades", {}).values())) or "—"
         manual = "、".join(map(label, row.get("manual", ()))) or "—"
         lines.append(f"| `{key}` {row['label']} | {ordered} | {extra} | {manual} |")
     lines.extend(["", "| 审查 | 通常顺序 |", "|---|---|"])

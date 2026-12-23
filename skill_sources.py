@@ -196,7 +196,8 @@ def compose(profile, local=None, *, drafts=None):
         front.append("本档案只用公开套件，无私有授权段是正常状态。不得借用其他实例的授权、配置、记忆、账户或工具。意外继承或能力不足时只停相关动作并报告。")
     if t3:
         routing = _fragment(ROOT / "instructions/t3-common.md").replace("{{ROOT}}", ROOT.as_posix())
-        if not all(k in routing for k in ("不得据此预筛", "已耗次数", "--mode continue", "projectId")):
+        if not all(k in routing for k in ("不得据此预筛", "已耗次数", "--mode continue", "projectId",
+                                         "跳过自动选型脚本和默认候选限制", "独立审查、既有绑定和停止项")):
             raise ValueError("Incomplete dispatch safeguards")
         front.append(routing)
     front.append(rules)

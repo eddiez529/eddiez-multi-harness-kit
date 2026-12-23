@@ -91,14 +91,14 @@
         "references/retrospect.md": "29fd7021334c105c53b31be6fb0200aab23fb7b0d927fd3b8c787124336c1d53",
         "references/retrospective-and-rules.md": "1b53c8112d768d71207f78cbf18211d50ae2bf03ea4d931a55d1318c3ba64100",
         "references/role-model-configuration.md": "ecc5f032f14f5b1b9bf85b5b61a12a9705cf6a5f85c820c9d0d6983c64bdd4c8",
-        "references/t3-sessions.md": "abc7df46d9c6101861d18e37d04bc713e212c163552ff5e7f4553eaee553ef4b",
-        "references/team-handoff.md": "34e5fa654b00b061f916be6aacf9b150967c5e1125c8d1c38df2f8902a8e5503"
+        "references/t3-sessions.md": "70e4dee77218a894076f66c4dd7e18a541964a07844d05fd5eaf6faddcca5738",
+        "references/team-handoff.md": "fd5b642cc69648ff780cef30f85e2a103df49ca7346b8c2bfec0414c9702dc3d"
       },
       "package_path": "skills/work-charter-t3",
-      "package_sha256": "2bb6ad09277b4570fac96e5088337f7eb39d7bef0b484b0cd613a40a6c6cb252",
+      "package_sha256": "b417ebc575fc3ebf067400461af8789c2b1f12efa5c68f75637ad599f45936c1",
       "publication": "NOT_PERFORMED",
       "release_state": "UNPUBLISHED_DEVELOPMENT_CANDIDATE",
-      "tree": "10c5dd098bd0fa651501c2d746c1f975e42c24f3"
+      "tree": "60de785ad227317e46cfa830a78f5c17a15365e4"
     }
   }
 }
