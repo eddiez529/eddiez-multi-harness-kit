@@ -61,7 +61,7 @@
       "destination": "CHANGELOG.md",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "189a935f1da085dba18d450c6f5c5bf894654180901e29bd0dfa593ee1c95412"
+      "target_sha256": "4af630984b7a2e6d325008d5cd3b0ee4a098d7b27813eddaac576bb639a037be"
     },
     {
       "destination": "LICENSE",
@@ -1485,6 +1485,12 @@
       "kind": "repository-native",
       "note": "Monorepo release metadata.",
       "target_sha256": "aa14d10a8c5ac86344cb029716d3b4fab9ceac7d5ee13a4bb024ae5d5670755c"
+    },
+    {
+      "destination": "release/series/suite-v0.9.0.toml",
+      "kind": "repository-native",
+      "note": "Monorepo release metadata.",
+      "target_sha256": "b227c8db0b389e45f90e428d008aff105e61652e7bf8689f47a9eb6979da66d6"
     },
     {
       "destination": "release/skills-development.json",

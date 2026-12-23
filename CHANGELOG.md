@@ -1,5 +1,14 @@
 # Changelog
 
+## Multi-Harness · suite 0.9.0
+
+[Release inputs](release/series/suite-v0.9.0.toml) · [Setup and rollback](docs/getting-started/README.md) · [Command guide](docs/commands.md)
+
+- **One suite, four core Skills.** Work Charter T3 now includes project documentation, design reassessment and retrospectives. Harness Ops, PowerShell and Feishu keep their own entry points. Older standalone packages and tags remain available.
+- **Project continuity.** After handoff, context compaction or a checkout change, read the applicable project requirements before acting. The project health check can verify named sections and report their line ranges.
+- **Offline help.** Browse the public catalog in Markdown or the terminal. The optional [`mh-help` folder](optional/skills/mh-help/SKILL.md) adds a Chinese quick reference to the T3 composer. Copy it separately to the selected instance. Default distribution leaves it untouched.
+- **Upgrading.** Check the [migration notes](skills/work-charter-t3/references/migration.md) and keep original instructions and copies available for frozen hosts.
+
 ## Multi-Harness · suite 0.8.0
 
 [Release inputs](release/series/suite-v0.8.0.toml) · [Inventory CLI](workbench/inventory.en.md)

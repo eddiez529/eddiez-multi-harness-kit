@@ -1,0 +1,78 @@
+# Release inputs. See GitHub Releases for publication status.
+schema = 2
+suite = "0.9.0"
+summary = """
+Work Charter T3 now brings project documentation, design reassessment and retrospectives into the delivery workflow. The delivery owner updates the current plan, work package dependencies and decision history together. After handoff or context compaction, the agent reads the project's required material before deciding what can resume and what stays on hold.
+
+For a quick lookup, open the command guide or use the terminal. In T3 Code, you can also install `mh-help`, type `:mh` and select `mh-help` to read the Chinese quick reference in your draft. Expanding the text does not call a model.
+
+This release ships as a single suite. Four core Skills install by default. The composer guide is optional. Existing standalone installations can stay on their original versions. Before upgrading, check your active instructions, installed copies and installation receipts.
+"""
+summary_zh = """
+本版把项目文档维护、方案重评和复盘并入 Work Charter T3。负责人交付改动时，一并更新现行方案、工作包依赖和历史索引。换人或上下文压缩后，先读完项目指定的必读内容，核实谁能继续、哪些事仍须暂停。
+
+如果只想查一条口令，可以打开套件内的速查页或使用终端。T3 Code 用户还可以选装 `mh-help`，在输入框键入 `:mh`，选中 `mh-help`，直接在草稿中查看。仅展开不调用模型。
+
+本版以套件为单位发行。默认分发四个核心 Skill，输入框速查另行选装。已有独立安装可继续使用原版本。升级前请核对当前入口、旧副本和安装回执。
+"""
+
+[public_docs]
+targets = [
+    "README.md",
+    "README.zh-CN.md",
+    "docs/commands.md",
+    "docs/MULTI-HARNESS.md",
+    "optional/skills/mh-help/SKILL.md",
+    "README.md#look-up-a-command",
+    "README.zh-CN.md#随时查找工作口令",
+    "README.md#four-core-skills",
+    "README.zh-CN.md#四个核心-skill",
+    "docs/getting-started/README.md#optional-composer-guide",
+    "docs/getting-started/README.md#选装输入框速查",
+    "docs/architecture/single-vs-suite.md",
+    "docs/architecture/single-vs-suite.en.md",
+    "docs/decisions/charter-suite.md",
+    "release/README.md",
+    "docs/skills/work-charter-t3/README.md",
+    "docs/skills/project-reassessment/README.md",
+    "docs/skills/retrospective-and-rules/README.md",
+    "docs/skills/work-charter-t3/README.zh-CN.md",
+    "docs/skills/project-reassessment/README.zh-CN.md",
+    "docs/skills/retrospective-and-rules/README.zh-CN.md",
+]
+profile = "updated"
+profile_reason = "Both profile drafts explain required project reading and history. Publish the suite links first, then synchronize the profile separately."
+readme = "updated"
+readme_reason = "Both homepages cover four core Skills, integrated project methods, optional composer help, and offline lookup."
+guides = "updated"
+guides_reason = "Update setup, recovery, adoption, routing and release guidance. Retain the original locations of merged methods for navigation and the earlier standalone guides for historical versions."
+
+[baseline]
+"feishu-bot-messaging-v0.1.0" = "2c8bfc359279d2b82bfd9bc6e7b96a420f48d2f2"
+"manage-project-docs-v0.9.4" = "92612a2ea58dee56ae31f236958b33ca1da1ac06"
+"project-reassessment-v0.2.4" = "1454721b1cdf354677284c13cf3dcf77e9ffcbbe"
+"retrospective-and-rules-v0.2.0" = "3756fd5b10c9056392954ab738317cdd0ebc0c89"
+"suite-v0.8.0" = "92612a2ea58dee56ae31f236958b33ca1da1ac06"
+"use-powershell-safely-v0.3.8" = "2c8bfc359279d2b82bfd9bc6e7b96a420f48d2f2"
+"work-charter-t3-v0.6.2" = "92612a2ea58dee56ae31f236958b33ca1da1ac06"
+"work-charter-v0.15.2" = "92612a2ea58dee56ae31f236958b33ca1da1ac06"
+
+[skills.feishu-bot-messaging]
+name = "Feishu Bot Messaging"
+version = ""
+sha256 = "2ab3612cd8f23b87a6981f55b9acd7b31f13f300990ae12be8d399694ec673d6"
+
+[skills.harness-ops]
+name = "Harness Ops"
+version = ""
+sha256 = "31f0ecc1e1a92b60d38014776688eaf781528daf38e097bfeb2fd2e6d136c556"
+
+[skills.use-powershell-safely]
+name = "Use PowerShell Safely"
+version = ""
+sha256 = "4b010ecf65b42d856c9492876d33e6d4b1ae42946abde2ec1b717d7578c08b51"
+
+[skills.work-charter-t3]
+name = "Work Charter for T3 Code"
+version = ""
+sha256 = "2bb6ad09277b4570fac96e5088337f7eb39d7bef0b484b0cd613a40a6c6cb252"
