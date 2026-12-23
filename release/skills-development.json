@@ -70,10 +70,10 @@
       "file_count": 24,
       "files": {
         "LICENSE": "42a9bc89d4a9211a97ed82563b70a6a0b6160d7d709b0f83f0a659c9c570a647",
-        "SKILL.md": "e333e1973bf37fd776fcdb5bbee4773a6fdb45e7fb70c9d2ccc58021b23f9f3c",
+        "SKILL.md": "961c272161dc0265a5d63922a491aba3f145c0b4323b322a021775a11f6d1c16",
         "agents/openai.yaml": "cde8658bb6cb6f94f4bcadbe04890ebc0b3e41c7bfa5395fa2b0f4cf33aad0ea",
         "assets/role-models.default.yaml": "d6febe65590edc44a16d3d1c9462394a5c624b0ec28e0a5c66ed553f0dceb17c",
-        "assets/templates/continuity-anchor.md": "cf91ec32a6f8a21c749db191deb118ea745c1c5d59edf81f0dacea24690d264e",
+        "assets/templates/continuity-anchor.md": "f13fcace194bbe6e87d3c593ce08da1ad9a5a807743427b44b53fcbaaf988c08",
         "assets/templates/project-doc-starter.md": "a4d9e4ab8280f744b90640f3e4caa318ebe76c8f452b18d54fdcb4fe166ec87b",
         "assets/work-charter.md": "82785680cd60d7c03aa054b034ad928ca9210b797001431060cb425a5249da52",
         "references/audit-and-adopt.md": "fc099e2f956da640c0ed45dfa5843d4fece1d06aa488a2105135637ebce4e06c",
@@ -82,23 +82,23 @@
         "references/coordination-and-recovery.md": "bcad17955dab79dbdae5552cc74d71ccffedc185460128f6c87b5e16132c1b1f",
         "references/independent-comparison.md": "b0337a4f15c4a2300bcb5a9fe86436df0956ba7c602a6a04d9a0f2eb69979716",
         "references/learn-and-reuse.md": "8596de8e134668ff3577dd6ac297c8cc630db3cd15efa3025d70a56438fa5d9e",
-        "references/maintain-and-recover.md": "9e1e50802a53a54b6fac627d020a30561ee849f6737436895b75af901bc51cb8",
+        "references/maintain-and-recover.md": "0746894b711eb454357bdc658ccb751876e12e5bcf782e901c0a9b1c551a56d7",
         "references/migration.md": "b770f94c326eff2e383ce3500b99595e1e4cb9ea81e474af325e8ed43d4639f2",
-        "references/plan-and-allocation.md": "cae3fd288230e365314f462341576c3f8cfbde51320651d33b7fe1e69c441bb7",
+        "references/plan-and-allocation.md": "b408cc4ebaad57a4021114caa4995fe3ef679cc03262dabb2eddcb9e61b5210c",
         "references/project-docs.md": "cb8edab0c66470bf8f686cd0baef6ad4940aa69ab333c796b7c2a76549e8130e",
-        "references/project-health.md": "f91adf8acbce0c12569be9cd1b84a4087482e834f6025a09af6559197afd90e4",
+        "references/project-health.md": "dcf9a4805b131d25df1070f5aa47f0076b31bf9deb7bb72dbf07906c3e5699e1",
         "references/reassessment.md": "b684fd35455028b4eccd4db9587dd55d36d96d349f5273e7feeb66f13acc5ea5",
         "references/retrospect.md": "29fd7021334c105c53b31be6fb0200aab23fb7b0d927fd3b8c787124336c1d53",
         "references/retrospective-and-rules.md": "1b53c8112d768d71207f78cbf18211d50ae2bf03ea4d931a55d1318c3ba64100",
         "references/role-model-configuration.md": "ecc5f032f14f5b1b9bf85b5b61a12a9705cf6a5f85c820c9d0d6983c64bdd4c8",
         "references/t3-sessions.md": "abc7df46d9c6101861d18e37d04bc713e212c163552ff5e7f4553eaee553ef4b",
-        "references/team-handoff.md": "d23cc7f75df3ef083f8c4614d37bd96e1e44a551339073995d42861aa2504fe8"
+        "references/team-handoff.md": "34e5fa654b00b061f916be6aacf9b150967c5e1125c8d1c38df2f8902a8e5503"
       },
       "package_path": "skills/work-charter-t3",
-      "package_sha256": "99a192045f80f1256ba23f3e62aff1207d3f0857a5bbdc13b8b3a2844b0d3ba2",
+      "package_sha256": "2bb6ad09277b4570fac96e5088337f7eb39d7bef0b484b0cd613a40a6c6cb252",
       "publication": "NOT_PERFORMED",
       "release_state": "UNPUBLISHED_DEVELOPMENT_CANDIDATE",
-      "tree": "75b3205f97dd58ad7b1183d1e00a3b88f33f91aa"
+      "tree": "10c5dd098bd0fa651501c2d746c1f975e42c24f3"
     }
   }
 }

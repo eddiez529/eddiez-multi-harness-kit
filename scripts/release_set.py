@@ -463,8 +463,11 @@ def draft(files, comparison, previous):
     if comparison["license_changed"]:
         rows.append("# Review LICENSE changes for " + ", ".join(comparison["license_changed"]))
     if comparison["schema"] == 2:
+        targets = ["README.md", "README.zh-CN.md", "docs/commands.md"]
+        if "docs/MULTI-HARNESS.md" in files:
+            targets.append("docs/MULTI-HARNESS.md")
         rows.extend(["", "[public_docs]", "# updated / unchanged / deferred with scope and reason",
-                     'targets = ["README.md", "README.zh-CN.md", "docs/commands.md"]'])
+                     "targets = " + json.dumps(targets)])
         for key in DOC_PAGES:
             rows.extend([f'{key} = "unverified"', f'{key}_reason = ""'])
     rows.extend(["", "[baseline]"])

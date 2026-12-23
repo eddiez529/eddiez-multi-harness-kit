@@ -4,7 +4,7 @@
 
 **Harness Ops** compares instructions, Skills, MCP services, and tools across agent environments. Use it to locate loading differences and verify upgrades, migrations, and rollback.
 
-Start with a particular instance. Standalone Codex and T3 Codex on one machine can use different configuration roots, entry files, and Skill directories. With the default profiles, discovering `work-charter` in standalone Codex and `work-charter-t3` in T3 is the expected result.
+Standalone Codex and T3 Codex on one machine can use different configuration roots, entry files and Skill directories. Standalone instances may retain older installations. For each T3 instance, check the version of `work-charter-t3` it actually loaded.
 
 ## From source to behavior
 

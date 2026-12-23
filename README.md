@@ -97,6 +97,8 @@ To replace the team, request a **work handoff** (工作转交) in the T3 coordin
 
 Keep the project plan current, too. When the approach changes, revise the affected sections in place and check the dependencies and interfaces between work packages. Keep the reasons for dropping a design in the decision history. Someone taking over should be able to tell from the current plan what the project aims to deliver, how far it has come, and what can start next.
 
+I keep the project entry short and list the files or sections to read in full when resuming work. A long README can hold both the current agreement and years of history. The incoming owner reads the current sections to find out who can write and what remains on hold, then follows the history as needed. For an introduction, see the [portable project guide (Chinese)](docs/MULTI-HARNESS.md).
+
 [Handoff request](docs/skills/work-charter-t3/README.md#requesting-a-handoff) · [Project Knowledge & Docs](docs/skills/manage-project-docs/README.md)
 
 ### 5. Reassessment, bounded retries, and retrospectives

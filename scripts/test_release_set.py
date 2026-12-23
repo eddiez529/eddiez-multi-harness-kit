@@ -70,7 +70,7 @@ class ReleaseSetTests(unittest.TestCase):
             for item in (root / base).rglob("*"):
                 if item.is_file():
                     cls.files[item.relative_to(root).as_posix()] = item.read_bytes()
-        for name in ("README.md", "README.zh-CN.md", "docs/commands.md"):
+        for name in ("README.md", "README.zh-CN.md", "docs/commands.md", "docs/MULTI-HARNESS.md"):
             cls.files[name] = (root / name).read_bytes()
         fixture_plan(cls.files, set())
         path = f"release/series/suite-v{FIRST}.toml"
@@ -142,6 +142,7 @@ class ReleaseSetTests(unittest.TestCase):
                     self.assertEqual(comparison["license_changed"], ["suite"])
                 text = rs.draft(latest, comparison, base["previous"])
                 self.assertIn('profile = "unverified"', text)
+                self.assertIn("docs/MULTI-HARNESS.md", tomllib.loads(text)["public_docs"]["targets"])
                 text = (text.replace('summary = ""', 'summary = "Release"')
                         .replace('summary_zh = ""', 'summary_zh = "更新"')
                         .replace('"unverified"', '"updated"').replace('_reason = ""', '_reason = "covered"'))

@@ -24,3 +24,15 @@ python -B scripts/project_health.py project --root PROJECT --file README.md --me
 用 `--summary PATH START END` 检查已确认起止字节的摘要，范围从零起、右端不含。只授权一节且无法取得可靠范围时，先报告该缺口。不要为找一节读完整文件。不跟随链接读取额外正文。只在同批已选完整文件间判断可识别的 Markdown 引用，其他位置标为未覆盖。
 
 核对哪些目标仍然有效、哪些变更未落地、依赖是否成环、历史原稿是否能从当前入口找回。在已授权材料中用现有项目工具核实业务契约。结构检查通过不能证明文档一致、加载完整、实际交付或用户验收。
+
+### 核对必读章节
+
+按[项目入口](../assets/templates/continuity-anchor.md)明确选择本次获准全文读取的文件。例如已有单页同时承载工作约定和历史，可在一次调用中定位几处章节。
+
+```sh
+python -B scripts/project_health.py project --root PROJECT --file README.md --section README.md "工作约定" --anchor README.md current
+```
+
+- `--section` 按源文件中以 `#` 引出的完整标题精确匹配，不填标题层级记号。`--anchor` 按标题前单独一行的 `<a id="current"></a>` 查找，填写 ID。选项可重复。只解析明确列入 `--file` 的同名全文，不跟读普通链接。
+- `located` 返回从 1 起算、含两端的标题行至下一同级或更高标题前一行，以及同次全文的 SHA-256。标题或锚点重复、无法确认、未选全文或仅查元数据时报告 `unverified`，退出码 2。代码示例不充当导航。仅支持上述简单形式，其他写法由维护者核实。
+- 行号只适用于该版。文件改动后重新定位，按[恢复方法](maintain-and-recover.md#recover)实读。只允许读某节时，使用同版可信范围或授权方提供的节选，不能为找标题或算摘要扩读。`--summary` 仍只核开头摘要。

@@ -2,7 +2,7 @@
 
 **English** · [简体中文](README.zh-CN.md)　｜　[Skill](../../../skills/work-charter-t3/SKILL.md) · [Versions](../../../release/README.md)
 
-**Work Charter T3** is the protocol I use to organize multi-agent development in T3 Code. It works with Codex, Antigravity, Claude Code, OpenCode, and DeepSeek Harness (DSH) hosted by T3. Use it on its own or with the kit's [role selection and quota management](../../../references/shared/task-routing.md). For Codex outside T3, use [Work Charter](../work-charter/README.md).
+**Work Charter T3** is the protocol I use to organize multi-agent development in T3 Code. It works with Codex, Antigravity, Claude Code, OpenCode, and DeepSeek Harness (DSH) hosted by T3. Use it on its own or with the kit's [role selection and quota management](../../../references/shared/task-routing.md). For older standalone Codex installations, see the [historical guide](../work-charter/README.md).
 
 Once every module has passed its tests, who integrates the pieces and checks the workflow the way a user would? I settle that question before dividing the work. The owner needs to know who is still editing the code, which requests have gone out, and which findings still need review.
 
@@ -95,7 +95,7 @@ Whoever obtained an authorization manages the remaining allowance and its transf
 Choose the request that matches what you want to change.
 
 - **New rules, same team.** Ask to refresh the rules (刷新规则). You can usually do this without compacting the conversation first. The owner checks the installed instructions, Skills, and references and explains what changes for the next step and what has yet to take effect. Assignments, progress, and completed reviews stay in place. Rereading an outdated installation cannot upgrade it.
-  You can also ask to “compact first, then refresh” (先压缩再刷新). If only the user can trigger compaction, the owner explains how. If compaction interrupts a refresh, the owner rechecks the instruction file and reads any key passages missing from the restored context, even if the summary says they were already read. If compaction happens after the refresh is complete, recover only what the next step needs.
+  You can also ask to “compact first, then refresh” (先压缩再刷新). If only the user can trigger compaction, the owner explains how. After compaction, [recover](../../../skills/work-charter-t3/references/maintain-and-recover.md#recover) the complete required material within the allowed scope, then finish any interrupted refresh. A completed refresh still stands.
 - **A new subscription preference.** By default it applies to the next new task. The original D finishes the current deliverable and repairs. You can ask to change D at the next checkpoint or immediately. For an immediate switch, stop new assignments in that scope, check background writes and outstanding requests, and transfer responsibility before the successor continues.
 - **A new owner or team.** Give the current O an explicit work handoff request (工作转交) to start the steps below. Replacing only O preserves the rest of the agreement. Direct work transfers to a single successor and stays Direct.
 
@@ -103,7 +103,7 @@ Choose the request that matches what you want to change.
 |---|---|---|
 | Preparation | Check selection constraints before launch. Record the worktree, uncommitted changes, active work, authority, and reviews. | Start in a separate thread using the handoff and primary evidence. |
 | First turn | Keep responsibility and reconcile new results as they arrive. | Inspect the checkout, runtime, and relevant rules read-only. Report what can transfer and what remains uncertain. |
-| Transfer | Stop writing and authorizing resource use within the transferred scope. Specify when ownership changes and what the old team retains. | Acknowledge the explicit transfer and any exceptions. |
+| Transfer | Stop writing and authorizing resource use within the transferred scope. Specify when ownership changes and what the old team retains. | Acknowledge the explicit transfer and any exceptions. Check the opening summary, responsibilities, next action and schedule ownership so the project no longer says the handoff is pending. |
 | Second turn | Verify acceptance of the handoff and collect outstanding results from existing subtasks. | Assess current rules and direction, organize D and independent R for new work, and resume the first unfinished authorized action. |
 
 A fixed model in a project guide might reflect a user decision or an old default. The outgoing O must check before creating the successor thread so a stale template cannot preselect its own replacement. Retire confirmed obsolete defaults from use. Preserve data isolation and production safeguards while their basis is uncertain. Substantive changes to standing rules require separate confirmation.

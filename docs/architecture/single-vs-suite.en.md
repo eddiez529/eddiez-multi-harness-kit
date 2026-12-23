@@ -2,6 +2,8 @@
 
 **English** · [简体中文](single-vs-suite.md)
 
+For an introduction to the workflow, see the [portable project guide (Chinese)](../MULTI-HARNESS.md). Public and private projects can use the same offline copy. Each project maintains its own constraints, contribution process and runtime requirements.
+
 Suppose a deployment request times out just before a handoff. How will the next person know whether the new version went live? If your deployment service tracks status by request ID, adding the ID and a status link to the ticket may be enough.
 
 The [architecture overview](README.en.md#source-layout-and-runtime) points to the source for each component. The [design decisions](../decisions/README.en.md) explain the trade-offs.

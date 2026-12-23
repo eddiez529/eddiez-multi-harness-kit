@@ -1,6 +1,8 @@
 """Exercise the public catalog, bounded Markdown checks and migration receipts offline."""
+import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -91,6 +93,138 @@ class Health(Isolated):
         path.write_bytes(b"replaced")
         with self.assertRaisesRegex(ValueError, "changed"):
             project_health.read_range(path, old, 0, 3)
+
+    def test_sections_are_bounded_and_exact(self):
+        path = self.root / "guide.md"
+        path.write_bytes(("# 总览\r\n<a id=\"live\"></a>\r\n\r\n## 现行 ###\r\n"
+                          "正文\r\n### 子项\r\n数据\r\n## 历史\r\n尾行").encode("utf-8-sig"))
+        item, current, child, last, anchor = project_health.examine(
+            self.root, "project", [path.name], sections=[(path.name, t) for t in ("现行", "子项", "历史")],
+            anchors=[(path.name, "live")])
+        self.assertEqual(item["status"], "structure")
+        self.assertEqual(current["sha256"], hashlib.sha256(path.read_bytes()).hexdigest())
+        for row, start, end in ((current, 4, 7), (child, 6, 7), (last, 8, 9), (anchor, 4, 7)):
+            self.assertEqual((row["status"], row["start_line"], row["end_line"]),
+                             ("located", start, end))
+            self.assertEqual(row["sha256"], current["sha256"])
+        self.assertNotIn("正文", json.dumps(current, ensure_ascii=False))
+        path.write_bytes(path.read_bytes().replace("数据".encode(), "更新".encode()))
+        updated = project_health.examine(self.root, "project", [path.name],
+                                          sections=[(path.name, "现行")])[-1]
+        self.assertNotEqual(current["sha256"], updated["sha256"])
+
+    def test_examples_and_ambiguous_sections(self):
+        f = "入口.md"
+        (self.root / f).write_text(
+            "`[例](other.md)` `<a id=\"ok\"></a>`\n"
+            "```md\n# 相同\n<a id=\"ok\"></a>\n```\n"
+            "<a id=\"ok\"></a>\n# 当前\n"
+            "<a id=\"bad\"></a>\n## 重复\n<a id=\"bad\"></a>\n## 重复\n"
+            "<a id=\"orphan\"></a>\n正文\n# 其他\n", encoding="utf8")
+        item, found, duplicate, example, explicit, twice, orphan = project_health.examine(
+            self.root, "project", [f], sections=[(f, s) for s in ("当前", "重复", "相同")],
+            anchors=[(f, s) for s in ("ok", "bad", "orphan")])
+        self.assertNotIn("unverified_links", item)
+        self.assertEqual(found["status"], "located")
+        self.assertEqual(explicit["start_line"], 7)
+        for row in (duplicate, example, twice, orphan):
+            self.assertEqual(row["status"], "unverified")
+            self.assertNotIn("start_line", row)
+
+    def test_section_request_does_not_grant_file_access(self):
+        path = self.root / "scope.md"
+        path.write_bytes(b"# Allowed\n# Hidden\n")
+        selectors = [(path.name, "Hidden")]
+        with patch.object(Path, "lstat", side_effect=AssertionError):
+            result, = project_health.examine(self.root, "project", sections=selectors)
+            self.assertEqual(result["status"], "unverified")
+        with patch.object(Path, "open", side_effect=AssertionError):
+            result = project_health.examine(self.root, "project", [path.name],
+                                            metadata_only=True, sections=selectors)
+            self.assertEqual([r["status"] for r in result], ["metadata", "unverified"])
+        with patch.object(project_health, "read_range", wraps=project_health.read_range) as read:
+            summary, hidden = project_health.examine(self.root, "project",
+                summaries=[(path.name, 0, 9)], sections=selectors)
+            self.assertEqual(summary["status"], "summary")
+            self.assertEqual(hidden["status"], "unverified")
+            read.assert_called_once_with(path, path.lstat(), 0, 9)
+        with patch.object(project_health, "MAX_BYTES", 2):
+            result = project_health.examine(self.root, "project", [path.name], sections=selectors)
+            self.assertEqual([r["status"] for r in result], ["unverified", "unverified"])
+
+    def test_section_cli(self):
+        (self.root / "guide.md").write_text('<a id="s"></a>\n# 范围\n说明', encoding="utf8")
+        cli = [sys.executable, "-B", project_health.__file__, "project", "--root", str(self.root),
+               "--file", "guide.md", "--anchor", "guide.md", "s", "--section", "guide.md"]
+        for title, code in (("范围", 0), ("旧标题", 2)):
+            p = subprocess.run([*cli, title], capture_output=True)
+            self.assertEqual(p.returncode, code, p.stderr)
+            results = json.loads(p.stdout)["results"]
+            self.assertEqual(results[-1]["start_line"], 2)
+            self.assertEqual(results[1]["status"], "located" if not code else "unverified")
+
+    def test_section_moves_and_duplicate_html_id(self):
+        name = "plan.md"
+        path = self.root / name
+        body = "<a id='active'></a>\n## 窗口\n执行中\n### 验证\n核对\n## 历史\n"
+        def locate(prefix):
+            path.write_text(prefix + body, encoding="utf-8")
+            return project_health.examine(self.root, "project", [name], anchors=[(name, "active")])[-1]
+        before = locate("")
+        after = locate("历史留版\n" * 80000)
+        self.assertNotEqual(before["sha256"], after["sha256"])
+        self.assertEqual((after["start_line"], after["end_line"]), (80002, 80005))
+        self.assertEqual(locate('<span id="active"></span>\n')["status"], "unverified")
+
+    def test_inline_backticks_before_fence_do_not_expose_example(self):
+        path = self.root / "instructions.md"
+        for fence in ("```", "````", "~~~"):
+            with self.subTest(fence=fence):
+                path.write_bytes((
+                    "```示例```\n\n" + fence + '\n<a id="live"></a>\n'
+                    "## 当前\n允许写入\n## 示例结束\n" + fence + "\n\n## 当前\n暂停写入\n"
+                ).encode())
+                _, heading, marker = project_health.examine(
+                    self.root, "instructions", [path.name], sections=[(path.name, "当前")],
+                    anchors=[(path.name, "live")])
+                self.assertEqual((heading["start_line"], heading["end_line"]), (10, 11))
+                self.assertEqual(marker["status"], "unverified")
+
+    def test_only_markdown_line_endings_change_section_bounds(self):
+        path = self.root / "agreement.md"
+        for newline in ("\n", "\r\n", "\r"):
+            for sep in ("\u2028", "\u2029", "\x85", "\v", "\f"):
+                with self.subTest(newline=newline, sep=sep):
+                    lines = ["## 当前", "说明" + sep + "## 历史", "暂停写入", "## 归档"]
+                    path.write_bytes(newline.join(lines).encode())
+                    _, current, phantom, final = project_health.examine(
+                        self.root, "project", [path.name],
+                        sections=[(path.name, s) for s in ("当前", "历史", "归档")])
+                    self.assertEqual((current["start_line"], current["end_line"]), (1, 3))
+                    self.assertEqual(phantom["status"], "unverified")
+                    self.assertEqual((final["start_line"], final["end_line"]), (4, 4))
+
+    def test_example_templates_and_project_copy(self):
+        package = sources.ROOT / "skills/work-charter-t3"
+        template = (package / "assets/templates/continuity-anchor.md").read_text(encoding="utf8")
+        sample = template.split("```md\n")[1].split("```")[0]
+        (self.root / "AGENTS.md").write_text(sample, encoding="utf8")
+        shutil.copy(sources.ROOT / "docs/MULTI-HARNESS.md", self.root)
+        shutil.copy(package / "assets/work-charter.md", self.root / "WORK-CHARTER.md")
+        rows = project_health.examine(self.root, "project", ["AGENTS.md"],
+                                      sections=[("AGENTS.md", "项目必读"), ("AGENTS.md", "按需查阅")])
+        self.assertEqual([r["status"] for r in rows], ["structure", "located", "located"])
+        lines = sample.splitlines()
+        for row, expected, absent in ((rows[1], "WORK-CHARTER.md", "MULTI-HARNESS.md"),
+                                      (rows[2], "MULTI-HARNESS.md", "WORK-CHARTER.md")):
+            span = "\n".join(lines[row["start_line"] - 1:row["end_line"]])
+            self.assertIn(expected, span)
+            self.assertNotIn(absent, span)
+        guide = (self.root / "MULTI-HARNESS.md").read_text(encoding="utf8")
+        self.assertIn("https://github.com/eddiez529/eddiez-multi-harness-kit", guide)
+        for link in re.findall(r"\]\(([^)]+)\)", guide):
+            self.assertTrue(link.startswith(("https://", "#")), link)
+        self.assertIn("项目入口结束", sample.splitlines()[-1])
 
 
 class Migrations(Isolated):

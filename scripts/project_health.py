@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -39,7 +40,7 @@ def stamp(info):
     return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns
 
 
-def read_range(path, info, start, end):
+def read_range(path, info, start, end, *, digest=None):
     with path.open("rb", buffering=0) as handle:
         if stamp(os.fstat(handle.fileno())) != stamp(info):
             raise ValueError("changed before read")
@@ -48,36 +49,105 @@ def read_range(path, info, start, end):
         if (len(data) != end - start or stamp(path.lstat()) != stamp(info)
                 or stamp(os.fstat(handle.fileno())) != stamp(info)):
             raise ValueError("changed during read")
+    if digest is not None:
+        digest.update(data)
     return data.decode("utf-8" if start else "utf-8-sig")
 
 
-def headings(text):
+def without_inline_code(line):
+    """Mask code spans without turning an example link or anchor into a real one."""
+    parts = []
+    start = width = 0
+    for tick in re.finditer(r"\x60+", line):
+        length = tick.end() - tick.start()
+        if not width:
+            parts.extend((line[start:tick.start()], " "))
+            width = length
+        elif length == width:
+            width, start = 0, tick.end()
+    if not width:
+        parts.append(line[start:])
+    return "".join(parts)
+
+
+def headings(text, wanted=()):
+    """Collect ordinary links and locate requested ATX sections in the same pass."""
     names, links, long_lines = set(), [], []
+    found, active, pending = {}, [], []
     fence = None
-    for i, line in enumerate(text.splitlines(), 1):
-        match = re.match(r"^ {0,3}(\x60{3,}|~{3,})", line)
-        if match and fence is None:
-            fence = match[1]
+    comment = False
+    # Only CR, LF and CRLF are Markdown line endings. splitlines() also
+    # promotes Unicode separators inside a paragraph to apparent headings.
+    lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+    if lines[-1] == "":
+        lines.pop()
+    for i, line in enumerate(lines, 1):
+        if comment:
+            comment = "-->" not in line
             continue
+        match = re.match(r"^ {0,3}(\x60{3,}|~{3,})", line)
         if fence is not None:
-            if match and match[1].startswith(fence) and not line[match.end():].strip():
+            if match and match[1].startswith(fence) and not line[match.end():].strip(" \t"):
                 fence = None
             continue
+        if match:
+            # Backtick info strings cannot contain backticks. A matching
+            # run on the same line may instead be ordinary inline code.
+            if match[1][0] == "~" or "`" not in line[match.end():]:
+                pending.clear()
+                fence = match[1]
+                continue
         if len(line.encode()) > 4096 and not line.lstrip().startswith("|"):
             long_lines.append(i)
-        if re.match(r"^#{1,6} ", line):
-            names.add(re.sub(r"[^\w -]", "", line.split(" ", 1)[1].lower().strip()).replace(" ", "-"))
-        names.update(re.findall('id="([^"]+)"', line))
-        links.extend((i, m) for m in re.findall(r"\]\(([^)]+)\)", line))
-    return names, links, long_lines
+        if not line.strip():
+            continue
+        visible = without_inline_code(line)
+        if "<!--" in visible:
+            comment = "-->" not in visible.split("<!--", 1)[1]
+            visible = visible.split("<!--", 1)[0]
+        links.extend((i, m) for m in re.findall(r"\]\(([^)]+)\)", visible))
+        # Count other HTML ids too: even an unsupported marker can make a name ambiguous.
+        ids = re.findall(r"""(?<![\w-])id\s*=\s*(["'])([^"']+)\1""", visible)
+        standalone = re.fullmatch(r""" {0,3}<a\s+id=(["'])([^"']+)\1\s*></a>\s*""", line)
+        for _, anchor in ids:
+            names.add(anchor)
+            key = ("anchor", anchor)
+            if key in wanted:
+                if key in found or not standalone:
+                    found[key] = None  # Duplicate or not a section marker.
+                else:
+                    found[key] = {}
+                    pending.append(key)
+        if standalone:
+            continue
+        heading = re.match(r"^ {0,3}(#{1,6})(?:[ \t]+|$)", line)
+        if heading:
+            level = len(heading[1])
+            title = re.sub(r"[ \t]#+$", "", line[heading.end():].strip()).rstrip()
+            names.add(re.sub(r"[^\w -]", "", title.lower()).replace(" ", "-"))
+            while active and active[-1][0] >= level:
+                active.pop()[1]["end_line"] = i - 1
+            span = {"start_line": i, "end_line": len(lines)}
+            key = ("title", title)
+            if title and key in wanted:
+                found[key] = None if key in found else span
+            for anchor in pending:
+                if found[anchor] is not None:
+                    found[anchor] = span
+            if wanted:
+                active.append((level, span))
+        pending.clear()
+    return names, links, long_lines, found
 
 
-def examine(root, mode, files=(), summaries=(), metadata_only=False):
+def examine(root, mode, files=(), summaries=(), metadata_only=False, *, sections=(), anchors=()):
     """No input means no file system access. Never fall back to inventory()."""
     requests = [(f, None, None) for f in files] + list(summaries)
-    if len(requests) > MAX_FILES:
+    queries = [(f, "title", t) for f, t in sections] + [(f, "anchor", a) for f, a in anchors]
+    if len(requests) > MAX_FILES or len(queries) > MAX_FILES:
         raise ValueError("split into smaller selections")
     results, parsed = [], {}
+    located = {}
     budget = MAX_BYTES
     for name, start, end in requests:
         item = {"file": name, "status": "unverified", "hints": []}
@@ -95,15 +165,20 @@ def examine(root, mode, files=(), summaries=(), metadata_only=False):
             if not 0 <= lo <= hi <= size or hi - lo > budget:
                 raise ValueError("invalid or over-budget range")
             budget -= hi - lo
-            text = read_range(path, info, lo, hi)
             if partial:
+                text = read_range(path, info, lo, hi)
                 lines = sum(bool(line.strip()) for line in text.splitlines())
                 item.update(status="summary", codepoints=len(text), nonempty_lines=lines,
                             within_bounds=len(text) <= 300 and lines <= 6)
                 if not item["within_bounds"]:
                     item["hints"].append("shorten summary")
                 continue
-            heads, links, long_lines = headings(text)
+            wanted = {(kind, value) for f, kind, value in queries if f == name}
+            digest = hashlib.sha256() if wanted else None
+            text = read_range(path, info, lo, hi, digest=digest)
+            heads, links, long_lines, found = headings(text, wanted)
+            if digest is not None:
+                located[name] = (digest.hexdigest(), found)
             item.update(status="structure", long_lines=long_lines)
             if not text.strip():
                 item["hints"].append("empty file")
@@ -134,6 +209,19 @@ def examine(root, mode, files=(), summaries=(), metadata_only=False):
                     item.setdefault("check_anchor_lines", []).append(i)
             except (ValueError, OSError):
                 item.setdefault("unverified_links", []).append(i)
+    # Selectors do not grant access. Resolve only against a successful full --file read.
+    for name, kind, value in queries:
+        row = {"file": name, kind: value, "status": "unverified"}
+        if name not in located:
+            row["reason"] = "requires a complete --file read"
+        else:
+            digest, found = located[name]
+            span = found.get((kind, value))
+            if span:
+                row.update(status="located", sha256=digest, **span)
+            else:
+                row["reason"] = "missing, ambiguous or unsupported section"
+        results.append(row)
     return results
 
 
@@ -142,11 +230,16 @@ def main():
     cli.add_argument("mode", choices=["instructions", "project"])
     cli.add_argument("--root", type=Path, required=True)
     cli.add_argument("--file", action="append", default=[])
+    cli.add_argument("--section", nargs=2, action="append", default=[], metavar=("PATH", "TITLE"),
+                     help="Locate an exact ATX heading in an explicitly selected --file.")
+    cli.add_argument("--anchor", nargs=2, action="append", default=[], metavar=("PATH", "ID"),
+                     help="Locate a unique standalone anchor preceding a heading in a --file.")
     cli.add_argument("--summary", nargs=3, action="append", default=[], metavar=("PATH", "START", "END"))
     cli.add_argument("--metadata-only", action="store_true")
     args = cli.parse_args()
     try:
-        rows = examine(args.root, args.mode, args.file, args.summary, args.metadata_only)
+        rows = examine(args.root, args.mode, args.file, args.summary, args.metadata_only,
+                       sections=args.section, anchors=args.anchor)
     except ValueError as exc:
         cli.error(str(exc))
     print(json.dumps({"mode": args.mode, "scope": "selected files only", "results": rows}, ensure_ascii=False))

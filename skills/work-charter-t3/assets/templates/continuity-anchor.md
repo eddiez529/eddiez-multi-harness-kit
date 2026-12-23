@@ -1,16 +1,22 @@
 ## Project Knowledge Entry
 
-Merge only the routing this project needs into its existing instruction entry.
+将下方示例融入实际项目入口。用项目已确认的读取限制和不可逆操作保护替换首句，补齐实际链接，删去无关项。状态另有主源时也列为必读。已有大文件可指定唯一标题与完整范围，例如“当前状态，至下一同级或更高标题前”。勿把本文示例或其他项目的权限当作现行决定。
 
-- Start at <existing project/current entry>.
-- Relevant methods and precedents: <actual owners>.
-- Current state and recovery: <actual owner>.
-- Writer/update route: <current assignment where material>.
-- Local retention or frozen-input exception: <actual constraint where needed>.
+```md
+# 项目入口
 
-Maintain ordinary facts and navigation within task authority. New, materially
-changed or retired standing project rules require concrete user confirmation;
-faithful recording of a confirmed rule reuses that decision.
-Keep the linked current entry to a 300-code-point/6-non-empty-line summary and a
-compact current snapshot. Store full history and identities at linked evidence
-owners. Replace placeholders and remove unused lines before adoption.
+先遵守本项目的读取限制和不可逆操作保护。限定取证或独立审查按任务范围阅读，清单不扩大权限。
+首次进入、压缩恢复、接任或切换检出时，在本次获准范围内先读完适用的必读内容，核实目标、责任、暂停项及下一步。
+
+## 项目必读
+- 当前工作约定 `WORK-CHARTER.md` 全文
+
+## 按需查阅
+规划查主方案，派工查工作包，变更查对应契约，历史回查从历史索引开始。
+
+本项目使用 Multi-Harness 管理，首次了解这套体系时请阅读 `MULTI-HARNESS.md`。
+
+项目入口结束
+```
+
+末行供核对采用该模板的项目，老项目不依赖它。无本地说明书时，可改用对应公开版本链接或纯文字。保留既有留存、冻结输入和写入责任。有效授权内可同步事实与导航，常设规则的新增、实质修改、放宽或退役先确认具体文字及范围。详见[项目文档](../../references/project-docs.md)和[摘要与恢复](../../references/maintain-and-recover.md#current-entry)。

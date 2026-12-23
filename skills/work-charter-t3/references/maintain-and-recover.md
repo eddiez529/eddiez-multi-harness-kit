@@ -132,11 +132,35 @@ it from the short entry.
 
 ## Recover
 
-Read the project's current entry and necessary sources. Check scope, actual
-checkout/baseline, dirty ownership and the last relevant checkpoint against live
-state. Recheck only facts that could alter conclusions, and do not rerun
-completed formal attempts merely because of a handoff. Resume the covered next
-action and preserve still-unresolved effects.
+At startup, after compaction, on handoff and when changing checkouts, check the
+actual project, working directory, effective entries and allowed reading scope.
+Before a project decision, delegation, index update, write or external action,
+read the applicable required sources. Read a listed file in full or the whole
+section when the entry specifies one. A current, complete original already in
+context can be reused. Summaries, end markers and another agent's report cannot
+restore authority. Ordinary links and history stay on demand.
+
+Use only the assigned materials for bounded investigations and independent
+reviews. The list grants no extra access. A writer needs the applicable original
+terms before acting. Help, examples and general discussion require no project
+survey. Continue unrelated work when only one action lacks evidence.
+
+Read long sources in contiguous parts. If context is lost again, restore the
+missing originals. If the set repeatedly cannot fit, report the gap and have its
+owner identify a complete current section or move history out. Never silently
+shorten the required scope.
+
+Check that the entry, reading list and current sources still describe one
+consistent state. When text is missing, changed or conflicting, recheck the
+affected set before acting, even without a compaction signal. Narrow a reread
+only when the change is demonstrably local. Check the actual working files,
+including uncommitted changes. A commit or a line count alone cannot identify
+them. For limited access, use an authorized excerpt or confirmed bounds for
+that version. Never scan other sections to locate or fingerprint it.
+
+Check write ownership, the checkpoint, pending effects, consumed attempts and
+stops against current evidence. Resume only the covered action. A handoff or
+refresh alone does not authorize rebinding, reopening or retrying.
 
 ## Completion Report
 

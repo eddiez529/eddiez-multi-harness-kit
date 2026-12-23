@@ -5,7 +5,9 @@ description: 仅限确认由 T3 托管。按 Work Charter 推进用于 Direct �
 
 # Work Charter
 
-仅确认 T3 托管后使用。休眠项目首次接续或回退后遇到旧协议，先核对仍有效的义务与现行角色映射，不重启旧派单流程。工作约定复用项目既有载体，需要时用 [assets/work-charter.md](assets/work-charter.md)。先核当前受管入口和项目约定，入口缺失、截断或冲突时按受管恢复方法补齐。遇到旧约定先按[迁移说明](references/migration.md)核实责任和已选组合。核验实际授权、未决效果与停止项，不能只凭本页恢复权限。只讨论或只读时交回结论，只要询问某个专项，读对应部分即可，不启动整套交付。
+仅确认 T3 托管后使用。先核当前受管入口与适用的项目必读内容，缺失、截断或冲突时按[恢复方法](references/maintain-and-recover.md#recover)补齐。休眠项目首次接续或回退后遇到旧协议，按[迁移说明](references/migration.md)核实仍有效的义务、角色和已选组合，不重启旧派单流程。核验实际授权、未决效果与停止项，不能只凭本页恢复权限。只讨论或只读时交回结论，只要询问某个专项，读对应部分即可，不启动整套交付。
+
+新项目按[文档分工](references/plan-and-allocation.md#同一次交付维护文档)设置短入口和[工作约定](assets/work-charter.md)。已有项目复用等效位置。
 
 只问用法时，按 [references/command-index.md](references/command-index.md) 说明本版的功能和方法位置。目录不证明已启用或已获授权。正常交付无须通读。查阅或引用目录不触发操作。
 

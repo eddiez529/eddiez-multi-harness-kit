@@ -60,6 +60,8 @@ class LayerDelivery(unittest.TestCase):
             self.assertNotIn("{{",body)
             self.assertIn("秘密信息和凭据仅用授权通道，不进输出、日志或 Git", body)
             self.assertEqual(body.count("同一验收条件连续三次"),1)
+            self.assertEqual(body.count("完整实读项目声明的适用必读内容"), 1)
+            self.assertLess(body.index("完整实读项目声明"), body.index("routing/resolve.py"))
             self.assertEqual("routing/resolve.py" in body,name.startswith("t3-"))
             self.assertEqual(body.count("## Codex-Specific"), int(name.endswith("codex")))
 
