@@ -25,6 +25,30 @@ Check which account and environment will run the tool. Projects can usually shar
 - 默认不加载私有层。使用者可以显式指定仓库外的绝对路径 `--private-root` 或环境变量 `MULTI_HARNESS_PRIVATE`。其中的 `local.json` 可从空对象起步。要加载本机包，在 `private` 下按档案名列出允许的包名数组，文件放在该根下的 `skills/<name>/`。允许本机补充的实例在 `instances/` 下按顺序加载可选的 `shared.md`、仅 T3 的 `t3.md`、本端系列（`codex.md` 或 `agy.md`）和 `<profile>.md`。公开专用端跳过这一整层。只信任自己核准的来源。
 - 主源与安装目标不得重叠。公共内容不包含账户、私有回执或替使用者作出的授权。
 
+## 选装输入框速查
+
+如果想在 T3 Code 里边写消息边查口令，可以单独安装 `mh-help`。只查口令不需要先安装四个核心 Skill，也不用修改项目文件。默认分发命令不会替你安装或更新这个组件。
+
+1. **找到目标目录。** 确认当前 T3 环境和所选 Provider 实例实际使用的 Skill 目录。例如，T3 Codex 和独立 Codex 可能各用一个目录。
+2. **复制整个文件夹。** 将同版套件中的 `optional/skills/mh-help/` 整个复制到目标 Skill 目录。复制后应当能看到 [`mh-help/SKILL.md`](../../optional/skills/mh-help/SKILL.md)。已有同名目录时先核对来源并保留本地修改。
+3. **确认能展开。** 在目标实例打开空白草稿，输入半角 `:mh`，选中 `mh-help`。开头应出现「Multi-Harness · 口令速查」，末尾应有「速查结束」。无需发送。看完后撤销展开或删除速查文字，保留自己的草稿。
+
+如果没有候选，先核对当前环境、实例、安装位置和启用状态。等当前工作告一段落后，可在 T3 命令面板选择 `Restart agent session`，再试一次。按 [T3 输入框说明](https://t3.codes/docs/composer#commands-and-skills)，冒号展开需要可读取的本地 Skill。仅能远程调用的 Skill 可能只支持 `$` 提及。此时可以直接打开[口令速查页](../commands.md)。
+
+**更新与撤回。** 升级套件后，核对速查表首行的目录版本和同版[口令速查页](../commands.md)。需要更新时，备份已安装的文件夹，再用新版完整目录替换。要撤回时，只移走本次安装的 `mh-help` 目录。原来有同名副本的，按备份恢复。
+
+## Optional composer guide
+
+To look up commands while drafting a message, install `mh-help` on its own. It contains a Chinese quick reference. You can use it without the four core Skills or any changes to your project. The default installer leaves it alone, including during upgrades.
+
+1. **Find the destination.** Check the Skill directory for the selected provider instance in the current T3 environment. For example, T3 Codex and standalone Codex can use different directories.
+2. **Copy the folder.** Copy the entire `optional/skills/mh-help/` folder from the suite into that directory. You should now have [`mh-help/SKILL.md`](../../optional/skills/mh-help/SKILL.md) under the Skill directory. If a folder with that name already exists, check its origin and preserve any local changes first.
+3. **Check the expansion.** In a blank draft on that instance, type `:mh` and choose `mh-help`. Look for “Multi-Harness · 口令速查” at the start and “速查结束” at the end. You can do this without sending a message. Undo the expansion or remove just the guide when you finish reading.
+
+If the suggestion is missing, check the environment, provider instance, folder and enabled state. After any active work finishes, try `Restart agent session` from the T3 command palette. The [T3 composer guide](https://t3.codes/docs/composer#commands-and-skills) explains that colon expansion needs a readable local Skill. Remote-only Skills may only support `$` mentions. You can always open the [command guide](../commands.md).
+
+**Update or remove.** After an upgrade, compare the catalog revision on the first line of the expanded guide with the [command guide](../commands.md) from that release. To update, back up the installed folder and replace it with the complete new copy. To remove it, move only the `mh-help` folder you installed out of the Skill directory. Restore any earlier copy from your backup.
+
 ## 先预览
 
 下面用 PowerShell 环境变量表示已核实的绝对位置。MHSKILLS 指向该实例的 Skill 根。MHENTRY 指向同一实例的 AGENTS.md、GEMINI.md 或 CLAUDE.md。使用实际目标值。不要把示例当作已检测的安装位置。

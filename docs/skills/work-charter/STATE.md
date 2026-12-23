@@ -6,7 +6,7 @@ The [suite 0.8.0 plan](../../../release/series/suite-v0.8.0.toml) includes stand
 
 ## Current candidate
 
-The T3 suite now provides four public Skills, with project records, reassessment and retrospectives in [Work Charter T3](../../../skills/work-charter-t3/SKILL.md). Use [the integration decision](../../decisions/charter-suite.md) and [migration notes](../../../skills/work-charter-t3/references/migration.md). Installation and publication require separate evidence.
+The T3 suite now provides four core Skills, with project records, reassessment and retrospectives in [Work Charter T3](../../../skills/work-charter-t3/SKILL.md). Use [the integration decision](../../decisions/charter-suite.md) and [migration notes](../../../skills/work-charter-t3/references/migration.md). Installation and publication require separate evidence.
 
 ## Earlier revisions
 

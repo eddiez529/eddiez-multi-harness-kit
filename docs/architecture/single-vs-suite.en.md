@@ -17,7 +17,7 @@ The [architecture overview](README.en.md#source-layout-and-runtime) points to th
 | Public suite | Prepare the source or ZIP, Python 3.12, a stable source directory, and the target instance's configuration root. | Preview changes before applying them. Check the entry point, Skills, and behavior on each instance. |
 | Suite with a private layer | Keep local additions outside the repository. Select authorized recipients using the [host profiles](../../profiles/hosts.toml). | Verify that authorized instances can read the additions and public-only instances receive none. |
 
-[Work Charter T3](../../skills/work-charter-t3/SKILL.md) targets T3 Code. Keep standalone Codex and Antigravity on their respective snapshots. Adapt the [four public Skills](../../README.md#four-public-skills) to other environments as needed.
+[Work Charter T3](../../skills/work-charter-t3/SKILL.md) targets T3 Code. Keep standalone Codex and Antigravity on their respective snapshots. Adapt the [four core Skills](../../README.md#four-core-skills) to other environments as needed.
 
 ## Using your existing systems
 

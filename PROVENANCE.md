@@ -6,7 +6,7 @@
 
 ## Multi-Harness release sets
 
-[Release plans](release/series/) bind the suite to the package digests at its own commit. Schema 1 also records independent releases. Schema 2 publishes one suite with four public Skills and the public documentation decisions. Preserve earlier candidates and release evidence.
+[Release plans](release/series/) bind the suite to the package digests at its own commit. Schema 1 also records independent releases. Schema 2 publishes one suite with four core Skills and the public documentation decisions. The optional composer guide is generated from the public command catalog and shipped in the suite archive outside the default Skill inventory. Preserve earlier candidates and release evidence.
 
 The historical manifests below remain frozen. The generated development inventory compares source with that historical baseline only. Its approval and publication fields do not track the separate suite release process.
 

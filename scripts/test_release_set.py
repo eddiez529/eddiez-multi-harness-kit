@@ -11,6 +11,7 @@ from unittest.mock import patch
 from zipfile import ZipFile
 
 import release_set as rs
+from sync_layers import COMPOSER_PATH
 
 CATALOG = "release/skills-development.json"
 FIRST = "1.0.0"
@@ -70,12 +71,12 @@ class ReleaseSetTests(unittest.TestCase):
             for item in (root / base).rglob("*"):
                 if item.is_file():
                     cls.files[item.relative_to(root).as_posix()] = item.read_bytes()
-        for name in ("README.md", "README.zh-CN.md", "docs/commands.md", "docs/MULTI-HARNESS.md"):
+        for name in ("README.md", "README.zh-CN.md", "docs/commands.md", "docs/MULTI-HARNESS.md", COMPOSER_PATH):
             cls.files[name] = (root / name).read_bytes()
         fixture_plan(cls.files, set())
         path = f"release/series/suite-v{FIRST}.toml"
         cls.files[path] = cls.files[path].replace(b"schema = 1", b"schema = 2") + (
-            b'\n[public_docs]\ntargets = ["docs/commands.md"]\n' +
+            f'\n[public_docs]\ntargets = ["docs/commands.md", "{COMPOSER_PATH}"]\n'.encode() +
             b"".join(f'{p} = "unchanged"\n{p}_reason = "test fixture"\n'.encode() for p in rs.DOC_PAGES))
         cls.plan = rs.load_plan(cls.files, FIRST)
         cls.commit = TARGET
@@ -110,6 +111,20 @@ class ReleaseSetTests(unittest.TestCase):
                     self.assertEqual(archive.read(key), value)
 
 
+    def test_composer_is_included_only_as_an_optional_suite_file(self):
+        self.assertEqual(COMPOSER_PATH, "optional/skills/mh-help/SKILL.md")
+        self.assertNotIn("mh-help", self.plan["skills"])
+        assets = self.build()
+        self.assertEqual([n for n in assets if n.endswith(".zip")], [f"suite-v{FIRST}.zip"])
+        with ZipFile(io.BytesIO(assets[f"suite-v{FIRST}.zip"])) as archive:
+            expected = f"eddiez-multi-harness-kit-{FIRST}/{COMPOSER_PATH}"
+            self.assertEqual([n for n in archive.namelist() if "/mh-help/" in n], [expected])
+            self.assertEqual(archive.read(expected), (rs.ROOT / COMPOSER_PATH).read_bytes())
+        files = self.files.copy()
+        del files[COMPOSER_PATH]
+        with self.assertRaisesRegex(ValueError, "Missing public target"):
+            self.build(files)
+
     def test_current_plan_requires_document_decisions_and_exact_targets(self):
         plan = self.plan
         docs = plan["public_docs"]
@@ -143,6 +158,7 @@ class ReleaseSetTests(unittest.TestCase):
                 text = rs.draft(latest, comparison, base["previous"])
                 self.assertIn('profile = "unverified"', text)
                 self.assertIn("docs/MULTI-HARNESS.md", tomllib.loads(text)["public_docs"]["targets"])
+                self.assertIn(COMPOSER_PATH, tomllib.loads(text)["public_docs"]["targets"])
                 text = (text.replace('summary = ""', 'summary = "Release"')
                         .replace('summary_zh = ""', 'summary_zh = "更新"')
                         .replace('"unverified"', '"updated"').replace('_reason = ""', '_reason = "covered"'))

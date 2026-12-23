@@ -4,7 +4,9 @@
 
 只查帮助不执行列出的动作。按真实意图、对象和范围办理，示例、引用和否定不触发。
 
-直接阅读无需模型。终端可在套件根目录运行 `python -B scripts/mh_help.py list` 或 `python -B scripts/mh_help.py help 方案竞争`。发送“功能清单”会使用对话模型。
+- **在输入框里查**　在 T3 Code [选装 `mh-help`](getting-started/README.md#选装输入框速查) 后，输入半角 `:mh` 并选中 `mh-help`。展开到草稿的精简版列出口令名称和几组容易混淆的用法。
+- **在本页或终端查**　下表列出每项的作用、别名和方法位置。在套件根目录运行 `python -B scripts/mh_help.py list` 查看列表，或用 `python -B scripts/mh_help.py help 方案竞争` 查某一项。
+- **结合项目询问**　把「功能清单」发给 Agent，请它结合当前项目解释适用的功能。发送消息会调用模型。仅查看草稿、本页或终端结果无需模型。
 
 ## 常用入口
 

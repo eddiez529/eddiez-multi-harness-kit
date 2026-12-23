@@ -14,7 +14,7 @@ from unittest.mock import patch
 import publish_instructions as entries
 import publish_skills as pub
 import skill_sources as sources
-from scripts import mh_help, project_health
+from scripts import mh_help, project_health, sync_layers
 from workbench import core
 
 
@@ -48,6 +48,45 @@ class Help(Isolated):
         self.assertTrue(lookup("help", "文档管理"))
         self.assertEqual(lookup("help", "unknown && mkdir effects", expected=1), [])
         self.assertEqual(sorted(p.name for p in self.root.iterdir()), ["local.json"])
+
+    def test_composer_help_follows_the_public_catalog(self):
+        data = mh_help.catalog()
+        text = sync_layers.composer_skill(data)
+        self.assertEqual((sources.ROOT / sync_layers.COMPOSER_PATH).read_bytes(), text.encode())
+        self.assertTrue(text.startswith("---\nname: mh-help\n"))
+        self.assertIn(data["revision"], text)
+        self.assertTrue(text.endswith("速查结束 · 本段仅供参考，不执行列举的操作。\n"))
+        rows = {row["id"]: row for row in data["command"]}
+        for row in rows.values():
+            self.assertIn(row["name"], text)
+        for key in sync_layers.COMPOSER_DETAILS:
+            self.assertIn(rows[key]["summary"], text)
+        rows["compare"]["name"] = "新比较名称"
+        rows["compare"]["summary"] = "新说明"
+        changed = sync_layers.composer_skill(data)
+        self.assertIn("新比较名称　新说明", changed)
+        self.assertEqual(changed.count("新比较名称"), 2)
+        rows["compare"]["summary"] += "\nextra"
+        with self.assertRaisesRegex(ValueError, "Multiline"):
+            sync_layers.composer_skill(data)
+        data["command"].remove(rows["compare"])
+        with self.assertRaisesRegex(ValueError, "Missing composer command"):
+            sync_layers.composer_skill(data)
+
+    def test_default_profiles_leave_an_optional_copy_alone(self):
+        for name in sources.TARGETS:
+            target = self.root / name / "skills"
+            path = target / "mh-help" / "SKILL.md"
+            self.assertNotIn("mh-help", sources.origins(name))
+            before = pub.profile_plan(target, name)
+            path.parent.mkdir(parents=True)
+            path.write_bytes(b"local copy")
+            after = pub.profile_plan(target, name)
+            self.assertEqual(set(before["changes"]), set(sources.COMMON["skills"]))
+            self.assertEqual(before["changes"], after["changes"])
+            self.assertNotIn("mh-help", after["managed"])
+            self.assertNotIn("mh-help", after["removals"])
+            self.assertEqual(path.read_bytes(), b"local copy")
 
     def test_collision(self):
         raw = mh_help.CATALOG.read_text(encoding="utf8")

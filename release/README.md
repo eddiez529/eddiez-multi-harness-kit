@@ -8,7 +8,8 @@
 
 新批次统一使用 `suite-v<版本>`。到发布页核对标签、提交和附件。较早的独立包按原标签获取，使用该版的安装说明。
 
-- 套件 ZIP 包含四个公开 Skill、常驻指令、口令速查与终端工具。解压到固定位置，先按[安装指南](../docs/getting-started/README.md)核对旧副本和禁用状态。
+- 套件 ZIP 包含四个核心 Skill、常驻指令、[口令速查页](../docs/commands.md)和终端工具。解压到固定位置，先按[安装指南](../docs/getting-started/README.md)核对旧副本和禁用状态。
+- T3 Code 的[输入框速查 `mh-help`](../docs/getting-started/README.md#选装输入框速查) 随同一份 ZIP 提供，可单独选装。它沿用套件版本，没有单独的下载包或版本标签。
 - 旧版的独立包保留原有许可与方法。需要继续使用旧端时，固定对应版本和入口。
 - 升级前保存本地改动和上一版回执，核对[迁移说明](../skills/work-charter-t3/references/migration.md)。
 - 使用 SHA-256 比对下载的 ZIP 和发布说明。解压后核对宿主能发现并读取正确的 Skill。保留原版本和安装回执以便恢复。
@@ -21,7 +22,9 @@ The [standalone archive](../archive/standalone/README.md) preserves older Projec
 
 Use the `suite-v<version>` tag and its ZIP for new releases. Older independent packages remain available under their original tags.
 
-The suite contains four public Skills, matching instructions, a [command guide](../docs/commands.md) and local help. Follow the [setup guide](../docs/getting-started/README.md). Keep older hosts paired with their original files until migration is verified.
+The suite contains four core Skills, matching instructions, a [command guide](../docs/commands.md) and a local lookup tool. The same ZIP includes the [optional T3 composer guide](../docs/getting-started/README.md#optional-composer-guide), `mh-help`. It uses the suite version and has no separate download or tag.
+
+Follow the [setup guide](../docs/getting-started/README.md). Keep older hosts paired with their original files until migration is verified.
 
 <a id="maintainers"></a>
 ## Maintainers · 维护者

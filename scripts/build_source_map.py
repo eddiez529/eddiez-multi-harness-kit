@@ -220,6 +220,7 @@ def default_native_note(relative: str) -> str:
         "external": "Monorepo public external integration or adapter.",
         "instructions": "Monorepo public instruction source.",
         "mcp": "Monorepo public MCP configuration or adapter.",
+        "optional": "Optional composer guide generated from the public command catalog.",
         "profiles": "Monorepo public profile configuration.",
         "references": "Monorepo public reference documentation.",
         "release": "Monorepo release metadata.",

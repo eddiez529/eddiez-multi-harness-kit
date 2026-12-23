@@ -17,7 +17,7 @@
 | 公开套件 | 准备套件源码或 ZIP、Python 3.12、固定的源目录和目标实例的配置根。 | 先预览差异，应用后逐端核对入口、Skill 和实际行为。 |
 | 套件加私有层 | 在仓外维护自己的补充指令和资料，按[宿主档案](../../profiles/hosts.toml)选择允许接收的实例。 | 确认获准实例能读到补充，公开专用实例没有收到私有内容。 |
 
-**适用范围**　[Work Charter T3](../../skills/work-charter-t3/SKILL.md)用于 T3 托管会话。独立 Codex 和独立 Antigravity 保留原快照。其他环境可以按需改造[四个公开入口](../../README.zh-CN.md#四个公开-skill)。
+**适用范围**　[Work Charter T3](../../skills/work-charter-t3/SKILL.md)用于 T3 托管会话。独立 Codex 和独立 Antigravity 保留原快照。其他环境可以按需改造[四个核心 Skill](../../README.zh-CN.md#四个核心-skill)。
 
 ## 用现有系统承担相同职责
 

@@ -28,7 +28,7 @@ For a suite installation, the [assembler](../../skill_sources.py) selects shared
 
 ## Configuration and state
 
-- **Public repository** maintains four public Skills, resident rules, default settings, installation and verification tools. All four ship in the suite.
+- **Public repository** maintains four core Skills, resident rules, defaults and tools for installation and verification. The suite also includes an [optional composer guide](../getting-started/README.md#optional-composer-guide).
 - **The optional private layer** holds local instructions, infrastructure records, and adaptations outside the repository. Only authorized instances receive them. The public suite works independently.
 - **Third-party dependencies** have their sources, requirements, and verification methods in the [external catalog](../../external/README.md). Originals and personal adaptations stay outside the repository.
 - **Runtime state** includes the active local policy revision, eligibility, project preferences, attempts, pending requests, and receipts. A deployment must preserve this state, including existing responsibilities and restrictions.

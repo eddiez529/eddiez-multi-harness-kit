@@ -1,12 +1,28 @@
 # Eddiez Multi-Harness Kit
 
-[English](README.md) · **简体中文**　｜　[选择性采用与适配](docs/architecture/single-vs-suite.md) · [安装与回退](docs/getting-started/README.md) · [口令速查](docs/commands.md) · [四个公开 Skill](#四个公开-skill) · [角色与模型](references/shared/task-routing.md) · [版本与下载](release/README.md)
+[English](README.md) · **简体中文**　｜　[选择性采用与适配](docs/architecture/single-vs-suite.md) · [安装与回退](docs/getting-started/README.md) · [怎么查口令](#随时查找工作口令) · [四个核心 Skill](#四个核心-skill) · [角色与模型](references/shared/task-routing.md) · [版本与下载](release/README.md)
 
 **Eddiez Multi-Harness Kit** 是我在几个长期软件项目里共用的一套 AI 辅助开发工具。我主要用 T3 Code 协调 Codex、Antigravity、Claude Code、OpenCode 和 DeepSeek Harness（DSH）。
 
 同一个项目里，谁负责集成、按什么标准验收，几个月都可能不变。下一项工作用哪个模型、开多高的推理档位，则要看具体任务和当时的订阅余量。
 
 比如，我可以让一个项目本周的新任务优先使用 Gemini。已经写了一半的模块仍由原作者完成，负责复审的人也不变。到了约定时间，项目恢复原来的选型偏好。这些调整都在一处完成。
+
+## 随时查找工作口令
+
+我也记不住所有口令。比如，一个项目刚完成一个阶段，我想先问问现在适不适合换人。该说「接续评估」还是「工作转交」？
+
+在 T3 Code 里[选装 `mh-help`](docs/getting-started/README.md#选装输入框速查) 后，输入半角 `:mh`，从候选中选中 `mh-help`。速查表会展开在当前草稿里。只看这张表，无需发送消息，也不调用模型。
+
+| 我想做什么 | 可以说 |
+|---|---|
+| 先判断是否值得换人，听取建议 | 接续评估 |
+| 保留当前团队，重新核对生效的规则 | 刷新规则 |
+| 已经决定交接，只更换统筹者 | 工作转交，只换 O |
+
+看完后撤销展开或删掉速查文字，再写下自己的请求。直接描述想做的事也可以。
+
+不装这个组件也能查。打开[完整口令表](docs/commands.md)，或在套件根目录运行 `python -B scripts/mh_help.py help 方案竞争`，就能看到这条口令的用法和对应方法。两种方式都能离线使用。
 
 ## 整体架构
 
@@ -152,9 +168,10 @@ python -B -X utf8 routing/resolve.py backend --current codex --project-id PROJEC
 - 第三条查询明确指定 Astra XHigh 做后端时的结果。用 `query_constraints` 核对传入条件，用 `baseline_diff` 查看这次点名改变了哪些候选。
 
 三条命令只查询本机配置，不启动模型，也不向供应商查询余额。已在运行的任务由宿主记录确认。解析器无法拦截绕过它的调用，[尝试账本](references/shared/routing-operations.md)也只保护已接入的提交点。
-## 四个公开 Skill
 
-[查看口令速查](docs/commands.md)或在套件根目录运行 `python -B scripts/mh_help.py help 方案竞争`。本地查询不发消息，不调用模型。也可以直接说出你想做的事。
+## 四个核心 Skill
+
+套件默认分发下面四个 Skill。输入框速查 `mh-help` 随套件提供，供需要的人单独安装。
 
 | 功能入口 | 使用场景 |
 |---|---|

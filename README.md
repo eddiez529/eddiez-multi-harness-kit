@@ -1,12 +1,28 @@
 # Eddiez Multi-Harness Kit
 
-**English** · [简体中文](README.zh-CN.md)　｜　[Selective adoption](docs/architecture/single-vs-suite.en.md) · [Setup and rollback](docs/getting-started/README.md) · [Command guide](docs/commands.md) · [Four public Skills](#four-public-skills) · [Roles and models](references/shared/task-routing.md) · [Versions and downloads](release/README.md)
+**English** · [简体中文](README.zh-CN.md)　｜　[Selective adoption](docs/architecture/single-vs-suite.en.md) · [Setup and rollback](docs/getting-started/README.md) · [Look up a command](#look-up-a-command) · [Four core Skills](#four-core-skills) · [Roles and models](references/shared/task-routing.md) · [Versions and downloads](release/README.md)
 
 **Eddiez Multi-Harness Kit** is the set of AI development tools I use across several long-running software projects. I use T3 Code to coordinate Codex, Antigravity, Claude Code, OpenCode, and DeepSeek Harness (DSH).
 
 A project can keep the same integration owner and acceptance criteria for months. Which model to use for the next task, and how much reasoning it needs, depend on the work and the quota available that day.
 
 For example, I can give Gemini priority for new work on one project this week. The original developer finishes the module already in progress, and the same reviewer follows up on it. When the preference expires, the previous routing policy takes effect again. I can manage all of this in one place.
+
+## Look up a command
+
+I don't remember every command. When a project reaches a milestone, I sometimes want advice on whether to change leads. Should I ask for a handoff assessment or start a handoff?
+
+In T3 Code, [install the optional `mh-help` folder](docs/getting-started/README.md#optional-composer-guide), type `:mh` and select `mh-help`. The Chinese quick reference opens in your draft. Reading it there sends no message and makes no model request.
+
+| What I want to do | What I can say |
+|---|---|
+| Ask whether to hand over the work | 接续评估 |
+| Keep the team and check which rules apply now | 刷新规则 |
+| Hand over coordination to a new lead and keep the other roles | 工作转交，只换 O |
+
+Undo the expansion or remove the guide before writing your request. You can also describe the outcome in your own words.
+
+Without installing the optional folder, open the [full command guide](docs/commands.md) or run `python -B scripts/mh_help.py help compare` at the suite root to look up a design comparison. Both work offline.
 
 ## Architecture
 
@@ -152,9 +168,10 @@ python -B -X utf8 routing/resolve.py backend --current codex --project-id PROJEC
 - The third command requests Astra XHigh for back-end work. Inspect `query_constraints` for the supplied conditions and `baseline_diff` to see how the request changed the candidates.
 
 These commands only read local settings. They neither start a model nor request balances from a provider. Check the host’s records for work already in progress. The resolver cannot intercept calls that bypass it, and the [attempt ledger](references/shared/routing-operations.md) covers only submission points that use it.
-## Four public Skills
 
-Read the [command guide](docs/commands.md) or run `python -B scripts/mh_help.py help charter` at the suite root. Local lookup runs offline without a model. In a conversation, describe the outcome in your own words.
+## Four core Skills
+
+The default installer distributes the four Skills below. The suite also includes `mh-help` for users who want to install the composer guide separately.
 
 | Entry | When to use it |
 |---|---|

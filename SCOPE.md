@@ -2,7 +2,7 @@
 
 The maintainer's day-to-day projects drive the design of this kit. Reusable workflows, Skills, and tools are published together here. The [adoption guide](docs/architecture/single-vs-suite.en.md) explains how to select, adapt, or replace components to fit your environment.
 
-The current distribution contains four public Skills for T3 Code. Use the matching instructions, command catalog and methods together. Adopters can adapt selected methods to their own hosts. Older standalone editions retain their original tags and tools.
+The distribution includes four core Skills for T3 Code and an [optional composer guide](docs/getting-started/README.md#optional-composer-guide). Use the matching instructions, command catalog and methods together. Adopters can adapt selected methods to their own hosts. Older standalone editions retain their original tags and tools.
 
 This repository was previously named Eddiez Skills. Published package tags retain their original contents. A change on the main branch does not create a tagged Skill release.
 
