@@ -1,5 +1,13 @@
 # Changelog
 
+## Multi-Harness · suite 0.10.0
+
+[Release inputs](release/series/suite-v0.10.0.toml) · [Shared infrastructure checks](workbench/facility.en.md) · [Command guide](docs/commands.md)
+
+- **Shared infrastructure.** Work Charter T3 connects service changes to project handoffs. Track acknowledgements and consumer verification separately, including infrequent backup and recovery jobs.
+- **Local checks.** Use `设施交接检查` or `scripts/facility_check.py` to compare approved evidence with handoff records. A read-only check reports missing sources and gaps in coverage. Daily collection is optional. The command guide and `mh-help` include the new entry.
+- **T3 routing.** An explicit model, instance or effort applies to the current assignment. Automatic routing adds Neon High alternatives for cross-module delivery, backend and stateful work, and Neon XHigh for complex summaries. Existing bindings, hard limits and independent review still apply.
+
 ## Multi-Harness · suite 0.9.0
 
 [Release inputs](release/series/suite-v0.9.0.toml) · [Setup and rollback](docs/getting-started/README.md) · [Command guide](docs/commands.md)

@@ -61,7 +61,7 @@
       "destination": "CHANGELOG.md",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "4af630984b7a2e6d325008d5cd3b0ee4a098d7b27813eddaac576bb639a037be"
+      "target_sha256": "125c9329a6067f994bef10310f140c771c015f3a672af16b47c8f2966c35d614"
     },
     {
       "destination": "LICENSE",
@@ -1401,6 +1401,12 @@
       "kind": "repository-native",
       "note": "Monorepo release metadata.",
       "target_sha256": "47a1bec148017f87f5ef6cce6cce3d361f5649b415f2e2523d403e64aa210df9"
+    },
+    {
+      "destination": "release/series/suite-v0.10.0.toml",
+      "kind": "repository-native",
+      "note": "Monorepo release metadata.",
+      "target_sha256": "c85295c39ae35102b64792dbee5fa9090b71d66f03218a2e60cc7e22f6d72355"
     },
     {
       "destination": "release/series/suite-v0.2.0.toml",
