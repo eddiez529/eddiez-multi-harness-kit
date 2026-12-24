@@ -1,5 +1,5 @@
 schema = 1
-revision = "2026-12-22.1"
+revision = "2026-12-24.1"
 
 [[command]]
 id = "deliver"
@@ -187,6 +187,17 @@ summary = "明确要求后按范围设置并回读。仅本次不改长期偏好
 primary = true
 aliases = ["额度调整"]
 also = ["skills/work-charter-t3/references/team-handoff.md#额度调整与-d-接管"]
+
+[[command]]
+id = "facility"
+group = "执行环境"
+name = "设施交接检查"
+owner = "shared"
+effect = "检查"
+method = "references/shared/environment-setup.md#设施交接检查"
+also = ["skills/work-charter-t3/references/plan-and-allocation.md#共享设施交接"]
+summary = "只读对照共享设施变化、交接回执和使用方验证，列出待核项与覆盖缺口"
+primary = false
 
 [[command]]
 id = "existing"

@@ -83,6 +83,12 @@ Direct 由 D 送审，Team 由 O 统一送审。修复交原作者，已交权�
 
 [送审和接审的双向核验](../../../skills/work-charter-t3/references/coordination-and-recovery.md#check-reviewer-participation) · [方案竞争与选型](../../../references/shared/task-routing.md#方案竞争)
 
+### 共享设施交接
+
+业务项目准备改共享权限时，先核实谁有权调整、哪些工作依赖对方答复。实施后沿原事项交回结果。运维负责人发现变更没有对应回执时，先排除仍在自验或有消息在途的情况，再按影响追问。
+
+反过来，项目接入或演练恢复时，也要从自己的实际依赖核对近期变化。只读的「设施交接检查」不会发送通知。通知、业务执行和最终验收分别核实。详见[共享设施交接](../../../skills/work-charter-t3/references/plan-and-allocation.md#共享设施交接)。
+
 ## 长程执行与停止条件
 
 启用 Persistent 后，负责人沿用原有目标、授权和停止条件。阶段验收既看本次解决了什么，也看离实际交付还差什么。如果外围改动持续通过，主流程仍然受阻，先核对技术路线和验收前提。

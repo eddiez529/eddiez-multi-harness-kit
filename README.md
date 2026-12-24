@@ -153,6 +153,14 @@ With the suite installed, ask the agent to review existing assets (`存量治理
 
 You can also run the [local inventory tool](workbench/inventory.en.md) directly. On its first run, `scan` compares directory contents with your declarations. Save snapshots to compare changes over time. Use `inspect` to check specific sources, such as launch scripts that may still reference an old path. If the search finds no references, check what it covered. Moving files, uninstalling software, and deleting data each require appropriate authorization.
 
+### 8. Coordinating changes to shared infrastructure
+
+A service moves. Three projects confirm the switch. Can you retire the old endpoint? A quarterly recovery job may still rely on it.
+
+Project owners check dependencies with the service owner before a change and report the outcome afterwards. The service owner contacts affected projects. Routine updates can wait until the next relevant task without waking every project.
+
+Use `设施交接检查` to compare handoffs with the configuration, deployment records and consumer checks you have authorized. The report distinguishes whether the change took effect, which consumers verified it and where others may be missing. The [local checker](workbench/facility.en.md) defaults to a read-only inquiry. Unobserved control panels and gaps in history remain unknown. Daily collection requires separate setup.
+
 ## Inspect a project's routing decision
 
 Run the following commands from the repository root with Python 3.12. These examples assume T3 Codex is the caller. Replace `PROJECT` with the actual project ID. Keep `--cross` only when cross-harness dispatch is authorized.

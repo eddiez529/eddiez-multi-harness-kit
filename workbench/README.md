@@ -31,3 +31,9 @@ Use the [inventory CLI](inventory.en.md) to check workspace and dependency chang
 仅原有两个演练实例扫描 MCP。两个演练实例均发布并扫描 `harness-ops`。MCP 扫描覆盖仓库目录与适配器、现役已启用服务的启动命令和参数，以及可见的工具缓存。参数值以本机密钥生成指纹，待办保存路径、服务名和指纹。MCP 配置是否已被真实会话加载仍依据宿主证据。
 
 在 Skills 页分别使用 OpenCode、Claude Code 和 DSH 只读预览核对独立配置根的入口和公开包。三个实例均不接入其他端的私有演练矩阵或 MCP 编辑器。
+
+## 设施交接检查 · Shared infrastructure
+
+[设施交接检查](facility.md)核对项目变化线索、登记差额和未验证的使用方。查询不会投递通知。
+
+[Check shared infrastructure](facility.en.md) for project change hints, mismatches and consumers that still need verification. Queries do not send notifications.

@@ -1,6 +1,6 @@
 # Multi-Harness · 方法导航
 
-公开目录 2026-12-22.1 · 本版用法。部署、启用状态和授权另行确认。
+公开目录 2026-12-24.1 · 本版用法。部署、启用状态和授权另行确认。
 
 只查帮助不执行列出的动作。按真实意图、对象和范围办理，示例、引用和否定不触发。
 
@@ -33,6 +33,7 @@
 
 | 分类 | 关键词 | 效果 | 说明 | 方法 |
 |---|---|---|---|---|
+| 执行环境 | 设施交接检查 | 检查 | 只读对照共享设施变化、交接回执和使用方验证，列出待核项与覆盖缺口 | `references/shared/environment-setup.md#设施交接检查` · `skills/work-charter-t3/references/plan-and-allocation.md#共享设施交接` |
 | 工作管理 | 工作规划 | 提案 | 区分目标、当期交付、共用底座和后置项 | `skills/work-charter-t3/references/plan-and-allocation.md#分期与依赖` |
 | 工作管理 | 进度核查 | 检查 | 核实已交付、待验和阻塞项 | `skills/work-charter-t3/SKILL.md#日常交付` |
 | 方案 | 方案评估 | 分析 | 评指定稿，局部问题不自动派出旗舰 | `skills/work-charter-t3/references/reassessment.md#还原事实独立判断` |

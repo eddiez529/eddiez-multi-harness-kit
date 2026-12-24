@@ -82,6 +82,12 @@ D submits work in Direct. O coordinates reviews in Team. The original author han
 
 [Checking participation on both sides](../../../skills/work-charter-t3/references/coordination-and-recovery.md#check-reviewer-participation) · [Proposal selection](../../../references/shared/task-routing.md#方案竞争)
 
+### Shared infrastructure
+
+Before changing shared permissions, check who can make the change and which steps depend on a reply. Report the outcome under the original change. When the service owner sees a change without a matching handoff, first check whether testing or delivery is still in progress, then follow up according to the impact.
+
+When connecting to a service or testing recovery, compare the project's actual dependencies with recent changes. A read-only `设施交接检查` inquiry sends no messages. Verify notification, execution and acceptance separately. See [shared infrastructure handoffs](../../../skills/work-charter-t3/references/plan-and-allocation.md#共享设施交接).
+
 ## Long-running work and stopping conditions
 
 Persistent sessions retain their goals, authority, and stopping conditions. At each milestone, check what has changed for the final user. If peripheral improvements keep passing but the main workflow is still blocked, revisit the approach and its assumptions.
