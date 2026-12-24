@@ -56,13 +56,13 @@ If your team already has a model gateway, you can keep your scheduler and borrow
 
 In **Direct**, one delivery owner (D) investigates, implements, verifies, and fixes the result. Even a single owner can delegate parts of an investigation that others can complete independently.
 
-**Team** suits projects with several parallel workstreams that need to come together. The coordinator (O) defines scope, interfaces, and acceptance criteria. Delivery owners (D) implement, test, and fix their parts. Only one party writes to the same code, configuration, or shared data at a time.
+**Team** suits projects with several parallel workstreams that need to come together. The user and coordinator (O) agree on the overall plan and major technical choices. When a stage needs a plan, the delivery owner (D) proposes an approach. O checks it against the original goal and the needs of other modules. Once they agree, the same D normally implements, tests, and repairs the result. Routine work within the plan proceeds directly. Only one party writes to the same code, configuration, or shared data at a time.
 
 In my energy modeling software, the net present value for a single project checked out, yet the comparison chart showed cumulative cash flow turning positive too early. Comparing the chart with the cash flow statement period by period revealed that the chart had left out the construction costs.
 
 For this kind of investigation, one agent can trace the net present value calculation, another can check which fields the comparison view reads, and a third can look up the original decisions about the construction period. I usually ask lightweight agents with the right access to make a first pass in parallel. They point to the original records, flag contradictions, and identify gaps. The owner then checks the figures against the source data for the same project and period.
 
-During development, it helps to get specific about what “the comparison view depends on the finance module” means. When does each period start and end? Which sign denotes an outflow? In which period do we record the initial investment? Once the interface is stable, the front end can use sample data. If the back end changes the reporting periods, the developer working on the chart needs to know.
+For the comparison view, D might propose how to set period boundaries, choose signs for cash flows, and account for construction costs. O can then ask whether the two views would still place the same investment in the same period if construction took two years. Once the interface is stable, the front end can use sample data. If the back end changes the reporting periods, the developer working on the chart needs to know.
 
 For acceptance, check the entire curve against a real project. **You can divide work by module. Test the result along the path a user actually takes.**
 
@@ -121,7 +121,9 @@ I keep the project entry short and list the files or sections to read in full wh
 
 Decide separately whether the technical approach remains sound and whether another attempt is justified. Even a series of valid fixes can leave the actual deliverable out of reach. Recheck the assumptions and priorities behind the work. A full reassessment normally compares independent proposals from flagship models in two families, subject to permission and resources.
 
-After two consecutive failed attempts against one acceptance condition, first check whether the last fix reached the failing step. Then test the assumptions both attempts relied on. After the third, pause related repairs, retries, and dispatches. Review the failure and bring evidence and options to the user. Stop earlier if the critical failure is opaque, the cost is high, or opportunities are scarce.
+When work first comes back, find where it went off course. O corrects an assignment that went beyond the user's decision. If the stage plan missed a requirement, D revises it and checks the revision with O. D fixes implementation defects.
+
+Count failures against the agreed outcome. Several reviewers reporting the same problem in one attempt count as one failure. Changing the entry point does not clear a streak against the same requirement. After two consecutive failures, check the shared assumption. After the third, pause related repairs, retries, and dispatches. Review the failure and bring evidence and a recommendation to the user. Stop earlier if the cause is unclear, the cost is high, or opportunities are scarce.
 
 If the user approves one more attempt, resuming the work allows exactly one.
 

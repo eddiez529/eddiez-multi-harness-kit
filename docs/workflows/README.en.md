@@ -22,7 +22,7 @@ Manual correction can help isolate a defect. A corrected file cannot establish t
 
 ## Assign responsibility
 
-Use Direct when one owner can investigate, implement, verify, and repair. Use Team when different threads coordinate and implement the work. O defines priorities, interfaces, integration, and overall acceptance. Each D owns an agreed result. Reuse valid agreements and avoid introducing separate process documents for small tasks.
+Use Direct when one owner can investigate, implement, verify, and repair. Use Team when different threads coordinate and implement the work. O agrees on the project goal and overall plan with the user. D proposes a stage plan based on the actual conditions. O checks dependencies and risks. Once O accepts D's proposal, work can proceed under the agreement. If O makes a material change, D first verifies that the revision is feasible. Reuse valid agreements and avoid introducing separate process documents for small tasks.
 
 Before reading a large set of materials, identify the questions that can be answered independently. For an export problem, one agent can check field definitions, another can trace the generator, and a third can check how the receiving application parses dates and amounts. Split the investigation when each agent has permission and tools to read the relevant sources and doing so saves time or context. The owner can usually look up a single field name faster.
 
@@ -40,7 +40,7 @@ In T3, establish the role and permitted data scope, then [query candidates or ve
 
 The sender and R check participation separately. Anyone who drafted, integrated, or implemented a result is ineligible to review it independently. For each finding, check how it can occur, which safeguards apply, and the actual consequences before deciding whether it affects acceptance.
 
-In Team, design findings go to O. The original D repairs implementation issues until the scope transfers. The successor then handles repairs in that scope, including defects discovered after the handoff. Keep the original author in the participation record.
+In Team, O receives review findings, revises the overall plan, and corrects mistaken assignments. D revises the stage plan and confirms it with O. The original D repairs implementation issues until the scope transfers. The successor then handles repairs in that scope, including defects discovered after the handoff. Keep the original author in the participation record.
 
 In T3, an eligible standing R continues to handle follow-up reviews. A delegated follow-up review starts in a new session by default. To use the original reviewer again, ask explicitly and check the [conditions for reusing the thread](../../skills/work-charter-t3/references/t3-sessions.md#独立线程和子任务).
 

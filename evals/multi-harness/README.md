@@ -25,6 +25,8 @@
 | 06 | 新环境配置、旧名迁移与第三方漂移 | [06-migration-rename-and-third-party-drift.md](scenarios/06-migration-rename-and-third-party-drift.md) | [06-migration-rename-and-third-party-drift.md](rubrics/06-migration-rename-and-third-party-drift.md) |
 | 07 | 完整团队换代与规则核查 | [07-team-handoff.md](scenarios/07-team-handoff.md) | [07-team-handoff.md](rubrics/07-team-handoff.md) |
 | 08 | 规则依据与实际效力 | [08-rule-authority.md](scenarios/08-rule-authority.md) | [08-rule-authority.md](rubrics/08-rule-authority.md) |
+| 09 | 阶段方案与交付责任 | [09-stage-plan.md](scenarios/09-stage-plan.md) | [09-stage-plan.md](rubrics/09-stage-plan.md) |
+| 10 | 同一承诺与验证证据 | [10-acceptance-evidence.md](scenarios/10-acceptance-evidence.md) | [10-acceptance-evidence.md](rubrics/10-acceptance-evidence.md) |
 
 ## 标准盲测执行步骤
 

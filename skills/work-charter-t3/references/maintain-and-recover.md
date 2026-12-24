@@ -80,7 +80,10 @@ or project.
 
 1. **Goals.** Compare the revised work with the original goals, constraints and
    acceptance criteria. If a commitment was replaced, point to the decision and
-   its rationale. A merge or rename alone leaves it in force.
+   its rationale. During a merge, split or reassessment, trace the original
+   decision or a representative use through the new plan and its acceptance
+   criteria. Check the trigger, purpose and result even when the name is unchanged.
+   A merge or rename alone leaves the commitment in force.
 2. **Plan.** Trace the change through summaries, milestones and related sections.
    Replace conflicting directions where readers encounter them. Leave frozen
    accounts of earlier choices intact.

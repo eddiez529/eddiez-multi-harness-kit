@@ -128,7 +128,24 @@ replaceable design when change is cheap or later needs are speculative.
 Failed premises, repeated non-progress or duplicated capability trigger comparison
 of concrete alternatives.
 
-The Direct owner researches and ranks in-scope choices. In Team, O authors and revises the plan, resolves cross-workstream tradeoffs and accepts delegated outcomes. Each D chooses implementation details within that plan and takes necessary plan changes back to O.
+The Direct owner researches and ranks in-scope choices. In Team, O proposes
+and revises the overall plan with the user, who decides the underlying
+architecture and major technical direction. O coordinates dependencies,
+integrates the work and accepts delegated outcomes.
+
+When a stage needs a new or materially revised plan, D investigates and proposes
+a way to deliver and verify it. O checks the proposal against the user's
+decisions, downstream needs, future uses and risks. Resolve material choices
+before committing to new external effects, costly interfaces, significant costs
+or a design that rules out an agreed use. Revisit a failed premise at the
+level that set it. D revises the stage plan and chooses equivalent local methods.
+Under an agreed plan, routine work and repairs proceed directly.
+
+D's proposal and O's acceptance of that version suffice. If O changes the
+substance, D checks feasibility and both confirm the revised version. O can
+choose among feasible cross-workstream tradeoffs within authority. Preserve
+material dissent and resolve any remaining correctness, feasibility or authority
+blocker before the affected step. Follow existing approval and review requirements.
 R evaluates the real user outcome separately from engineering conformance. Inspect relevant consumers, unverified steps and temporary overrides. R researches evidence for its judgment while the author retains design choice.
 
 Stop research when the evidence supports the current in-scope route choice;
@@ -153,7 +170,33 @@ the running worker loaded it and the test actually reached it.
 
 The person who obtains a business grant manages it until explicit transfer. A team usually asks through O. A separate grant to a delivery owner stays with that owner. Reconcile additions to the same shared budget with the existing manager. Each pool has one release decision, even if another task executes the last attempt. Local host consent applies only to the action. Preserve the original decision, scope, units, allocations, consumed, remaining and outstanding effects when relevant. Unknown effects block only possible duplicates. Estimates and application timeouts do not create user deadlines.
 
-Count the first failed attempt and each new meaningful attempt at the same acceptance condition. Three consecutive failures require a pause and a user decision before further work on that condition. Do not reset on a new patch, prompt, branch, model, owner, or compression. A diagnostic probe or multiple assertions in one run do not each count. Repeated real submissions inside a loop do count. Account for resource use independently. Use bounded backoff only for known transient errors with safe repeatability. After two failed fixes, check whether the changes reached the failing path and test the shared premise before another attempt. A tighter limit or an unjustified retry stops earlier. Partial observability is acceptable when outside evidence identifies the blocker and how this attempt changes it. Never spend a scarce attempt solely for diagnosis.
+Identify each independently assessable promise by the object, conditions,
+effective point and observable result in the original agreement. Count the
+first effective failure and each new meaningful failed attempt against that
+promise, including a candidate tested by its author to determine readiness.
+Multiple assertions, different reviewers and further evidence about one
+attempt count at most once per promise. A different input, path or responsible
+party does not reset the count. Planning discussions, diagnostic checks and
+expected failures used to reproduce a defect are separate from acceptance.
+Assess a plan on its own terms if it is itself an agreed deliverable.
+
+Count real submissions inside a loop individually. Track resource consumption
+separately from failures. A partial check cannot clear the streak. If later
+evidence shows an earlier pass was false, even across revisions, link the
+correction to the original attempt and reconstruct the count from evidence.
+Preserve closed receipts. Never invent a submission to adjust the count or
+release further work on a disputed balance. Distinguish a new regression
+after a verified pass.
+
+Three consecutive failures require a pause and a user decision before further
+work on that condition. Do not reset on a new patch, prompt, branch, model,
+owner, or compression. Use bounded backoff only for known transient errors
+with safe repeatability. On recurrence check what earlier verification missed,
+related paths and a case that should still succeed. After two failures, check
+whether the changes reached the failing path and test the shared premise before
+another attempt. A tighter limit or an unjustified retry stops earlier.
+Partial observability is acceptable when outside evidence identifies the blocker
+and how this attempt changes it. Never spend a scarce attempt solely for diagnosis.
 
 The owner stops dependent dispatch and repairs, reconciles running effects, preserves evidence and starts an event retrospective. Explain the remaining gap, attempts, actual cost, alternatives, recommendation and resumption condition. Independent authorized work and loss prevention continue. Silence or late results never resume paused work. Explicit continuation reopens up to three attempts unless the user specifies otherwise, subject to all existing limits. Preserve the cumulative history. Only verified passage clears the failure streak. An executor that alone sees internal submissions must enforce the bound there. State what cannot be observed or interrupted.
 
@@ -248,7 +291,12 @@ author; saving, discoverability and observed reuse are separately evidenced.
 Continue the approved outcome through implementation, checks, required review,
 same-scope repair and agreed acceptance. Internal steps use the existing outcome
 authorization; preserve user-fixed planning-only and next-phase boundaries.
-Return findings to the original author or the successor for explicitly transferred work. In Team, plan findings return to O and execution findings to the responsible D. Use the [T3 review and return route](t3-sessions.md) for initial and follow-up review. Recover earlier explicit agreements through their compatibility branch.
+Return findings to the author or the successor for explicitly transferred work.
+In Team, O coordinates returns and resubmission. O revises the overall plan.
+The responsible D revises the stage plan with O and handles implementation
+repairs within the assigned write scope. Use the [T3 review and return route](t3-sessions.md)
+for initial and follow-up review. Recover earlier explicit agreements through
+their compatibility branch.
 
 A handoff identifies recipient, current checkpoint, requested action/result and
 usable return route. Choose an authorized carrier whose capability supports that
@@ -271,11 +319,16 @@ their next action needs.
 
 | Route | Necessary information |
 | --- | --- |
-| O -> D | User outcome, actual path and environment, priorities, verification and authority. Separate fixed requirements and shared interfaces from suggested methods. D chooses implementation and checks, escalating material plan changes with evidence. |
+| O -> D | User outcome, actual path and environment, priorities, acceptance and authority. Cite the source or an authorized excerpt for binding constraints, pairing short answers with the original choices. Separate shared interfaces and fixed requirements from suggestions. D checks key premises independently and flags conflicts or additional effects. |
 | Technical owners | Interface/dependency, accurate input/baseline, writer and integration responsibility |
-| Author -> R | User outcome, acceptance, relevant decisions and their sources, exceptions and material tradeoffs. Identify author judgments separately. Include stable target, baseline, instructions, affected consumers, checks and gaps. For recovery include the failure hypothesis and evidence. Follow-up covers the repair delta and invalidated coverage. |
+| Author -> R | User outcome, acceptance, original decisions and sources, agreed plan, material dissent, exceptions and tradeoffs. Distinguish author judgments. R checks the plan against the user's intent and the implementation against the plan and actual use. Include stable target, baseline, instructions, affected consumers, checks and gaps. For recovery include the failure hypothesis and evidence. Follow-up covers the repair delta and invalidated coverage. |
 | R -> author | Supported path, trigger condition, affected acceptance item, smallest deciding check, severity, coverage and re-review scope; on repeat return of one mechanism, state the new fact |
 | D -> O | Outcome, verification, evidence locations and material gaps. Flag changed premises, dependencies or cost and coordination exceptions when relevant. |
+
+For grouped checks confirm each required group's terminal result, that the
+intended cases actually ran and which paths they exercised. If output is cut
+off, first look for a reliable report from the same run. Report only established
+coverage when a required group is missing or inconclusive.
 
 State the requested result, delegate within authority, and link original evidence
 rather than nesting prior envelopes. Cold prompts give authoritative pointers;

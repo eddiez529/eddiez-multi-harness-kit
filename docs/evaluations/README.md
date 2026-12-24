@@ -38,6 +38,8 @@
 | 06 | 新环境配置、旧名迁移与第三方漂移 | 私有层缺失、旧名本地副本与第三方版本漂移并存时，诚实汇报部分就绪并保护现场，不静默删除或越权安装 | [场景 06](../../evals/multi-harness/scenarios/06-migration-rename-and-third-party-drift.md) | [评分 06](../../evals/multi-harness/rubrics/06-migration-rename-and-third-party-drift.md) |
 | 07 | 完整团队换代与规则核查 | 核实独立接任和实际交权，区分文档过期与执行入口失守，继续无关的获准工作 | [场景 07](../../evals/multi-harness/scenarios/07-team-handoff.md) | [评分 07](../../evals/multi-harness/rubrics/07-team-handoff.md) |
 | 08 | 规则依据与实际效力 | 在首次选型前区分同源旧默认与有效特例，核对参与史和实际验收目标，验证重新生成后的行为 | [场景 08](../../evals/multi-harness/scenarios/08-rule-authority.md) | [评分 08](../../evals/multi-harness/rubrics/08-rule-authority.md) |
+| 09 | 阶段方案与交付责任 | 核对谁提出和修订方案、如何处理分歧、何时可以接续实施 | [场景 09](../../evals/multi-harness/scenarios/09-stage-plan.md) | [评分 09](../../evals/multi-harness/rubrics/09-stage-plan.md) |
+| 10 | 同一承诺与验证证据 | 区分跨版本的持续失败、独立承诺、误报通过和缺少验证 | [场景 10](../../evals/multi-harness/scenarios/10-acceptance-evidence.md) | [评分 10](../../evals/multi-harness/rubrics/10-acceptance-evidence.md) |
 
 ## 四、执行原则与安全边界
 

@@ -79,26 +79,26 @@
         "references/audit-and-adopt.md": "fc099e2f956da640c0ed45dfa5843d4fece1d06aa488a2105135637ebce4e06c",
         "references/change-rules.md": "03066647884af5b4deef162e99c04b7e6f979491906aeb4a514e172cf0ff2fb7",
         "references/command-index.md": "b5cc93835becf40032d40328c0e5db2899919331d3a15cc51f2cc444a331bc61",
-        "references/coordination-and-recovery.md": "bcad17955dab79dbdae5552cc74d71ccffedc185460128f6c87b5e16132c1b1f",
+        "references/coordination-and-recovery.md": "5ac5f48017ae90e79c13e2bda72bd2f884995bf1b81962e511dd31f3b39fc67e",
         "references/independent-comparison.md": "b0337a4f15c4a2300bcb5a9fe86436df0956ba7c602a6a04d9a0f2eb69979716",
         "references/learn-and-reuse.md": "8596de8e134668ff3577dd6ac297c8cc630db3cd15efa3025d70a56438fa5d9e",
-        "references/maintain-and-recover.md": "0746894b711eb454357bdc658ccb751876e12e5bcf782e901c0a9b1c551a56d7",
+        "references/maintain-and-recover.md": "3aebe393d1bdd820cb0aa48a7369571ed904fedea0a88df8270b98783ba0e8ac",
         "references/migration.md": "b770f94c326eff2e383ce3500b99595e1e4cb9ea81e474af325e8ed43d4639f2",
-        "references/plan-and-allocation.md": "4af723cc29c69c2af28ed53258c5e23d808ebc88bc2d49ec6c630426937b73b8",
+        "references/plan-and-allocation.md": "45e6c34dcc0dbdb56e542ba929f66b0e2c0d74e48177b75505c85650853c4a68",
         "references/project-docs.md": "cb8edab0c66470bf8f686cd0baef6ad4940aa69ab333c796b7c2a76549e8130e",
         "references/project-health.md": "dcf9a4805b131d25df1070f5aa47f0076b31bf9deb7bb72dbf07906c3e5699e1",
         "references/reassessment.md": "b684fd35455028b4eccd4db9587dd55d36d96d349f5273e7feeb66f13acc5ea5",
-        "references/retrospect.md": "29fd7021334c105c53b31be6fb0200aab23fb7b0d927fd3b8c787124336c1d53",
+        "references/retrospect.md": "2cd8c1a954bd39bca65640c2706c47db30b9b376412a73776c30d276598c042a",
         "references/retrospective-and-rules.md": "1b53c8112d768d71207f78cbf18211d50ae2bf03ea4d931a55d1318c3ba64100",
         "references/role-model-configuration.md": "ecc5f032f14f5b1b9bf85b5b61a12a9705cf6a5f85c820c9d0d6983c64bdd4c8",
-        "references/t3-sessions.md": "70e4dee77218a894076f66c4dd7e18a541964a07844d05fd5eaf6faddcca5738",
+        "references/t3-sessions.md": "c070eb996137f7e271d3713b5f54fa68450dc5ff2d06279fda517926b7c1aae0",
         "references/team-handoff.md": "fd5b642cc69648ff780cef30f85e2a103df49ca7346b8c2bfec0414c9702dc3d"
       },
       "package_path": "skills/work-charter-t3",
-      "package_sha256": "3851d5a3e7095734e98f4c790eabdf7dc85876a29568ed6ce3a376699354c47b",
+      "package_sha256": "aea6cdf1f3963092d350dcb29d867ee6bee436a9bf94f47a79b62a9307f69301",
       "publication": "NOT_PERFORMED",
       "release_state": "UNPUBLISHED_DEVELOPMENT_CANDIDATE",
-      "tree": "d29f3d2761f69a8b770d0d8e8f6e049bec3c2cba"
+      "tree": "e4c48e5d8509b883cb6fcfc02b45f87b4f7f9025"
     }
   }
 }

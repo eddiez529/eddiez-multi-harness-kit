@@ -13,13 +13,15 @@ The choice depends on whether coordination and delivery belong to the same owner
 | Arrangement | Responsibilities | When to use it |
 |---|---|---|
 | **Direct** | D investigates, implements, tests, repairs, and delivers. D can delegate bounded subtasks. | One owner can follow the change all the way through acceptance, even across files or modules. |
-| **Team** | O owns the plan, assignments, integration, and overall acceptance. One or more delivery owners (D) implement, test, and repair their parts. | Coordination and implementation need separate owners, or parallel work needs agreement on interfaces, write order, and the integration baseline. |
+| **Team** | O agrees on the overall plan with the user and coordinates assignments, integration, and acceptance. D proposes and revises the stage plan, confirms it with O, then implements, tests, and repairs the result. | Coordination and implementation need separate owners, or parallel work needs agreement on interfaces, write order, and the integration baseline. |
 
 Both arrangements support an independent reviewer **R**. Authors check ordinary reversible work. Core behavior, security, permissions, data protection, production effects, and explicit review requirements call for independent review. Decisions and final acceptance reserved to the user stay with the user.
 
 Consider a change to backend retries, console status, and delivery verification for alerts. All three modules can pass their tests without proving that the recipient gets one notification. In Team, O arranges a complete check covering both duplicate delivery after a timeout and accidental suppression of the next distinct event. Agree on that outcome before dividing the work.
 
-Suppose the first release sends alerts only to the user, and group delivery is already planned for the next release. Before finalizing the design, O identifies what needs to be in place now. The team can define event ownership, delivery destinations, and viewing permissions separately while enabling only private messages. Group delivery and menu actions can wait.
+Suppose the first release sends private alerts to the user, with group delivery planned for a later release. D proposes separating event ownership, delivery destinations, and viewing permissions. O checks that the design can support groups later and that the current release will neither collect nor store group messages. They agree to enable only private messages now. Group delivery and menu actions can wait. Routine repairs within the plan need no further round of approval.
+
+When the user needs to choose, explain the consequences first. “Some data is missing. I recommend pausing just this report and letting the others run. Fetching the missing data would use our last query today. Should we spend it on this report?” If the user has already chosen to pause it, simply report the outcome.
 
 ```text
 $work-charter-t3
@@ -75,7 +77,7 @@ Starting with the first review, R should explain how a problem can occur, what s
 
 If the primary reviewer missed a path with serious consequences, a second independent reviewer may check that path once with authorization. After the repair, the primary reviewer verifies it using the reported reproduction steps.
 
-D submits work in Direct. O coordinates reviews in Team. The original author handles repairs until responsibility transfers, and the successor then handles the transferred scope.
+D submits work in Direct. O coordinates reviews in Team. R checks both whether the plan meets the user's original goal and whether the result meets the plan. A reviewer who only inspected a stable proposal and raised counterexamples may remain eligible. Anyone who helped design, revise, or select the approach cannot review that work independently. The original author handles repairs until responsibility transfers, and the successor then handles the transferred scope.
 
 - **Standing R.** Reuse the agreed review thread if the reviewer is still eligible. A new standing reviewer thread requires user authorization. The handoff section below explains what a full transfer authorizes.
 - **Delegated R.** A follow-up review starts in a new session by default. To request the original reviewer, say “Have the reviewer who found the issue check this fix.” The owner checks the [conditions for reusing the thread](../../../skills/work-charter-t3/references/t3-sessions.md#独立线程和子任务). Both the sender and R confirm that R is still independent. If the user authorized only one check, another round needs approval.
