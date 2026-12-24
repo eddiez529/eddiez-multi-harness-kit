@@ -1,0 +1,56 @@
+# Release inputs. See GitHub Releases for publication status.
+schema = 2
+suite = "0.11.0"
+summary = """
+In Work Charter T3, the user and coordinator agree on the overall plan and architecture. When a stage needs a plan, the delivery owner proposes it, works through tradeoffs with the coordinator and normally carries it through implementation and verification. Routine work within an agreed plan proceeds directly.
+
+On the first review return, trace the gap to the assignment, stage plan or implementation. Count failed attempts against the original acceptance condition. Multiple reviewers reporting the same failure on one delivery count once. Recheck shared assumptions after two consecutive failures and pause the affected work after three.
+"""
+summary_zh = """
+在 Work Charter T3 中，用户与统筹者 O 商定总体方案和重大技术路线。需要制定阶段方案时，交付负责人 D 先提方案，与 O 讨论取舍，双方确认后原则上由原 D 实施、自验和修复。已定方案内的普通工作直接推进。
+
+第一次退回就核对偏差出在派单、阶段方案还是实现。失败次数按原来约定的验收条件计算，同一次交付被多人指出同一问题只计一次。连续两次有效失败先检查共同假设，第三次仍失败就暂停相关工作，复盘后带着证据和建议请用户决定。
+"""
+
+[public_docs]
+targets = ["README.md", "README.zh-CN.md", "docs/commands.md", "docs/MULTI-HARNESS.md", "optional/skills/mh-help/SKILL.md",
+    "docs/skills/work-charter-t3/README.md", "docs/skills/work-charter-t3/README.zh-CN.md",
+    "docs/workflows/README.md", "docs/workflows/README.en.md", "docs/evaluations/README.md",
+    "docs/skills/project-reassessment/README.md", "docs/skills/project-reassessment/README.zh-CN.md",
+    "docs/skills/retrospective-and-rules/README.md", "docs/skills/retrospective-and-rules/README.zh-CN.md"]
+profile = "updated"
+profile_reason = "Both drafts describe how the delivery owner proposes and implements a stage plan. Publish the linked guides first."
+readme = "updated"
+readme_reason = "Both languages explain who decides the overall direction, who plans each stage and how to respond to review findings."
+guides = "updated"
+guides_reason = "Updated the Work Charter T3 and workflow guides and added evaluation scenarios. Other modules and command names are unchanged."
+
+[baseline]
+"feishu-bot-messaging-v0.1.0" = "2c8bfc359279d2b82bfd9bc6e7b96a420f48d2f2"
+"manage-project-docs-v0.9.4" = "92612a2ea58dee56ae31f236958b33ca1da1ac06"
+"project-reassessment-v0.2.4" = "1454721b1cdf354677284c13cf3dcf77e9ffcbbe"
+"retrospective-and-rules-v0.2.0" = "3756fd5b10c9056392954ab738317cdd0ebc0c89"
+"suite-v0.10.0" = "878a23ca1ebfcfd008f7421de1dce56154e5bfe1"
+"use-powershell-safely-v0.3.8" = "2c8bfc359279d2b82bfd9bc6e7b96a420f48d2f2"
+"work-charter-t3-v0.6.2" = "92612a2ea58dee56ae31f236958b33ca1da1ac06"
+"work-charter-v0.15.2" = "92612a2ea58dee56ae31f236958b33ca1da1ac06"
+
+[skills.feishu-bot-messaging]
+name = "Feishu Bot Messaging"
+version = ""
+sha256 = "2ab3612cd8f23b87a6981f55b9acd7b31f13f300990ae12be8d399694ec673d6"
+
+[skills.harness-ops]
+name = "Harness Ops"
+version = ""
+sha256 = "31f0ecc1e1a92b60d38014776688eaf781528daf38e097bfeb2fd2e6d136c556"
+
+[skills.use-powershell-safely]
+name = "Use PowerShell Safely"
+version = ""
+sha256 = "4b010ecf65b42d856c9492876d33e6d4b1ae42946abde2ec1b717d7578c08b51"
+
+[skills.work-charter-t3]
+name = "Work Charter for T3 Code"
+version = ""
+sha256 = "aea6cdf1f3963092d350dcb29d867ee6bee436a9bf94f47a79b62a9307f69301"

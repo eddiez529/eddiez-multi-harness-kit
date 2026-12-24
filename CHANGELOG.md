@@ -1,5 +1,13 @@
 # Changelog
 
+## Multi-Harness · suite 0.11.0
+
+[Release inputs](release/series/suite-v0.11.0.toml) · [Work Charter T3](docs/skills/work-charter-t3/README.md) · [Daily workflows](docs/workflows/README.en.md)
+
+- **Stage planning.** The user and coordinator agree on direction and architecture. The delivery owner proposes the stage plan, resolves tradeoffs with the coordinator and normally implements it. Routine work within the agreed plan proceeds directly.
+- **Review and recovery.** Trace the first mismatch to the assignment, stage plan or implementation. Count failures by acceptance condition across entry points and reviewers. Recheck shared assumptions after two consecutive failures and pause affected work after three.
+- **Evaluation.** Scenarios 09 and 10 cover stage planning and the evidence needed to accept a delivery.
+
 ## Multi-Harness · suite 0.10.0
 
 [Release inputs](release/series/suite-v0.10.0.toml) · [Shared infrastructure checks](workbench/facility.en.md) · [Command guide](docs/commands.md)
