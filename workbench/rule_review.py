@@ -140,8 +140,8 @@ def collect(targets, *, mcp_key=None):
             if kind in {"指令源", "现役指令"}:
                 for link in set(REPO_ROUTE.findall(text)):
                     if (not (core.REPO / link).is_file() and
-                            (instance in core.sources.PUBLIC_ONLY or not core.sources.private_root() or
-                             not (core.sources.private_root() / link).is_file())):
+                            (not core.sources.selection(instance).root or
+                             not (core.sources.selection(instance).root / link).is_file())):
                         flag("broken", path, instance, "指令引用缺失", link, link)
             for route in set(OLD_ROUTE.findall(text)):
                 flag("old-route", path, instance, "核查旧 Codex 规则路径", route, route)
@@ -164,7 +164,7 @@ def collect(targets, *, mcp_key=None):
             block = core.instruction_block(text)
             body = core.sources.instruction_body(name)
             if (block and core.sources.LOCAL_HEADER in block[1]
-                    and name not in core.sources.PUBLIC_ONLY and not core.sources.private_root()):
+                    and not core.sources.selection(name).root):
                 flag("entry-source", entry, name, "缺少本机补充源，无法比较完整入口", text)
             elif not block or block[1] != body:
                 flag("entry-drift", entry, name, "现役指令与 Git 源不一致", [text, body])

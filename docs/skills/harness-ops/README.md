@@ -28,7 +28,7 @@ source and leave the installed directories untouched.
 
 ## Five active and two frozen profiles
 
-The [host inventory](../../../profiles/hosts.toml) covers standalone Codex and Antigravity plus Codex, Antigravity, OpenCode, Claude Code, and DSH under T3. T3 OpenCode, T3 Claude Code, and T3 DSH receive public first-party packages and public instructions only. An independent installation of this Skill can inspect the actual environment without the suite inventory.
+The [host inventory](../../../profiles/hosts.toml) covers standalone Codex and Antigravity plus Codex, Antigravity, OpenCode, Claude Code, and DSH under T3. OpenCode, Claude Code and DSH default to public content. With a [shared selection](../../getting-started/README.md#shared-selection), check that the selected handbook appears and unrelated cached tools stay out of the plan. An independent installation of this Skill can inspect the actual environment without the suite inventory.
 
 The [Windows workbench](../../../workbench/README.md) scans rules across five T3 profiles. Rehearsal and MCP scanning cover two. Check the standalone hosts against their frozen snapshots. These checks reveal configuration differences between the suite and the instance. Project-specific rule authority still requires separate verification.
 

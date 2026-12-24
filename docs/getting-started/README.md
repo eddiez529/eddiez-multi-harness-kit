@@ -6,7 +6,7 @@
 
 ## 选择范围
 
-[宿主清单](../../profiles/hosts.toml)分别声明入口、目录布局、可否加载私人内容和是否支持工作台演练。现行规则扫描只覆盖五个 T3 档案，MCP 仍限原有适配器。仅公开包的实例可通过维护者的安装回执核对升级，不加载本机附加规则、外部包或旧的私人清单。管理端显式指定私有根时，receipts 指针必须匹配目标目录和实例。配置根未知时先核实。
+[宿主清单](../../profiles/hosts.toml)分别声明入口、目录布局、旧配置默认范围和是否支持工作台演练。现行规则扫描只覆盖五个 T3 档案，MCP 仍限原有适配器。仅公开包的实例可通过维护者的安装回执核对升级，不加载本机附加规则、外部包或旧的私人清单。管理端显式指定私有根时，receipts 指针必须匹配目标目录和实例。配置根未知时先核实。
 
 本机选型变更、跨项目审计及回退见[策略维护手册](../../references/shared/routing-operations.md)。
 
@@ -17,13 +17,41 @@ Check which account and environment will run the tool. Projects can usually shar
 整套预设需要 Python 3.12、稳定的本地源目录和目标宿主已确认的配置根。以下命令均在仓库根运行。工作台使用 Windows 和 Tk，命令行分发还支持通过原生卷检查的 Linux 文件系统。
 
 - `t3-codex` 和 `t3-agy` 使用 T3 Charter，可接收获准的私有补充。
-- `t3-opencode` 只投放公开自有包与 T3 适配，忽略私人补充、私人包和外部缓存。按 T3 实际独立 XDG_CONFIG_HOME 核对其 opencode 子目录下的 AGENTS.md 与 skills。先查宿主可能继承的全局和项目规则、兼容入口与工具，不把账户登录当成授权。隔离演练与真实加载分开核实，按[能力登记](../../references/shared/resource-routing.md)逐项启用。
-- `t3-claude` 也只投放公开自有包。先核对 T3 的 `claudeAgent` 独立 `homePath` 与进程 `CLAUDE_CONFIG_DIR`，分别向该目录的 `CLAUDE.md` 和 `skills/` 预览及应用。不要回退到独立 Claude 的配置目录。保留登录、模型映射、授权助手和 Console Hooks。检查工作目录及祖先规则、项目 MCP 和工具权限，在新会话核对注入内容。项目约定未自动加载时，按授权读取项目 AGENTS.md。
-- `t3-dsh` 适用于本地 ACP Provider `dsh`。在 T3 的 userdata 目录下为它单独设置 `DSH_HOME` 为 `dsh-homes/t3-dsh` 的绝对路径，`DSH_AGENTS_HOME` 为该目录下的独立 `agents` 绝对路径，避免继承共享的用户规则与 Skill。核对专属 Node 和 DSH 的实际版本、启动参数、ACP 选中的提供方与费用来源。保留 Console 插件、账号及已有 profile 补丁。按实例分别预览并分发 `AGENTS.md` 和 `skills/`。仅部署公开自有包。项目目录内的 AGENTS、CLAUDE 及本地补充、项目 Skill 仍可能生效，派单前核对。按[角色验证](../../references/shared/resource-routing.md)分别检查工具、MCP、压缩恢复及模型实际受理情况。本地接入的升级方式按宿主实际能力和用户授权处理。
+- `t3-opencode` 默认只投放公开自有包与 T3 适配。按 T3 实际独立 XDG_CONFIG_HOME 核对其 opencode 子目录下的 AGENTS.md 与 skills。先查宿主可能继承的全局和项目规则、兼容入口与工具，不把账户登录当成授权。隔离演练与真实加载分开核实，按[能力登记](../../references/shared/resource-routing.md)逐项启用。
+- `t3-claude` 默认只投放公开自有包。先核对 T3 的 `claudeAgent` 独立 `homePath` 与进程 `CLAUDE_CONFIG_DIR`，分别向该目录的 `CLAUDE.md` 和 `skills/` 预览及应用。不要回退到独立 Claude 的配置目录。保留登录、模型映射、授权助手和 Console Hooks。检查工作目录及祖先规则、项目 MCP 和工具权限，在新会话核对注入内容。项目约定未自动加载时，按授权读取项目 AGENTS.md。
+- `t3-dsh` 适用于本地 ACP Provider `dsh`。在 T3 的 userdata 目录下为它单独设置 `DSH_HOME` 为 `dsh-homes/t3-dsh` 的绝对路径，`DSH_AGENTS_HOME` 为该目录下的独立 `agents` 绝对路径，避免继承共享的用户规则与 Skill。核对专属 Node 和 DSH 的实际版本、启动参数、ACP 选中的提供方与费用来源。保留 Console 插件、账号及已有 profile 补丁。按实例分别预览并分发 `AGENTS.md` 和 `skills/`。默认只部署公开自有包。项目目录内的 AGENTS、CLAUDE 及本地补充、项目 Skill 仍可能生效，派单前核对。按[角色验证](../../references/shared/resource-routing.md)分别检查工具、MCP、压缩恢复及模型实际受理情况。本地接入的升级方式按宿主实际能力和用户授权处理。
 - `desktop-codex` 和 `native-agy` 已冻结。原有安装按其版本核对和恢复，当前分发不会卸载它们。
 - [共同清单](../../profiles/common.toml)列出自有包、可能挂接的本机包、外部依赖及旧名。按 [外部目录](../../external/README.md) 处理缺项。
-- 默认不加载私有层。使用者可以显式指定仓库外的绝对路径 `--private-root` 或环境变量 `MULTI_HARNESS_PRIVATE`。其中的 `local.json` 可从空对象起步。要加载本机包，在 `private` 下按档案名列出允许的包名数组，文件放在该根下的 `skills/<name>/`。允许本机补充的实例在 `instances/` 下按顺序加载可选的 `shared.md`、仅 T3 的 `t3.md`、本端系列（`codex.md` 或 `agy.md`）和 `<profile>.md`。公开专用端跳过这一整层。只信任自己核准的来源。
+- 默认不加载私有层。使用者可以显式指定仓库外的绝对路径 `--private-root` 或环境变量 `MULTI_HARNESS_PRIVATE`。其中的 `local.json` 可从空对象起步。要加载本机包，在 `private` 下按档案名列出允许的包名数组，文件放在该根下的 `skills/<name>/`。允许本机补充的实例在 `instances/` 下按顺序加载可选的 `shared.md`、仅 T3 的 `t3.md`、本端系列（`codex.md` 或 `agy.md`）和 `<profile>.md`。使用旧配置时，默认公开专用的三个实例跳过这一层。只信任自己核准的来源。
 - 主源与安装目标不得重叠。公共内容不包含账户、私有回执或替使用者作出的授权。
+
+<a id="shared-selection"></a>
+## 多端共用本机补充 / Shared local selection
+
+在仓外 `local.json` 增加以下对象。示例用一个手册和两个实例演示，替换示例摘要后使用。旧配置没有 `shared_private` 时保留原行为。迁移时先比较预览，去掉已迁移端重复的 `private` 设置，保留其他配置和回执。
+
+```json
+{
+  "shared_private": {
+    "profiles": ["t3-codex", "t3-claude"],
+    "skills": {
+      "handbook": {
+        "files": {"SKILL.md": "<SHA-256 of the approved file>"},
+        "defer": ["t3-claude"]
+      }
+    },
+    "external_profiles": []
+  }
+}
+```
+
+两端都须有 `instances/shared.md` 和 `instances/t3.md`。限定授权放在获准实例的补充里。手册源为 `skills/handbook/`，列出每个核准文件的相对路径和原始字节 SHA-256。先检查发布目录，排除业务材料、日志和凭据。示例暂缓向 Claude Code 投放手册。另在 `external_profiles` 中列出允许沿用外部包目录及必需项的端；空数组不选外部包。
+
+先核对下文两份预览，保留上一版本和每步回执。来源暂缺先恢复来源。需要撤回时，明确从清单移除该包或目标，保留有效清单。给 Skill 预览与应用命令均加 `--withdraw-private`，非 Codex 端核实后逐项加 `--confirmed-retirement handbook`。退出本机指令层时也给指令预览和应用加 `--withdraw-private`。核对所有待移除项和其他差异。新选择的最新 Skill 回执由目标目录上级的 `.multi-harness-current.json` 指向，保留对应事务目录。恢复时先核实已成功的步骤，按逆序用各自最新回执还原，并同步还原源选择。不要用早期回执跨过后续升级。
+
+Add the object above to the external `local.json`. Both profiles load the required shared and T3 instructions. Only Codex receives the handbook until you remove the deferral. List every approved package file and its SHA-256 digest. Reserve host-specific grants for their intended recipients. Choose third-party sources independently with `external_profiles`. Without the new object, the previous defaults still apply.
+
+Keep both previews and receipts. Restore missing sources before updating. For intentional removal, update the selection and use `--withdraw-private` on preview and apply for each affected publisher. Check disabled packages and confirm each non-Codex retirement. Keep the latest Skill receipt pointer and its transaction directory. Undo completed steps in reverse order and restore the matching selection.
 
 ## 选装输入框速查
 

@@ -39,6 +39,117 @@ class Distribution(unittest.TestCase):
         (path / "SKILL.md").write_text(text)
         return pub.manifest(path)
 
+    def shared(self, *profiles):
+        for scope in ("shared", "t3"):
+            self.fixture_text(self.local / f"instances/{scope}.md", f"local {scope}")
+        files = self.fixture(self.local / "skills/handbook")
+        bundle = dict(profiles=list(profiles), skills={"handbook": {"files": files}},
+                      external_profiles=[])
+        self.options["shared_private"] = bundle
+        self.set_config()
+        return bundle
+
+    @staticmethod
+    def fixture_text(path, content):
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+
+    def apply(self, build):
+        plan = build()
+        with pub.publish_lock(self.target.parent):
+            return pub.publish(self.target, (), plan, build) / "plan.json"
+
+    def test_shared_selection_all_hosts_external_separate(self):
+        bundle = self.shared(*sources.TARGETS)
+        self.options["required_external"] = ["pdf"]
+        self.set_config()
+        files = self.fixture(self.local / "cache/pdf")
+        self.fixture_text(self.local / "cache/verified.json",
+                          json.dumps({"pdf": {"files": files, "pin": sources.LOCK["pdf"]}}))
+        for key in sources.TARGETS:
+            with self.subTest(key=key):
+                plan = pub.profile_plan(self.target, key, self.local)
+                self.assertEqual(set(plan["inventory"]), {*sources.PROFILES[key], "handbook"})
+                text, _ = core.instruction_preview(key, "", self.local)
+                self.assertIn("local shared", text)
+                self.assertNotIn("本档案只用公开套件", text)
+        bundle["external_profiles"] = [self.key]
+        bundle["skills"]["handbook"]["defer"] = ["t3-dsh"]
+        self.set_config()
+        self.assertIn("pdf", pub.profile_plan(self.target, self.key, self.local)["changes"])
+        self.assertNotIn("handbook", sources.origins("t3-dsh", self.local))
+        self.assertNotIn("pdf", sources.origins("t3-claude", self.local))
+
+    def test_selection_requires_explicit_members_and_exact_files(self):
+        bundle = self.shared("t3-claude")
+        self.assertNotIn("local shared", sources.instruction_body("t3-opencode", self.local))
+        self.assertNotIn("handbook", sources.origins("t3-opencode", self.local))
+        self.fixture_text(self.local / "skills/handbook/extra.log", "unexpected")
+        with self.assertRaisesRegex(ValueError, "differ"):
+            pub.profile_plan(self.target, "t3-claude", self.local)
+        for name in ("mh-help", "pdf", "work-charter-t3", "workstation-toolchain", "../other"):
+            bundle["skills"][name] = bundle["skills"]["handbook"]
+            self.set_config()
+            with self.assertRaises(ValueError):
+                sources.selection("t3-claude", self.local)
+            del bundle["skills"][name]
+        self.set_config()
+        (self.local / "instances/shared.md").unlink()
+        with self.assertRaisesRegex(ValueError, "Missing required"):
+            sources.instruction_body("t3-claude", self.local)
+
+    def test_disconnect_withdraw_and_restore_after_public_update(self):
+        key = "t3-claude"
+        bundle = self.shared(key)
+        build = lambda: pub.profile_plan(self.target, key, self.local)
+        receipt = self.apply(build)
+        self.assertFalse(build()["changes"])
+        entry = self.root / "CLAUDE.md"
+        preview = entries.execute(key, entry, self.local)
+        entries.execute(key, entry, self.local, apply_plan=preview["plan_sha256"])
+        with self.assertRaises(ValueError):
+            entries.execute(key, entry)
+        with self.assertRaises(ValueError):
+            pub.profile_plan(self.target, key)
+        with self.assertRaises(ValueError):
+            entries.execute(key, entry, routing_only=True)
+        public = "harness-ops"
+        update = self.root / "upgrade"
+        self.fixture(update, "new edition")
+        origins = sources.origins(key, self.local)
+        origins[public] = ("public", update)
+        with patch.object(sources, "origins", return_value=origins):
+            self.apply(build)
+        bundle["profiles"] = []
+        self.set_config()
+        with self.assertRaises(ValueError):
+            build()
+        withdraw = lambda: pub.profile_plan(self.target, key, self.local, withdraw_private=True,
+                                             confirmed_retirements=["handbook"])
+        with patch.object(sources, "origins", return_value={k:v for k,v in origins.items() if k != "handbook"}):
+            taken = self.apply(withdraw)
+        self.assertEqual((self.target / public / "SKILL.md").read_text(), "new edition")
+        self.assertFalse((self.target / "handbook").exists())
+        with self.assertRaises(ValueError):
+            pub.restore_plan(self.target, key, receipt)
+        undo = lambda: pub.restore_plan(self.target, key, taken, confirmed_retirements=["handbook"])
+        self.fixture(self.target / "handbook")
+        with self.assertRaises(ValueError):
+            undo()
+        (self.target / "handbook").rename(self.root / "manual-copy")
+        self.apply(undo)
+        self.assertEqual(pub.manifest(self.target / "handbook"), bundle["skills"]["handbook"]["files"])
+        self.assertEqual((self.target / public / "SKILL.md").read_text(), "new edition")
+
+    def test_private_restore_does_not_require_source_or_new_selection(self):
+        self.shared(self.key)
+        receipt = self.apply(lambda: pub.profile_plan(self.target, self.key, self.local))
+        self.local.rename(self.root / "unavailable")
+        self.apply(lambda: pub.restore_plan(self.target, self.key, receipt))
+        self.assertFalse((self.target / "handbook").exists())
+        with self.assertRaises(ValueError):
+            pub.restore_plan(self.target, self.key, receipt)
+
     def test_cli_workbench_cold_and_restore(self):
         for profile in sources.TARGETS:
             root = self.root / profile

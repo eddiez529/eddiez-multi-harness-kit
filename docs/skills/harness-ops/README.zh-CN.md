@@ -26,7 +26,7 @@ $harness-ops
 
 ## 五个 T3 档案与两个冻结档案
 
-[宿主清单](../../../profiles/hosts.toml)覆盖独立 Codex、独立 Antigravity 和 T3 下的 Codex、Antigravity、OpenCode、Claude Code、DSH。T3 OpenCode、T3 Claude Code 和 T3 DSH 只接收公开自有包与对应的公开指令。单装本 Skill 时，按实际环境核对，不依赖上述清单。
+[宿主清单](../../../profiles/hosts.toml)覆盖独立 Codex、独立 Antigravity 和 T3 下的 Codex、Antigravity、OpenCode、Claude Code、DSH。T3 OpenCode、Claude Code 和 DSH 默认使用公开包。启用[共享清单](../../getting-started/README.md#shared-selection)后，核对所选手册已列入计划、未选择的第三方缓存没有随之安装。单装本 Skill 时，按实际环境核对，不依赖上述清单。
 
 [Windows 工作台](../../../workbench/README.md)的规则扫描覆盖五个 T3 档案，演练和 MCP 扫描覆盖其中两个。独立端按其原快照核查。扫描结果能说明套件与实例配置的差异，不能裁定业务项目里的每条规则是否有效。
 

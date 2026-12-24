@@ -15,7 +15,7 @@ The [architecture overview](README.en.md#source-layout-and-runtime) points to th
 | Selective adoption | Compare your workflow with the kit. Decide what to reuse, adapt, replace, or skip. | In the handoff example, can the next person verify the outcome without resubmitting? |
 | Extract one module | Select the method and license at a verified suite version. Adapt its links, permissions and tools. | Check discovery, behavior and recovery in a new session. |
 | Public suite | Prepare the source or ZIP, Python 3.12, a stable source directory, and the target instance's configuration root. | Preview changes before applying them. Check the entry point, Skills, and behavior on each instance. |
-| Suite with a private layer | Keep local additions outside the repository. Select authorized recipients using the [host profiles](../../profiles/hosts.toml). | Verify that authorized instances can read the additions and public-only instances receive none. |
+| Suite with a private layer | Keep local content outside Git and select recipients via the [shared list](../getting-started/README.md#shared-selection). Choose third-party tools separately. | Verify that authorized instances can read the additions and public-only instances receive none. |
 
 [Work Charter T3](../../skills/work-charter-t3/SKILL.md) targets T3 Code. Keep standalone Codex and Antigravity on their respective snapshots. Adapt the [four core Skills](../../README.md#four-core-skills) to other environments as needed.
 

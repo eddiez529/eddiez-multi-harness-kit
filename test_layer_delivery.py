@@ -71,15 +71,15 @@ class LayerDelivery(unittest.TestCase):
         (owner / "instances").mkdir(parents=True)
         (owner / "local.json").write_text("{}")
         for scope in ("shared", "t3", "agy", "codex"):
-            (owner / f"instances/{scope}.md").write_text(f"private-{scope} " + "{{PRIVATE}}")
+            (owner / f"instances/{scope}.md").write_text(f"fixture-local-{scope} " + "{{PRIVATE}}")
         first = core.instruction_sources(core.instance("t3-agy"))[0]
-        self.assertNotIn("private-", first)
+        self.assertNotIn("fixture-local-", first)
         for name in src.TARGETS:
             with self.subTest(name=name):
                 target = core.instance(name)
                 common, host = core.instruction_sources(target)
                 self.assertEqual(first, common)
-                self.assertNotIn("private-", host)
+                self.assertNotIn("fixture-local-", host)
                 raw = "用户说明\r\n"
                 preview, metrics = core.instruction_preview(name, raw, owner, drafts=(first, host))
                 self.assertEqual(metrics["bytes"], len(preview.encode()))
@@ -92,11 +92,11 @@ class LayerDelivery(unittest.TestCase):
                 self.assertEqual(core.instruction_preview(name, preview, owner)[0], preview)
                 t3 = name.startswith("t3-")
                 local = name not in src.PUBLIC_ONLY
-                self.assertEqual("private-shared" in preview, local)
-                self.assertEqual("private-t3" in preview, t3 and local)
+                self.assertEqual("fixture-local-shared" in preview, local)
+                self.assertEqual("fixture-local-t3" in preview, t3 and local)
                 self.assertEqual(owner.as_posix() in preview, local)
-                self.assertEqual("private-agy" in preview, name.endswith("agy"))
-                self.assertEqual("private-codex" in preview, name.endswith("codex"))
+                self.assertEqual("fixture-local-agy" in preview, name.endswith("agy"))
+                self.assertEqual("fixture-local-codex" in preview, name.endswith("codex"))
                 self.assertEqual("local_layer" in offsets, local)
                 if t3:
                     self.assertLess(offsets["resolver"], offsets["protections"])

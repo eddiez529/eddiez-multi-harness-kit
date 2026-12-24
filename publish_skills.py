@@ -189,10 +189,10 @@ def disabled_paths(profile, target):
     return paths
 
 
-def removal_routes(profile):
+def removal_routes(profile, personal=False):
     # A retired public source and a private merge are never interchangeable.
     owners = set(sources.PROFILES[profile])
-    if profile not in sources.PUBLIC_ONLY:
+    if personal or profile not in sources.PUBLIC_ONLY:
         owners.update(sources.COMMON["private"])
     return {**{v: k for k, v in sources.COMMON["renamed"].items() if k in owners},
             **{k: None for k in sources.COMMON["retired"]},
@@ -208,26 +208,44 @@ def proven_ownership(plan):
             and plan["changes"][n].get("old") != files}
 
 
+def current_receipt(target, profile):
+    """Resolve the latest shared selection without depending on a mounted source."""
+    pointer = sources.check_location(target.parent / ".multi-harness-current.json")
+    if not pointer.exists():
+        if any(target.parent.glob("skill-publish-*/selection-applied")):
+            raise ValueError("Missing current shared installation receipt")
+        return None
+    state = json.loads(pointer.read_bytes())
+    path = sources.check_location(Path(state["receipt"]))
+    if (path.name != "plan.json" or path.parent.parent != target.parent
+            or not path.parent.name.startswith("skill-publish-")):
+        raise ValueError("Unexpected current receipt location")
+    record = json.loads(path.read_bytes())
+    plan = record["plan"]
+    if (state["sha256"] != digest(record) or record["status"] != "applied"
+            or plan.get("profile") != profile or plan["target"] != str(target)):
+        raise ValueError("Current installation receipt mismatch")
+    return path
+
+
 def profile_plan(target, profile, local=None, cache=None, baseline=None, *,
-                 ownership_receipts=(), confirmed_retirements=()):
+                 ownership_receipts=(), confirmed_retirements=(), withdraw_private=False):
     """Build one immutable view for CLI, workbench and audit. Never install on preview."""
     if profile not in sources.TARGETS:
         raise ValueError("Use the matching frozen snapshot or an active profile")
     target = sources.check_location(Path(target)).resolve()
     if target.is_relative_to(SOURCE.parent):
         raise ValueError('Cannot publish into the distribution checkout')
-    root = None if profile in sources.PUBLIC_ONLY else sources.private_root(local)
-    owner = sources.local_config(root)
+    selected = sources.selection(profile, local)
+    owner = selected.registry if selected.root else {}
     known = owner.get('managed', {}).get(profile, {})
+    current = current_receipt(target, profile)
+    if current and baseline and Path(baseline) != current:
+        raise ValueError("Use the latest applied Skill receipt")
+    prior_private = set()
+    prior_selection = None
     if not baseline:
-        # Only the operator reads the installation pointer. Never include private
-        # sources, previous managed grants or external cache in a public profile.
-        registry = owner
-        if profile in sources.PUBLIC_ONLY:
-            configured = local or os.environ.get("MULTI_HARNESS_PRIVATE")
-            if configured and Path(configured).is_absolute():
-                registry = sources.local_config(sources.private_root(configured))
-        baseline = registry.get("receipts", {}).get(profile)
+        baseline = current or selected.registry.get("receipts", {}).get(profile)
         if baseline:
             path = sources.check_location(Path(baseline))
             if (path.name != "plan.json" or path.parent.parent != target.parent
@@ -248,6 +266,11 @@ def profile_plan(target, profile, local=None, cache=None, baseline=None, *,
             raise ValueError('Baseline must be the applied receipt for this target and profile')
         verified = proven_ownership(plan)
         if index == 0:
+            prior_private = set(plan.get("private_names", ())) | {
+                n for n, item in plan.get("inventory", {}).items() if item.get("source") == "private"}
+            prior_selection = plan.get("selection", {"personal": bool(prior_private)})
+            if plan.get("selection", {}).get("personal") and not selected.root and not withdraw_private:
+                raise ValueError("Missing personal selection. Preview explicit withdrawal separately")
             if plan.get("ownership_schema") == 2:
                 # Current receipts are authoritative, including omitted or retired names.
                 known = verified
@@ -260,8 +283,23 @@ def profile_plan(target, profile, local=None, cache=None, baseline=None, *,
         else:
             known.update({k: v for k, v in verified.items() if k in gaps and v == gaps[k]})
     disabled = disabled_paths(profile, target)
-    choices = sources.origins(profile, root, cache)
-    routes = removal_routes(profile)
+    choices = sources.origins(profile, selected=selected, cache=cache)
+    routes = removal_routes(profile, bool(selected.root))
+    missing = prior_private - set(selected.private)
+    if missing and not withdraw_private:
+        raise ValueError(f"Missing private packages. Restore the source or explicitly withdraw: {sorted(missing)}")
+    if withdraw_private:
+        if not selected.shared:
+            raise ValueError("Withdrawal requires an explicit shared selection")
+        if not baseline or (not missing and not (prior_selection.get("personal") and not selected.root)):
+            raise ValueError("Withdrawal requires a previous selection and removed packages")
+        for n in sources.private_names(missing):
+            if n not in known or not known[n] or manifest(target / n) != known[n]:
+                raise ValueError(f"Missing or unowned private package: {n}")
+            routes[n] = None
+    if not selected.root and not withdraw_private and not current:
+        if any((target / n).exists() for n in sources.COMMON["private"]):
+            raise ValueError("Check existing private installation before switching to public")
     for old_name, receiver in routes.items():
         if (receiver in choices and target / old_name / "SKILL.md" in disabled
                 and target / receiver / "SKILL.md" not in disabled):
@@ -269,9 +307,18 @@ def profile_plan(target, profile, local=None, cache=None, baseline=None, *,
     result = dict(profile=profile, target=str(target), changes={}, inventory={}, managed={},
                   ownership_schema=2, removals={}, confirmed_retirements=sorted(confirmed_retirements),
                   disable_check="config" if profile.endswith("codex") else "unverified")
+    if selected.shared or current or withdraw_private:
+        result.update(selection=selected.identity(), private_names=sorted(selected.private),
+                      previous_private=sorted(prior_private), withdrawn=sorted(missing),
+                      prior_selection=prior_selection,
+                      previous_receipt=str(baseline) if baseline else None)
+        if result["selection"] != prior_selection:
+            result["record_selection"] = True
     for name, (kind, folder) in choices.items():
         old = manifest(target / name)
         new = manifest(folder) if folder else None
+        if name in selected.pins and new != selected.pins[name]:
+            raise ValueError(f"Private package files differ from approval: {name}")
         item = dict(source=kind, path=str(folder) if folder else None,
                     installed=old is not None, loaded='disabled' if target/name/'SKILL.md' in disabled else 'unverified',
                     required=kind != 'external' or sources.EXTERNAL[name]['required']
@@ -288,6 +335,8 @@ def profile_plan(target, profile, local=None, cache=None, baseline=None, *,
             if new is None:
                 if item['required']:
                     raise ValueError(f'Required external package unavailable: {name}')
+                if old and old == known.get(name):
+                    result["managed"][name] = old
                 item['state'] = 'unverified-installed' if old is not None else 'optional-missing'
                 continue
             approval = sources.check_location(folder.parent / 'verified.json')
@@ -303,6 +352,8 @@ def profile_plan(target, profile, local=None, cache=None, baseline=None, *,
             raise ValueError('Source and target cannot overlap')
         if old is not None and old != new and old != known.get(name):
             raise ValueError(f'Unmanaged or changed installation: {name}, installed {digest(old)}, expected {digest(new)}')
+        if selected.shared and kind == "private" and old and known.get(name) != old:
+            raise ValueError(f"Unproven private installation: {name}")
         if old is None or known.get(name) == old:
             result['managed'][name] = new
         else:
@@ -362,9 +413,17 @@ def restore_plan(target, profile, receipt, *, confirmed_retirements=()):
     if (record['status'] != 'applied' or prev.get('profile') != profile
             or prev['target'] != str(target) or prev.get('restore')):
         raise ValueError('Not a matching applied receipt')
+    current = current_receipt(target, profile)
+    if (current or "selection" in prev) and path != current:
+        raise ValueError("Cannot restore a superseded or unconfirmed receipt")
     changes, inventory = {}, {}
     managed = proven_ownership(prev).copy()
-    routes = removal_routes(profile)
+    routes = removal_routes(profile, bool(prev.get("selection", {}).get("personal")))
+    if current:
+        for n in sources.private_names(prev.get("withdrawn", [])):
+            if n not in prev["previous_private"]:
+                raise ValueError("Unexpected private withdrawal")
+            routes[n] = None
     retiring = {name for name, delta in prev["changes"].items() if delta["new"] is None}
     if not retiring <= routes.keys():
         raise ValueError("Unrecognized restoration scope")
@@ -383,6 +442,9 @@ def restore_plan(target, profile, receipt, *, confirmed_retirements=()):
         valid.update(sources.COMMON["renamed"].values())
     if profile not in sources.PUBLIC_ONLY:
         valid.update(sources.COMMON['private'] + sources.COMMON['external'])
+    if current:
+        valid.update(sources.private_names(prev["private_names"]))
+        valid.update(set(prev["selection"]["external"]) & set(sources.COMMON["external"]))
     for name, delta in reversed(list(prev['changes'].items())):
         migration = prev.get("removals", {}).get(name)
         if (prev.get("ownership_schema") == 2 and name in routes
@@ -402,9 +464,14 @@ def restore_plan(target, profile, receipt, *, confirmed_retirements=()):
             managed.pop(name, None)
         else:
             managed[name] = delta['old']
-    return dict(profile=profile, target=str(target), changes=changes, managed=managed,
-                inventory=inventory, ownership_schema=2, restore=str(path),
-                disabled_names=disabled_now, confirmed_retirements=sorted(confirm))
+    result = dict(profile=profile, target=str(target), changes=changes, managed=managed,
+                  inventory=inventory, ownership_schema=2, restore=str(path),
+                  disabled_names=disabled_now, confirmed_retirements=sorted(confirm))
+    if current:
+        result["record_selection"] = True
+        result.update(private_names=prev["previous_private"],
+                      selection=prev["prior_selection"] or {"personal": False})
+    return result
 
 
 def digest(plan: dict) -> str:
@@ -454,9 +521,21 @@ def publish(target: Path, names: tuple[str, ...], plan: dict, rebuild=None) -> P
                 installed.add(name)
             if manifest(current) != entry['new']:
                 raise RuntimeError(f'Readback failed: {current}')
-        write_receipt(transaction, {**receipt, 'status': 'applied'})
+        applied = {**receipt, 'status': 'applied'}
+        write_receipt(transaction, applied)
+        if "selection" in plan:
+            pointer = target.parent / ".multi-harness-current.json"
+            temp = transaction / "current.tmp"
+            temp.write_text(json.dumps({"receipt": str(transaction / "plan.json"),
+                                        "sha256": digest(applied)}), encoding="utf-8")
+            (transaction / "selection-applied").touch()
+            temp.replace(pointer)
     except Exception as error:
         failures = []
+        try:
+            (transaction / "selection-applied").unlink(missing_ok=True)
+        except OSError as marker_error:
+            failures.append(str(marker_error))
         for name, entry in reversed(touched):
             current = target / name
             try:
@@ -502,7 +581,11 @@ def main() -> None:
                         help="Earlier applied sibling transaction proving installation, repeatable")
     parser.add_argument("--confirmed-retirement", action="append", default=[],
                         help="Name checked for disablement before removal or restoration when automatic checks are unavailable")
+    parser.add_argument("--withdraw-private", action="store_true",
+                        help="Remove previously managed private packages omitted from the selection")
     args = parser.parse_args()
+    if args.withdraw_private and args.restore:
+        parser.error("Cannot withdraw and restore together")
     target = args.target
     if os.name == 'nt' and is_windows_network_path(target):
         parser.error('UNC and device paths cannot be Skill distribution targets')
@@ -527,7 +610,7 @@ def main() -> None:
         if args.profile not in sources.PROFILES:
             return get_plan(target, names)
         return profile_plan(target, args.profile, args.private_root, args.external_root, args.baseline,
-                            ownership_receipts=args.ownership_receipt,
+                            ownership_receipts=args.ownership_receipt, withdraw_private=args.withdraw_private,
                             confirmed_retirements=args.confirmed_retirement)
 
     def show(plan):
@@ -545,7 +628,7 @@ def main() -> None:
             if digest(locked) != args.apply_plan:
                 parser.error("preview no longer matches current inputs under the publish lock")
             show(locked)
-            if locked["changes"]:
+            if locked["changes"] or locked.get("record_selection"):
                 print(f"Backup and applied manifest: {publish(target, names, locked, build)}")
     except (OSError, ValueError, RuntimeError) as error:
         parser.error(str(error))

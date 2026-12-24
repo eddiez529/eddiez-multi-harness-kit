@@ -1,6 +1,7 @@
 """Resolve installed profiles without downloading or guessing ownership."""
 from __future__ import annotations
 
+from dataclasses import dataclass
 import json
 import os
 import re
@@ -18,9 +19,7 @@ ENTRY_NAMES = {key: host["entry"] for key, host in HOSTS.items()}
 FROZEN = frozenset(k for k, spec in HOSTS.items() if spec.get("frozen"))
 TARGETS = tuple(k for k in HOSTS if k not in FROZEN)
 PUBLIC_ONLY = frozenset(key for key, host in HOSTS.items() if host.get("public_only"))
-if not {"t3-opencode", "t3-claude", "t3-dsh"} <= PUBLIC_ONLY or any(
-        HOSTS[k].get("mcp") or HOSTS[k].get("rehearsal") for k in PUBLIC_ONLY):
-    raise ValueError("Public profiles cannot inherit private tools or data")
+# PUBLIC_ONLY describes legacy defaults, not a limit on explicit selections.
 for host in HOSTS.values():
     if host["entry"] not in ("AGENTS.md", "GEMINI.md", "CLAUDE.md") or host.get("skills","skills") not in (
             "skills", "config/skills") or host.get("mcp","") not in ("","config.toml","config/mcp_config.json"):
@@ -83,15 +82,97 @@ def skill_file(raw_path):
     return path if path.name.casefold() == "skill.md" else path / "SKILL.md"
 
 
-def origins(profile, local=None, cache=None):
+@dataclass(frozen=True)
+class Selection:
+    root: Path | None
+    private: tuple
+    external: tuple
+    pins: dict
+    shared: bool
+    registry: dict
+
+    def identity(self):
+        return dict(personal=self.root is not None, shared=self.shared,
+                    private=list(self.private), external=list(self.external), pins=self.pins)
+
+
+def private_names(names):
+    reserved = (set(COMMON["skills"]) | set(COMMON["external"]) |
+                set(COMMON["merged"]) | set(COMMON["retired"]) |
+                set(COMMON["renamed"].values()) | {"mh-help"})
+    for group in PROFILES.values():
+        reserved.update(group)
+    for name in checked(names):
+        if name in reserved or Path(name).is_reserved():
+            raise ValueError(f"Reserved Skill name: {name}")
+    return tuple(names)
+
+
+def selection(profile, local=None):
+    if profile not in TARGETS:
+        raise ValueError("Use the original frozen snapshot")
+    legacy_public = profile in PUBLIC_ONLY
+    configured = local if local is not None else os.environ.get("MULTI_HARNESS_PRIVATE")
+    # Legacy public hosts also run without a configured private workspace.
+    if legacy_public and local is None and configured and not Path(configured).is_absolute():
+        configured = ""
+    root = private_root(configured or "")
+    settings = local_config(root)
+    if "shared_private" not in settings:
+        if legacy_public:
+            return Selection(None, (), (), {}, False, settings)
+        names = checked(settings.get("private", {}).get(profile, []))
+        for name in names:
+            if name in COMMON["merged"]:
+                raise ValueError(f"Prepare the merged private Skill and selection first: {name}")
+            if name not in COMMON["private"]:
+                raise ValueError(f"Unsupported private source: {name}")
+        return Selection(root, names, tuple(COMMON["external"]), {}, False, settings)
+
+    bundle = settings["shared_private"]
+    if not isinstance(bundle, dict) or set(bundle) != {"profiles", "skills", "external_profiles"}:
+        raise ValueError("Specify shared profiles, skills and separate external_profiles")
+    def targets(values):
+        if not isinstance(values, list) or not set(checked(values)) <= set(TARGETS):
+            raise ValueError("Unknown or frozen profile in shared selection")
+        return set(values)
+    profiles = targets(bundle["profiles"])
+    external = tuple(COMMON["external"]) if profile in targets(bundle["external_profiles"]) else ()
+    if not isinstance(bundle["skills"], dict):
+        raise ValueError("Expected a mapping of approved private packages")
+    pins = {}
+    for name in private_names(bundle["skills"]):
+        spec = bundle["skills"][name]
+        if not isinstance(spec, dict) or not {"files"} <= set(spec) <= {"files", "defer"}:
+            raise ValueError(f"Invalid package selection: {name}")
+        deferred = targets(spec.get("defer", []))
+        files = spec["files"]
+        if (not deferred <= profiles or not isinstance(files, dict) or "SKILL.md" not in files
+                or not all(isinstance(v, str) and re.fullmatch("[0-9a-f]{64}", v)
+                           for v in files.values())):
+            raise ValueError(f"Invalid file approval or deferred profile: {name}")
+        if profile in profiles - deferred:
+            pins[name] = files
+    old = settings.get("private", {}).get(profile)
+    if old is not None and set(checked(old)) != set(pins):
+        raise ValueError(f"Conflicting shared and legacy selection: {profile}")
+    if profile in profiles:
+        for key in ("shared", "t3"):
+            path = check_location(root / "instances" / (key + ".md"))
+            if not path.is_file() or not path.read_text(encoding="utf-8").strip():
+                raise ValueError(f"Missing required local supplement: {key}")
+    return Selection(root if profile in profiles else None, tuple(pins), external, pins, True, settings)
+
+
+def origins(profile, local=None, cache=None, *, selected=None):
     """Return a unique candidate root for every selected package."""
     if profile in FROZEN:
         raise ValueError("Use the original frozen snapshot")
     public = PROFILES[profile]
-    if profile in PUBLIC_ONLY:
-        return {n: ("public", ROOT / "skills" / n) for n in public}
-    local = private_root(local)
-    settings = local_config(local)
+    selected = selected or selection(profile, local)
+    local = selected.root
+    if not selected.external:
+        cache = ""
     if cache is None:
         cache = os.environ.get("MULTI_HARNESS_EXTERNAL")
     elif not cache:
@@ -104,13 +185,9 @@ def origins(profile, local=None, cache=None):
         cache = local / "cache"
     choices = {n: ("public", ROOT / "skills" / n) for n in public}
     if local:
-        for name in checked(settings.get("private", {}).get(profile, [])):
-            if name in COMMON["merged"]:
-                raise ValueError(f"Prepare the merged private Skill and selection first: {name}")
-            if name not in COMMON["private"]:
-                raise ValueError(f"Unsupported private source: {name}")
+        for name in selected.private:
             choices[name] = ("private", local / "skills" / name)
-    for name in COMMON["external"]:
+    for name in selected.external:
         if EXTERNAL[name]["kind"] != "skill":
             raise ValueError(f"Not a distributable Skill: {name}")
         choices[name] = ("external", cache / name if cache else None)
@@ -185,8 +262,9 @@ def compose(profile, local=None, *, drafts=None):
     if profile not in TARGETS:
         raise ValueError("Unknown target")
     t3 = profile.startswith("t3-")
-    public = profile in PUBLIC_ONLY
-    local = None if public else private_root(local)
+    selected = selection(profile, local)
+    local = selected.root
+    public = local is None and (profile in PUBLIC_ONLY or selected.shared)
     shared, host = instruction_drafts(profile) if drafts is None else drafts
     intro, rules = _section(shared, "## Working Default")
     rules, reading = _section(rules, "## Shared Reading")
@@ -212,6 +290,8 @@ def compose(profile, local=None, *, drafts=None):
             if path.is_file():
                 additions.append(_fragment(path).replace("{{PRIVATE}}", local.as_posix())
                                  .replace("{{ROOT}}", ROOT.as_posix()))
+        if selected.shared and len(additions) < 2:
+            raise ValueError("Missing shared instructions")
         if additions:
             tail.extend([LOCAL_HEADER, *additions])
     tail.extend((reading, host.strip(), end))

@@ -79,13 +79,13 @@
       "destination": "README.md",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "0483012fa659a0f522c2d6bc4e4646a94624dba3bd025cab3e4c29194b77c00c"
+      "target_sha256": "a3d89d35ef30e19db9d1d48c741106bb68c46cb41c79eeb64c6f71781c47dbbf"
     },
     {
       "destination": "README.zh-CN.md",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "975cd77f413e03158dbbf9eb97e715664179015446c7013268067e6d4f9054ec"
+      "target_sha256": "5036380c2ab08980581e2a0c67ce8366c28b6444ebfb37b726b0b62b9bc25258"
     },
     {
       "destination": "SCOPE.md",
@@ -271,13 +271,13 @@
       "destination": "docs/architecture/single-vs-suite.en.md",
       "kind": "repository-native",
       "note": "Monorepo public documentation.",
-      "target_sha256": "fbcf2d35bcd39c65cf4486bb4031dadb7d6880e93ee2127812b51cb9221b84d8"
+      "target_sha256": "b21dc37a8e90f08dcb08b290d8d3cb050849217cc2187adcd7738de8d00b9dac"
     },
     {
       "destination": "docs/architecture/single-vs-suite.md",
       "kind": "repository-native",
       "note": "Monorepo public documentation.",
-      "target_sha256": "a9b452940ba1a4a84c75d729c11248eeec6ad9cf6e858abafa6806031208f23e"
+      "target_sha256": "3850ef81b283e3c433dff34d4b865d710dc7ded318ff23e6de0961839c86d75d"
     },
     {
       "destination": "docs/case-studies/README.md",
@@ -343,7 +343,7 @@
       "destination": "docs/getting-started/README.md",
       "kind": "repository-native",
       "note": "Monorepo public documentation.",
-      "target_sha256": "a23d480219bc1e9f063ed61e0c1b765d2cf06eb7af8e7946b391ac69fcf2bff9"
+      "target_sha256": "c515f5a5f9f9c0ce55b9270c82a08ea82d4fc081e6156a0ce0d6cbc4bfbc0ad3"
     },
     {
       "destination": "docs/skills/feishu-bot-messaging/README.md",
@@ -373,13 +373,13 @@
       "destination": "docs/skills/harness-ops/README.md",
       "kind": "repository-native",
       "note": "Monorepo public documentation.",
-      "target_sha256": "b2acc9cd5a00cf1e28df73d4b4b3f111ea69580eb9e43659856a145f3c5fcbae"
+      "target_sha256": "0ac093aa58dafea759651e76bea25089a3162055270f0daf2b861bd85c996b52"
     },
     {
       "destination": "docs/skills/harness-ops/README.zh-CN.md",
       "kind": "repository-native",
       "note": "Monorepo public documentation.",
-      "target_sha256": "bc67cd6b5c104d47bce942a69f8b640c531e61ab8887aa8384c1eca9ddcc9380"
+      "target_sha256": "4ce913e2c19edffbe618c536f44f462439894b04dead17f0b4f3e80e849e9688"
     },
     {
       "destination": "docs/skills/manage-project-docs/LICENSE",
@@ -1274,13 +1274,13 @@
       "destination": "publish_instructions.py",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "61661abeaa2473cd62ca1cfcd16567db5d88747894f7c376f65d54815a444f8d"
+      "target_sha256": "de82fd60af0b47066d0e282a630ca40d320c20203676099e5cca05e5d81562c8"
     },
     {
       "destination": "publish_skills.py",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "24a866a0eb2a84449dc52dc7f1a3b837d9ea0493ecb2fe5bc172136eef8258b4"
+      "target_sha256": "bab009cad719ee67ae4bd374e49f4538f71ab1f30d7a0c1c417d01752b9e4159"
     },
     {
       "destination": "references/INDEX.md",
@@ -1972,7 +1972,7 @@
       "destination": "skill_sources.py",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "5a4bccc5338c8d141aabf4e6ccd7ce40cf05c7099d90df4683a6627627b8fd65"
+      "target_sha256": "e2b6d03097900fce559480d0d596e609b6c0607f73f19e4f86770b5bdd04d296"
     },
     {
       "destination": "skills/feishu-bot-messaging/SKILL.md",
@@ -2200,13 +2200,13 @@
       "destination": "test_distribution.py",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "b172254977abcff806a0e310e73f45c8076e11a9930a19e7d372bcd5bb6b22a2"
+      "target_sha256": "c26db6bd0dda94d3e2c710f3070a2ac9ca15b10bb9f741ce50af09b4ecd9e028"
     },
     {
       "destination": "test_layer_delivery.py",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "8aeed884a30582e6350b2c2946291759fd18d401cccafcfc46fd26b00b639137"
+      "target_sha256": "449371fc2f29a6adcf7df7b37e17e83061dffae9890c4368931c6600a9214c57"
     },
     {
       "destination": "test_publish_skills.py",
@@ -2218,19 +2218,19 @@
       "destination": "workbench/README.md",
       "kind": "repository-native",
       "note": "Monorepo public workbench component.",
-      "target_sha256": "65cab13569e796b80eb2e8024e48b180a179ba6546aac17bdb6ad4744ede8e85"
+      "target_sha256": "426566d91d4df4daf1680e3d83d45fe1b9a0e32946940b95113346d35c15611e"
     },
     {
       "destination": "workbench/app.pyw",
       "kind": "repository-native",
       "note": "Monorepo public workbench component.",
-      "target_sha256": "92ec53e8c943f62d6d8fc6b81800f6b71c31ab37da8c8d1bd48b0f2dcde5c7da"
+      "target_sha256": "cb132280f739cac7029bc385267bfd69c5f9b00611a9a0f9e60eb3f5a135c05b"
     },
     {
       "destination": "workbench/core.py",
       "kind": "repository-native",
       "note": "Monorepo public workbench component.",
-      "target_sha256": "8566348db6deb3d7884b82bb68db8f5d8b1f5d669f283dc3776b1d083255a147"
+      "target_sha256": "5234b779aa795e748fa4b92750488b7385087ad3260f4fe25c0e472eb4a281fb"
     },
     {
       "destination": "workbench/facility.en.md",
@@ -2290,7 +2290,7 @@
       "destination": "workbench/rule_review.py",
       "kind": "repository-native",
       "note": "Monorepo public workbench component.",
-      "target_sha256": "424532ff9d39ff2572314e5adeb3a50adaf107fafb6739ba4cb11c337752f17d"
+      "target_sha256": "500c15347c3df93591c72dafbe7acbfa037a1143dcd0922122c90f650035b525"
     },
     {
       "destination": "workbench/start.cmd",

@@ -372,15 +372,15 @@ class Workbench(tk.Tk):
 
     def preview_opencode(self):
         self.plan = None
-        self.show_preview(opencode_preview(), "T3 OpenCode · 仅预览公开档案")
+        self.show_preview(opencode_preview(), "T3 OpenCode · 预览所选档案")
 
     def preview_claude(self):
         self.plan = None
-        self.show_preview(claude_preview(), "T3 Claude Code · 仅预览公开档案")
+        self.show_preview(claude_preview(), "T3 Claude Code · 预览所选档案")
 
     def preview_dsh(self):
         self.plan = None
-        self.show_preview(dsh_preview(), "T3 DSH · 仅预览公开档案")
+        self.show_preview(dsh_preview(), "T3 DSH · 预览所选档案")
 
     def preview_production(self):
         self.plan = None

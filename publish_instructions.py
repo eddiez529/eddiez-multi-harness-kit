@@ -16,7 +16,7 @@ def sha(data):
 
 def routing_preview(profile, raw):
     """Update only the dispatch paragraph and its method links on a frozen public layout."""
-    if profile not in sources.PUBLIC_ONLY:
+    if profile not in sources.PUBLIC_ONLY or sources.selection(profile).root:
         raise ValueError("Routing-only update requires a public T3 profile")
     instruction_metrics(profile, raw)
     block = instruction_block(raw)
@@ -45,7 +45,7 @@ def routing_preview(profile, raw):
     return text, instruction_metrics(profile, text)
 
 
-def prepare(profile, target, local=None, restore=None, *, routing_only=False):
+def prepare(profile, target, local=None, restore=None, *, routing_only=False, withdraw_private=False):
     target = sources.check_location(target).resolve()
     if profile not in sources.TARGETS:
         raise ValueError("Unknown target")
@@ -55,6 +55,8 @@ def prepare(profile, target, local=None, restore=None, *, routing_only=False):
     if target.exists() and target.stat().st_nlink != 1:
         raise ValueError("Refusing a hard-linked instruction file")
     old = read(target)
+    if withdraw_private and (restore or routing_only):
+        raise ValueError("Use a separate withdrawal preview")
     if routing_only and (restore or local is not None):
         raise ValueError("Routing-only updates cannot restore or load private content")
     if restore:
@@ -71,18 +73,27 @@ def prepare(profile, target, local=None, restore=None, *, routing_only=False):
             raise ValueError("Instruction backup mismatch")
     else:
         raw = (old or b"").decode("utf-8")
+        selected = sources.selection(profile, local)
+        block = instruction_block(raw)
+        had_local = block and sources.LOCAL_HEADER in block[1]
+        if had_local and not selected.root and not withdraw_private:
+            raise ValueError("Missing local supplement. Explicit withdrawal required")
+        if withdraw_private and (not had_local or selected.root):
+            raise ValueError("Expected a personal to public transition")
         text, metrics = routing_preview(profile, raw) if routing_only else instruction_preview(profile, raw, local)
         candidate = text.encode("utf-8")
     plan = dict(profile=profile, target=str(target), before=sha(old), after=sha(candidate),
                 restore=str(restore) if restore else None)
     if not restore:
         plan["metrics"] = metrics
+        if selected.shared or withdraw_private:
+            plan["selection"] = selected.identity()
     return plan, old, candidate
 
 
-def execute(profile, target, local=None, restore=None, apply_plan=None, *, routing_only=False):
+def execute(profile, target, local=None, restore=None, apply_plan=None, *, routing_only=False, withdraw_private=False):
     target = sources.check_location(target).resolve()
-    build = lambda: prepare(profile, target, local, restore, routing_only=routing_only)
+    build = lambda: prepare(profile, target, local, restore, routing_only=routing_only, withdraw_private=withdraw_private)
     plan, old, candidate = build()
     verify_native_volume(target.parent)
     result = dict(**plan, plan_sha256=digest(plan))
@@ -137,10 +148,11 @@ def main():
     cli.add_argument("--routing-only", action="store_true",
                      help="Keep an existing public T3 entry and update only its routing paragraph and method links")
     cli.add_argument("--restore", type=Path)
+    cli.add_argument("--withdraw-private", action="store_true")
     args = cli.parse_args()
     try:
         print(json.dumps(execute(args.profile, args.target, args.private_root, args.restore, args.apply_plan,
-                                 routing_only=args.routing_only)))
+                                 routing_only=args.routing_only, withdraw_private=args.withdraw_private)))
     except (OSError, ValueError, KeyError, RuntimeError) as error:
         cli.error(str(error))
 

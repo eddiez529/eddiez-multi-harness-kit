@@ -135,6 +135,10 @@ Review major milestones briefly. Unexpected consumption, user intervention to co
 
 ### 6. Deployment, verification, and rollback across five T3 profiles
 
+A shared list lets selected instances use the same local instructions and private Skills. Third-party tools are a separate choice. For example, adding an internal handbook to a new instance leaves cached tools alone.
+
+If a private source goes offline, keep the installed copy and its ownership record. To withdraw the private layer, preview the affected directories and check local edits. The publisher removes only copies it still manages.
+
 The [assembler](skill_sources.py) uses [host profiles](profiles/hosts.toml) to select shared instructions, host adaptations, the applicable Charter, and complete Skill directories. First-party packages, optional private material outside the repository, and [third-party dependencies](external/README.md) have separate owners. Each host keeps its native configuration entry point.
 
 The [publisher](publish_skills.py) previews the differences, recomputes the plan under a write lock, and stops if the target has changed. It tracks ownership, digests, disabled status, and per-instance recovery records. During the Feishu Skill rename, checking only the new inventory would have left the old directory behind and could have re-enabled a disabled package. The [migration map](profiles/common.toml) and [regression tests](test_distribution.py) cover this case.

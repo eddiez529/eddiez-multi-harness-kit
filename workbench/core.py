@@ -89,7 +89,7 @@ def instance(name: str, providers=None) -> Instance:
                 or ".." in root.parts or root.drive.startswith(chr(92) * 2)):
             raise ValueError("未确认 T3 独立配置根")
         sources.check_location(root)
-        if name in sources.PUBLIC_ONLY and not root.is_dir():
+        if layout in ('opencode', 'claudeAgent', 'dsh') and not root.is_dir():
             raise ValueError("未确认 T3 独立配置根")
     return Instance(name, spec["title"], sources.check_location(root), spec["entry"],
                     spec.get("mcp",""), spec.get("skills","skills"))
@@ -149,7 +149,7 @@ def render_instruction(raw: str, body: str) -> str:
     return raw + (newline * 2 if raw else "") + block + newline if block else raw
 
 
-def instruction_metrics(profile: str, raw: str) -> dict:
+def instruction_metrics(profile: str, raw: str, *, allow_local=None) -> dict:
     """Measure the full rendered file. Locate directives only inside the managed block."""
     block = instruction_block(raw)
     if not block:
@@ -164,7 +164,9 @@ def instruction_metrics(profile: str, raw: str) -> dict:
     if profile.startswith("t3-"):
         expected.append(("charter", "# T3 Work Charter"))
     if sources.LOCAL_HEADER in body:
-        if profile in sources.PUBLIC_ONLY:
+        if allow_local is None:
+            allow_local = bool(sources.selection(profile).root) if profile in sources.PUBLIC_ONLY else True
+        if not allow_local:
             raise ValueError("Public profile includes local grants")
         expected.append(("local_layer", sources.LOCAL_HEADER))
     expected.extend((("reading", "## Shared Reading"), ("end", end)))
@@ -198,7 +200,7 @@ def instruction_sources(instance: Instance) -> tuple[str, str]:
 def instruction_preview(profile, raw, local=None, *, drafts=None):
     body = sources.instruction_body(profile, local, drafts=drafts)
     rendered = render_instruction(raw, body)
-    return rendered, instruction_metrics(profile, rendered)
+    return rendered, instruction_metrics(profile, rendered, allow_local=bool(sources.selection(profile, local).root))
 
 
 def packages(profile):
@@ -229,7 +231,8 @@ def production_preview(instance):
     clean_path(target)
     verify_native_volume(target.parent)
     plan = profile_plan(target, instance.name)
-    rows = [instance.title + " · " + digest(plan)]
+    mode = "含本机补充" if sources.selection(instance.name).root else "公开套件"
+    rows = [instance.title + " · " + digest(plan), mode]
     for name, item in plan["inventory"].items():
         rows.append(f"{name}  {item['source']} → {item['actual_source']}  {item['state']}"
                     f"  必需={item['required']}  已安装={item['installed']}  加载={item['loaded']}"
