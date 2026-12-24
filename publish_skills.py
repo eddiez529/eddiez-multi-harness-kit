@@ -208,6 +208,13 @@ def proven_ownership(plan):
             and plan["changes"][n].get("old") != files}
 
 
+def approved_manifest(selected, name, folder):
+    files = manifest(folder)
+    if name in selected.pins and files != selected.pins[name]:
+        raise ValueError(f"Private package files differ from approval: {name}")
+    return files
+
+
 def current_receipt(target, profile):
     """Resolve the latest shared selection without depending on a mounted source."""
     pointer = sources.check_location(target.parent / ".multi-harness-current.json")
@@ -269,6 +276,8 @@ def profile_plan(target, profile, local=None, cache=None, baseline=None, *,
             prior_private = set(plan.get("private_names", ())) | {
                 n for n, item in plan.get("inventory", {}).items() if item.get("source") == "private"}
             prior_selection = plan.get("selection", {"personal": bool(prior_private)})
+            if prior_selection.get("shared") and not selected.shared:
+                raise ValueError("Missing shared selection. Restore the source before updating")
             if plan.get("selection", {}).get("personal") and not selected.root and not withdraw_private:
                 raise ValueError("Missing personal selection. Preview explicit withdrawal separately")
             if plan.get("ownership_schema") == 2:
@@ -285,6 +294,8 @@ def profile_plan(target, profile, local=None, cache=None, baseline=None, *,
     disabled = disabled_paths(profile, target)
     choices = sources.origins(profile, selected=selected, cache=cache)
     routes = removal_routes(profile, bool(selected.root))
+    # Former names stay under their original migration and recovery checks.
+    prior_private.difference_update(n for n, receiver in routes.items() if receiver in choices)
     missing = prior_private - set(selected.private)
     if missing and not withdraw_private:
         raise ValueError(f"Missing private packages. Restore the source or explicitly withdraw: {sorted(missing)}")
@@ -314,15 +325,17 @@ def profile_plan(target, profile, local=None, cache=None, baseline=None, *,
                       previous_receipt=str(baseline) if baseline else None)
         if result["selection"] != prior_selection:
             result["record_selection"] = True
+    # Deselecting a source does not transfer ownership of its installed copy.
+    for name in sorted((set(sources.COMMON["external"]) & known.keys()) - choices.keys()):
+        if known[name] and manifest(target / name) == known[name]:
+            result["managed"][name] = known[name]
     for name, (kind, folder) in choices.items():
         old = manifest(target / name)
-        new = manifest(folder) if folder else None
-        if name in selected.pins and new != selected.pins[name]:
-            raise ValueError(f"Private package files differ from approval: {name}")
+        new = approved_manifest(selected, name, folder) if folder else None
         item = dict(source=kind, path=str(folder) if folder else None,
                     installed=old is not None, loaded='disabled' if target/name/'SKILL.md' in disabled else 'unverified',
                     required=kind != 'external' or sources.EXTERNAL[name]['required']
-                             or name in owner.get('required_external', []),
+                             or name in selected.registry.get('required_external', []),
                     installed_sha256=digest(old) if old else None,
                     source_sha256=digest(new) if new else None,
                     actual_source='matching-content' if old and old == new else

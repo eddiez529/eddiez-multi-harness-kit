@@ -90,6 +90,7 @@ class Selection:
     pins: dict
     shared: bool
     registry: dict
+    external_root: Path | None = None
 
     def identity(self):
         return dict(personal=self.root is not None, shared=self.shared,
@@ -161,7 +162,8 @@ def selection(profile, local=None):
             path = check_location(root / "instances" / (key + ".md"))
             if not path.is_file() or not path.read_text(encoding="utf-8").strip():
                 raise ValueError(f"Missing required local supplement: {key}")
-    return Selection(root if profile in profiles else None, tuple(pins), external, pins, True, settings)
+    return Selection(root if profile in profiles else None, tuple(pins), external, pins, True, settings,
+                     root / "cache" if external else None)
 
 
 def origins(profile, local=None, cache=None, *, selected=None):
@@ -181,6 +183,8 @@ def origins(profile, local=None, cache=None, *, selected=None):
         cache = check_location(Path(cache))
         if cache.is_relative_to(ROOT):
             raise ValueError("Keep external cache outside the distribution checkout")
+    elif selected.external_root:
+        cache = check_location(selected.external_root)
     elif local:
         cache = local / "cache"
     choices = {n: ("public", ROOT / "skills" / n) for n in public}
@@ -205,6 +209,7 @@ SHARED_PROTECTIONS = (
     "遵守实际指令优先级", "在已有权限内保留核查依据", "能依据现有决定解决的问题", "纠正规则时检查实际维护源",
     "先核对用户最新目标", "同一验收条件连续三次", "谁向用户取得", "全面重评默认双旗舰",
 )
+SHARED_MARKER = "<!-- multi-harness:shared-selection -->"
 LOCAL_HEADER = "## 本机补充"
 
 
@@ -270,6 +275,8 @@ def compose(profile, local=None, *, drafts=None):
     rules, reading = _section(rules, "## Shared Reading")
     start, end = entry_markers(profile)
     front = [start, intro]
+    if selected.shared:
+        front.append(SHARED_MARKER)
     if public:
         front.append("本档案只用公开套件，无私有授权段是正常状态。不得借用其他实例的授权、配置、记忆、账户或工具。意外继承或能力不足时只停相关动作并报告。")
     if t3:

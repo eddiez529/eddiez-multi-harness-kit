@@ -1274,13 +1274,13 @@
       "destination": "publish_instructions.py",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "de82fd60af0b47066d0e282a630ca40d320c20203676099e5cca05e5d81562c8"
+      "target_sha256": "c2d19a61de687c1534d85dede5bb9dd91a5528b3f037490b20ae297a0dab6932"
     },
     {
       "destination": "publish_skills.py",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "bab009cad719ee67ae4bd374e49f4538f71ab1f30d7a0c1c417d01752b9e4159"
+      "target_sha256": "7a7ab2d75384e5362a82cbe4a6b5c0f0256ee5641254ebfbf0cd489dee98a799"
     },
     {
       "destination": "references/INDEX.md",
@@ -1972,7 +1972,7 @@
       "destination": "skill_sources.py",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "e2b6d03097900fce559480d0d596e609b6c0607f73f19e4f86770b5bdd04d296"
+      "target_sha256": "a3306346f8b554710a978e8f4351118226c21fd5c082a5b8bcb102912c01d9f2"
     },
     {
       "destination": "skills/feishu-bot-messaging/SKILL.md",
@@ -2200,7 +2200,7 @@
       "destination": "test_distribution.py",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "c26db6bd0dda94d3e2c710f3070a2ac9ca15b10bb9f741ce50af09b4ecd9e028"
+      "target_sha256": "ac8172e7ad8198d1f223c967b80e65df6cc9046e71f116275807dbbb59d9713f"
     },
     {
       "destination": "test_layer_delivery.py",
@@ -2230,7 +2230,7 @@
       "destination": "workbench/core.py",
       "kind": "repository-native",
       "note": "Monorepo public workbench component.",
-      "target_sha256": "5234b779aa795e748fa4b92750488b7385087ad3260f4fe25c0e472eb4a281fb"
+      "target_sha256": "3ad3732c07ac0b172d0222fc2d537587b3b6af24237259397729cb2be73c81f0"
     },
     {
       "destination": "workbench/facility.en.md",

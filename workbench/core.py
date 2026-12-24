@@ -21,7 +21,7 @@ T3_HOME = HOME / ".t3/userdata"
 STATE = Path(os.environ.get("LOCALAPPDATA", HOME)) / "MultiHarnessWorkbench"
 sys.path.insert(0, str(REPO))
 import skill_sources as sources
-from publish_skills import SOURCE, manifest, profile_plan, verify_native_volume, digest
+from publish_skills import SOURCE, manifest, approved_manifest, profile_plan, verify_native_volume, digest
 from workbench.operation_receipt import Operation
 
 BEGIN = "<!-- multi-harness:begin -->"
@@ -165,7 +165,8 @@ def instruction_metrics(profile: str, raw: str, *, allow_local=None) -> dict:
         expected.append(("charter", "# T3 Work Charter"))
     if sources.LOCAL_HEADER in body:
         if allow_local is None:
-            allow_local = bool(sources.selection(profile).root) if profile in sources.PUBLIC_ONLY else True
+            actual = sources.selection(profile)
+            allow_local = bool(actual.root) if actual.shared or profile in sources.PUBLIC_ONLY else True
         if not allow_local:
             raise ValueError("Public profile includes local grants")
         expected.append(("local_layer", sources.LOCAL_HEADER))
@@ -204,8 +205,14 @@ def instruction_preview(profile, raw, local=None, *, drafts=None):
 
 
 def packages(profile):
-    return {name: path for name, (_, path) in sources.origins(profile).items()
-            if path is not None and (path / "SKILL.md").is_file()}
+    selected = sources.selection(profile)
+    paths = {}
+    for name, (_, path) in sources.origins(profile, selected=selected).items():
+        if name in selected.pins:
+            approved_manifest(selected, name, path)
+        if path is not None and (path / "SKILL.md").is_file():
+            paths[name] = path
+    return paths
 
 
 def opencode_preview():
@@ -453,11 +460,23 @@ class Rehearsal:
             skills = stage / i.skills
             skills.mkdir(parents=True, exist_ok=True)
             installed = []
-            for name in sources.origins(i.name):
+            selection = sources.selection(i.name)
+            prior = None
+            for name in sources.origins(i.name, selected=selection):
                 live = i.root / i.skills / name
                 clean_path(live)
-                if manifest(live) is not None:
+                files = manifest(live)
+                if files is not None:
+                    if name in selection.pins and files != selection.pins[name]:
+                        # An older installed version may only be copied if the
+                        # active receipt still proves ownership of these bytes.
+                        if prior is None:
+                            prior = profile_plan(live.parent, i.name)
+                        if prior["changes"].get(name, {}).get("old") != files:
+                            raise ValueError(f"Unknown installed private copy: {name}")
                     shutil.copytree(live, skills / name)
+                    if manifest(skills / name) != files:
+                        raise ValueError(f"安装内容已变化：{name}")
                     installed.append(name)
             atomic_write(stage / "managed.json", json.dumps(sorted(installed)).encode())
             stage.rename(self.root)

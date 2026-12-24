@@ -16,7 +16,7 @@ def sha(data):
 
 def routing_preview(profile, raw):
     """Update only the dispatch paragraph and its method links on a frozen public layout."""
-    if profile not in sources.PUBLIC_ONLY or sources.selection(profile).root:
+    if profile not in sources.PUBLIC_ONLY or sources.selection(profile).root or sources.SHARED_MARKER in raw:
         raise ValueError("Routing-only update requires a public T3 profile")
     instruction_metrics(profile, raw)
     block = instruction_block(raw)
@@ -75,10 +75,12 @@ def prepare(profile, target, local=None, restore=None, *, routing_only=False, wi
         raw = (old or b"").decode("utf-8")
         selected = sources.selection(profile, local)
         block = instruction_block(raw)
+        if block and sources.SHARED_MARKER in block[1] and not selected.shared:
+            raise ValueError("Missing shared selection. Restore the source before updating")
         had_local = block and sources.LOCAL_HEADER in block[1]
         if had_local and not selected.root and not withdraw_private:
             raise ValueError("Missing local supplement. Explicit withdrawal required")
-        if withdraw_private and (not had_local or selected.root):
+        if withdraw_private and (not selected.shared or not had_local or selected.root):
             raise ValueError("Expected a personal to public transition")
         text, metrics = routing_preview(profile, raw) if routing_only else instruction_preview(profile, raw, local)
         candidate = text.encode("utf-8")

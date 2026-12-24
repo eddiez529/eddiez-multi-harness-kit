@@ -150,6 +150,76 @@ class Distribution(unittest.TestCase):
         with self.assertRaises(ValueError):
             pub.restore_plan(self.target, self.key, receipt)
 
+    def test_migrated_installation_rejects_legacy_configuration(self):
+        self.shared(self.key)
+        self.apply(lambda: pub.profile_plan(self.target, self.key, self.local))
+        path = self.root / "AGENTS.md"
+        preview = entries.execute(self.key, path, self.local)
+        entries.execute(self.key, path, self.local, apply_plan=preview["plan_sha256"])
+        before = path.read_bytes()
+        self.options = {}
+        self.set_config()
+        (self.local / "instances").rename(self.local / "old-sources")
+        with self.assertRaisesRegex(ValueError, "Missing shared selection"):
+            entries.execute(self.key, path, self.local)
+        self.options["private"] = {self.key: ["personal-infra-ops"]}
+        self.set_config()
+        with self.assertRaisesRegex(ValueError, "Missing shared selection"):
+            pub.profile_plan(self.target, self.key, self.local)
+        self.assertEqual(path.read_bytes(), before)
+
+    def test_external_only_and_reselection_preserve_ownership(self):
+        key = "t3-claude"
+        bundle = self.shared()
+        bundle["external_profiles"] = [key]
+        self.options["required_external"] = ["pdf"]
+        self.set_config()
+        build = lambda: pub.profile_plan(self.target, key, self.local)
+        with self.assertRaisesRegex(ValueError, "Required external"):
+            build()
+        files = self.fixture(self.local / "cache/pdf")
+        self.fixture_text(self.local / "cache/verified.json",
+                          json.dumps({"pdf": {"files": files, "pin": sources.LOCK["pdf"]}}))
+        self.assertNotIn("local shared", sources.instruction_body(key, self.local))
+        self.apply(build)
+        bundle["external_profiles"] = []
+        self.set_config()
+        self.assertNotIn("pdf", build()["inventory"])
+        self.apply(build)
+        bundle["external_profiles"] = [key]
+        self.set_config()
+        self.assertEqual(build()["managed"]["pdf"], files)
+
+    def test_legacy_private_merge_is_not_an_unrequested_withdrawal(self):
+        old, new = "workstation-toolchain", "personal-infra-ops"
+        files = self.fixture(self.target / old)
+        self.fixture(self.local / "skills" / new)
+        self.options["private"][self.key] = [new]
+        self.set_config()
+        receipt = self.root / "skill-publish-prior/plan.json"
+        plan = dict(profile=self.key, target=str(self.target), ownership_schema=2,
+                    inventory={old: dict(source="private")}, managed={old: files})
+        self.fixture_text(receipt, json.dumps(dict(status="applied", plan=plan)))
+        build = lambda: pub.profile_plan(self.target, self.key, self.local, baseline=receipt)
+        self.assertEqual(build()["inventory"][old]["state"], "merge")
+        installed = self.apply(build)
+        self.assertFalse((self.target / old).exists())
+        self.apply(lambda: pub.restore_plan(self.target, self.key, installed))
+        self.assertEqual(pub.manifest(self.target / old), files)
+
+    def test_workbench_rechecks_approved_files_before_copy(self):
+        self.shared(self.key)
+        with patch.dict(os.environ, MULTI_HARNESS_PRIVATE=str(self.local)):
+            sim = core.Rehearsal(self.root / "simulation",
+                                 core.Instance(self.key, "test", self.root / "source", "AGENTS.md", "config.toml"))
+            sim.root.mkdir(parents=True)
+            sim.record([])
+            preview = sim.skill_plan(["handbook"])
+            self.fixture_text(self.local / "skills/handbook/extra.txt", "unapproved")
+            with self.assertRaisesRegex(ValueError, "differ"):
+                sim.apply_skills(["handbook"], preview)
+            self.assertFalse((sim.root / "skills/handbook").exists())
+
     def test_cli_workbench_cold_and_restore(self):
         for profile in sources.TARGETS:
             root = self.root / profile
