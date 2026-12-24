@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 
 import skill_sources as sources
-from publish_skills import digest, publish_lock, verify_native_volume
+from publish_skills import current_receipt, digest, publish_lock, verify_native_volume
 from workbench.core import atomic_write, read, instruction_block, instruction_metrics, instruction_preview
 
 
@@ -75,8 +75,8 @@ def prepare(profile, target, local=None, restore=None, *, routing_only=False, wi
         raw = (old or b"").decode("utf-8")
         selected = sources.selection(profile, local)
         block = instruction_block(raw)
-        if block and sources.SHARED_MARKER in block[1] and not selected.shared:
-            raise ValueError("Missing shared selection. Restore the source before updating")
+        skill_root = target.parent / sources.HOSTS[profile].get("skills", "skills")
+        current_receipt(skill_root, profile, selected=selected)
         had_local = block and sources.LOCAL_HEADER in block[1]
         if had_local and not selected.root and not withdraw_private:
             raise ValueError("Missing local supplement. Explicit withdrawal required")

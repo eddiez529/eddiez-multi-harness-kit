@@ -21,7 +21,7 @@ T3_HOME = HOME / ".t3/userdata"
 STATE = Path(os.environ.get("LOCALAPPDATA", HOME)) / "MultiHarnessWorkbench"
 sys.path.insert(0, str(REPO))
 import skill_sources as sources
-from publish_skills import SOURCE, manifest, approved_manifest, profile_plan, verify_native_volume, digest
+from publish_skills import SOURCE, manifest, approved_manifest, current_receipt, require_selection, profile_plan, verify_native_volume, digest
 from workbench.operation_receipt import Operation
 
 BEGIN = "<!-- multi-harness:begin -->"
@@ -199,13 +199,23 @@ def instruction_sources(instance: Instance) -> tuple[str, str]:
 
 
 def instruction_preview(profile, raw, local=None, *, drafts=None):
+    require_selection(profile, sources.selection(profile, local), {}, raw)
     body = sources.instruction_body(profile, local, drafts=drafts)
     rendered = render_instruction(raw, body)
     return rendered, instruction_metrics(profile, rendered, allow_local=bool(sources.selection(profile, local).root))
 
 
-def packages(profile):
-    selected = sources.selection(profile)
+def host_selection(host):
+    """The rehearsal is a copy, but migration history belongs to its actual host."""
+    selected = sources.selection(host.name)
+    current_receipt(host.root / host.skills, host.name, selected=selected)
+    entry = (read(host.root / host.instruction) or b"").decode("utf-8")
+    require_selection(host.name, selected, {}, entry)
+    return selected
+
+
+def packages(profile, *, host=None):
+    selected = host_selection(host) if host else sources.selection(profile)
     paths = {}
     for name, (_, path) in sources.origins(profile, selected=selected).items():
         if name in selected.pins:
@@ -438,6 +448,7 @@ class Rehearsal:
             raise ValueError("演练目录与现役配置或 Git 主源重叠")
 
     def seed(self) -> None:
+        selection = host_selection(self.instance)
         if read(self.root / "managed.json") is not None:
             return
         i = self.instance
@@ -460,7 +471,6 @@ class Rehearsal:
             skills = stage / i.skills
             skills.mkdir(parents=True, exist_ok=True)
             installed = []
-            selection = sources.selection(i.name)
             prior = None
             for name in sources.origins(i.name, selected=selection):
                 live = i.root / i.skills / name
@@ -491,7 +501,7 @@ class Rehearsal:
         plan = {}
         clean_path(self.root / self.instance.skills)
         owned = set(self.installed())
-        choices = packages(self.instance.name)
+        choices = packages(self.instance.name, host=self.instance)
         if set(selected) - choices.keys():
             raise ValueError("当前目标没有这些可用来源，请取消旧项或核实配置")
 
@@ -524,7 +534,7 @@ class Rehearsal:
                 target = base / name
                 staged = backup / ("new-" + name)
                 if after is not None:
-                    shutil.copytree(packages(self.instance.name)[name], staged)
+                    shutil.copytree(packages(self.instance.name, host=self.instance)[name], staged)
                     operation.event("stage", staged)
                     if manifest(staged) != after:
                         raise ValueError(f"源码已变化：{name}")

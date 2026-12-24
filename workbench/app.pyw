@@ -346,7 +346,7 @@ class Workbench(tk.Tk):
             child.destroy()
         self.skill_cells.clear()
         for target in self.targets:
-            for name in sorted(packages(target.name).keys() | installed[target.name]):
+            for name in sorted(packages(target.name, host=target).keys() | installed[target.name]):
                 self.skill_cells[target.name, name] = tk.BooleanVar(value=name in installed[target.name])
         for row, name in enumerate(name for name in names if name in self.common_skills):
             ttk.Label(self.matrix, text=name).grid(row=row, column=0, sticky="w", padx=7, pady=4)

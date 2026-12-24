@@ -215,7 +215,12 @@ def approved_manifest(selected, name, folder):
     return files
 
 
-def current_receipt(target, profile):
+def require_selection(profile, selected, previous, entry=""):
+    if not selected.shared and (previous.get("shared") or sources.SHARED_MARKER in entry):
+        raise ValueError(f"Missing shared selection for {profile}. Restore the source before updating")
+
+
+def current_receipt(target, profile, *, selected=None):
     """Resolve the latest shared selection without depending on a mounted source."""
     pointer = sources.check_location(target.parent / ".multi-harness-current.json")
     if not pointer.exists():
@@ -232,6 +237,8 @@ def current_receipt(target, profile):
     if (state["sha256"] != digest(record) or record["status"] != "applied"
             or plan.get("profile") != profile or plan["target"] != str(target)):
         raise ValueError("Current installation receipt mismatch")
+    if selected is not None:
+        require_selection(profile, selected, plan.get("selection", {}))
     return path
 
 
@@ -246,7 +253,7 @@ def profile_plan(target, profile, local=None, cache=None, baseline=None, *,
     selected = sources.selection(profile, local)
     owner = selected.registry if selected.root else {}
     known = owner.get('managed', {}).get(profile, {})
-    current = current_receipt(target, profile)
+    current = current_receipt(target, profile, selected=selected)
     if current and baseline and Path(baseline) != current:
         raise ValueError("Use the latest applied Skill receipt")
     prior_private = set()
@@ -276,8 +283,7 @@ def profile_plan(target, profile, local=None, cache=None, baseline=None, *,
             prior_private = set(plan.get("private_names", ())) | {
                 n for n, item in plan.get("inventory", {}).items() if item.get("source") == "private"}
             prior_selection = plan.get("selection", {"personal": bool(prior_private)})
-            if prior_selection.get("shared") and not selected.shared:
-                raise ValueError("Missing shared selection. Restore the source before updating")
+            require_selection(profile, selected, prior_selection)
             if plan.get("selection", {}).get("personal") and not selected.root and not withdraw_private:
                 raise ValueError("Missing personal selection. Preview explicit withdrawal separately")
             if plan.get("ownership_schema") == 2:

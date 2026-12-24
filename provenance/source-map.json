@@ -1274,13 +1274,13 @@
       "destination": "publish_instructions.py",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "c2d19a61de687c1534d85dede5bb9dd91a5528b3f037490b20ae297a0dab6932"
+      "target_sha256": "1c43060eb2c6825883ed77a17370b385c8562758d87ef3c67cf62748fc96d475"
     },
     {
       "destination": "publish_skills.py",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "7a7ab2d75384e5362a82cbe4a6b5c0f0256ee5641254ebfbf0cd489dee98a799"
+      "target_sha256": "680c9740c355bc21fe18e83bc137d7df6eff26ed7f2e57e9f88a3f4619fab8f4"
     },
     {
       "destination": "references/INDEX.md",
@@ -2200,7 +2200,7 @@
       "destination": "test_distribution.py",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "ac8172e7ad8198d1f223c967b80e65df6cc9046e71f116275807dbbb59d9713f"
+      "target_sha256": "2daf044d510ce877498056bf1d8f04bdb1575ee711ab4f4060204c87ffebf60e"
     },
     {
       "destination": "test_layer_delivery.py",
@@ -2224,13 +2224,13 @@
       "destination": "workbench/app.pyw",
       "kind": "repository-native",
       "note": "Monorepo public workbench component.",
-      "target_sha256": "cb132280f739cac7029bc385267bfd69c5f9b00611a9a0f9e60eb3f5a135c05b"
+      "target_sha256": "f5157122688d9c0bb689069866431405ccdbd05c730502d1a449a9c359671be8"
     },
     {
       "destination": "workbench/core.py",
       "kind": "repository-native",
       "note": "Monorepo public workbench component.",
-      "target_sha256": "3ad3732c07ac0b172d0222fc2d537587b3b6af24237259397729cb2be73c81f0"
+      "target_sha256": "fce5413601266da570035559b4c7e4b083a249d0fee4672c188abe4a9d7bfb11"
     },
     {
       "destination": "workbench/facility.en.md",

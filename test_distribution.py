@@ -220,6 +220,44 @@ class Distribution(unittest.TestCase):
                 sim.apply_skills(["handbook"], preview)
             self.assertFalse((sim.root / "skills/handbook").exists())
 
+    def test_rehearsal_cannot_downgrade_an_already_migrated_host(self):
+        for name in ("t3-codex", "t3-agy"):
+            with self.subTest(name=name), patch.dict(os.environ, MULTI_HARNESS_PRIVATE=str(self.local)):
+                home = self.root / name
+                spec = sources.HOSTS[name]
+                host = core.Instance(name, name, home, spec["entry"], spec["mcp"], spec.get("skills", "skills"))
+                target = home / host.skills
+                target.mkdir(parents=True)
+                slug = "personal-infra-ops"
+                source = self.local / "skills" / slug
+                files = self.fixture(source)
+                self.options = dict(shared_private=dict(profiles=[name], external_profiles=[],
+                                                        skills={slug:dict(files=files)}))
+                for scope in ("shared", "t3"):
+                    self.fixture_text(self.local / f"instances/{scope}.md", "approved")
+                self.set_config()
+                build = lambda: pub.profile_plan(target, name)
+                pub.publish(target, (), build(), build)
+                demo = core.Rehearsal(self.root / "existing", host)
+                demo.seed()
+                expected = demo.skill_plan([slug])
+                self.options = dict(private={name:[slug]})
+                self.set_config()
+                self.fixture_text(source / "extra.log", "unapproved source")
+                self.fixture_text(target / slug / "extra.log", "unapproved live")
+                fresh = core.Rehearsal(self.root / "fresh", host)
+                for f in (fresh.seed, demo.seed, lambda: demo.skill_plan([slug]),
+                          lambda: demo.apply_skills([slug], expected), build,
+                          lambda: entries.prepare(name, home / spec["entry"])):
+                    with self.assertRaisesRegex(ValueError, "Missing shared selection"):
+                        f()
+                self.assertFalse(fresh.root.exists())
+                self.assertEqual(pub.manifest(demo.root / host.skills / slug), files)
+                # The same legacy config is still valid on a never-migrated host.
+                legacy = core.Instance(name, name, self.root / "other", host.instruction, host.mcp, host.skills)
+                self.assertIn(slug, core.packages(name, host=legacy))
+                source.rename(self.local / ("prior-" + name))
+
     def test_cli_workbench_cold_and_restore(self):
         for profile in sources.TARGETS:
             root = self.root / profile
