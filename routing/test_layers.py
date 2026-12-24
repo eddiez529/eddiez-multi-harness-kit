@@ -319,6 +319,22 @@ class AttemptWindowTests(RoutingCase):
             row = self.submit(str(i))
         self.assertEqual((row["streak"], row["window_failures"], row["paused"]), (3, 3, True))
 
+    def test_short_grant_does_not_reset_the_next_three_failure_stop(self):
+        self.fail_three()
+        self.event("resume", "one-repair", allow=1)
+        self.assertTrue(self.submit("fourth")["paused"])
+        self.event("resume", "more-repairs", allow=3)
+        fifth = self.submit("fifth")
+        self.assertEqual((fifth["window_failures"], fifth["paused"]), (2, False))
+        sixth = self.submit("sixth")
+        self.assertEqual((sixth["streak"], sixth["window_failures"], sixth["remaining"]), (6, 3, 1))
+        self.assertTrue(sixth["paused"])
+        with self.assertRaises(ValueError):
+            self.event("begin", "seventh")
+        self.event("begin", "independent", key="other")
+        self.event("passed", "independent", key="other", effect="final")
+        self.assertTrue(attempts.status("A", "mail")["paused"])
+
     def test_only_one_more_and_no_silent_renewal(self):
         self.fail_three()
         reopened = self.event("resume", "one-more", allow=1)

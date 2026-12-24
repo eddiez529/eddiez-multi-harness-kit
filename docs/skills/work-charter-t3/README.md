@@ -94,6 +94,8 @@ When connecting to a service or testing recovery, compare the project's actual d
 
 Persistent sessions retain their goals, authority, and stopping conditions. At each milestone, check what has changed for the final user. If peripheral improvements keep passing but the main workflow is still blocked, revisit the approach and its assumptions.
 
+Reviewers distinguish what they reproduced from what users can encounter and explain the consequences of leaving a problem unresolved. A new trigger for the same problem still counts against the original acceptance condition. When a finding changes the decision to continue, weigh the cost of fixing and verifying it. Routine improvements can wait.
+
 Whoever obtained an authorization manages the remaining allowance and its transfer. O usually controls shared team resources. Count attempts against the same acceptance condition across threads, parallel tasks, and internal retries. Restore visibility before retrying an opaque failure. After two consecutive failures, test shared assumptions. After a third, pause related repairs, retries, and assignments, review the incident, and ask the user to decide. Intervene earlier when chances are scarce or consequences significant.
 
 [Coordination and recovery](../../../skills/work-charter-t3/references/coordination-and-recovery.md) · [Reassessment](../project-reassessment/README.md) · [Retrospectives](../retrospective-and-rules/README.md)

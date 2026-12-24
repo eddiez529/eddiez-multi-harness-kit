@@ -48,6 +48,8 @@ For the time zone issue above, export the same 23:30 record again. Read it back 
 
 ## Retry, pause, and recovery
 
+If the user allows one more attempt, stop when it is spent. If that attempt failed and the user later authorizes more work, the failure still counts in the current window. Pause on the third failure at the same condition even if an allowance remains.
+
 Establish whether the previous action took effect. If it may already have succeeded, reconcile the original record before resubmitting. Restore visibility when the cause is unknown. Preserve irreversible, scarce, or expensive opportunities for their intended purpose.
 
 - After two failures at the same acceptance condition, test the shared premise. A peripheral fix matters only if it addresses what blocked the outcome.
