@@ -126,6 +126,223 @@ class Facility(unittest.TestCase):
         self.commit_config()
         self.assertNotIn("thread", fc.execute("route", self.scope, None, role="ops"))
 
+    def ready(self):
+        self.cfg["contact_version"] = 2
+        self.commit_config()
+        item = self.check()["cases"][0]
+        closed = self.submit(item, fingerprint=item["fingerprint"])["cases"][0]
+        self.assertFalse(closed["open"])
+        return dict(asset="service", event=item["event"], party="ops",
+                    purpose="recovery", request="restore")
+
+    def contact(self, request, action, key, **fields):
+        packet = dict(request, action=action, id=key, reference=fields.pop("reference", key), **fields)
+        return self.check("record", packet)
+
+    def test_verify_partial_reply_new_evidence_and_late_revision(self):
+        req = self.ready()
+        self.contact(req, "notice", "question", expect="verify")
+        first = self.contact(req, "answered", "client")
+        self.assertIn("result-unverified", first["cases"][0]["reasons"])
+        self.assertEqual(self.contact(req, "answered", "client")["receipt"], "duplicate")
+        second = self.contact(req, "answered", "restore-test")
+        self.assertNotEqual(second["signal"], first["signal"])
+        self.assertEqual(second["cases"][0]["contacts"]["ops:restore"]["answer"], "restore-test")
+        for changes in (dict(answer="client"), dict(answer="restore-test", reference="restore-test")):
+            with self.assertRaises(ValueError):
+                self.contact(req, "resolved", "rejected", **changes)
+        done = self.contact(req, "resolved", "decision", answer="restore-test")
+        self.assertEqual(done["unresolved"], 0)
+        self.assertEqual(self.check()["unresolved"], 0)
+        late = self.contact(req, "answered", "erratum")["cases"][0]
+        self.assertIn("reassess-result", late["reasons"])
+        self.assertEqual([r["reference"] for r in late["evidence_refs"] if "request" in r],
+                         ["question", "client", "restore-test", "decision", "erratum"])
+        replay = self.contact(req, "resolved", "decision", answer="restore-test")
+        self.assertEqual(replay["receipt"], "duplicate")
+        self.assertEqual(replay["unresolved"], 1)
+        self.assertFalse(self.contact(req, "resolved", "rechecked", answer="erratum")["cases"][0]["open"])
+
+    def test_handover_replay_cannot_reopen_by_spelling_out_or_inheriting_goal(self):
+        req = self.ready()
+        self.contact(req, "notice", "q", expect="verify")
+        self.contact(req, "answered", "first", reference="login")
+        self.contact(req, "answered", "second", reference="restore", expect="verify")
+        done = self.contact(req, "resolved", "decision", answer="second")
+        for ref, fields in [("login", {"expect": "verify"}), ("restore", {})]:
+            replay = self.contact(req, "answered", "copy-" + ref, reference=ref, **fields)
+            self.assertEqual(replay["receipt"], "duplicate")
+            self.assertEqual(replay["cases"], done["cases"])
+        with self.assertRaisesRegex(ValueError, "request-goal-conflict"):
+            self.contact(req, "answered", "wrong", reference="login", expect="reply")
+        with self.assertRaisesRegex(ValueError, "record-evidence-conflict"):
+            self.contact(req, "answered", "conflict", reference="login", fingerprint="0" * 64)
+        with self.assertRaisesRegex(ValueError, "record-id-conflict"):
+            self.contact(req, "answered", "first", reference="restore", expect="verify")
+        late = self.contact(req, "answered", "third", reference="new-result", expect="verify")
+        self.assertEqual(late["cases"][0]["reasons"], ["reassess-result"])
+
+    def test_delivery_answer_acceptance_and_unknown_are_separate(self):
+        req = self.ready()
+        info = dict(req, purpose="update", request="news")
+        ask = dict(req, purpose="question", request="version")
+        self.contact(req, "notice", "q", expect="verify")
+        self.contact(ask, "notice", "q2", expect="reply")
+        self.contact(info, "unknown", "q3", expect="delivery")
+        self.contact(req, "accepted", "received")
+        with self.assertRaises(ValueError):
+            self.contact(req, "resolved", "early", answer="received")
+        self.contact(req, "answered", "test")
+        self.contact(req, "resolved", "confirm", answer="test")
+        self.contact(ask, "delivered", "sent")
+        result = self.contact(ask, "answered", "version-info")["cases"][0]
+        self.assertEqual(result["reasons"], ["check-existing-delivery"])
+        self.assertEqual(result["contacts"]["ops:news"]["status"], "unknown")
+        self.assertEqual(self.contact(info, "delivered", "receipt")["unresolved"], 0)
+        with self.assertRaises(ValueError):
+            self.contact(ask, "resolved", "invalid", answer="version-info")
+
+    def test_resolution_cannot_close_independent_gaps_or_other_party(self):
+        req = self.ready()
+        self.contact(req, "notice", "q", expect="verify")
+        self.contact(dict(req, party="client"), "unknown", "pending", expect="delivery")
+        self.contact(req, "answered", "response")
+        self.cfg["assets"]["service"]["recovery"] = "missing"
+        self.source("missing", {"value": "private-value"}).unlink()
+        self.source("test", {"value": "wrong-version"})
+        self.commit_config()
+        self.check()
+        result = self.contact(req, "resolved", "ok", answer="response")["cases"][0]
+        self.assertEqual(result["contacts"]["ops:restore"]["status"], "resolved")
+        self.assertTrue({"check-existing-delivery", "consumer-unverified", "recovery-unknown"}
+                        <= set(result["reasons"]))
+
+    def test_legacy_answer_supplements_are_preserved_without_changing_expectation(self):
+        item = self.check()["cases"][0]
+        self.submit(item, fingerprint=item["fingerprint"])
+        req = dict(asset="service", event=item["event"], party="ops", request="r", purpose="version")
+        self.contact(req, "notice", "q")
+        self.contact(req, "answered", "one")
+        r = self.contact(req, "answered", "two")
+        self.assertEqual(r["receipt"], "recorded")
+        self.assertEqual(r["unresolved"], 0)
+        with self.assertRaisesRegex(ValueError, "record-id-conflict"):
+            self.contact(req, "answered", "two", reference="one")
+        self.assertEqual(self.contact(req, "answered", "three", reference="two")["receipt"], "duplicate")
+        self.cfg["contact_version"] = 2
+        self.commit_config()
+        self.assertEqual(self.check()["unresolved"], 0)
+        with self.assertRaises(ValueError):
+            self.contact(req, "answered", "four", expect="verify")
+
+    def test_only_route_change_and_legacy_comparison(self):
+        item = self.check()["cases"][0]
+        self.submit(item, fingerprint=item["fingerprint"])
+        path = self.state / "facility-state.json"
+        state = json.loads(path.read_bytes())
+        self.cfg["bindings"][0]["thread"] = "successor"
+        self.commit_config()
+        result = self.check("status")
+        self.assertFalse(result["gaps"])
+        self.assertEqual(result["unresolved"], 0)
+        self.assertEqual(result["checked"], state["checked"])
+        self.assertEqual(fc.execute("route", self.scope, None, role="ops")["thread"], "successor")
+        state.pop("observation_basis")
+        self.assertEqual(fc.summary(self.cfg, state, fc.now())["gaps"]["scope"], "recheck-required")
+        self.cfg["bindings"][0]["active"] = False
+        self.commit_config()
+        result = self.check("status")
+        self.assertEqual(result["cases"][0]["reasons"], ["owner-unverified"])
+        self.assertEqual(result["gaps"], {})
+        self.cfg["sources"]["actual"]["origin"] = "new"
+        self.commit_config()
+        self.assertEqual(self.check("status")["gaps"]["actual"], "recheck-required")
+
+    def test_binding_change_during_write_still_conflicts(self):
+        self.check()
+        path = self.state / "facility-state.json"
+        before = path.read_bytes()
+        old = fc.collect
+        def concurrent(cfg, state, stamp):
+            old(cfg, state, stamp)
+            self.cfg["bindings"][0]["thread"] = "replacement"
+            self.commit_config()
+        with patch.object(fc, "collect", concurrent), self.assertRaisesRegex(ValueError, "changed-config"):
+            self.check()
+        self.assertEqual(before, path.read_bytes())
+
+    def test_contact_upgrade_and_rollback_fence(self):
+        item = self.check()["cases"][0]
+        req = dict(asset="service", event=item["event"], party="ops", purpose="check", request="q")
+        path = self.state / "facility-state.json"
+        before = path.read_bytes()
+        with self.assertRaisesRegex(ValueError, "upgrade-contacts-first"):
+            self.contact(req, "notice", "q", expect="verify")
+        self.assertEqual(before, path.read_bytes())
+        self.cfg["contact_version"] = 2
+        self.commit_config()
+        self.contact(req, "notice", "q", expect="verify")
+        self.contact(req, "answered", "first")
+        before = path.read_bytes()
+        self.assertEqual(json.loads(before)["schema"], 2)
+        del self.cfg["contact_version"]
+        self.commit_config()
+        for mode in ("scan", "record"):
+            with self.assertRaisesRegex(ValueError, "upgrade-contacts-first"):
+                self.check(mode)
+        self.assertIn("result-unverified", self.check("status")["cases"][0]["reasons"])
+        self.assertEqual(before, path.read_bytes())
+        self.cfg["contact_version"] = 2
+        self.commit_config()
+        self.assertIn("result-unverified", self.check()["cases"][0]["reasons"])
+
+    def test_legacy_scan_cannot_reuse_an_obsolete_observation_basis(self):
+        self.check()
+        state = json.loads((self.state / "facility-state.json").read_bytes())
+        # Simulate an older writer scanning a different consumer scope.
+        state["configuration"] = fc.digest(dict(self.cfg, owners={"ops": "another"}))
+        view = fc.summary(self.cfg, state, fc.now())
+        self.assertEqual(view["gaps"]["scope"], "recheck-required")
+
+    def test_coverage_gap_survives_new_success_and_contact_completion(self):
+        self.cfg["projects"]["app"] = dict(path=str(self.data), kind="git")
+        scans = [({"basis": basis}, {}) for basis in ("baseline", "branch-changed", "compared")]
+        with patch.object(fc, "paths_changed", side_effect=scans):
+            req = self.ready()
+            first = self.check("status")["last_success"]
+            self.contact(req, "notice", "question", expect="verify")
+            self.contact(req, "answered", "answer")
+            self.check()
+            self.contact(req, "resolved", "decision", answer="answer")
+            r = self.check()
+        self.assertEqual(r["unresolved"], 0)
+        self.assertEqual(r["gaps"]["project:app"], "branch-changed")
+        self.assertEqual(r["last_success"], first)
+        self.assertEqual(r["project_success"]["app"], r["checked"])
+        self.assertEqual(r["sources"]["plan"]["last_success"], r["checked"])
+
+    def test_same_project_roles_and_immutable_request(self):
+        self.cfg["owners"]["budget"] = "project-a"
+        self.cfg["bindings"].append(dict(self.cfg["bindings"][0], owner="budget", thread="active"))
+        req = self.ready()
+        self.contact(req, "notice", "start", expect="verify")
+        self.contact(req, "unknown", "uncertain")
+        self.cfg["bindings"][0]["active"] = False
+        self.commit_config()
+        self.assertEqual(fc.execute("route", self.scope, None, role="ops")["status"], "unbound")
+        self.assertEqual(fc.execute("route", self.scope, None, role="budget")["thread"], "active")
+        with self.assertRaisesRegex(ValueError, "reconcile-first"):
+            self.contact(dict(req, request="again"), "notice", "second", expect="reply")
+        with self.assertRaisesRegex(ValueError, "request-goal-conflict"):
+            self.contact(req, "answered", "answer", expect="reply")
+        with self.assertRaisesRegex(ValueError, "request-already-bound"):
+            self.contact(dict(req, purpose="other"), "answered", "answer")
+        self.cfg["bindings"].append(dict(self.cfg["bindings"][0], active=True, thread="successor"))
+        self.commit_config()
+        self.assertEqual(fc.execute("route", self.scope, None, role="ops")["thread"], "successor")
+        self.assertEqual(self.check("status")["cases"][0]["contacts"]["ops:restore"]["status"], "unknown")
+        self.assertIn("result-unverified", self.contact(req, "answered", "answer")["cases"][0]["reasons"])
+
     def test_offline_partial_previous_kept(self):
         self.check()
         (self.data / "plan.json").unlink()

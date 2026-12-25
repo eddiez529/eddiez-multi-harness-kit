@@ -6,6 +6,7 @@
 
 ```sh
 python -I -B scripts/facility_check.py status --scope /private/inputs.json --state /private/history --brief
+python -I -B scripts/facility_check.py status --scope /private/inputs.json --state /private/history
 python -I -B scripts/facility_check.py inspect --scope /private/inputs.json --state /private/history
 python -I -B scripts/facility_check.py route --scope /private/inputs.json --owner ops
 ```
@@ -61,9 +62,35 @@ python -I -B scripts/facility_check.py route --scope /private/inputs.json --owne
 | plan、checkpoint、withdrawn | 登记计划、原验收节点已到或有据撤回未实施计划 |
 | reported、rollback、failed | 回报实施、回退或失败。未匹配时查明发生标识与效果 |
 | impact、unaffected | 由 party 指定需核对的使用方，或据原件登记其无需调整 |
-| notice、unknown、accepted、answered | 保留原目的 purpose、请求键 request 和接收职责 party。效果未知先核对，已答复不反向重问 |
+| notice、unknown、accepted、answered | 保留原目的 purpose、请求键 request 和接收职责 party。效果未知先对账，已有答复时查原件和还缺的证据 |
+| delivered、resolved | 新版按约定登记送达证明或发起方的核实结果，见下节 |
 
 状态目录仅由一个写入者使用。差额、事件与进度一次原子替换。记录 ID 不能跨事项复用。重放同一记录不新增事项。检查中止时先查原投递、任务进程和上次状态；残留锁或空间不足须核对后由有权负责人处置，不自动删除或重置。历史达到本机预算时保全旧档和未决项再调整。工具不自动消除争议、决定退役或执行生产操作。
+
+## 请求需要什么结果
+
+先用完整 `status` 看 `cases` 里的 `contacts` 和 `evidence_refs`。只换负责人不会使新版已核实的采集依据失效，发送前仍须另核接任人。来源、范围或使用方改变，或旧状态缺少可比较依据时，先提示待核。分别看最近执行 `checked`、最近完整成功 `last_success`、各来源 `sources` 和各项目 `project_success` 的时间。局部有新结果时，历史断档仍可能存在。
+
+**按需启用新版回执。** 先核实手动入口与定时任务均支持新版，暂停旧写入，备份范围、状态和未决项，在副本上演练后再在范围文件顶层加 `"contact_version": 2`。旧请求保留原义，不追补验收。新请求在首条 `notice` 或 `unknown` 指定 `expect`，后续沿用。未指定时仍按旧方式等答复。指定写入者核实原件后登记。程序不认证签字人，不发送消息，也不批准执行。
+
+| expect | 收尾依据 |
+|---|---|
+| delivery | 取得约定送达证明后登记 delivered。入队只证明提交。已核实的接收或答复也能证明送达 |
+| reply | 收到实质答复后登记 answered |
+| verify | answered 后仍待核。发起方按原目标核对后，登记 resolved，用 answer 指向最新答复的记录号，reference 指向独立的确认回执 |
+
+在原任务留好回传位置。发送前登记 notice，结果不清登记 unknown，先查原投递。按同一请求补证，用新记录号和新引用。以下四行各为一份独立的 `--input` 文件，逐次登记。登录成功时仍缺恢复依据。
+
+```jsonl
+{"asset":"shared-service","occurrence":"roll-2","party":"ops","purpose":"restore","request":"q1","id":"n1","action":"notice","expect":"verify","reference":"original-task"}
+{"asset":"shared-service","occurrence":"roll-2","party":"ops","purpose":"restore","request":"q1","id":"a1","action":"answered","reference":"login-check"}
+{"asset":"shared-service","occurrence":"roll-2","party":"ops","purpose":"restore","request":"q1","id":"a2","action":"answered","reference":"restore-test"}
+{"asset":"shared-service","occurrence":"roll-2","party":"ops","purpose":"restore","request":"q1","id":"d1","action":"resolved","answer":"a2","reference":"caller-confirmation"}
+```
+
+同一记录号重放相同内容不重复写，内容冲突会报错。确认后新增答复保留原裁定并提示复核。核销一次请求不影响其他接收人的未知投递、使用方、运行、恢复、未读线索或覆盖缺口。
+
+**回退前保存所有增量。** 旧工具拒绝新版范围，也无法读写已登记新版请求的状态。此时保留新版程序查阅和处理未决项。无法无损交还时暂停写入，不改低版本号或用旧备份覆盖新记录。
 
 ## 路径线索与送达范围
 

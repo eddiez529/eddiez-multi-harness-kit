@@ -16,9 +16,9 @@ from .operation_receipt import now, safe, write_json
 ERRORS = (ValueError, KeyError, TypeError, IndexError, OSError, ImportError,
           AttributeError, RecursionError, OverflowError, subprocess.SubprocessError)
 STAGES = {"intent", "selected", "runtime", "recovery"}
-ACTIONS = {"plan", "reported", "rollback", "failed", "impact", "unaffected",
-           "notice", "unknown", "accepted", "answered", "checkpoint", "withdrawn"}
-CONTACT = {"notice", "unknown", "accepted", "answered"}
+CONTACT = {"notice", "unknown", "delivered", "accepted", "answered", "resolved"}
+ACTIONS = CONTACT | {"plan", "reported", "rollback", "failed", "impact", "unaffected",
+                     "checkpoint", "withdrawn"}
 
 
 def route(config, role, stamp, *, reveal=False):
@@ -43,7 +43,10 @@ def route(config, role, stamp, *, reveal=False):
 def validate(config):
     require(config["schema"] == 1 and config["assets"] and config["owners"])
     require(set(config) <= {"schema", "identity", "scope", "environment", "owners",
-                            "assets", "bindings", "sources", "projects", "due_hours", "uncovered"})
+                            "assets", "bindings", "sources", "projects", "due_hours", "uncovered",
+                            "contact_version"})
+    if "contact_version" in config:
+        require(type(config["contact_version"]) is int and config["contact_version"] == 2)
     for k in ("identity", "scope", "environment"):
         alias(config[k])
     for k, v in config["owners"].items():
@@ -136,6 +139,29 @@ def case(state, asset, event, stamp):
     return state["cases"].setdefault(asset + ":" + event, checkpoint(asset, event, stamp))
 
 
+def check_contact(row, history):
+    """One immutable request per recipient and purpose. Never infer a new goal from a reply."""
+    action = row["action"]
+    if not history:
+        require(action not in {"delivered", "resolved"}, "missing-request")
+        if "expect" in row:
+            require(action in {"notice", "unknown"}, "missing-request")
+        return
+    goal = history[0].get("expect")
+    last = history[-1]
+    if action == "resolved":
+        require(goal == "verify" and last["action"] == "answered" and
+                row["answer"] == last["id"], "check-latest-answer")
+        require(all(r["reference"] != row["reference"] for r in history), "need-decision-reference")
+    elif action == "delivered":
+        require(goal and last["action"] in {"notice", "unknown"}, "reconcile-first")
+    elif action != "answered":
+        require(action != "notice" and last["action"] not in {"answered", "resolved"},
+                "reconcile-first")
+        if action == "unknown":
+            require(last["action"] == "notice", "reconcile-first")
+
+
 def record(cfg, state, packet, stamp):
     """Record a minimal authorized reference. Never use receipt text as instructions."""
     if isinstance(packet, dict) and packet.get("action") == "seen":
@@ -147,15 +173,19 @@ def record(cfg, state, packet, stamp):
         require(batch["project"] == packet["project"])
         del state["pending"][key]
         return "recorded"
-    require(isinstance(packet, dict) and set(packet) <= {
-        "id", "asset", "event", "occurrence", "action", "party", "reference",
-        "fingerprint", "request", "purpose"})
+    require(isinstance(packet, dict))
     name = alias(packet["asset"])
     require(name in cfg["assets"])
     who = alias(packet["party"])
     require(who in cfg["owners"])
     action = packet["action"]
     require(action in ACTIONS)
+    fields = {"id", "asset", "event", "occurrence", "action", "party", "reference", "fingerprint"}
+    if action in CONTACT:
+        fields.update({"request", "purpose", "expect"})
+    if action == "resolved":
+        fields.add("answer")
+    require(set(packet) <= fields)
     require(("event" in packet) != ("occurrence" in packet))
     event = alias(packet["event"]) if "event" in packet else event_id(
         packet["occurrence"], cfg["sources"][cfg["assets"][name]["primary"]].get("namespace", ""))
@@ -170,7 +200,15 @@ def record(cfg, state, packet, stamp):
         row["fingerprint"] = value
     if action in CONTACT:
         row.update(request=alias(packet["request"]), purpose=alias(packet["purpose"]))
+        if "expect" in packet:
+            require(packet["expect"] in {"delivery", "reply", "verify"})
+            row["expect"] = packet["expect"]
+        if action == "resolved":
+            row["answer"] = alias(packet["answer"])
+        if "expect" in packet or action in {"delivered", "resolved"}:
+            require(cfg.get("contact_version") == 2, "upgrade-contacts-first")
     obj = case(state, name, event, stamp)
+    history = []
     for other in state["cases"].values():
         for existing in other["records"]:
             if existing["id"] == row["id"]:
@@ -182,9 +220,21 @@ def record(cfg, state, packet, stamp):
                     require(same, "request-already-bound")
                 if same:
                     require(existing["request"] == row["request"], "reconcile-first")
-                    if existing["action"] == action:
-                        return "duplicate"
-                    require(existing["action"] != "answered" and action != "notice", "reconcile-first")
+                    history.append(existing)
+    if action in CONTACT:
+        # ID conflicts above compare the original payload. Across IDs the goal
+        # belongs to the request, whether the writer repeats it or inherits it.
+        if history:
+            goal = history[0].get("expect")
+            require(row.get("expect", goal) == goal, "request-goal-conflict")
+            for prior in history:
+                if prior["action"] == action and prior["reference"] == row["reference"]:
+                    require(prior.get("answer") == row.get("answer") and
+                            prior.get("fingerprint") == row.get("fingerprint"), "record-evidence-conflict")
+                    return "duplicate"
+        check_contact(row, history)
+        if "expect" in row:
+            state["schema"] = 2  # old readers must reject the state even if the scope is rolled back
     if action == "withdrawn":
         require(not obj["evidence"] and any(r["action"] == "plan" for r in obj["records"]))
     obj["records"].append(row)
@@ -320,20 +370,47 @@ def collect(cfg, state, stamp):
                                               set(row["members"]))
 
 
+def contact_summary(records, reasons):
+    contacts = {}
+    for row in records:
+        if row["action"] not in CONTACT:
+            continue
+        key = row["party"] + ":" + row["request"]
+        entry = contacts.setdefault(key, dict(party=row["party"], purpose=row["purpose"],
+                                               expect=row.get("expect", "legacy")))
+        entry["status"] = row["action"]
+        if row["action"] == "answered":
+            entry["answer"] = row["id"]
+        elif row["action"] == "resolved":
+            entry["decision"] = row["id"]
+    for entry in contacts.values():
+        status = entry["status"]
+        if status == "answered" and entry["expect"] == "verify":
+            entry["pending"] = "reassess-result" if "decision" in entry else "result-unverified"
+        elif status not in {"answered", "resolved"} and not (
+                entry["expect"] == "delivery" and status in {"delivered", "accepted"}):
+            entry["pending"] = "check-existing-delivery"
+        if "pending" in entry:
+            reasons.add(entry["pending"])
+    return contacts
+
+
 def assess(cfg, state, obj, stamp):
     name, event = obj["asset"], obj["event"]
     records = obj["records"]
     actions = {r["action"] for r in records}
     fact = obj["evidence"]
-    report = {"asset": name, "event": event, "since": obj["since"]}
+    reasons = set(obj["gaps"])
+    contacts = contact_summary(records, reasons)
+    report = {"asset": name, "event": event, "since": obj["since"], "contacts": contacts,
+              "evidence_refs": [{k: v for k, v in r.items() if k != "fingerprint"} for r in records]}
     if name not in cfg["assets"]:
-        return dict(report, open=True, reasons=["asset-removed"])
+        return dict(report, open=True, reasons=sorted(reasons | {"asset-removed"}))
     spec = cfg["assets"][name]
     primary = spec["primary"]
     current = state["current"].get(name) == event
     observations = state["observations"]
     issues = state["issues"]
-    reasons = set(obj["gaps"])
     owner = route(cfg, spec["owner"], stamp)
     value = fact.get("value")
     if fact:
@@ -437,17 +514,10 @@ def assess(cfg, state, obj, stamp):
     if current and not complete:
         reasons.add("coverage-gap")
 
-    contacts = {}
-    for r in records:
-        if r["action"] in CONTACT:
-            contacts[r["party"] + ":" + r["request"]] = {"party": r["party"], "status": r["action"], "purpose": r["purpose"]}
-    report["contacts"] = contacts
-    report["evidence_refs"] = [dict(id=r["id"], party=r["party"], action=r["action"],
-                                     reference=r["reference"]) for r in records]
-    if any(r["status"] != "answered" for r in contacts.values()):
-        reasons.add("check-existing-delivery")
     if "check-existing-delivery" in reasons:
         report["next"] = "reconcile-contact"
+    elif reasons & {"result-unverified", "reassess-result"}:
+        report["next"] = "verify-original-goal"
     elif "follow-up-due" in reasons:
         report["next"] = "check-owner-and-authority" if not contacts else "check-prior-answer"
     elif "check-handoff" in reasons:
@@ -459,13 +529,26 @@ def assess(cfg, state, obj, stamp):
     return report
 
 
+def observation_basis(cfg, configuration):
+    # Pair with the full digest. A legacy scan can replace configuration while
+    # carrying an older, unrecognised observation_basis through unchanged.
+    return {"configuration": configuration,
+            "digest": digest({k: v for k, v in cfg.items() if k != "bindings"})}
+
+
 def summary(cfg, state, stamp):
     issues = dict(state["issues"])
     last = state.get("last_success")
     if not state.get("checked"):
         issues["check"] = "never-run"
-    if state.get("configuration") != digest(cfg):
+    saved = state.get("configuration")
+    if state["schema"] == 2 and cfg.get("contact_version") != 2:
+        issues["contacts"] = "writer-upgrade-required"
+    if saved != digest(cfg) and (
+            not saved or state.get("observation_basis") != observation_basis(cfg, saved)):
         issues["scope"] = "recheck-required"
+        for key in cfg["sources"]:
+            issues.setdefault(key, "recheck-required")
     if not last:
         issues["complete"] = "no-complete-check"
     elif age(last, stamp) < 0 or ("due_hours" in cfg and age(last, stamp) > cfg["due_hours"]):
@@ -478,9 +561,6 @@ def summary(cfg, state, stamp):
         spec = cfg["sources"].get(key, {})
         if "max_age_hours" in spec and age(item["current"]["at"], stamp) > spec["max_age_hours"]:
             issues[key] = "stale-export"
-    if state.get("configuration") != digest(cfg):
-        for key in cfg["sources"]:
-            issues.setdefault(key, "recheck-required")
     view = dict(state, issues=issues)
     cases = [assess(cfg, view, obj, stamp) for _, obj in sorted(state["cases"].items())]
     todo = [c for c in cases if c["open"]]
@@ -495,6 +575,7 @@ def summary(cfg, state, stamp):
             "pending_batches": [state["pending"][k] for k in sorted(state.get("pending", {}))],
             "unread_batches": len(state.get("pending", {})),
             "unresolved": len(todo), "gaps": issues, "sources": sources,
+            "project_success": {k: cp.get("last_success") for k, cp in state["projects"].items()},
             "projects": activity, "projects_with_hints": hints, "roles": roles, "cases": cases}
 
 
@@ -529,12 +610,15 @@ def process(action, scope, cfg, directory, packet, stamp):
     except FileNotFoundError:
         state = dict(schema=1, context=context, observations={}, current={}, projects={},
                      cases={}, issues={}, activity={})
-    require(state["schema"] == 1 and state["context"] == context, "state-context-mismatch")
+    require(state["schema"] in (1, 2) and state["context"] == context, "state-context-mismatch")
+    if state["schema"] == 2 and action in {"scan", "record"}:
+        require(cfg.get("contact_version") == 2, "upgrade-contacts-first")
     previous_success = state.get("last_success")
     status = None
     if action in ("scan", "inspect"):
         collect(cfg, state, stamp)
         state["configuration"] = digest(cfg)
+        state["observation_basis"] = observation_basis(cfg, state["configuration"])
         if not state["issues"]:
             state["last_success"] = stamp
     elif action == "record":
@@ -594,7 +678,14 @@ def main(argv=None):
         print(json.dumps(result, sort_keys=True))
         return 2 if result["gaps"] else 0
     except ERRORS as exc:
-        print(json.dumps({"error": failure(exc), "operation": args.action}), file=sys.stderr)
+        # Only surface known validation codes. Other exceptions can contain private paths.
+        code = str(exc) if isinstance(exc, ValueError) else ""
+        if code not in {"record-id-conflict", "record-evidence-conflict", "reconcile-first", "upgrade-contacts-first",
+                        "request-already-bound", "request-goal-conflict", "check-latest-answer",
+                        "missing-request", "need-decision-reference", "changed-config",
+                        "state-context-mismatch"}:
+            code = failure(exc)
+        print(json.dumps({"error": code, "operation": args.action}), file=sys.stderr)
         return 1
 
 

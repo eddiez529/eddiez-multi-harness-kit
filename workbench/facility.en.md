@@ -8,6 +8,7 @@ Run from the kit root with Python 3.12. Confirm the machine, account, permitted 
 
 ```sh
 python -I -B scripts/facility_check.py status --scope /private/inputs.json --state /private/history --brief
+python -I -B scripts/facility_check.py status --scope /private/inputs.json --state /private/history
 python -I -B scripts/facility_check.py inspect --scope /private/inputs.json --state /private/history
 python -I -B scripts/facility_check.py route --scope /private/inputs.json --owner ops
 ```
@@ -65,8 +66,34 @@ Use `python -I -B scripts/facility_check.py record --scope /private/inputs.json 
 | reported, rollback, failed | The reported outcome. Check unmatched events and unknown effects |
 | impact, unaffected | A consumer identified by party, or evidence it needs no change |
 | notice, unknown, accepted, answered | Preserve the purpose, request key and receiving role. Reconcile unknown results before retrying |
+| delivered, resolved | Record evidence of delivery or the requester's decision under the new protocol below |
 
 A single writer replaces observations, cases and checkpoints together. Replaying a receipt ID does not add a second item. After interruption check outstanding deliveries, the writer and saved state before handling a stale lock. Preserve records and open work before adjusting storage. Disagreements, retirement and deployment decisions stay with the responsible people.
+
+## What counts as a result
+
+Run the full `status` command to see `contacts` and `evidence_refs` in each case. A new owner can reuse observations collected under the same conditions. Verify the handover before sending. Changes to sources, scope or consumers require another check, as does older state without a comparable baseline. Compare the last run (`checked`), last complete run (`last_success`), individual `sources` and `project_success` times. A new result for one project can coexist with a gap in history.
+
+**Enable the new receipts when needed.** Verify that both scheduled and manual tools support them. Stop older writers, back up the scope, state and outstanding work, and rehearse on a copy before adding `"contact_version": 2` at the top level of the scope file. Existing requests keep their original meaning. For new requests, set `expect` on the first `notice` or `unknown` record. Later records inherit it. Omit it to retain the previous reply requirement. The designated writer checks the original evidence. The tool cannot authenticate a signer, send a message or authorize execution.
+
+| expect | Evidence required |
+|---|---|
+| delivery | Record delivered with the agreed proof of delivery. Queueing proves submission only. Verified receipt or a reply also shows delivery |
+| reply | Record answered after a substantive response |
+| verify | An answer still needs verification. Once the requester has checked the original goal, record resolved with answer pointing to the latest answer ID and reference pointing to a separate decision receipt |
+
+Keep the return route in the original task. Record notice before sending. If the outcome is unknown, record unknown and reconcile the original delivery first. Use a new record ID and reference for further evidence on the same request. Each line below is a separate `--input` file, submitted in sequence. The sign-in check leaves recovery unverified.
+
+```jsonl
+{"asset":"shared-service","occurrence":"roll-2","party":"ops","purpose":"restore","request":"q1","id":"n1","action":"notice","expect":"verify","reference":"original-task"}
+{"asset":"shared-service","occurrence":"roll-2","party":"ops","purpose":"restore","request":"q1","id":"a1","action":"answered","reference":"login-check"}
+{"asset":"shared-service","occurrence":"roll-2","party":"ops","purpose":"restore","request":"q1","id":"a2","action":"answered","reference":"restore-test"}
+{"asset":"shared-service","occurrence":"roll-2","party":"ops","purpose":"restore","request":"q1","id":"d1","action":"resolved","answer":"a2","reference":"caller-confirmation"}
+```
+
+Replaying an identical record ID and payload adds nothing. A conflicting payload fails. New answers after a decision preserve the original decision and flag it for reassessment. Closing one request leaves other recipients' unknown deliveries, consumer checks, runtime, recovery, unread hints and coverage gaps intact.
+
+**Preserve all changes before rollback.** Older tools reject the new scope and cannot read or write state containing new requests. Keep a compatible tool to check and handle outstanding work. Pause writes if a lossless handover is unavailable. Never lower a version number or overwrite newer records with an old backup.
 
 ## Path hints and delivery scope
 

@@ -16,6 +16,8 @@ Standalone Codex and T3 Codex on one machine can use different configuration roo
 | Context recovery | Check whether the same constraint remains readable and effective after compaction or a phase handoff. |
 | Behavior | Choose an input that distinguishes old behavior from new. Inspect the actual call, dispatch, or stop record. |
 
+If the tool list stays the same after you save a setting, check which process and session loaded it. If a restart is necessary and authorized, keep the setting in place through the restart. Check the target tool, the tools you meant to keep and the other clients that use them. An empty list cannot tell you whether you disabled only the intended tool.
+
 Suppose most projects adopt a new routing policy but one always picks the previous entry point. Check the installed version and whether the project constrained the harness before calling the resolver. [Selection details](../../../references/shared/routing-operations.md#selection-evidence) can reveal changes in the candidate set. The actual project agreement determines whether the constraint still applies.
 
 ```text

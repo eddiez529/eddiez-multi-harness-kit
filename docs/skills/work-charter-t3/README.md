@@ -90,6 +90,8 @@ Before changing shared permissions, check who can make the change and which step
 
 When connecting to a service or testing recovery, compare the project's actual dependencies with recent changes. A read-only `设施交接检查` inquiry sends no messages. Verify notification, execution and acceptance separately. See [shared infrastructure handoffs](../../../skills/work-charter-t3/references/plan-and-allocation.md#共享设施交接).
 
+Suppose you ask whether backups can still be restored after an upgrade. A successful sign-in proves only that sign-in works. Keep the question, reply and outstanding recovery check together in the original task. When either team changes hands, pass on what remains open and who will follow up. For a simple notification, the agreed proof of delivery is enough.
+
 ## Long-running work and stopping conditions
 
 Persistent sessions retain their goals, authority, and stopping conditions. At each milestone, check what has changed for the final user. If peripheral improvements keep passing but the main workflow is still blocked, revisit the approach and its assumptions.
