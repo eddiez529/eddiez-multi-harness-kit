@@ -46,6 +46,23 @@ class RoutingTests(unittest.TestCase):
             self.assertEqual(resolve("review", current, author="antigravity", project_id="P", cross=True, complex_work=True),
                              resolve("analysis", "codex"))
 
+    def test_architect_and_single_requested_contributor(self):
+        # Use the existing analysis role and one explicit family, without a second policy.
+        issued = resolve("analysis", "antigravity", mode="launch", project_id="P")
+        binding = issued["modelSelection"]
+        followup = resolve("analysis", "antigravity", mode="continue", project_id="P",
+                           thread="architect", harness=binding["instanceId"], model=binding["model"],
+                           effort=binding["options"]["thought_level"])
+        self.assertEqual(followup["target"], issued["target"])
+        result = proposal_targets("antigravity", comparison="independent", material="draft",
+                                  families=["gpt"], cross=True, project_id="P")
+        self.assertEqual(len(result["targets"]), 1)
+        self.assertEqual(result["seats"][0]["family"], "gpt")
+        self.assertFalse(result["seats"][0]["host_contributes"])
+        with self.assertRaises(ValueError):
+            proposal_targets("antigravity", comparison="independent", material="draft",
+                             families=["gpt"], cross=False, project_id="P")
+
     def test_competing_proposals_require_flagship_model_and_effort(self):
         astra = {"providerInstanceId": "codex", "model": "gpt-6.3-astra", "options": {"reasoningEffort": "max"}}
         regular = resolve("analysis", "antigravity")

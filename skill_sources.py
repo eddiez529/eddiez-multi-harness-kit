@@ -216,7 +216,7 @@ LOCAL_HEADER = "## 本机补充"
 def resident_core(shared):
     """Validate the instruction owners before assembling a T3 profile."""
     core = _fragment(ROOT / "instructions/t3-charter.md")
-    for term in ("**Direct**", "**Team**", "**独立审查 R**", "未参与被审成果",
+    for term in ("**Direct**", "**Team**", "**Team+A**", "Checkpoint", "**独立审查 R**", "未参与被审成果",
                  "单模型", "一名 O", "一个负责人", "稳定目标", "长期项目规则",
                  "顶层 R", "多轮复用", "参与史", "原 R"):
         if term not in core:

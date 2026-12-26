@@ -6,16 +6,21 @@
 
 Once every module has passed its tests, who integrates the pieces and checks the workflow the way a user would? I settle that question before dividing the work. The owner needs to know who is still editing the code, which requests have gone out, and which findings still need review.
 
-## Direct and Team
+## Three ways to work
 
-The choice depends on whether coordination and delivery belong to the same owner.
+Choose who you want to discuss the design with and who will be accountable for getting the result to its users.
 
 | Arrangement | Responsibilities | When to use it |
 |---|---|---|
 | **Direct** | D investigates, implements, tests, repairs, and delivers. D can delegate bounded subtasks. | One owner can follow the change all the way through acceptance, even across files or modules. |
 | **Team** | O agrees on the overall plan with the user and coordinates assignments, integration, and acceptance. D proposes and revises the stage plan, confirms it with O, then implements, tests, and repairs the result. | Coordination and implementation need separate owners, or parallel work needs agreement on interfaces, write order, and the integration baseline. |
+| **Team with Architect (Team+A)** | The user and A discuss the design. O owns delivery. D proposes and implements the stage plan. | You want to shape architectural decisions and leave everyday implementation to the team. |
 
-Both arrangements support an independent reviewer **R**. Authors check ordinary reversible work. Core behavior, security, permissions, data protection, production effects, and explicit review requirements call for independent review. Decisions and final acceptance reserved to the user stay with the user.
+All three modes support an independent reviewer **R**. Authors check ordinary reversible work. Core behavior, security, permissions, data protection, production effects, and explicit review requirements call for independent review. Decisions and final acceptance reserved to the user stay with the user.
+
+In Team+A, A, O and the standing independent reviewer each work in their own top-level thread. O assigns D as needed. If the user makes a decision directly with O, O also shares it with A. A can point out a deviation and ask O to check it. Only O assigns work to D.
+
+After each agreed major stage, O presents the results and the remaining gaps. A and the user revisit the original goal and decide what comes next. A positive review still leaves room for design changes. Existing permission to continue applies within its scope. A discussion that has yet to happen stays open.
 
 Consider a change to backend retries, console status, and delivery verification for alerts. All three modules can pass their tests without proving that the recipient gets one notification. In Team, O arranges a complete check covering both duplicate delivery after a timeout and accidental suppression of the next distinct event. Agree on that outcome before dividing the work.
 
@@ -33,7 +38,7 @@ Do not send messages to real users.
 
 ## Assignments across harnesses
 
-O can coordinate from one harness and assign implementation and review to other authorized instances. Identify the required tools and permitted data recipients first. Then select a model based on demonstrated capability for the role, reasoning level, and available quota. Each Team role and any independent R uses a single model. A Direct delivery owner can also use an Orchestrator with separate planning and execution phases.
+O can coordinate from one harness and assign implementation and review to other authorized instances. Identify the required tools and permitted data recipients first. Then select a model based on demonstrated capability for the role, reasoning level, and available quota. All roles in either team mode and any independent R use a single model. A Direct delivery owner can also use an Orchestrator with separate planning and execution phases.
 
 To find out whether the alert service sent the same notification twice, three agents can check separate sources. The sender’s log shows how many requests it made. Receipts show how many notifications arrived. The design record tells us which fields define “the same event.” For a first pass, use lightweight agents with the necessary access to locate records in parallel and flag contradictions or gaps. The owner checks the original evidence against the same event ID. If design revisions conflict, use deeper analysis to establish which decision still applies.
 
@@ -52,6 +57,8 @@ Three details matter in parallel work.
 ## Design alternatives and independent review
 
 If retries can produce duplicate alerts, should the sender keep a record of each request, or should the recipient detect duplicate events? Before spending more time on either option, ask models from different families to compare them independently.
+
+In Team+A, the user decides when to invite additional design proposals and can specify the models and reasoning levels. Before returning to a contributor, check the original assignment and its parent thread. Keep the rationale and dissent when changing modes. A and the other design contributors cannot become O.
 
 | Request in T3 | Default arrangement |
 |---|---|
@@ -77,7 +84,7 @@ Starting with the first review, R should explain how a problem can occur, what s
 
 If the primary reviewer missed a path with serious consequences, a second independent reviewer may check that path once with authorization. After the repair, the primary reviewer verifies it using the reported reproduction steps.
 
-D submits work in Direct. O coordinates reviews in Team. R checks both whether the plan meets the user's original goal and whether the result meets the plan. A reviewer who only inspected a stable proposal and raised counterexamples may remain eligible. Anyone who helped design, revise, or select the approach cannot review that work independently. The original author handles repairs until responsibility transfers, and the successor then handles the transferred scope.
+D submits work in Direct. O coordinates reviews in both team modes. R checks both whether the plan meets the user's original goal and whether the result meets the plan. A reviewer who only inspected a stable proposal and raised counterexamples may remain eligible. Anyone who helped design, revise, or select the approach cannot review that work independently. The original author handles repairs until responsibility transfers, and the successor then handles the transferred scope.
 
 - **Standing R.** Reuse the agreed review thread if the reviewer is still eligible. A new standing reviewer thread requires user authorization. The handoff section below explains what a full transfer authorizes.
 - **Delegated R.** A follow-up review starts in a new session by default. To request the original reviewer, say “Have the reviewer who found the issue check this fix.” The owner checks the [conditions for reusing the thread](../../../skills/work-charter-t3/references/t3-sessions.md#独立线程和子任务). Both the sender and R confirm that R is still independent. If the user authorized only one check, another round needs approval.
@@ -109,31 +116,25 @@ Choose the request that matches what you want to change.
 - **New rules, same team.** Ask to refresh the rules (刷新规则). You can usually do this without compacting the conversation first. The owner checks the installed instructions, Skills, and references and explains what changes for the next step and what has yet to take effect. Assignments, progress, and completed reviews stay in place. Rereading an outdated installation cannot upgrade it.
   You can also ask to “compact first, then refresh” (先压缩再刷新). If only the user can trigger compaction, the owner explains how. After compaction, [recover](../../../skills/work-charter-t3/references/maintain-and-recover.md#recover) the complete required material within the allowed scope, then finish any interrupted refresh. A completed refresh still stands.
 - **A new subscription preference.** By default it applies to the next new task. The original D finishes the current deliverable and repairs. You can ask to change D at the next checkpoint or immediately. For an immediate switch, stop new assignments in that scope, check background writes and outstanding requests, and transfer responsibility before the successor continues.
-- **A new owner or team.** Give the current O an explicit work handoff request (工作转交) to start the steps below. Replacing only O preserves the rest of the agreement. Direct work transfers to a single successor and stays Direct.
+- **Still deciding whether to replace anyone?** Request an assessment (接续评估) based on the current team's work and the needs of the next stage.
+- **Replacing one lead.** Replacing A ends the use of A’s original proposal contributors. O and D can continue. Replacing O means assigning new delivery agents. A can stay. Keep an eligible independent top-level R whenever reachable.
+- **Changing modes.** Move directly between any two modes. Close out the old arrangement and set up the necessary new roles. Assign a new D even on the first move from Direct to a team. A return to Direct also starts with a new D.
 
-| Stage | Outgoing O | Incoming O |
-|---|---|---|
-| Preparation | Check selection constraints before launch. Record the worktree, uncommitted changes, active work, authority, and reviews. | Start in a separate thread using the handoff and primary evidence. |
-| First turn | Keep responsibility and reconcile new results as they arrive. | Inspect the checkout, runtime, and relevant rules read-only. Report what can transfer and what remains uncertain. |
-| Transfer | Stop writing and authorizing resource use within the transferred scope. Specify when ownership changes and what the old team retains. | Acknowledge the explicit transfer and any exceptions. Check the opening summary, responsibilities, next action and schedule ownership so the project no longer says the handoff is pending. |
-| Second turn | Verify acceptance of the handoff and collect outstanding results from existing subtasks. | Assess current rules and direction, organize D and independent R for new work, and resume the first unfinished authorized action. |
+| Request | What the owner does |
+| --- | --- |
+| Prepare a checkpoint (形成 Checkpoint) | Check recent decisions and withdrawals, match work to the corresponding records and report where writing has stopped and what remains open. Stop there if this is the entire request. |
+| Resume from a checkpoint (从 Checkpoint 接续) | Check whether someone has already taken over and which roles exist. Verify the workspace, transferred scope and unresolved effects. Confirm responsibility and fill only the gaps. |
+| Hand over the work (工作转交) | Complete both steps. Keep the current mode unless the user requests a change. |
 
-A fixed model in a project guide might reflect a user decision or an old default. The outgoing O must check before creating the successor thread so a stale template cannot preselect its own replacement. Retire confirmed obsolete defaults from use. Preserve data isolation and production safeguards while their basis is uncertain. Substantive changes to standing rules require separate confirmation.
+A fixed model in a project guide might reflect a user decision or an old default. Check its source before selecting a successor so a stale template cannot preselect its own replacement. Retire confirmed obsolete defaults from use. Preserve data isolation and production safeguards while their basis is uncertain. Substantive changes to standing rules require separate confirmation.
 
-Schedules, outstanding requests, and cumulative consumption stay with the work. The original parent thread closes out its own subagents. The incoming O assigns further implementation after the transfer of write responsibility. If the assigned standing R is still eligible, they finish any pending reviews.
+### Switching computers
 
-### Requesting a handoff
+You might say, “Prepare a checkpoint. I'll continue from home.” Suppose a request to cancel a scheduled send is still pending. If the message will go out unless someone intervenes before a deadline, make sure the risk has passed or someone can act in time before you disconnect.
 
-You can simply tell the current O “工作转交” or specify the scope more precisely.
+On the other computer, try “Resume from the checkpoint in Team and check what happened to the last request first.” The incoming owner checks both the code and the matching records. Check the receipt for a timed-out request before considering a retry. Previous attempts, withdrawals and unresolved review objections carry over. Authorized local fixes can proceed even without permission to send.
 
-```text
-Hand the work over to a new coordinator. Have the incoming O discuss the next
-phase with me first. Keep pending follow-up reviews with the original R.
-```
-
-A full transfer authorizes direct coordination between the outgoing and incoming owners. The new O assigns D as work arises. Reuse an eligible independent top-level R first. The request authorizes creating a new top-level R only if ongoing review is necessary and no suitable reviewer is available. Replacing only O keeps the team the same size. Asking whether a handoff would help starts a discussion.
-
-See the [nine steps for team replacement](../../../skills/work-charter-t3/references/team-handoff.md) and [resuming existing work](../../../skills/work-charter-t3/references/t3-sessions.md#session-recovery).
+The two computers can be online at different times. A checkpoint alone cannot move files or prevent two offline computers from writing at once. Resolve unclear ownership first. If you use T3 Connect to control the same development machine, the existing team can continue. See [handoff steps](../../../skills/work-charter-t3/references/team-handoff.md) and [resuming existing work](../../../skills/work-charter-t3/references/t3-sessions.md#session-recovery).
 
 ## Documentation and setup
 

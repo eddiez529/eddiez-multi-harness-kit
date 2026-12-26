@@ -2,7 +2,7 @@
 
 **English** · [简体中文](README.md)
 
-One agent can deliver independently, or a team can work in parallel. Both arrangements use the same standard. The inputs, entry point, and outcome the user actually relies on determine what work and evidence are needed.
+One agent can deliver independently, or a team can work in parallel. All three modes use the same standard. The inputs, entry point, and outcome the user actually relies on determine what work and evidence are needed.
 
 [Architecture](../architecture/README.en.md) · [Design decisions](../decisions/README.en.md) · [Work Charter T3](../skills/work-charter-t3/README.md) · [Standalone Work Charter](../skills/work-charter/README.md)
 
@@ -22,7 +22,7 @@ Manual correction can help isolate a defect. A corrected file cannot establish t
 
 ## Assign responsibility
 
-Use Direct when one owner can investigate, implement, verify, and repair. Use Team when different threads coordinate and implement the work. O agrees on the project goal and overall plan with the user. D proposes a stage plan based on the actual conditions. O checks dependencies and risks. Once O accepts D's proposal, work can proceed under the agreement. If O makes a material change, D first verifies that the revision is feasible. Reuse valid agreements and avoid introducing separate process documents for small tasks.
+Choose Direct for a single delivery owner or Team to coordinate several workstreams. Choose Team+A to discuss architecture with A and revisit the results together after each major stage. O coordinates delivery in either team mode. D proposes the stage plan. O checks dependencies and risks. Once they agree, work continues under the agreement. If O makes a material change, D verifies that the revision is feasible. Small tasks need no separate process documents.
 
 Before reading a large set of materials, identify the questions that can be answered independently. For an export problem, one agent can check field definitions, another can trace the generator, and a third can check how the receiving application parses dates and amounts. Split the investigation when each agent has permission and tools to read the relevant sources and doing so saves time or context. The owner can usually look up a single field name faster.
 
@@ -40,7 +40,7 @@ In T3, establish the role and permitted data scope, then [query candidates or ve
 
 The sender and R check participation separately. Anyone who drafted, integrated, or implemented a result is ineligible to review it independently. For each finding, check how it can occur, which safeguards apply, and the actual consequences before deciding whether it affects acceptance.
 
-In Team, O receives review findings, revises the overall plan, and corrects mistaken assignments. D revises the stage plan and confirms it with O. The original D repairs implementation issues until the scope transfers. The successor then handles repairs in that scope, including defects discovered after the handoff. Keep the original author in the participation record.
+In either team mode, O receives review findings and corrects mistaken assignments. The user revises the overall plan with O in Team or with A in Team+A. D revises the stage plan with O. The original D handles implementation repairs until the scope transfers. The successor then takes responsibility. Keep the original author in the participation record.
 
 In T3, an eligible standing R continues to handle follow-up reviews. A delegated follow-up review starts in a new session by default. To use the original reviewer again, ask explicitly and check the [conditions for reusing the thread](../../skills/work-charter-t3/references/t3-sessions.md#独立线程和子任务).
 
@@ -65,6 +65,6 @@ If only the rules have changed in a T3 project, ask to refresh the rules (刷新
 
 To replace D early, arrange a handoff at the next verifiable checkpoint. For an immediate switch, stop new assignments in that scope and check who is still writing and which requests have gone out. Transfer responsibility for writes and pending work before the successor continues. Reconcile uncertain external effects before resubmitting a request.
 
-An explicit work handoff request (工作转交) in Team starts a [two-turn handoff](../../skills/work-charter-t3/references/team-handoff.md). The incoming O first checks the evidence read-only. Both owners then agree and confirm where responsibility transfers. Preserve the goal, current version, applicable decisions, resources consumed, pending effects, and next check. Direct work transfers to one successor.
+A new stage normally keeps the same team. To switch modes, prepare a checkpoint (形成 Checkpoint) and resume from it (从 Checkpoint 接续). A work handoff (工作转交) [combines both steps](../../skills/work-charter-t3/references/team-handoff.md). Preserve the goal, baseline, withdrawals, attempts, outstanding work and schedules. The incoming owner verifies that the outgoing team has stopped writing and confirms the scope before starting. After an interruption, check which steps already succeeded to avoid duplicating teams or requests.
 
 Review major milestones briefly. Unexpected resource use, user intervention to correct course, drift, or three consecutive failures calls for a [formal retrospective](../skills/retrospective-and-rules/README.md) covering both program behavior and the decisions made at the time. Fix preventable problems in the code or verification tool that owns them. Retain project knowledge using the [documentation guide](../skills/manage-project-docs/README.md). Obtain confirmation of material standing rule changes before the applicable review, distribution, and verification.

@@ -61,8 +61,8 @@ def validate_methods(data):
 
 COMPOSER_PATH = "optional/skills/mh-help/SKILL.md"
 # Only the selection and order of the explanatory rows belong to this view.
-COMPOSER_DETAILS = ("compare", "panel", "independent", "refresh", "handoff", "assess",
-                    "status", "quota", "preference")
+COMPOSER_DETAILS = ("modes", "compare", "panel", "independent", "assess", "refresh",
+                    "checkpoint", "resume", "handoff", "status", "quota", "preference")
 
 
 def composer_skill(data):

@@ -131,7 +131,10 @@ blocker and next action. Keep the acceptance goal, consumed limits and unresolve
 same work across renames. Reference current shared policies instead of copying
 live selections. Distinguish binding exceptions from historical defaults.
 Keep the full history at its original location and link
-it from the short entry.
+it from the short entry. For a [formal transfer](team-handoff.md), identify
+the mode, released scope, responsible owners, matching work and record versions
+and where to check for later changes. On recovery check for a successor before
+reusing a snapshot. A progress note alone never transfers ownership.
 
 ## Recover
 

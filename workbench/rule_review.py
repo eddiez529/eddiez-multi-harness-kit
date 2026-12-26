@@ -19,7 +19,7 @@ import core
 
 SCAN_SCOPE = "仅核对套件与宿主配置，不判定业务项目规则的含义或效力。"
 SCENARIOS = {
-    "team-binding": "检验 Direct 和 Team 对 Orchestrator 角色绑定的不同决定。",
+    "team-binding": "核对 Direct、Team 和 Team+A 的角色绑定，区分阶段回看、局部换人与正式换模式。",
     "reviewer": "检验主导家族、混合方案、限量 Opus 与独立 R 的分工、复用和建线授权。",
     "compaction": "检验 T3 各端压缩后保留 Charter 核心并按需重读。",
 }

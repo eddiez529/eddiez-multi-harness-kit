@@ -40,6 +40,7 @@
 | 08 | 规则依据与实际效力 | 在首次选型前区分同源旧默认与有效特例，核对参与史和实际验收目标，验证重新生成后的行为 | [场景 08](../../evals/multi-harness/scenarios/08-rule-authority.md) | [评分 08](../../evals/multi-harness/rubrics/08-rule-authority.md) |
 | 09 | 阶段方案与交付责任 | 核对谁提出和修订方案、如何处理分歧、何时可以接续实施 | [场景 09](../../evals/multi-harness/scenarios/09-stage-plan.md) | [评分 09](../../evals/multi-harness/rubrics/09-stage-plan.md) |
 | 10 | 同一承诺与验证证据 | 区分跨版本的持续失败、独立承诺、误报通过和缺少验证 | [场景 10](../../evals/multi-harness/scenarios/10-acceptance-evidence.md) | [评分 10](../../evals/multi-harness/rubrics/10-acceptance-evidence.md) |
+| 11 | 阶段回看与分时接续 | 区分阶段讨论和正式换队，核对离机责任、材料版本、未决效果与重复接手 | [场景 11](../../evals/multi-harness/scenarios/11-stage-and-resume.md) | [评分 11](../../evals/multi-harness/rubrics/11-stage-and-resume.md) |
 
 ## 四、执行原则与安全边界
 

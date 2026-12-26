@@ -18,7 +18,10 @@ In T3 Code, [install the optional `mh-help` folder](docs/getting-started/README.
 |---|---|
 | Ask whether to hand over the work | 接续评估 |
 | Keep the team and check which rules apply now | 刷新规则 |
-| Hand over coordination to a new lead and keep the other roles | 工作转交，只换 O |
+| Compare the three ways to work | 协作模式 |
+| Close out the current work and leave the handoff for later | 形成 Checkpoint |
+| Have a new owner pick up the work | 从 Checkpoint 接续，以 Direct 继续 |
+| Hand over the work and switch modes in one request | 工作转交，改用 Team+A |
 
 Undo the expansion or remove the guide before writing your request. You can also describe the outcome in your own words.
 
@@ -56,7 +59,11 @@ If your team already has a model gateway, you can keep your scheduler and borrow
 
 In **Direct**, one delivery owner (D) investigates, implements, verifies, and fixes the result. Even a single owner can delegate parts of an investigation that others can complete independently.
 
-**Team** suits projects with several parallel workstreams that need to come together. The user and coordinator (O) agree on the overall plan and major technical choices. When a stage needs a plan, the delivery owner (D) proposes an approach. O checks it against the original goal and the needs of other modules. Once they agree, the same D normally implements, tests, and repairs the result. Routine work within the plan proceeds directly. Only one party writes to the same code, configuration, or shared data at a time.
+**Team** suits projects with several modules moving forward in parallel. The user and coordinator (O) agree on the overall plan and major technical decisions. O coordinates work, integrates results and submits them for review.
+
+**Team with Architect (Team+A)** suits long projects where design decisions come up repeatedly. The user works mainly with the architect (A) and can also talk directly to O. After each major stage, O presents the results. A and the user discuss how they worked in practice and whether the next stage should follow the original plan.
+
+In both team modes, D proposes how to implement and verify a stage. O checks the goal, dependencies and risks. Once they agree, D implements, tests and repairs the result. Routine work within the plan proceeds directly. Only one party writes to the same code, configuration or shared data at a time.
 
 In my energy modeling software, the net present value for a single project checked out, yet the comparison chart showed cumulative cash flow turning positive too early. Comparing the chart with the cash flow statement period by period revealed that the chart had left out the construction costs.
 
@@ -107,7 +114,9 @@ The harness matters, too. Instances can differ in which instructions they load, 
 
 If the rules have changed and the team is still a good fit, ask the current thread to **refresh the rules** (刷新规则). The owner checks the installed version, reads the changes that affect the next step, and keeps the current assignments and progress.
 
-To replace the team, request a **work handoff** (工作转交) in the T3 coordinator’s thread. The incoming O starts with a read-only check of the worktree, runtime, outstanding requests, and attempts already spent. The outgoing O defines the scope and stops writing within it. The incoming O acknowledges the transfer before organizing further work. To replace just the coordinator, say “change only O.”
+Start in any of the three modes. A team can stay together across stages. A formal mode change starts with a **checkpoint** that another team can pick up. The new team takes shape according to the chosen mode. Even when you replace only O, the incoming O assigns new delivery agents.
+
+For example, ask the team to prepare a checkpoint (形成 Checkpoint) on your development machine today. Tomorrow, on another machine, ask to resume in Direct (从 Checkpoint 接续，以 Direct 继续). The outgoing team records changes, restrictions and outstanding work. The successor checks the matching materials, later changes and any existing takeover before continuing authorized work. The two machines can be online at different times. File transfers and Git pushes require their own authorization. A work handoff (工作转交) combines both steps.
 
 **Check the authority behind project rules before choosing a successor.** A template that preselects a harness can make every routing query succeed without ever considering other eligible candidates. Even if the project guide, task template, and handoff notes all agree, trace the constraint back to a user decision, a data restriction, or a historical default.
 
@@ -115,7 +124,7 @@ Keep the project plan current, too. When the approach changes, revise the affect
 
 I keep the project entry short and list the files or sections to read in full when resuming work. A long README can hold both the current agreement and years of history. The incoming owner reads the current sections to find out who can write and what remains on hold, then follows the history as needed. For an introduction, see the [portable project guide (Chinese)](docs/MULTI-HARNESS.md).
 
-[Handoff request](docs/skills/work-charter-t3/README.md#requesting-a-handoff) · [Project Knowledge & Docs](docs/skills/manage-project-docs/README.md)
+[Handoff request](docs/skills/work-charter-t3/README.md#switching-computers) · [Project Knowledge & Docs](docs/skills/manage-project-docs/README.md)
 
 ### 5. Reassessment, bounded retries, and retrospectives
 

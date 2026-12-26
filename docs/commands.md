@@ -1,6 +1,6 @@
 # Multi-Harness · 常用口令速查
 
-公开目录 2026-12-24.1 · 本版用法。部署、启用状态和授权另行确认。
+公开目录 2026-12-26.1 · 本版用法。部署、启用状态和授权另行确认。
 
 只查帮助不执行列出的动作。按真实意图、对象和范围办理，示例、引用和否定不触发。
 
@@ -13,6 +13,7 @@
 | 分类 | 关键词 | 效果 | 说明 | 方法 |
 |---|---|---|---|---|
 | 交付 | 按 Work Charter 推进 | 交付 | 按当前团队和授权交付，维护受影响的文档、状态和历史。无需另外提醒同步 | [日常交付](../skills/work-charter-t3/SKILL.md#日常交付) |
+| 交付 | 协作模式 / Direct / Team / Team+A / Team with Architect | 查询 | Direct 由 D 交付，Team 由 O 统筹，Team+A 由用户与 A 谈方向、O 管交付。询问不切换 | [日常交付](../skills/work-charter-t3/SKILL.md#日常交付) · [设计与交付](../skills/work-charter-t3/references/plan-and-allocation.md#设计与交付) |
 | 导航 | 功能清单 | 查询 | 由 Agent 解释功能与缺口。发送消息会使用模型 | [work-charter](../skills/work-charter-t3/SKILL.md#work-charter) |
 | 工作管理 | 工作包检查 | 检查 | 检查拆分、先后顺序、循环、后续扩展和验收缺口 | [分期与依赖](../skills/work-charter-t3/references/plan-and-allocation.md#分期与依赖) |
 | 文档管理 | 历史回查 | 查询 | 找到旧稿、当时的决定和仍适用的条件。只读 | [覆盖前和恢复](../skills/work-charter-t3/references/plan-and-allocation.md#覆盖前和恢复) |
@@ -24,9 +25,11 @@
 | 质量 | 项目复盘 | 分析 | 核实工程和决策原因，提出改进 | [主动轻重分级与暂停止损](../skills/work-charter-t3/references/retrospective-and-rules.md#主动轻重分级与暂停止损) |
 | 质量 | 规则审议 | 提案 | 查原有维护处、正反例与影响。实质变化先确认 | [尊重授权与一份记录跟到底](../skills/work-charter-t3/references/retrospective-and-rules.md#尊重授权与一份记录跟到底) |
 | 质量 | 独立审查 | 按审查约定 | 核实参与史和既定审查路线，优先复用合格的原审查者 | [check-reviewer-participation](../skills/work-charter-t3/references/coordination-and-recovery.md#check-reviewer-participation) · [独立审查](../references/shared/task-routing.md#独立审查) · [交接时让接收方真正能开工](../skills/work-charter-t3/references/t3-sessions.md#交接时让接收方真正能开工) |
-| 接续 | 接续评估 | 查询 | 只给建议，不建线或交权 | [先确认接续范围](../skills/work-charter-t3/references/team-handoff.md#先确认接续范围) |
+| 接续 | 接续评估 | 查询 | 评估继续、刷新、换人或换模式的收益与代价，只给建议 | [先确认接续范围](../skills/work-charter-t3/references/team-handoff.md#先确认接续范围) |
+| 接续 | 形成 Checkpoint / 形成交接点 | 收尾 | 整理成果和未决事项，核实停写范围。只形成时不启动接任或自动推送 | [形成-checkpoint](../skills/work-charter-t3/references/team-handoff.md#形成-checkpoint) |
+| 接续 | 从 Checkpoint 接续 / 从交接点接续 | 可能接任 | 先查已有接任、后续变化与未决效果，再按所选模式接手，可分时或跨机 | [从-checkpoint-接续](../skills/work-charter-t3/references/team-handoff.md#从-checkpoint-接续) |
 | 接续 | 刷新规则 | 原地刷新 | 原地核对并补读规则，保留进度、约定和已耗次数 | [先确认接续范围](../skills/work-charter-t3/references/team-handoff.md#先确认接续范围) |
-| 接续 | 工作转交 | 可能交权 | 按明确范围办理，可能新建线程和交权。“只换 O”保留其他分工 | [先确认接续范围](../skills/work-charter-t3/references/team-handoff.md#先确认接续范围) |
+| 接续 | 工作转交 | 可能交权 | 连办收尾和接续。正式换模式重新组队。只换 O 也新派 D，合规顶层 R 优先保留 | [先确认接续范围](../skills/work-charter-t3/references/team-handoff.md#先确认接续范围) |
 | 模型与额度 | 额度策略 / 查看本项目额度策略 | 查询 | 查看本项目偏好、限制与生效范围。也可说“查看本项目额度策略” | [t3-额度偏好](../references/shared/task-routing.md#t3-额度偏好) |
 | 模型与额度 | 额度评估 | 建议 | 按提供的周剩余量提出建议，不改配置、不主动查询供应商 | [人工状态和用量快照](../references/shared/resource-routing.md#人工状态和用量快照) |
 | 模型与额度 | 调整派单偏好 / 额度调整 | 获准写入 | 明确要求后按范围设置并回读。仅本次不改长期偏好。原池不可用先停受影响的新派任务 | [t3-额度偏好](../references/shared/task-routing.md#t3-额度偏好) · [额度调整与-d-接管](../skills/work-charter-t3/references/team-handoff.md#额度调整与-d-接管) |

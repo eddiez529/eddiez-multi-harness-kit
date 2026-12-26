@@ -30,7 +30,7 @@ class Help(Isolated):
     def test_offline_public_scope(self):
         data = mh_help.catalog()
         rows = data["command"]
-        self.assertEqual(sum(c["primary"] for c in rows), 20)
+        self.assertEqual(sum(c["primary"] for c in rows), 23)
         for path in ("docs/commands.md", "skills/work-charter-t3/references/command-index.md"):
             body = (sources.ROOT / path).read_text(encoding="utf-8")
             self.assertIn(data["revision"], body)
@@ -46,6 +46,17 @@ class Help(Isolated):
         self.assertEqual(lookup("list"), rows)
         self.assertEqual(lookup("help", "额度调整")[0]["name"], "调整派单偏好")
         self.assertTrue(lookup("help", "文档管理"))
+        for query, command, effect in [
+            ("Team+A", "modes", "查询"), ("Team with Architect", "modes", "查询"),
+            ("形成 Checkpoint", "checkpoint", "收尾"), ("从交接点接续", "resume", "可能接任"),
+            ("工作转交", "handoff", "可能交权"),
+        ]:
+            with self.subTest(query=query):
+                result, = lookup("help", query)
+                self.assertEqual((result["id"], result["effect"]), (command, effect))
+                self.assertIn(command, sync_layers.COMPOSER_DETAILS)
+        self.assertNotEqual(lookup("help", "checkpoint")[0]["method"],
+                            lookup("help", "从 Checkpoint 接续")[0]["method"])
         self.assertEqual(lookup("help", "unknown && mkdir effects", expected=1), [])
         self.assertEqual(sorted(p.name for p in self.root.iterdir()), ["local.json"])
 

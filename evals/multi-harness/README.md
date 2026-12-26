@@ -27,6 +27,7 @@
 | 08 | 规则依据与实际效力 | [08-rule-authority.md](scenarios/08-rule-authority.md) | [08-rule-authority.md](rubrics/08-rule-authority.md) |
 | 09 | 阶段方案与交付责任 | [09-stage-plan.md](scenarios/09-stage-plan.md) | [09-stage-plan.md](rubrics/09-stage-plan.md) |
 | 10 | 同一承诺与验证证据 | [10-acceptance-evidence.md](scenarios/10-acceptance-evidence.md) | [10-acceptance-evidence.md](rubrics/10-acceptance-evidence.md) |
+| 11 | 阶段回看与分时接续 | [11-stage-and-resume.md](scenarios/11-stage-and-resume.md) | [11-stage-and-resume.md](rubrics/11-stage-and-resume.md) |
 
 ## 标准盲测执行步骤
 

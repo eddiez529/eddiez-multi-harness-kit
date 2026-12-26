@@ -70,35 +70,35 @@
       "file_count": 24,
       "files": {
         "LICENSE": "42a9bc89d4a9211a97ed82563b70a6a0b6160d7d709b0f83f0a659c9c570a647",
-        "SKILL.md": "c124885017a13b6d85d42fd27eabe9d86e955a6e8f3b9e143ad3343e8ad794d6",
+        "SKILL.md": "90db70f0fef87453c60bb46cdd496534ec42d8f56d9eb1744ab12234880a893d",
         "agents/openai.yaml": "cde8658bb6cb6f94f4bcadbe04890ebc0b3e41c7bfa5395fa2b0f4cf33aad0ea",
         "assets/role-models.default.yaml": "d6febe65590edc44a16d3d1c9462394a5c624b0ec28e0a5c66ed553f0dceb17c",
         "assets/templates/continuity-anchor.md": "f13fcace194bbe6e87d3c593ce08da1ad9a5a807743427b44b53fcbaaf988c08",
         "assets/templates/project-doc-starter.md": "a4d9e4ab8280f744b90640f3e4caa318ebe76c8f452b18d54fdcb4fe166ec87b",
-        "assets/work-charter.md": "82785680cd60d7c03aa054b034ad928ca9210b797001431060cb425a5249da52",
+        "assets/work-charter.md": "d73893f66c3186438b0d8f31e205812c3d487823d700115e3cb87f8dae55db3e",
         "references/audit-and-adopt.md": "fc099e2f956da640c0ed45dfa5843d4fece1d06aa488a2105135637ebce4e06c",
         "references/change-rules.md": "03066647884af5b4deef162e99c04b7e6f979491906aeb4a514e172cf0ff2fb7",
-        "references/command-index.md": "b5cc93835becf40032d40328c0e5db2899919331d3a15cc51f2cc444a331bc61",
-        "references/coordination-and-recovery.md": "5ac5f48017ae90e79c13e2bda72bd2f884995bf1b81962e511dd31f3b39fc67e",
-        "references/independent-comparison.md": "b0337a4f15c4a2300bcb5a9fe86436df0956ba7c602a6a04d9a0f2eb69979716",
+        "references/command-index.md": "ebbcc3a16c4ff49643ec8525ea1a824d0025bd4bc3b56df5f90bba3204d6cc5c",
+        "references/coordination-and-recovery.md": "5fd0569a8a34dfd4347ff4b7a3ead7606ce670df1e25dedca1b580dffa139d8e",
+        "references/independent-comparison.md": "691df916efffb25b33b74d945ef6695948696e955709acaf882dbc502f81b0c4",
         "references/learn-and-reuse.md": "8596de8e134668ff3577dd6ac297c8cc630db3cd15efa3025d70a56438fa5d9e",
-        "references/maintain-and-recover.md": "3aebe393d1bdd820cb0aa48a7369571ed904fedea0a88df8270b98783ba0e8ac",
-        "references/migration.md": "b770f94c326eff2e383ce3500b99595e1e4cb9ea81e474af325e8ed43d4639f2",
-        "references/plan-and-allocation.md": "1f7b0f469a128483f063c7e53a575c4f4bcc920c6b70bd56668aa55d9e67ea00",
+        "references/maintain-and-recover.md": "a4133ec66fb80d77a4df1e3a78f17ac1d99f67e7e5ad18507bc780281cbaab5a",
+        "references/migration.md": "a2329b5401f77a0984a957a4e28d351fe9b9d66f5254615032e34f202f7fbabe",
+        "references/plan-and-allocation.md": "02f582080c468f70f5b5a44c83968953b9841d1808cc3bdd70b41c795a5dfc2b",
         "references/project-docs.md": "cb8edab0c66470bf8f686cd0baef6ad4940aa69ab333c796b7c2a76549e8130e",
         "references/project-health.md": "dcf9a4805b131d25df1070f5aa47f0076b31bf9deb7bb72dbf07906c3e5699e1",
         "references/reassessment.md": "b684fd35455028b4eccd4db9587dd55d36d96d349f5273e7feeb66f13acc5ea5",
         "references/retrospect.md": "175afac8dedbca04a73c63146e87838d91ad31cf9b9dd922162301bf55db8744",
         "references/retrospective-and-rules.md": "1b53c8112d768d71207f78cbf18211d50ae2bf03ea4d931a55d1318c3ba64100",
         "references/role-model-configuration.md": "ecc5f032f14f5b1b9bf85b5b61a12a9705cf6a5f85c820c9d0d6983c64bdd4c8",
-        "references/t3-sessions.md": "72f85d79cefef0410cc5e945d79c817ecd43a7a44e3a29b8018467342249c93f",
-        "references/team-handoff.md": "d641e4663ce73e41be88eac997b0ee655d7e36c8d5babdecb1e37b03d0907e6d"
+        "references/t3-sessions.md": "0bb0fd7a4d4daf456004bdafe564ef61f611f1224dfe138c3c35398102b65a20",
+        "references/team-handoff.md": "e4164b467763e9de879f44387d336051a612e8a8917fc7f546e2b0aabb2411cf"
       },
       "package_path": "skills/work-charter-t3",
-      "package_sha256": "ee2110f8f41f5beed7b8c2f1b8f9c4afb85a8c61bf2366ec7f4999ada82a2af0",
+      "package_sha256": "f7d5edd90f95b44ece45b8b3cf518ef59e814e11d68d0955867bbf46b153c70d",
       "publication": "NOT_PERFORMED",
       "release_state": "UNPUBLISHED_DEVELOPMENT_CANDIDATE",
-      "tree": "a1915a8e2316db29ce6af96bc57e770132f45d2c"
+      "tree": "95af7c1407c3a1adce8e9fe49d2bc7712a8d1f07"
     }
   }
 }

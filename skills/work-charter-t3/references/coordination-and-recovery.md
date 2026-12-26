@@ -33,7 +33,7 @@ evidence and confirm the old rule no longer controls the next relevant action.
 
 ## First Adoption And Durability
 
-Ordinary Direct uses the current task agreement. For new Team work follow the [current role arrangement](../SKILL.md#least-sufficient-work-arrangement). Reuse approved work and suitable existing owners.
+Ordinary Direct uses the current task agreement. Apply the [current arrangement](../SKILL.md#least-sufficient-work-arrangement) to both team modes. Reuse valid work. A formal mode change starts with [a checkpoint and fresh delivery roles](team-handoff.md).
 Use existing authority when it already covers the selected responsibilities.
 Return only unresolved responsibility or effect choices to their decision owner.
 
@@ -128,9 +128,10 @@ replaceable design when change is cheap or later needs are speculative.
 Failed premises, repeated non-progress or duplicated capability trigger comparison
 of concrete alternatives.
 
-The Direct owner researches and ranks in-scope choices. In Team, O proposes
-and revises the overall plan with the user, who decides the underlying
-architecture and major technical direction. O coordinates dependencies,
+The Direct owner researches and ranks in-scope choices. In Team the user
+works with O on the overall plan. In [Team+A](plan-and-allocation.md#设计与交付)
+the user works with Architect A on that plan. The user decides architecture
+and major technical direction. In both team modes O coordinates dependencies,
 integrates the work and accepts delegated outcomes.
 
 When a stage needs a new or materially revised plan, D investigates and proposes
@@ -292,7 +293,8 @@ Continue the approved outcome through implementation, checks, required review,
 same-scope repair and agreed acceptance. Internal steps use the existing outcome
 authorization; preserve user-fixed planning-only and next-phase boundaries.
 Return findings to the author or the successor for explicitly transferred work.
-In Team, O coordinates returns and resubmission. O revises the overall plan.
+In both team modes O coordinates returns and resubmission. Overall design
+revisions go to O in Team or A in Team+A, with material decisions left to the user.
 The responsible D revises the stage plan with O and handles implementation
 repairs within the assigned write scope. Use the [T3 review and return route](t3-sessions.md)
 for initial and follow-up review. Recover earlier explicit agreements through
@@ -319,6 +321,7 @@ their next action needs.
 
 | Route | Necessary information |
 | --- | --- |
+| A and O | [Design and delivery](plan-and-allocation.md#设计与交付), decision sources, what changed, actual outcome, remaining questions and who must act. |
 | O -> D | User outcome, actual path and environment, priorities, acceptance and authority. Cite the source or an authorized excerpt for binding constraints, pairing short answers with the original choices. Separate shared interfaces and fixed requirements from suggestions. D checks key premises independently and flags conflicts or additional effects. |
 | Technical owners | Interface/dependency, accurate input/baseline, writer and integration responsibility |
 | Author -> R | User outcome, acceptance, original decisions and sources, agreed plan, material dissent, exceptions and tradeoffs. Distinguish author judgments. R checks the plan against the user's intent and the implementation against the plan and actual use. Include stable target, baseline, instructions, affected consumers, checks and gaps. For recovery include the failure hypothesis and evidence. Follow-up covers the repair delta and invalidated coverage. |
@@ -365,7 +368,7 @@ coverage; rebuild release artifacts or re-run suites only when the edit affects
 them or their verification. When the same failure mechanism keeps returning new
 input variants, the delivery owner compares tightening the input contract or
 switching to a structured representation against another local patch (taking
-plan changes to O in Team) instead of stacking patches on the fragile
+plan changes to O in Team or A in Team+A) instead of stacking patches on the fragile
 representation.
 
 Judge finding validity, current-delivery necessity and severity separately.

@@ -349,7 +349,7 @@ class Distribution(unittest.TestCase):
 
     def test_incomplete_core_rejected(self):
         real = Path.read_text
-        for term in ("多轮复用","同一验收条件连续三次","**独立审查 R**"):
+        for term in ("**Team+A**", "Checkpoint", "多轮复用","同一验收条件连续三次","**独立审查 R**"):
             def missing(p, *args, **kwargs):
                 body = real(p,*args,**kwargs)
                 return body.replace(term,"") if p.name in {"shared.md","t3-charter.md"} else body

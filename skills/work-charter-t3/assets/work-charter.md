@@ -21,7 +21,7 @@ why it is suitable. Use short IDs and link history/full identities.>
 
 ## Responsibilities And Handoffs
 
-<For a new formal agreement use arrangement-v3. For Direct name its owner. For Team name the plan owner O, the executing D or Ds and their respective outputs, and each required independent R by lead model family and reviewed outcome. Record write boundaries, integration owner, reserved decisions and each role’s carrier and return route.>
+<Record the active mode and responsibility once in the current entry. For arrangement-v3 choose Direct (D owns delivery), Team (O agrees direction with the user) or Team+A (Architect A discusses direction and stage outcomes with the user). Both team modes have one delivery owner O. Identify D outputs, each required independent R by lead model family and outcome, write scopes, integration, reserved decisions and return routes.>
 
 <Identify the workspace, the D responsible for repairs after any transfer and the corresponding R thread for each related review and integration coverage. Include approved bounded subtask scope in D’s assignment when applicable. Link a task or run where handoff or recovery depends on it.>
 
@@ -39,8 +39,7 @@ Ordinary implementation and same-scope repairs use the existing authorization.>
 
 ## Evidence And Recovery
 
-<Current checkpoint, necessary evidence, findings, in-flight effects and next action. When limited or paused, link the grant manager, units, attempts, remaining and resumption decision.
-For recovery, include the failure hypothesis and proposed action's basis.>
+<For a [handoff](../references/team-handoff.md), identify the work and companion records by version, what has stopped, who has taken which responsibility and where to check later changes. Link unresolved findings, grants and withdrawals, attempts and pending effects, deadlines, recovery evidence and the next safe action. Retain private details only at their authorized source.>
 
 ## Optional Contract Metadata
 

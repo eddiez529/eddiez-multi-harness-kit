@@ -1,5 +1,5 @@
 schema = 1
-revision = "2026-12-24.1"
+revision = "2026-12-26.1"
 
 [[command]]
 id = "deliver"
@@ -9,6 +9,18 @@ owner = "charter"
 effect = "交付"
 method = "skills/work-charter-t3/SKILL.md#日常交付"
 summary = "按当前团队和授权交付，维护受影响的文档、状态和历史。无需另外提醒同步"
+primary = true
+
+[[command]]
+id = "modes"
+group = "交付"
+name = "协作模式"
+aliases = ["Direct", "Team", "Team+A", "Team with Architect"]
+owner = "charter"
+effect = "查询"
+method = "skills/work-charter-t3/SKILL.md#日常交付"
+also = ["skills/work-charter-t3/references/plan-and-allocation.md#设计与交付"]
+summary = "Direct 由 D 交付，Team 由 O 统筹，Team+A 由用户与 A 谈方向、O 管交付。询问不切换"
 primary = true
 
 [[command]]
@@ -132,7 +144,29 @@ name = "接续评估"
 owner = "charter"
 effect = "查询"
 method = "skills/work-charter-t3/references/team-handoff.md#先确认接续范围"
-summary = "只给建议，不建线或交权"
+summary = "评估继续、刷新、换人或换模式的收益与代价，只给建议"
+primary = true
+
+[[command]]
+id = "checkpoint"
+group = "接续"
+name = "形成 Checkpoint"
+aliases = ["形成交接点"]
+owner = "charter"
+effect = "收尾"
+method = "skills/work-charter-t3/references/team-handoff.md#形成-checkpoint"
+summary = "整理成果和未决事项，核实停写范围。只形成时不启动接任或自动推送"
+primary = true
+
+[[command]]
+id = "resume"
+group = "接续"
+name = "从 Checkpoint 接续"
+aliases = ["从交接点接续"]
+owner = "charter"
+effect = "可能接任"
+method = "skills/work-charter-t3/references/team-handoff.md#从-checkpoint-接续"
+summary = "先查已有接任、后续变化与未决效果，再按所选模式接手，可分时或跨机"
 primary = true
 
 [[command]]
@@ -152,7 +186,7 @@ name = "工作转交"
 owner = "charter"
 effect = "可能交权"
 method = "skills/work-charter-t3/references/team-handoff.md#先确认接续范围"
-summary = "按明确范围办理，可能新建线程和交权。“只换 O”保留其他分工"
+summary = "连办收尾和接续。正式换模式重新组队。只换 O 也新派 D，合规顶层 R 优先保留"
 primary = true
 
 [[command]]
