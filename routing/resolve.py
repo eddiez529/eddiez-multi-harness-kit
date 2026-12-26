@@ -336,10 +336,14 @@ def resolve(task, current, *, cross=False, harness=None, complex_work=False, aut
         if not choices:
             raise ValueError("Bound combination not approved for this role. Do not rebind.")
     pref, limits = context["preference"], context["limits"]
+    pref_rules = POLICY["preference_rules"]
 
-    def rank_candidates(keys, instance, *, named=None, level=None):
+    explicit = bool(harness or terra or terra_xhigh or upgrade or model or effort)
+
+    def rank_candidates(keys, instance, *, named=None, level=None, override=False):
         # Same permission, cost and eligibility checks for the diagnostic comparison.
         ranked, skipped = [], []
+        first_pool = None
         for rank, key in enumerate(keys):
             base, candidate, candidate_level = POLICY["models"][key]
             for name, route in access.items():
@@ -367,6 +371,19 @@ def resolve(task, current, *, cross=False, harness=None, complex_work=False, aut
                     skipped.append([name, key, reason])
                     continue
                 preferred = not review and pref["effective"] == pool
+                # A model key can expand to several pools. Preserve a leading Go choice
+                # only in the ordinary order, never in a list narrowed by a one-off request.
+                if not ranked:
+                    first_pool = pool
+                protected = (
+                    not override and not review
+                    and task in pref_rules["protect_first_go"]
+                    and pref["effective"] in pref_rules["primary_pools"]
+                    and rank == 0
+                    and first_pool == pool == "go"
+                    and cost == 0
+                    and all(rule["state"] in ("normal", "unknown") for rule in limits.get(pool, ()))
+                )
                 # Quota first. R tiers encode capability preference, not a mandatory family split.
                 comparable = tier in POLICY["review_rules"]["comparable"]
                 priority = (0, 0)
@@ -376,12 +393,12 @@ def resolve(task, current, *, cross=False, harness=None, complex_work=False, aut
                         priority = (candidate != combination(rules["code"])["model"], 0)
                     else:
                         priority = (same, focus == "ui" and candidate != combination(rules["ui"])["model"])
-                score = (cost, not preferred, *priority, rank)
+                score = (cost, not protected, not preferred, *priority, rank)
                 ranked.append((score, combination(key, name)))
         ranked.sort(key=lambda item: item[0])
         return [item[1] for item in ranked], skipped
 
-    candidates, skipped = rank_candidates(choices, harness, named=requested, level=effort)
+    candidates, skipped = rank_candidates(choices, harness, named=requested, level=effort, override=explicit)
     if not candidates:
         raise ValueError(f"无合规候选，核对限制、能力和授权 {skipped}")
     target = candidates[0]
@@ -424,7 +441,7 @@ def resolve(task, current, *, cross=False, harness=None, complex_work=False, aut
             # actual review tier, opt-in family limits and authorized pool scope.
             base_keys = choices if review else context["policy"]["choices"][task]
             baseline = candidates
-            if harness or terra or terra_xhigh or upgrade or model or effort:
+            if explicit:
                 baseline, _ = rank_candidates(base_keys, None)
             first = baseline[0] if baseline else None
             result["baseline_diff"] = dict(

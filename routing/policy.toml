@@ -103,6 +103,10 @@ ui_design = "neon"
 coordination = "neon"
 review = "neon"
 
+[preference_rules]
+primary_pools = ["chatgpt", "gemini"]
+protect_first_go = ["evidence", "research"]
+
 [review_rules]
 comparable = ["ordinary", "complex"]
 code = "high"

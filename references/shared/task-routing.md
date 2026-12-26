@@ -48,7 +48,7 @@ python -B -X utf8 routing/resolve.py <任务键> --current <派发端> --project
 - T3 的普通任务、竞争、审查都要传真实项目 ID。自动新派重读状态。用 `--current` 标明实际派发实例，`--cross` 须已获准跨端。用 `--harness` 限定已核实的目标实例，`--exclude-pool` 排除本次禁用池（可重复，合并生效）。指定型号、既有绑定、权限、工具和数据范围在派前核对，不能满足时报告，不自行换账号或通道。无项目 ID 的本端查询仅用于独立实例。
 - 下列参数用于自动选型与只读核对。`--model` 接受登记型号或[策略别名](../../routing/policy.toml)（AS / Astra、Terra、Neo / Neon、Hydrogen、Opus、DS / DeepSeek、GLM），`--effort` 限定档位。只在选型语境解释别名。脚本筛选只返回符合职责策略的组合，`--constraint-source user` 不代表授权。明确要求 AS XHigh 做后端可直接命中登记升档。Terra XHigh 仍限明确的快速机械取证。点名 Opus 后须显式传递本次限量许可，不能扩大职责或更换风险等级。
 - 仅限手动的入口必须得到明确指定后才传 `--harness`。已有绑定走续派检查，偏好、额度不足或其他候选不可用均不自动启用手动入口。
-- 先排除不符合许可、独立性、工具、硬限制的路线，再让紧张池后移。普通偏好只重排合格候选。返回 `target` 是建议，不执行调用。按实际目录核实实例和参数，跨端清除无关继承项。调整偏好不自动换人，提前接管按[交接方法](../../skills/work-charter-t3/references/team-handoff.md#额度调整与-d-接管)办。额度调整不重置次数，不替代用户对付费和已有绑定的决定。
+- 先排除不符合许可、独立性、工具、硬限制的路线，再让紧张池后移。普通偏好只重排合格候选，主力偏好对 `evidence`、`research` 首位正常 `go` 池候选的保护边界见[本地额度和能力登记](resource-routing.md#每次派发)。返回 `target` 是建议，不执行调用。按实际目录核实实例和参数，跨端清除无关继承项。调整偏好不自动换人，提前接管按[交接方法](../../skills/work-charter-t3/references/team-handoff.md#额度调整与-d-接管)办。额度调整不重置次数，不替代用户对付费和已有绑定的决定。
 - 详见[本地额度和能力登记](resource-routing.md)。OpenCode、Claude Code 和 DSH 各自未验收的职责不可派发，表中顺序与本机可用结果不同的原因见 `--details` 的排除记录。
 
 <!-- routing:begin -->
