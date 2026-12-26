@@ -319,15 +319,22 @@ class AttemptWindowTests(RoutingCase):
             row = self.submit(str(i))
         self.assertEqual((row["streak"], row["window_failures"], row["paused"]), (3, 3, True))
 
-    def test_short_grant_does_not_reset_the_next_three_failure_stop(self):
+    def test_each_recovery_failure_stops_even_with_balance(self):
         self.fail_three()
-        self.event("resume", "one-repair", allow=1)
-        self.assertTrue(self.submit("fourth")["paused"])
-        self.event("resume", "more-repairs", allow=3)
+        self.event("resume", "two-repairs", allow=2)
+        fourth = self.submit("fourth")
+        self.assertEqual((fourth["streak"], fourth["window_failures"], fourth["remaining"]), (4, 1, 1))
+        self.assertTrue(fourth["paused"])
+        with self.assertRaisesRegex(ValueError, "paused condition"):
+            self.event("begin", "fifth")
+        with self.assertRaisesRegex(ValueError, "paused condition"):
+            self.choose(condition="mail")
+        self.event("resume", "use-balance")
         fifth = self.submit("fifth")
-        self.assertEqual((fifth["window_failures"], fifth["paused"]), (2, False))
+        self.assertEqual((fifth["window_failures"], fifth["remaining"], fifth["paused"]), (1, 0, True))
+        self.event("resume", "more-repairs", allow=2)
         sixth = self.submit("sixth")
-        self.assertEqual((sixth["streak"], sixth["window_failures"], sixth["remaining"]), (6, 3, 1))
+        self.assertEqual((sixth["streak"], sixth["window_failures"], sixth["remaining"]), (6, 1, 1))
         self.assertTrue(sixth["paused"])
         with self.assertRaises(ValueError):
             self.event("begin", "seventh")
@@ -378,15 +385,64 @@ class AttemptWindowTests(RoutingCase):
         with self.assertRaises(ValueError):
             self.event("begin", "sixth")
 
-    def test_continue_after_three_reopens_three_without_erasing_streak(self):
+    def test_unbounded_resume_stops_on_each_failure_until_pass(self):
         self.fail_three()
-        self.event("resume", "ok")
+        args = ("--project-id", "A", "--condition", "mail")
         for i in range(4, 7):
+            self.event("resume", f"ok-{i}")
+            self.choose(condition="mail")
             row = self.submit(str(i))
-            self.assertEqual((row["streak"], row["paused"]), (i, i == 6))
+            self.assertEqual((row["streak"], row["paused"], row["remaining"]), (i, True, None))
+            with self.assertRaisesRegex(ValueError, "paused condition"):
+                self.event("begin", "blocked")
+            with self.assertRaisesRegex(ValueError, "paused condition"):
+                self.choose(condition="mail")
+        before = self.store.read_bytes()
+        info = self.cli("resolve", "evidence", "--current", "codex", "--diagnose", *args)
+        self.assertTrue(info["diagnostic_only"])
+        self.assertEqual(info["attempts"]["active_project_pauses"], ["mail"])
+        self.assertEqual(before, self.store.read_bytes())
         self.event("resume", "new-ok")
         row = self.submit("7", "passed")
         self.assertEqual((row["failures"], row["streak"], row["window_failures"]), (6, 0, 0))
+        self.assertFalse(self.submit("8")["paused"])
+        self.assertFalse(self.submit("9")["paused"])
+        self.assertTrue(self.submit("10")["paused"])
+
+    def test_cancelled_recovery_refunds_only_the_hold(self):
+        self.event("grant", "five", allow=5)
+        self.fail_three()
+        self.event("resume", "bounded", allow=2)
+        self.event("begin", "uncertain")
+        self.event("unsettled", "uncertain")
+        with self.assertRaises(ValueError):
+            self.event("resume", "duplicate")
+        row = self.event("cancelled", "uncertain", effect="not-submitted")
+        self.assertEqual((row["streak"], row["window_failures"], row["paused"]), (3, 0, False))
+        self.assertEqual((row["remaining"], row["resume_remaining"], row["total"]), (2, 2, 3))
+        fourth = self.submit("retry")
+        self.assertEqual((fourth["remaining"], fourth["resume_remaining"], fourth["paused"]), (1, 1, True))
+
+    def test_old_v2_inflight_after_fourth_failure_can_still_settle(self):
+        self.fail_three()
+        self.event("resume", "old-decision", allow=3)
+        self.submit("fourth")
+        # The previous v2 writer could issue another ticket without a new
+        # decision. Preserve that real hold and reconcile only its own result.
+        with closing(sqlite3.connect(self.store)) as db, db:
+            db.execute("INSERT INTO attempt_event(project,subject,action,ticket,evidence,event_version) "
+                       "VALUES('A','mail','begin','old-fifth','old-ref',2)")
+        before = self.store.read_bytes()
+        row = attempts.list_project("A")["conditions"]["mail"]
+        self.assertEqual((row["paused"], row["pending"], row["remaining"]), (True, "old-fifth", 1))
+        self.assertEqual(before, self.store.read_bytes())
+        with self.assertRaises(ValueError):
+            self.event("resume", "too-soon")
+        self.event("unsettled", "old-fifth")
+        result = self.event("failed", "old-fifth", effect="final")
+        self.assertEqual((result["streak"], result["total"], result["paused"]), (5, 5, True))
+        self.event("resume", "reconciled")
+        self.assertEqual(self.submit("sixth", "passed")["remaining"], 0)
 
     def test_pause_before_third_preserves_stop_and_acknowledges_late_receipt(self):
         self.submit("a")

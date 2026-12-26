@@ -71,7 +71,7 @@ For this kind of investigation, one agent can trace the net present value calcul
 
 For the comparison view, D might propose how to set period boundaries, choose signs for cash flows, and account for construction costs. O can then ask whether the two views would still place the same investment in the same period if construction took two years. Once the interface is stable, the front end can use sample data. If the back end changes the reporting periods, the developer working on the chart needs to know.
 
-For acceptance, check the entire curve against a real project. **You can divide work by module. Test the result along the path a user actually takes.**
+For acceptance, check the entire curve against a real project. **You can divide work by module. [Test the result along the path a user actually takes](skills/work-charter-t3/references/engineering-guardrails.md).**
 
 [Work Charter T3](docs/skills/work-charter-t3/README.md) · [Development workflow](docs/workflows/README.en.md)
 
@@ -112,7 +112,7 @@ The harness matters, too. Instances can differ in which instructions they load, 
 
 ### 4. Continuity and team replacement
 
-If the rules have changed and the team is still a good fit, ask the current thread to **refresh the rules** (刷新规则). The owner checks the installed version, reads the changes that affect the next step, and keeps the current assignments and progress.
+If the rules have changed and the team is still a good fit, ask the current thread to [**refresh the rules**](skills/work-charter-t3/references/team-handoff.md#先确认接续范围) (刷新规则). The owner checks the installed version, reads the changes that affect the next step, and keeps the current assignments and progress.
 
 Start in any of the three modes. A team can stay together across stages. A formal mode change starts with a **checkpoint** that another team can pick up. The new team takes shape according to the chosen mode. Even when you replace only O, the incoming O assigns new delivery agents.
 
@@ -132,7 +132,7 @@ Decide separately whether the technical approach remains sound and whether anoth
 
 When work first comes back, find where it went off course. O corrects an assignment that went beyond the user's decision. If the stage plan missed a requirement, D revises it and checks the revision with O. D fixes implementation defects.
 
-Count failures against the agreed outcome. Several reviewers reporting the same problem in one attempt count as one failure. Changing the entry point does not clear a streak against the same requirement. After two consecutive failures, check the shared assumption. After the third, pause related repairs, retries, and dispatches. Review the failure and bring evidence and a recommendation to the user. Stop earlier if the cause is unclear, the cost is high, or opportunities are scarce.
+Count failures against the agreed outcome. Several reviewers reporting the same problem in one attempt count as one failure. Changing the entry point does not clear a streak against the same requirement. After two consecutive failures, check the shared assumption. After the third, pause related repairs, retries, and dispatches. [Review the failure](skills/work-charter-t3/references/retrospect.md#stop-report) and bring evidence and a recommendation to the user. Stop earlier if the cause is unclear, the cost is high, or opportunities are scarce.
 
 If the user approves one more attempt, resuming the work allows exactly one.
 

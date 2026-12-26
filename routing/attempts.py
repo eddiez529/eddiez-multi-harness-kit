@@ -95,8 +95,9 @@ def _apply(row, seq, action, ticket, version, units):
         row["manual_pause"] = True
     elif action == "resume":
         row["manual_pause"] = False
-        # A short pause after one or two failures cannot erase the next stop.
-        if row["window_failures"] >= FAILURE_LIMIT:
+        # Reopen without clearing the streak. A pause before the third
+        # failure leaves the original window intact.
+        if row["streak"] >= FAILURE_LIMIT:
             row["window_failures"] = 0
         # Historical decisions did not record how many tries were authorized.
         row["legacy_unverified"] = version == 1
@@ -109,8 +110,9 @@ def _apply(row, seq, action, ticket, version, units):
                 row["resume_remaining"] = min(units, row["resume_remaining"] or row["remaining"])
     else:
         raise ValueError("Unknown attempt event")
-    row["paused"] = bool(row["manual_pause"] or row["legacy_unverified"] or
-                         row["window_failures"] >= FAILURE_LIMIT or
+    # After the third failure, every new failure needs another decision.
+    failure_stop = row["streak"] >= FAILURE_LIMIT and row["window_failures"] > 0
+    row["paused"] = bool(row["manual_pause"] or row["legacy_unverified"] or failure_stop or
                          (not row["pending"] and 0 in (row["remaining"], row["resume_remaining"])))
 
 

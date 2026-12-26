@@ -6,4 +6,4 @@
 
 ## Request either task separately
 
-After repeated failures, reconstruct the actual execution path, attempts and results. To evaluate a rule on its own, compare cases it should stop with cases it should allow. Identify the change in code, workflow or instructions and keep proposals separate from approved decisions.
+After repeated failures, [reconstruct the actual execution path, attempts and results](../../../skills/work-charter-t3/references/retrospect.md#stop-report). To evaluate a rule on its own, compare cases it should stop with cases it should allow. Identify the change in code, workflow or instructions and keep proposals separate from approved decisions.

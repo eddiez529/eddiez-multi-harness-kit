@@ -199,7 +199,24 @@ another attempt. A tighter limit or an unjustified retry stops earlier.
 Partial observability is acceptable when outside evidence identifies the blocker
 and how this attempt changes it. Never spend a scarce attempt solely for diagnosis.
 
-The owner stops dependent dispatch and repairs, reconciles running effects, preserves evidence and starts an event retrospective. Explain the remaining gap, attempts, actual cost, alternatives, recommendation and resumption condition. Independent authorized work and loss prevention continue. Silence or late results never resume paused work. Explicit continuation reopens up to three attempts unless the user specifies otherwise, subject to all existing limits. Preserve the cumulative history. Only verified passage clears the failure streak. An executor that alone sees internal submissions must enforce the bound there. State what cannot be observed or interrupted.
+At the stop, suspend related repairs, retries and dispatch. Reconcile in-flight
+effects and preserve evidence. Follow the [stop report](retrospect.md#stop-report)
+before asking the user. Use no question cards during that turn. Give the full
+report and separate options in the conversation, then end the turn. Independent
+authorized work and loss prevention continue.
+
+Read-only diagnosis or comparison consumes no recovery attempt and never
+reopens implementation. Recommend seeking separate approval for one bounded
+repair and review after resolving the boundary conditions. An explicit decision
+to resume implementation without a specified count leaves the existing ceiling
+of three per window and all tighter limits in force. A ceiling grants no attempts.
+Here a failed recovery means another effective failure of the same unfulfilled
+promise after the user reopened work following a three-failure stop. An ordinary
+interruption does not trigger this rule. On that fourth or later failure,
+stop again and report the cumulative history.
+Only verified passage clears the streak. Silence, early clicks and late results
+never resume paused work. Enforce limits where internal submissions are visible.
+State what cannot be observed or interrupted.
 
 ### Reassess, learn and resume
 
@@ -212,6 +229,13 @@ Use [reassessment](reassessment.md), [retrospectives and rule changes](retrospec
 ### Failures And Recovery
 
 Apply [Shared Protections And Method Autonomy](../SKILL.md#shared-protections-and-method-autonomy).
+
+First check the [original promise and attempts](#authority-attempts-and-recovery).
+After two failures test the shared premise and scan the [engineering index](engineering-guardrails.md).
+At three consecutive failures or another effective failure after resuming from that stop,
+apply the [stop report](retrospect.md#stop-report) before considering ordinary recovery
+actions. No question cards during that turn.
+Read-only assessment never authorizes a retry, code changes or ledger resumption.
 
 For an unexplained, repeated or consequential failure, first compare existing
 request/process timestamps, publication cycles and log cadence. Identify the
@@ -306,6 +330,8 @@ next step. Record dispatch, activation, completion or acceptance only as observe
 After a dependent handoff, use the supported return/wait route or report the
 missing capability; continue independent work. An active parent collects its
 bounded child before ending the turn when later wake-up is unsupported.
+For a [Team+A design discussion after a stop](plan-and-allocation.md#design-after-stop),
+O ends the turn after recording the handoff without waiting on A.
 
 Facts need no acceptance reply; requests need substantive results; agreed
 acceptance points need their designated disposition. Stop busy polling and ACK
@@ -327,6 +353,10 @@ their next action needs.
 | Author -> R | User outcome, acceptance, original decisions and sources, agreed plan, material dissent, exceptions and tradeoffs. Distinguish author judgments. R checks the plan against the user's intent and the implementation against the plan and actual use. Include stable target, baseline, instructions, affected consumers, checks and gaps. For recovery include the failure hypothesis and evidence. Follow-up covers the repair delta and invalidated coverage. |
 | R -> author | Supported path, trigger condition, affected acceptance item, smallest deciding check, severity, coverage and re-review scope; on repeat return of one mechanism, state the new fact |
 | D -> O | Outcome, verification, evidence locations and material gaps. Flag changed premises, dependencies or cost and coordination exceptions when relevant. |
+
+For high-risk changes, O includes the matching [engineering cards](engineering-guardrails.md)
+in the assignment. D reports the cases exercised, expected and observed results,
+coverage and gaps. Direct D selects the cards. Skip the page for routine small edits.
 
 For grouped checks confirm each required group's terminal result, that the
 intended cases actually ran and which paths they exercised. If output is cut
@@ -353,6 +383,10 @@ unchanged consumers read-only, including affected configuration, paths, state,
 environment and material untracked inputs. R also flags restrictions, gates or
 disclaimers that name no concrete prevented action, and protections restated
 outside their owner.
+
+For high-risk changes R independently checks [card selection](engineering-guardrails.md)
+against the actual diff and consumers, including risks the author missed.
+Sample the evidence. Return unsupported checkmarks as uncovered.
 
 For recovery work, supply the failure hypothesis and evidence. R reports two
 conclusions separately: whether the rationale is supported, and implementation

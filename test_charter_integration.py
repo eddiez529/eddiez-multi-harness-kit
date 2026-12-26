@@ -107,6 +107,96 @@ class Help(Isolated):
                 mh_help.catalog()
 
 
+class EngineeringGuardrails(Isolated):
+    package = "work-charter-t3"
+    page = "references/engineering-guardrails.md"
+
+    def check_cards(self, text):
+        # The guide uses one table, a short introduction and pairs of
+        # heading/list paragraphs. Check every block, including the last.
+        title, table, intro, *blocks = text.removesuffix("\n").split("\n\n")
+        self.assertTrue(title.startswith("# "))
+        self.assertNotIn("\n", title)
+        self.assertFalse(list(sync_layers.anchors(intro)))
+        rows = table.split("\n")[2:]
+        self.assertLessEqual(len(rows), 12, "card limit")
+        self.assertEqual(len(blocks), 2 * len(rows), "unpaired block")
+        ids = set()
+        for row, heading, body in zip(rows, blocks[::2], blocks[1::2], strict=True):
+            self.assertTrue(re.fullmatch(r"## EG-[0-9]{2}", heading), "card heading")
+            key = heading[3:]
+            self.assertNotIn(key, ids, "duplicate card")
+            ids.add(key)
+            cells = [cell.strip() for cell in row.split("|")]
+            self.assertEqual(len(cells), 5)
+            self.assertTrue(cells[1] and cells[3])
+            self.assertEqual(cells[2], f"[{key}](#{key.lower()})")
+            lines = body.split("\n")
+            self.assertLessEqual(len(lines), 10, "card body limit")
+            fields = set()
+            for line in lines:
+                self.assertTrue(line.startswith("- ") and line[2:].strip(), "invalid list item")
+                label, _, value = line[2:].partition("　")
+                if value.strip():
+                    fields.add(label)
+            self.assertTrue({"触发", "假通过", "证伪", "跳过"} <= fields, "card fields")
+        self.assertTrue({f"EG-{n:02}" for n in range(1, 9)} <= ids, "missing card")
+
+    def test_delivered_cards_and_links(self):
+        path = sources.ROOT / "skills" / self.package / self.page
+        self.check_cards(path.read_text(encoding="utf8"))
+        sync_layers.validate_methods(mh_help.catalog())
+        for profile in sources.TARGETS:
+            with self.subTest(profile=profile):
+                entry = sources.instruction_body(profile)
+                self.assertEqual(entry.count(self.page), 1)
+                plan = pub.profile_plan(self.root / profile / "skills", profile)
+                self.assertEqual(plan["managed"][self.package][self.page],
+                                 hashlib.sha256(path.read_bytes()).hexdigest())
+
+    def test_card_boundaries(self):
+        def guide(count, extra=0):
+            rows = ["| Feature | Card | Skip |", "| --- | --- | --- |"]
+            parts = []
+            for n in range(1, count + 1):
+                key = f"EG-{n:02}"
+                rows.append(f"| change | [{key}](#{key.lower()}) | skip |")
+                body = "- 触发　a\n- 假通过　b\n- 证伪　c\n- 跳过　d"
+                parts.extend((f"## {key}", body + "\n- more" * (extra if n == count else 6)))
+            return "\n\n".join(["# Guide", "\n".join(rows), "Intro", *parts])
+
+        full = guide(12, 6)
+        self.check_cards(full)
+        for bad, reason in (
+            (guide(13), "card limit"),
+            (guide(12, 7), "card body limit"),
+            (full.replace("- more", "- more\n- overflow", 1), "card body limit"),
+            (guide(7), "missing card"),
+            (full.replace("## EG-02", "## EG-01"), "duplicate card"),
+            (full.replace("## EG-02", "### EG-02"), "card heading"),
+            (full.replace("## EG-02", "## EG-2"), "card heading"),
+            (full.replace("- 跳过　d", "- 跳过　", 1), "card fields"),
+            (full + "\n\n## EG-13\n\n- extra", "unpaired block"),
+            (guide(8) + "\n  ## EG-09", "invalid list item"),
+        ):
+            with self.subTest(reason=reason), self.assertRaisesRegex(AssertionError, reason):
+                self.check_cards(bad)
+
+    def test_missing_page_or_anchor_breaks_installed_links(self):
+        package = self.root / "skills" / self.package
+        shutil.copytree(sources.ROOT / "skills" / self.package, package)
+        page = package / self.page
+        with patch.object(sync_layers, "ROOT", self.root):
+            sync_layers.validate_methods({"command": []})
+            page.write_text(page.read_text(encoding="utf8").replace("## EG-01", "## Gone"),
+                            encoding="utf8")
+            with self.assertRaisesRegex(ValueError, "Broken anchor"):
+                sync_layers.validate_methods({"command": []})
+            page.unlink()
+            with self.assertRaisesRegex(ValueError, "Broken reference"):
+                sync_layers.validate_methods({"command": []})
+
+
 class Health(Isolated):
     def test_bounds_and_utf8(self):
         for size, count, expected in ((300, 6, True), (301, 6, False), (300, 7, False)):

@@ -53,7 +53,7 @@ If the user allows one more attempt, stop when it is spent. If that attempt fail
 Establish whether the previous action took effect. If it may already have succeeded, reconcile the original record before resubmitting. Restore visibility when the cause is unknown. Preserve irreversible, scarce, or expensive opportunities for their intended purpose.
 
 - After two failures at the same acceptance condition, test the shared premise. A peripheral fix matters only if it addresses what blocked the outcome.
-- After the third consecutive failure, pause related fixes, retries, and dispatches. Review the incident and present evidence, remaining opportunities, and alternatives to the user. Stricter limits still apply.
+- After the third consecutive failure, pause related fixes, retries, and dispatches. [Review the incident](../../skills/work-charter-t3/references/retrospect.md#stop-report) and present evidence, remaining opportunities, and alternatives to the user. Stricter limits still apply.
 - The party that obtained authorization manages it. O usually controls shared team resources. Internal retries and parallel tasks share the allowance. Register each attempt at the actual submission point when using the [ledger](../../routing/attempts.py). Split a loop into single steps if its consumption cannot be controlled.
 - After explicit approval to resume, retain cumulative history and confirm the new scope. Renaming a task, changing worktrees, or replacing the owner adds no attempts. Independent authorized work can continue.
 
@@ -61,7 +61,7 @@ Even successful local repairs can leave delivery stalled. [Reassess the approach
 
 ## Handoff and completion
 
-If only the rules have changed in a T3 project, ask to refresh the rules (刷新规则). The current owner reads the relevant changes and keeps progress intact. When model preferences change, new independent tasks use the new policy. By default the original D finishes the current delivery and any repairs.
+If only the rules have changed in a T3 project, ask to [refresh the rules](../../skills/work-charter-t3/references/team-handoff.md#先确认接续范围) (刷新规则). The current owner reads the relevant changes and keeps progress intact. When model preferences change, new independent tasks use the new policy. By default the original D finishes the current delivery and any repairs.
 
 To replace D early, arrange a handoff at the next verifiable checkpoint. For an immediate switch, stop new assignments in that scope and check who is still writing and which requests have gone out. Transfer responsibility for writes and pending work before the successor continues. Reconcile uncertain external effects before resubmitting a request.
 
