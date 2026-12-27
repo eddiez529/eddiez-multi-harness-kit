@@ -282,7 +282,9 @@ def compose(profile, local=None, *, drafts=None):
     if t3:
         routing = _fragment(ROOT / "instructions/t3-common.md").replace("{{ROOT}}", ROOT.as_posix())
         if not all(k in routing for k in ("不得据此预筛", "已耗次数", "--mode continue", "projectId",
-                                         "跳过自动选型脚本和默认候选限制", "独立审查、既有绑定和停止项")):
+                                         "独立审查、既有绑定和停止项", "跳过自动排序和默认候选限制",
+                                         "须核实本机登记实例、完整型号与计费池", "未登记或涉按量计费先请示",
+                                         "未指定项按登记组合补齐，有歧义先问", "参数报错须修正重跑，禁借故跳过")):
             raise ValueError("Incomplete dispatch safeguards")
         front.append(routing)
     front.append(rules)

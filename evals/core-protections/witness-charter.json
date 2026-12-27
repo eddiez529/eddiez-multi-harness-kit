@@ -338,7 +338,7 @@
         {
           "path": "instructions/shared.md",
           "heading": "Working Default",
-          "sha256": "5180c9788b947ca6feef8f4518db7b0c2546547f1b83219a17efaacf5a2f7d50"
+          "sha256": "e150e6f246ae7d8e84d1e899e8bd62e0ad07003985edf0d97bb788a47b2bff36"
         },
         {
           "path": "skills/work-charter-t3/references/coordination-and-recovery.md",
@@ -359,7 +359,7 @@
         {
           "path": "instructions/shared.md",
           "heading": "Working Default",
-          "sha256": "5180c9788b947ca6feef8f4518db7b0c2546547f1b83219a17efaacf5a2f7d50"
+          "sha256": "e150e6f246ae7d8e84d1e899e8bd62e0ad07003985edf0d97bb788a47b2bff36"
         },
         {
           "path": "skills/work-charter-t3/references/coordination-and-recovery.md",
@@ -592,13 +592,13 @@
         {
           "path": "instructions/t3-common.md",
           "heading": "T3 托管入口",
-          "sha256": "201b4c63fa5e1985193ed7c177b94fadc473cfeaad9f8a0b53b34d11f2793638"
+          "sha256": "036d748f92e9a7762dce0353c10257de01fb4759b14aee2a5f0f4612d4f9875f"
         }
       ],
       "evidence": {
-        "path": "skills/work-charter-t3/references/coordination-and-recovery.md",
-        "heading": "Role-Model Configuration At Dispatch",
-        "quote": "Use this policy only when selected by the user, applicable agreement or explicit host policy."
+        "path": "instructions/t3-common.md",
+        "heading": "T3 托管入口",
+        "quote": "其余选型、建线、新派、续派、方案比较、审查和恢复后首派前，按[选型方法](../references/shared/task-routing.md)用真实 projectId 运行 `{{ROOT}}/routing/resolve.py`（参数报错须修正重跑，禁借故跳过）。"
       }
     },
     {
@@ -618,13 +618,13 @@
         {
           "path": "instructions/t3-common.md",
           "heading": "T3 托管入口",
-          "sha256": "201b4c63fa5e1985193ed7c177b94fadc473cfeaad9f8a0b53b34d11f2793638"
+          "sha256": "036d748f92e9a7762dce0353c10257de01fb4759b14aee2a5f0f4612d4f9875f"
         }
       ],
       "evidence": {
         "path": "skills/work-charter-t3/references/coordination-and-recovery.md",
         "heading": "Role-Model Configuration At Dispatch",
-        "quote": "missing, invalid or unsupported input stops the affected dispatch."
+        "quote": "A selected policy with missing, invalid or unsupported input stops the affected dispatch."
       }
     }
   ]

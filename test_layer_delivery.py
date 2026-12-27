@@ -196,10 +196,11 @@ class LayerDelivery(unittest.TestCase):
         for name in src.PUBLIC_ONLY:
             text, _ = core.instruction_preview(name, "keep local notes\r\n", None)
             source = src.ROOT.as_posix()
-            legacy = text.replace(source, "previous-root").replace("先区分用户指定与自动选型", "原规则")
+            legacy = text.replace(source, "previous-root").replace("须核实本机登记实例、完整型号与计费池", "原规则")
             upgraded, _ = instructions.routing_preview(name, legacy)
             self.assertEqual(instructions.routing_preview(name, upgraded)[0], upgraded)
-            self.assertIn("跳过自动选型脚本", upgraded)
+            self.assertIn("跳过自动排序和默认候选限制，但须核实本机登记实例、完整型号与计费池", upgraded)
+            self.assertNotIn("原规则", upgraded)
             self.assertNotIn("previous-root/routing/resolve.py", upgraded)
             self.assertNotIn("previous-root/references/shared/task-routing.md", upgraded)
             self.assertEqual(upgraded.split("## Working Default")[1], legacy.split("## Working Default")[1])
@@ -210,6 +211,17 @@ class LayerDelivery(unittest.TestCase):
                 instructions.routing_preview(name, legacy.replace("/task-routing.md", "/other.md"))
         with self.assertRaises(ValueError):
             instructions.routing_preview("t3-codex", "")
+
+    def test_missing_named_route_protections_block_assembly(self):
+        original = src._fragment
+        for clause in ("须核实本机登记实例、完整型号与计费池", "未登记或涉按量计费先请示",
+                       "未指定项按登记组合补齐，有歧义先问", "参数报错须修正重跑，禁借故跳过"):
+            def damaged(path):
+                text = original(path)
+                return text.replace(clause, "") if path.name == "t3-common.md" else text
+            with self.subTest(clause=clause), patch.object(src, "_fragment", damaged):
+                with self.assertRaisesRegex(ValueError, "Incomplete dispatch safeguards"):
+                    src.compose("t3-codex")
 
     def test_stale_rule_is_replaced_at_the_owner_and_not_reintroduced(self):
         old = "Old default claims to be a permanent role binding."

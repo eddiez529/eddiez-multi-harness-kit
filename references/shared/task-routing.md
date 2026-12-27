@@ -4,9 +4,21 @@
 
 ## 明确指定与自动选型
 
-用户在项目内明确指定模型、实例或档位时，以本次明确要求为准，跳过自动选型脚本和默认候选限制。未指定项按已知默认组合补齐，确有歧义才询问。仍遵守宿主能力、数据与费用授权、明确禁用或耗尽、独立审查、既有绑定和停止项。指定本身不改长期配置。
+用户在项目内明确指定模型、实例或档位时，以本次要求为准，跳过自动排序和默认候选限制，先核本机登记实例、完整型号与计费池。未登记或涉及按量计费先请示。指定不改长期配置。参数报错须修正重跑，不能借故跳过核验。
 
-例如用户说「让 Neon XHigh 做后端」，已知对应 Antigravity 时直接传该实例的 Neon 和 `thought_level=xhigh`。只指定 Neon 时按本职责已知默认档位补全。明确指定的一席直接办理，其余席位照常选型。保留原话、范围和宿主实际受理结果，不伪造脚本回执。项目偏好、额度紧张、讨论示例或旧模板不算点名。
+从根目录运行只读的 `named`。填入实际派发端、项目、职责和用户指定的 `--model`、`--harness` 或 `--effort`。有跨端授权才加 `--cross`，限量 Opus 获准后才加 `--allow-opus`。按适用范围传 `--exclude-pool` 和已登记的验收条件 `--condition`。
+
+```sh
+python -B routing/resolve.py named --current codex --project-id PROJECT --role backend --cross --model neon --effort xhigh
+python -B routing/resolve.py named --current codex --project-id PROJECT --role proposals --cross --model carbon --effort high
+python -B routing/resolve.py named --current codex --project-id PROJECT --role review --cross --model opus --allow-opus
+```
+
+别名只指定型号。按登记组合补齐缺项，多个匹配先问用户，不根据排序或可用余额猜选。多解提示只列登记信息，不能直接派发，确认后按完整组合重查。无匹配、职责未核、池受限或仍有歧义时不返回 `target`。此入口不预占费用，不为按量池返回可派发组合。获批后另走[按量预占](resource-routing.md#有界按量调用)。查表只核对组合，正式审查仍核独立性、实际绑定及专审要求。
+
+公开默认登记中，`opus` 是 `antigravity / claude-opus-5-5 / high`，`carbon` 是 `antigravity / gemini-4-carbon / high`，都用 `gemini` 池。Carbon 只供点名与家族识别，不参与自动候选或自动竞争席位。`claudeAgent`、`opencode` 和 `dsh` 共用 `go` 池，各自核实职责。`codex` 用 `chatgpt` 池。额外实例以本机登记为准。核对返回的 `target`、`pool`、`billing` 与 `limits`，再对照宿主实际目录。
+
+明确指定的一席按点名核验，其余席位照常选型。保留原话、范围和宿主实际受理结果，不伪造脚本回执。项目偏好、额度紧张、讨论示例或旧模板不算点名。
 
 点名只覆盖自动候选和排序。核实真实项目、实例能力与现有硬限制，可用当前有效回执或只读状态核对；保留池的用途、按量费用预占、数据范围、审查资格与停派仍有效。已绑定线程先核对原组合，不能因点名直接改绑。指定无法满足时说明具体缺口，不擅自另选。
 
@@ -46,7 +58,7 @@ python -B -X utf8 routing/resolve.py <任务键> --current <派发端> --project
 ```
 
 - T3 的普通任务、竞争、审查都要传真实项目 ID。自动新派重读状态。用 `--current` 标明实际派发实例，`--cross` 须已获准跨端。用 `--harness` 限定已核实的目标实例，`--exclude-pool` 排除本次禁用池（可重复，合并生效）。指定型号、既有绑定、权限、工具和数据范围在派前核对，不能满足时报告，不自行换账号或通道。无项目 ID 的本端查询仅用于独立实例。
-- 下列参数用于自动选型与只读核对。`--model` 接受登记型号或[策略别名](../../routing/policy.toml)（AS / Astra、Terra、Neo / Neon、Hydrogen、Opus、DS / DeepSeek、GLM），`--effort` 限定档位。只在选型语境解释别名。脚本筛选只返回符合职责策略的组合，`--constraint-source user` 不代表授权。明确要求 AS XHigh 做后端可直接命中登记升档。Terra XHigh 仍限明确的快速机械取证。点名 Opus 后须显式传递本次限量许可，不能扩大职责或更换风险等级。
+- 自动选型的 `--model` 接受登记型号或[策略别名](../../routing/policy.toml)（AS / Astra、Terra、Neo / Neon、Hydrogen、Opus、DS / DeepSeek、GLM），`--effort` 限定档位。只在选型语境解释别名。自动筛选只返回符合职责策略的组合，`--constraint-source user` 不代表授权。Carbon 仅见[点名查表](#明确指定与自动选型)。明确要求 AS XHigh 做后端可直接命中登记升档。Terra XHigh 仍限明确的快速机械取证。点名 Opus 后须显式传递本次限量许可，不能扩大职责或更换风险等级。
 - 仅限手动的入口必须得到明确指定后才传 `--harness`。已有绑定走续派检查，偏好、额度不足或其他候选不可用均不自动启用手动入口。
 - 先排除不符合许可、独立性、工具、硬限制的路线，再让紧张池后移。普通偏好只重排合格候选，主力偏好对 `evidence`、`research` 首位正常 `go` 池候选的保护边界见[本地额度和能力登记](resource-routing.md#每次派发)。返回 `target` 是建议，不执行调用。按实际目录核实实例和参数，跨端清除无关继承项。调整偏好不自动换人，提前接管按[交接方法](../../skills/work-charter-t3/references/team-handoff.md#额度调整与-d-接管)办。额度调整不重置次数，不替代用户对付费和已有绑定的决定。
 - 详见[本地额度和能力登记](resource-routing.md)。OpenCode、Claude Code 和 DSH 各自未验收的职责不可派发，表中顺序与本机可用结果不同的原因见 `--details` 的排除记录。
@@ -112,10 +124,12 @@ Team+A 的 A 负责设计讨论，自动选型用 `analysis --mode launch`，现
 | 指令 | 采用的席位 | 默认材料 |
 |---|---|---|
 | 方案竞争 `standard` | 默认 GPT、Gemini。仅合格主持人在看其他意见前独立出案时传 `--leader-role author` 及真实 `--leader-model`、`--leader-effort`。只组织时传 `--leader-role host`，另请双案 | 问题 |
-| 三方方案竞争 `panel` | 现稿占一方，按实际主导的 `--draft-author` 另请两家。GPT 稿请 Gemini 和 Claude，依次类推。其他家族或 `mixed` 默认请 GPT 和 Gemini。现稿不消耗新席位 | 现稿 |
-| 独立方案竞争 `independent` | 另请 GPT、Gemini、Claude。主持人只综合，明确只要双案时加 `--families gpt,gemini` | 问题。评现稿加 `--material draft` |
+| 三旗舰方案竞争（旧称三方方案竞争）`panel` | 现稿方占一席，按实际主导的 `--draft-author` 另请两家。GPT 稿请 Gemini 和 Claude，其他家族或 `mixed` 未占旗舰席时默认请 GPT 和 Gemini。无稿时由合格主持人占一席 | 现稿。从零构思加 `--material problem` |
+| 三旗舰独立方案竞争（旧称独立方案竞争）`independent` | 主持人只组织和综合，另请 GPT、Gemini、Claude。明确只要双案时加 `--families gpt,gemini` | 问题。评现稿加 `--material draft` |
 
-三种模式均可用 `--families` 指定本次出案家族或用 `--exclude-family` 明确排除。涉及 Claude 时在许可内加 `--allow-opus`。如实报告缺口，要求齐备时先解决缺席再派单，不暗降档。常规档、Persistent 和既有稿件不能自动算一次独立交付。兼容旧双案查询假设合格主持人承担一案，使用前须核实。原候选自修或用户指定原评议者继续时，按[原席位续派](routing-operations.md#新派建线与续派)核实绑定和权限。
+无现稿走 `panel` 时，合格主持人必须在看外部两席回件前先独立写定本方方案。传 `--leader-role author`、真实 `--leader-model` 和 `--leader-effort`，不传 `--draft-author`。做不到就改用 `independent` 另请满三席。程序只核实申报组合，实际顺序由组织者核对。
+
+按明确要求用 `--families` 指定本次出案家族或用 `--exclude-family` 明确排除。无稿 `panel` 仍须含主持人与另外两家。涉及 Claude 时在许可内加 `--allow-opus`。如实报告缺口，要求齐备时先解决缺席再派单，不暗降档。常规档、Persistent 和既有稿件不能自动算一次独立交付。兼容旧双案查询假设合格主持人承担一案，使用前须核实。原候选自修或用户指定原评议者继续时，按[原席位续派](routing-operations.md#新派建线与续派)核实绑定和权限。
 
 先确定统一验收标准，给各方相同目标、约束、反例和可披露证据，先不提供前任方案的辩护。要求独立回答真正障碍、继续或放弃的理由、最小对照和推翻判断的证据。原因不明时比较诊断策略，禁止以诊断名义消耗最后一次机会。两案相似时可再分别考察最小迁移成本与从零恢复能力。取舍时核实实质分歧，可全部不采纳。记录主导家族和依据。比较不能代替授权或 R；即使双方同意，也先验证共同前提再扩展。
 

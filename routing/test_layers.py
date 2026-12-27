@@ -12,7 +12,7 @@ import tempfile
 import unittest
 
 from routing import attempts, preferences, quota, strategy
-from routing.resolve import resolve, proposal_targets
+from routing.resolve import model_family, named, resolve, proposal_targets
 
 DS = "opencode-go/deepseek-v4.1-flash"
 LOCAL = '[verified]\nclaudeAgent=["implementation","research"]\nopencode=["implementation"]\n'
@@ -42,6 +42,95 @@ class RoutingCase(unittest.TestCase):
         self.assertEqual(result.returncode, 2 if error else 0, result.stderr)
         if not error:
             return json.loads(result.stdout)
+
+
+class NamedTests(RoutingCase):
+    args = ("named", "--current", "codex", "--project-id", "A", "--role", "proposals", "--cross")
+
+    def test_registered_identities_do_not_extend_automatic_choices(self):
+        for alias, expected, flags in (("carbon", "gemini-4-carbon", ()),
+                                       ("Opus", "claude-opus-5-5", ("--allow-opus",))):
+            result = self.cli("resolve", *self.args, "--model", alias, *flags)
+            self.assertEqual(result["target"], dict(providerInstanceId="antigravity", model=expected,
+                                                     options={"thought_level": "high"}))
+            self.assertEqual((result["pool"], result["billing"], result["limits"]),
+                             ("gemini", "subscription", []))
+        self.assertEqual(model_family("gemini-4-carbon"), "gemini")
+        self.assertFalse(self.store.exists())
+        with self.assertRaises(ValueError):
+            self.choose(model="carbon")
+        self.registration.write_text(LOCAL + '[eligible]\nimplementation=["carbon"]\n')
+        with self.assertRaisesRegex(ValueError, "qualification"):
+            strategy.change()
+
+    def test_invalid_names_and_inapplicable_options_have_no_target(self):
+        for flags, reason in (
+            (["--model", "opus"], "限量 Opus"),
+            (["--model", "claude-opus-5-6"], "未登记"),
+            (["--model", "carbon", "--harness", "claudeAgent"], "无匹配"),
+            (["--model", "opus", "--model", "carbon"], "只能指定一次"),
+            (["--model", "neon"], "多种登记组合"),
+            (["--model", "carbon", "--request", "id", "--bound", "1"], "unrecognized arguments"),
+            (["--model", "carbon", "--mode", "continue"], "unrecognized arguments"),
+        ):
+            with self.subTest(flags=flags):
+                proc = subprocess.run([sys.executable, "-B", str(Path(__file__).with_name("resolve.py")),
+                                       *self.args, *flags], env=dict(os.environ, LOCALAPPDATA=str(self.folder),
+                                                                   PYTHONUTF8="1"),
+                                      capture_output=True, encoding="utf8")
+                self.assertEqual(proc.returncode, 2)
+                self.assertEqual(proc.stdout, "")
+                self.assertIn(reason, proc.stderr)
+        self.assertFalse(self.store.exists())
+
+    def test_multiple_instances_and_billing_are_not_ranked(self):
+        self.registration.write_text(LOCAL + '[routes.extra]\nharness="antigravity"\npool="extra"\n'
+                                     'models=["carbon"]\nverified=["analysis"]\nbilling="metered"\n')
+        def lookup(**kw):
+            return named("codex", "A", "analysis", model="carbon", cross=True, **kw)
+        with self.assertRaisesRegex(ValueError, "extra.*metered"):
+            lookup()
+        with self.assertRaisesRegex(ValueError, "按量"):
+            lookup(harness="extra")
+        self.assertEqual(lookup(harness="antigravity")["pool"], "gemini")
+        with self.assertRaisesRegex(ValueError, "无匹配"):
+            named("codex", "A", "analysis", model="neon", harness="extra", cross=True)
+        with self.assertRaisesRegex(ValueError, "无匹配"):
+            named("codex", "A", "analysis", model="carbon")
+        self.assertFalse(self.store.exists())
+
+    def test_project_and_global_limits_and_attempts_are_read_only(self):
+        def lookup(project="A", **kw):
+            return named("codex", project, "analysis", model="carbon", cross=True, **kw)
+        quota.set_rule("gemini", None, "reserved", ["analysis"])
+        quota.set_rule("gemini", "A", "tight")
+        self.assertEqual({r["state"] for r in lookup()["limits"]}, {"tight", "reserved"})
+        with self.assertRaisesRegex(ValueError, "受限"):
+            named("codex", "A", "review", model="carbon", cross=True)
+        attempts.record("A", "upload", "pause", "stop", "ref")
+        before = self.store.read_bytes()
+        with self.assertRaisesRegex(ValueError, "paused condition"):
+            lookup(condition="upload")
+        self.assertEqual(lookup()["attempts"]["active_project_pauses"], ["upload"])
+        self.assertEqual(before, self.store.read_bytes())
+        quota.set_rule("gemini", "A", "exhausted")
+        with self.assertRaisesRegex(ValueError, "受限"):
+            lookup()
+        self.assertEqual(lookup("B")["pool"], "gemini")
+        quota.set_rule("gemini", None, "disabled")
+        with self.assertRaisesRegex(ValueError, "受限"):
+            lookup("B")
+
+    def test_shared_pool_does_not_transfer_verification_or_options(self):
+        def lookup(instance, role):
+            return named("codex", "A", role, cross=True, model="ds", harness=instance, effort="high")
+        for instance, option in (("claudeAgent", "effort"), ("opencode", "variant")):
+            result = lookup(instance, "implementation")
+            self.assertEqual(result["pool"], "go")
+            self.assertEqual(result["target"]["options"], {option: "high"})
+        self.assertEqual(lookup("claudeAgent", "research")["target"]["providerInstanceId"], "claudeAgent")
+        with self.assertRaisesRegex(ValueError, "未核实"):
+            lookup("opencode", "research")
 
 
 class LivePolicyTests(RoutingCase):
@@ -796,6 +885,19 @@ class SelectionTests(RoutingCase):
             pick(**binding, effort="xhigh", allow_opus=True)
         with self.assertRaises(ValueError):
             pick(**binding, effort="high", allow_opus=True, comparison="panel", draft_author="gpt")
+
+    def test_panel_from_scratch_counts_a_qualified_author_once(self):
+        def panel(**kw):
+            return proposal_targets("codex", project_id="A", cross=True, comparison="panel",
+                                    material="problem", allow_opus=True, **kw)
+        author = dict(leader_role="author", leader_model="gpt-6.3-astra", leader_effort="max")
+        plan = panel(**author)
+        self.assertEqual([s["host_contributes"] for s in plan["seats"]], [True, False, False])
+        self.assertEqual([t["model"] for t in plan["targets"]], ["gemini-4-neon", "claude-opus-5-5"])
+        for invalid in (dict(leader_role="host"), dict(leader_effort="high"), dict(draft_author="gpt"),
+                        dict(leader_model="gemini-4-neon"), dict(exclude_family=["claude"])):
+            with self.subTest(invalid=invalid), self.assertRaises(ValueError):
+                panel(**{**author, **invalid})
 
     def test_bound_reviewer_rechecks_identity_and_participation(self):
         binding = dict(project_id="A", cross=True, author="gpt", focus="code", complex_work=True,

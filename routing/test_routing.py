@@ -192,9 +192,13 @@ class RoutingTests(unittest.TestCase):
             entry = skill_sources.instruction_body(name)
             self.assertEqual(entry.count(charter.replace("](../", "](" + root + "/")), 1)
             self.assertLess(entry.index("/routing/resolve.py"), entry.index("# T3 Work Charter"))
-            self.assertLess(entry.index("跳过自动选型脚本和默认候选限制"), entry.index("/routing/resolve.py"))
+            check = "跳过自动排序和默认候选限制，但须核实本机登记实例、完整型号与计费池"
+            self.assertEqual(entry.count(check), 1)
+            self.assertLess(entry.index(check), entry.index("/routing/resolve.py"))
+            self.assertIn("未登记或涉按量计费先请示", entry)
+            self.assertIn("参数报错须修正重跑，禁借故跳过", entry)
             self.assertIn("独立审查、既有绑定和停止项", entry)
-            self.assertIn("指定本身不改长期配置", entry)
+            self.assertIn("指定不改长期配置", entry)
             self.assertEqual("仅实际运行 GPT-6.2 Sol" in entry, name == "t3-codex")
         shared = read("instructions/shared.md")
         triggers = [line for line in read("instructions/codex-common.md").splitlines() if "gpt-6-2-sol.md" in line]

@@ -1,6 +1,6 @@
 # Multi-Harness · 方法导航
 
-公开目录 2026-12-26.1 · 本版用法。部署、启用状态和授权另行确认。
+公开目录 2026-12-27.1 · 本版用法。部署、启用状态和授权另行确认。
 
 只查帮助不执行列出的动作。按真实意图、对象和范围办理，示例、引用和否定不触发。
 
@@ -15,8 +15,8 @@
 | 文档管理 | 历史回查 | 查询 | 找到旧稿、当时的决定和仍适用的条件。只读 | `skills/work-charter-t3/references/plan-and-allocation.md#覆盖前和恢复` |
 | 文档管理 | 文档同步 | 获准写入 | 在已决定且有写权的范围内留版、更新主文。未定事项保留提案性质 | `skills/work-charter-t3/references/project-docs.md#maintain-truth-and-reuse` |
 | 方案 | 方案竞争 | 可能派发 | 默认双旗舰。合格主持人事先独立出案才占一席 | `skills/work-charter-t3/SKILL.md#方案竞争与派发` · `references/shared/task-routing.md#方案竞争` · `skills/work-charter-t3/references/independent-comparison.md#1-先立标准再独立构思` |
-| 方案 | 三方方案竞争 | 可能派发 | 现稿占一席，按主导家族另请两家评议 | `skills/work-charter-t3/SKILL.md#方案竞争与派发` · `references/shared/task-routing.md#方案竞争` · `skills/work-charter-t3/references/independent-comparison.md#1-先立标准再独立构思` |
-| 方案 | 独立方案竞争 | 可能派发 | 默认另请三个家族。可说“评现稿”或“从头构思” | `skills/work-charter-t3/SKILL.md#方案竞争与派发` · `references/shared/task-routing.md#方案竞争` · `skills/work-charter-t3/references/independent-comparison.md#1-先立标准再独立构思` |
+| 方案 | 三旗舰方案竞争 / 三方方案竞争 | 可能派发 | 现稿或合格主持人占一席，另请两家。无稿须在看回件前独立写定本方方案，否则另请三家 | `skills/work-charter-t3/SKILL.md#方案竞争与派发` · `references/shared/task-routing.md#方案竞争` · `skills/work-charter-t3/references/independent-comparison.md#1-先立标准再独立构思` |
+| 方案 | 三旗舰独立方案竞争 / 独立方案竞争 | 可能派发 | 主持人只组织和综合，另请三个家族独立评现稿或从头构思 | `skills/work-charter-t3/SKILL.md#方案竞争与派发` · `references/shared/task-routing.md#方案竞争` · `skills/work-charter-t3/references/independent-comparison.md#1-先立标准再独立构思` |
 | 方案 | 项目重评 | 可能派发 | 全面重评沿既有规则默认双旗舰。只想评一处可点明局部范围 | `skills/work-charter-t3/references/reassessment.md#独立比较` |
 | 质量 | 项目复盘 | 分析 | 核实工程和决策原因，提出改进 | `skills/work-charter-t3/references/retrospective-and-rules.md#主动轻重分级与暂停止损` |
 | 质量 | 规则审议 | 提案 | 查原有维护处、正反例与影响。实质变化先确认 | `skills/work-charter-t3/references/retrospective-and-rules.md#尊重授权与一份记录跟到底` |

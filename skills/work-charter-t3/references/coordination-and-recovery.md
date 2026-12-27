@@ -354,9 +354,11 @@ their next action needs.
 | R -> author | Supported path, trigger condition, affected acceptance item, smallest deciding check, severity, coverage and re-review scope; on repeat return of one mechanism, state the new fact |
 | D -> O | Outcome, verification, evidence locations and material gaps. Flag changed premises, dependencies or cost and coordination exceptions when relevant. |
 
-For high-risk changes, O includes the matching [engineering cards](engineering-guardrails.md)
-in the assignment. D reports the cases exercised, expected and observed results,
-coverage and gaps. Direct D selects the cards. Skip the page for routine small edits.
+For changes requiring independent review, O lists the matching [engineering cards](engineering-guardrails.md)
+or explicitly records none. Direct D selects the cards. D can add missed risks.
+Before referral, check actual results against one normal and one or two negative
+or boundary cases per card. Reuse relevant evidence. Correct a missing label
+without counting a new failure. Skip the page for routine reversible edits exempt from review.
 
 For grouped checks confirm each required group's terminal result, that the
 intended cases actually ran and which paths they exercised. If output is cut

@@ -46,10 +46,14 @@ class Help(Isolated):
         self.assertEqual(lookup("list"), rows)
         self.assertEqual(lookup("help", "额度调整")[0]["name"], "调整派单偏好")
         self.assertTrue(lookup("help", "文档管理"))
+        self.assertEqual(lookup("help", "三方方案竞争")[0]["name"], "三旗舰方案竞争")
+        self.assertEqual(lookup("help", "独立方案竞争")[0]["name"], "三旗舰独立方案竞争")
         for query, command, effect in [
             ("Team+A", "modes", "查询"), ("Team with Architect", "modes", "查询"),
             ("形成 Checkpoint", "checkpoint", "收尾"), ("从交接点接续", "resume", "可能接任"),
             ("工作转交", "handoff", "可能交权"),
+            ("三旗舰方案竞争", "panel", "可能派发"), ("三方方案竞争", "panel", "可能派发"),
+            ("三旗舰独立方案竞争", "independent", "可能派发"), ("独立方案竞争", "independent", "可能派发"),
         ]:
             with self.subTest(query=query):
                 result, = lookup("help", query)

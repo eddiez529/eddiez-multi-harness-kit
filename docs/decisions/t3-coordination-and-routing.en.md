@@ -64,7 +64,7 @@ To replace D early, reconcile the actual changes and pending requests, then tran
 
 A full reassessment normally uses flagship candidates from two model families. Compare before investing further in a major unresolved trade-off, a costly attempt after an unexplained failure, or a sequence of local improvements that misses the final goal. Authorization, data restrictions, and spending limits take precedence.
 
-Consider a draft led by GPT. In a three-way comparison (三方方案竞争), keep the draft and ask Gemini and Claude to assess it independently. If earlier discussion might bias the assessment, ask for a fresh three-family critique (独立方案竞争，三家评现稿). GPT, Gemini, and Claude each assess the draft in a new session while the original lead coordinates and synthesizes their findings.
+Consider a draft led by GPT. In a three-way comparison (三旗舰方案竞争), keep the draft and ask Gemini and Claude to assess it independently. If earlier discussion might bias the assessment, ask for a fresh three-family critique (三旗舰独立方案竞争，三家评现稿). GPT, Gemini, and Claude each assess the draft in a new session while the original lead coordinates and synthesizes their findings.
 
 The same three families can also design solutions from scratch in new sessions. In that case, share the problem, evidence, and confirmed constraints while keeping previous drafts and assessments separate. In the default two-proposal comparison, a qualified lead counts as a contributor only after independently producing a proposal before seeing other opinions.
 

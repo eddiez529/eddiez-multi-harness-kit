@@ -1,5 +1,5 @@
 schema = 1
-revision = "2026-12-26.1"
+revision = "2026-12-27.1"
 
 [[command]]
 id = "deliver"
@@ -77,22 +77,24 @@ also = ["references/shared/task-routing.md#方案竞争", "skills/work-charter-t
 [[command]]
 id = "panel"
 group = "方案"
-name = "三方方案竞争"
+name = "三旗舰方案竞争"
+aliases = ["三方方案竞争"]
 owner = "charter"
 effect = "可能派发"
 method = "skills/work-charter-t3/SKILL.md#方案竞争与派发"
-summary = "现稿占一席，按主导家族另请两家评议"
+summary = "现稿或合格主持人占一席，另请两家。无稿须在看回件前独立写定本方方案，否则另请三家"
 primary = true
 also = ["references/shared/task-routing.md#方案竞争", "skills/work-charter-t3/references/independent-comparison.md#1-先立标准再独立构思"]
 
 [[command]]
 id = "independent"
 group = "方案"
-name = "独立方案竞争"
+name = "三旗舰独立方案竞争"
+aliases = ["独立方案竞争"]
 owner = "charter"
 effect = "可能派发"
 method = "skills/work-charter-t3/SKILL.md#方案竞争与派发"
-summary = "默认另请三个家族。可说“评现稿”或“从头构思”"
+summary = "主持人只组织和综合，另请三个家族独立评现稿或从头构思"
 primary = true
 also = ["references/shared/task-routing.md#方案竞争", "skills/work-charter-t3/references/independent-comparison.md#1-先立标准再独立构思"]
 

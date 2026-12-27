@@ -14,6 +14,7 @@ dsh = ""
 "gpt-6.3-astra" = "gpt"
 "gemini-4-hydrogen" = "gemini"
 "gemini-4-neon" = "gemini"
+"gemini-4-carbon" = "gemini"
 "claude-opus-5-5" = "claude"
 "opencode-go/deepseek-v4.1-flash" = "deepseek"
 "deepseek-v4.1-flash" = "deepseek"
@@ -52,15 +53,18 @@ xhigh     = ["codex", "gpt-6.3-astra", "xhigh"]
 hydrogen  = ["antigravity", "gemini-4-hydrogen", "high"]
 neon_xhigh = ["antigravity", "gemini-4-neon", "xhigh"]
 neon      = ["antigravity", "gemini-4-neon", "high"]
+# 仅用于点名查询和家族识别。
+carbon    = ["antigravity", "gemini-4-carbon", "high"]
 opus      = ["antigravity", "claude-opus-5-5", "high"]
 
-# 别名只指定型号，入口、资格和推理档由有效职责表约束。
+# 别名只指定型号。点名查登记组合，自动选型另受职责表约束。
 [aliases]
 as = "high"
 astra = "high"
 terra = "terra"
 neo = "neon"
 neon = "neon"
+carbon = "carbon"
 hydrogen = "hydrogen"
 opus = "opus"
 ds = "claude_ds"

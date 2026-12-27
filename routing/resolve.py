@@ -2,13 +2,14 @@
 import argparse
 import json
 import sqlite3
+import sys
 
 if __package__:
     from . import preferences, quota, strategy
-    from .catalog import POLICY, TASK_ALIASES
+    from .catalog import POLICY, ROLES, TASK_ALIASES
 else:
     import preferences, quota, strategy
-    from catalog import POLICY, TASK_ALIASES
+    from catalog import POLICY, ROLES, TASK_ALIASES
 
 CONSTRAINT_SOURCES = ("user", "agreement", "data", "tool", "host", "binding")
 TASKS = POLICY["t3"]
@@ -55,6 +56,47 @@ def named_model(value):
     return value
 
 
+def named(current, project_id, role, *, model=None, harness=None, effort=None, cross=False,
+          allow_opus=False, condition=None, exclude=None):
+    """Look up explicitly requested identities without ranking them or reserving spend."""
+    if not project_id or role not in ROLES or not any((model, harness, effort)):
+        raise ValueError("点名须有项目、职责及至少一项型号、实例或档位")
+    requested = named_model(model)
+    context = strategy.snapshot(project_id, include_attempts=True, condition=condition)
+    access, limits = context["access"], context["limits"]
+    if current not in access or (harness is not None and harness not in access):
+        raise ValueError("未登记的实例")
+    excluded = _exclusions(access, exclude)
+    matches = []
+    for key, (base, candidate, level) in POLICY["models"].items():
+        if (requested and candidate != requested) or (effort is not None and effort.lower() != level):
+            continue
+        for name, route in access.items():
+            if (harness and name != harness) or (not cross and name != current):
+                continue
+            if base == route["harness"] and key in route.get("models", [key]):
+                matches.append((name, key))
+    if not matches:
+        raise ValueError("许可范围内无匹配的登记组合，核实型号、档位、实例和跨端权限")
+    if len(matches) != 1:
+        hints = [f"{n} / {POLICY['models'][k][1]} / {POLICY['models'][k][2]} "
+                 f"({access[n]['pool']}, {access[n]['billing']})" for n, k in matches]
+        raise ValueError("多种登记组合，请用户明确选择：" + "，".join(hints))
+    (name, key), = matches
+    route = access[name]
+    pool = route["pool"]
+    if role not in route["verified"]:
+        raise ValueError("该实例未核实此职责")
+    if key == "opus" and not allow_opus:
+        raise ValueError("限量 Opus 需获准后加 --allow-opus")
+    if pool in excluded or quota.pressure(limits, pool, role) is None:
+        raise ValueError("计费池受限，不能用于当前职责")
+    if route["billing"] != "subscription":
+        raise ValueError("按量计费须先请示并另行预占，点名查询不预占费用")
+    return dict(target=combination(key, name), pool=pool, billing=route["billing"],
+                limits=limits.get(pool, []), role=role, attempts=context["attempts"])
+
+
 def proposal_targets(current, leader_model=None, *, leader_effort=None, cross=False,
                      project_id=None, exclude=None, details=False, comparison=None,
                      material=None, draft_author=None, leader_role=None, families=None,
@@ -96,7 +138,10 @@ def proposal_targets(current, leader_model=None, *, leader_effort=None, cross=Fa
         material = material or ("draft" if comparison == "panel" else "problem")
         if comparison not in ("standard", "independent", "panel") or material not in ("problem", "draft"):
             raise ValueError("未知竞争模式或材料")
-        if comparison == "standard":
+        from_scratch = comparison == "panel" and material == "problem"
+        if from_scratch and (leader_role != "author" or draft_author is not None):
+            raise ValueError("无现稿须由合格主持人先独立出案，否则用 independent 另请三家")
+        if comparison == "standard" or from_scratch:
             if not legacy and leader_role not in ("host", "author"):
                 raise ValueError("明确 --leader-role host 或 author")
             if legacy:
@@ -112,7 +157,7 @@ def proposal_targets(current, leader_model=None, *, leader_effort=None, cross=Fa
                         host_family = f
                 if not legacy and not host_family:
                     raise ValueError("主持人的实际组合不具备出案资格")
-            required = list(standard)
+            required = list(seats if from_scratch else standard)
         else:
             if leader_role not in (None, "host"):
                 raise ValueError("当前模式主持人不占新席位")
@@ -134,6 +179,8 @@ def proposal_targets(current, leader_model=None, *, leader_effort=None, cross=Fa
                 or (families is not None and set(required).intersection(exclude_family))):
             raise ValueError("家族指定无效或与排除项冲突")
         required = [f for f in required if f not in exclude_family]
+        if from_scratch and set(required) != set(seats):
+            raise ValueError("三旗舰从零构思须含主持人和另外两家")
         if not required or (host_family and (host_family not in required or len(required) < 2)):
             raise ValueError("竞争缺少席位或排除了已申报的主持人")
 
@@ -499,8 +546,36 @@ def matrix():
     return "\n".join(lines)
 
 
+class SingleValue(argparse.Action):
+    """Never let a later identity silently replace the one supplied first."""
+    def __call__(self, parser, namespace, values, option_string=None):
+        if getattr(namespace, self.dest) is not None:
+            raise argparse.ArgumentError(self, "同一参数只能指定一次")
+        setattr(namespace, self.dest, values)
+
+
+def named_cli(argv):
+    parser = argparse.ArgumentParser(prog="resolve.py named", allow_abbrev=False,
+                                     description="只读核对点名组合，不自动选型或预占费用")
+    parser.add_argument("--current", action=SingleValue, required=True)
+    parser.add_argument("--project-id", action=SingleValue, required=True)
+    for arg in ("--model", "--harness", "--effort", "--condition"):
+        parser.add_argument(arg, action=SingleValue)
+    parser.add_argument("--role", action=SingleValue, choices=sorted(ROLES), required=True)
+    parser.add_argument("--cross", action="store_true")
+    parser.add_argument("--allow-opus", action="store_true")
+    parser.add_argument("--exclude-pool", dest="exclude", action="append")
+    args = parser.parse_args(argv)
+    try:
+        print(json.dumps(named(**vars(args))))
+    except (ValueError, OSError, sqlite3.Error) as exc:
+        parser.error(str(exc))
+
+
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
+    if sys.argv[1:2] == ["named"]:
+        return named_cli(sys.argv[2:])
+    parser = argparse.ArgumentParser(description=__doc__, epilog="点名查询用 named --help")
     tasks = [*TASKS, "review", "proposals", "status", "matrix"]
     parser.add_argument("task", choices=[*tasks, *TASK_ALIASES], metavar="{" + ",".join(tasks) + "}")
     parser.add_argument("--current")

@@ -84,8 +84,8 @@ With Work Charter T3 installed, you can make three kinds of requests in a projec
 | Request | Who contributes |
 |---|---|
 | Compare proposals (方案竞争) | Usually two model families. If the lead qualifies and has independently drafted a solution before seeing other opinions, invite just the other family. Otherwise, invite both. |
-| Three-way comparison (三方方案竞争) | Start with an existing draft. Invite two families to assess it, based on which family led the design. |
-| Fresh independent comparison (独立方案竞争) | The lead organizes and synthesizes the results. By default, three families each start in a fresh session and form their own judgment. |
+| Three-way comparison (三旗舰方案竞争) | Start with an existing draft. Invite two families to assess it, based on which family led the design. Without a draft, the qualified lead must write an independent proposal before seeing the other two. Otherwise, request three independent proposals. |
+| Fresh independent comparison (三旗舰独立方案竞争) | The lead organizes and synthesizes the results. By default, three families each start in a fresh session and form their own judgment. |
 
 For a fresh comparison, ask for three original designs or say “Have all three assess the current draft independently.” For a critique, give everyone the same revision. For original designs, share confirmed requirements and hold back earlier drafts and opinions until the first round is complete. Even unanimous recommendations can rest on the same untested assumption.
 
@@ -99,7 +99,7 @@ For example, what happens to an applicability check when a policy document chang
 
 ### 3. Choosing models, reasoning levels, and subscriptions by role
 
-Under the [public policy](routing/policy.toml), Astra defaults to Medium for a local change, High for back-end work, and XHigh for complex analysis. If I ask for “AS for the back end,” the lead uses the known defaults for that assignment and skips automatic selection. Otherwise, cross-module delivery, back-end and stateful work prefer Astra High and can move to Neon High based on project preferences and quota. Complex summaries use Neon XHigh on the Gemini route.
+Under the [public policy](routing/policy.toml), Astra defaults to Medium for a local change, High for back-end work, and XHigh for complex analysis. When the user names a model, instance or reasoning level, skip automatic ranking and the default candidate list. [Check the registered instance, full model ID and billing pool](references/shared/task-routing.md#明确指定与自动选型). Ask for approval if the combination is unregistered or metered. Fill in missing details from a unique registration and ask if several match. Otherwise, cross-module delivery, back-end and stateful work prefer Astra High and can move to Neon High based on project preferences and quota. Complex summaries use Neon XHigh on the Gemini route.
 
 The harness matters, too. Instances can differ in which instructions they load, which tools they offer, and which tasks they have been verified to handle. When OpenCode, Claude Code, and DSH use one OpenCode Go subscription, **all three draw on the same quota, and each qualifies separately for its roles**.
 
