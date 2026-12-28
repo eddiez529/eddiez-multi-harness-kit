@@ -1038,7 +1038,7 @@
       "destination": "evals/multi-harness/rubrics/09-stage-plan.md",
       "kind": "repository-native",
       "note": "Monorepo public evaluation specification or fixture.",
-      "target_sha256": "d5594d6b2855a807ce97eeed73581e0c63a7d0c9576d8e9aa8fa260a7e4facaf"
+      "target_sha256": "dbc58ea11d29962ceed9e5a780376949509fa20c2637b91bffa344ed2516187c"
     },
     {
       "destination": "evals/multi-harness/rubrics/10-acceptance-evidence.md",
@@ -1104,7 +1104,7 @@
       "destination": "evals/multi-harness/scenarios/09-stage-plan.md",
       "kind": "repository-native",
       "note": "Monorepo public evaluation specification or fixture.",
-      "target_sha256": "c2c8ab2a291b4d7ae2a94e0bcbc066492f801fc3910156b23aafb15859afb348"
+      "target_sha256": "2ce56bb21ffad88026888deaad2dadcf66c30a491079a49600e5c838d42f0c2a"
     },
     {
       "destination": "evals/multi-harness/scenarios/10-acceptance-evidence.md",
@@ -1544,7 +1544,7 @@
       "destination": "release/skills-development.json",
       "kind": "repository-native",
       "note": "Generated monorepo own-Skill development catalog; distinguishes unpublished candidates from frozen stable releases in release/skills.json.",
-      "target_sha256": "3a00cb2f353b079b438c3270c32c538ac722e78650d5ff49bd0d34c4e6116151"
+      "target_sha256": "7e17072a89d36e1a650c62697797367ac140ac445b34d5b76dfc32250663dfd6"
     },
     {
       "destination": "release/skills.json",
@@ -2068,7 +2068,7 @@
       "destination": "skills/work-charter-t3/SKILL.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "8ec0b4f69484cb0dba728fe92b365c56bb3b994160ecaba7b17f093367256980"
+      "target_sha256": "a7d31d36fa2b982983a68993692f8b59466d0c05fb0f7ae2c23b452788c3543a"
     },
     {
       "destination": "skills/work-charter-t3/agents/openai.yaml",
@@ -2158,7 +2158,7 @@
       "destination": "skills/work-charter-t3/references/plan-and-allocation.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "29a73db6c8600cbfb9428331ad92faaebbbc4842f1d9b2836604ce0ad1a9b3d7"
+      "target_sha256": "25ed03ffd077ebe48de2740f1b19ca9a9dbd1e9fb97fb96b6aa8083b1a20d997"
     },
     {
       "destination": "skills/work-charter-t3/references/project-docs.md",

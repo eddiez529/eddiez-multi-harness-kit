@@ -70,7 +70,7 @@
       "file_count": 25,
       "files": {
         "LICENSE": "42a9bc89d4a9211a97ed82563b70a6a0b6160d7d709b0f83f0a659c9c570a647",
-        "SKILL.md": "8ec0b4f69484cb0dba728fe92b365c56bb3b994160ecaba7b17f093367256980",
+        "SKILL.md": "a7d31d36fa2b982983a68993692f8b59466d0c05fb0f7ae2c23b452788c3543a",
         "agents/openai.yaml": "cde8658bb6cb6f94f4bcadbe04890ebc0b3e41c7bfa5395fa2b0f4cf33aad0ea",
         "assets/role-models.default.yaml": "d6febe65590edc44a16d3d1c9462394a5c624b0ec28e0a5c66ed553f0dceb17c",
         "assets/templates/continuity-anchor.md": "f13fcace194bbe6e87d3c593ce08da1ad9a5a807743427b44b53fcbaaf988c08",
@@ -85,7 +85,7 @@
         "references/learn-and-reuse.md": "a124fd75c91fc42d74a867de6848b80943080e8e315f060b48dd77ab5fc87f57",
         "references/maintain-and-recover.md": "a4133ec66fb80d77a4df1e3a78f17ac1d99f67e7e5ad18507bc780281cbaab5a",
         "references/migration.md": "a2329b5401f77a0984a957a4e28d351fe9b9d66f5254615032e34f202f7fbabe",
-        "references/plan-and-allocation.md": "29a73db6c8600cbfb9428331ad92faaebbbc4842f1d9b2836604ce0ad1a9b3d7",
+        "references/plan-and-allocation.md": "25ed03ffd077ebe48de2740f1b19ca9a9dbd1e9fb97fb96b6aa8083b1a20d997",
         "references/project-docs.md": "cb8edab0c66470bf8f686cd0baef6ad4940aa69ab333c796b7c2a76549e8130e",
         "references/project-health.md": "dcf9a4805b131d25df1070f5aa47f0076b31bf9deb7bb72dbf07906c3e5699e1",
         "references/reassessment.md": "73315b0a3048e31609f760e05675f0ec8e05aaf81663af3938474278b2918561",
@@ -96,10 +96,10 @@
         "references/team-handoff.md": "3ada8097dfd8412a5cf776c4feba8f4495eba56e586b6777d25c355c5ebdfe1f"
       },
       "package_path": "skills/work-charter-t3",
-      "package_sha256": "cbf358e127215f778e1dbd835e114c51fddf7e029225dbb5d862d6046144b6b8",
+      "package_sha256": "7206c41cac4ba3ae4a6ebb2a4a5a5bb61c76eb458952ef55f4f0891473d2530d",
       "publication": "NOT_PERFORMED",
       "release_state": "UNPUBLISHED_DEVELOPMENT_CANDIDATE",
-      "tree": "33f84fd38819e485eabc451136db069233881583"
+      "tree": "61f22dbdd5303d4ed78cba800049b7f2c838bbdd"
     }
   }
 }
