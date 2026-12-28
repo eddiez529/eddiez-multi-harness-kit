@@ -134,6 +134,8 @@ python -B routing/attempts.py failed --project-id PROJECT --condition KEY --tick
 
 ### 暂停与恢复
 
+高代价、收费、不可逆或有硬性外部次数上限的真实运行仍在 `begin` 预占，不登记隔离的本地开发调试。项目记录里的有界恢复窗口同样按正式候选与受限运行计次，不把[限额内的本地笔误或接线自调](../../skills/work-charter-t3/references/retrospect.md#本地自调边界)逐次扣作恢复机会。
+
 `pause` 可在三次前暂停，使用独立决定票号和依据。暂停不撤销在途动作，收齐结果也不解除人工暂停。第二败后检验共同前提，原因未明、机会稀缺或代价显著时更早停止。三败后按[停线复盘](../../skills/work-charter-t3/references/retrospect.md#stop-report)办理。获准只读排查或比较时不执行 `resume`，不消耗恢复次数。仅在收到明确恢复执行的决定且已核清未决效果后，以新决定票号 `resume`。
 
 ```sh

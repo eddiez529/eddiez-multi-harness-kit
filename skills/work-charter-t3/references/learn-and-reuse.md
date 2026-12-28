@@ -45,6 +45,7 @@ operational capability and action authorization.
 Detailed procedures stay at their operational owner. Use the nearest project
 scope. A project Skill is appropriate only for a concrete recurring workflow
 that benefits from separate packaging.
+Filter convenience tools and helper scripts by expected high-frequency reuse; judge data-loss, permission, and irreversible-rollback protections by failure consequence rather than frequency.
 
 ## Preserve Enough To Reuse
 

@@ -68,7 +68,7 @@ Direct 由 D、团队交付由 O 组织。Team+A 仅当用户明确要求时由 
 | 重评或方案比较 | [重评](references/reassessment.md)的还原事实与[独立比较](references/independent-comparison.md)。按实际要求分别判断席位、材料和上下文 |
 | 送审、接审或复审 | 选型方法的独立审查、[references/t3-sessions.md](references/t3-sessions.md) 的送审和 [references/coordination-and-recovery.md](references/coordination-and-recovery.md) 的双向核验。逐项核实可达影响、必要性和复核归属 |
 | 订阅额度或策略调整 | 选型方法的 T3 额度偏好和资源说明。需提前接管或原池不可用时按 [references/team-handoff.md](references/team-handoff.md) 的额度调整与 D 接管 |
-| 重试、暂停、未知效果或授权冲突 | [失败与恢复](references/coordination-and-recovery.md#failures-and-recovery)。核对原回执、累计尝试和本轮剩余机会。连续三败及该停线获准恢复后再败先读[停线复盘](references/retrospect.md#stop-report)，当轮禁用提问卡 |
+| 重试、暂停、未知效果或授权冲突 | [失败与恢复](references/coordination-and-recovery.md#failures-and-recovery)。核对原回执、累计尝试和本轮剩余机会。二败后及恢复窗口动手前先核[自调边界](references/retrospect.md#本地自调边界)，连续三败及该停线获准恢复后再败先读[停线复盘](references/retrospect.md#stop-report)，当轮禁用提问卡 |
 | 重要阶段、事故、复盘或规则审议 | [复盘与规则审议](references/retrospective-and-rules.md)的分级复盘与规则分流。程序缺陷先查执行点 |
 | 刷新规则、接续评估、形成或接续 Checkpoint、换模式、换人、工作转交 | [团队交接](references/team-handoff.md) 先分范围。评估只给建议，刷新保留团队，只要求形成时不启动接任。要求先压缩时确认完成再刷新 |
 | 项目或指令体检 | 按 [references/project-health.md](references/project-health.md) 只查获准范围。区分结构、实际加载与未验证项 |
