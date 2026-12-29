@@ -185,23 +185,23 @@ Three consecutive failures require a pause and a user decision before further
 work on that condition. Do not reset on a new patch, prompt, branch, model,
 owner, or compression. Use bounded backoff only for known transient errors
 with safe repeatability. On recurrence check what earlier verification missed,
-related paths and a case that should still succeed. After two failures, check
-whether the changes reached the failing path and test the shared premise before
-another attempt. A tighter limit or an unjustified retry stops earlier.
-Partial observability is acceptable when outside evidence identifies the blocker
-and how this attempt changes it. Never spend a scarce attempt solely for diagnosis.
+related paths and a case that should still succeed. After two failures, before any further repair, assignment
+or retry, verify that the changes reached the failing path. Within existing authority, test the shared premise
+and the closest related paths with the smallest check that could disprove the explanation. Reuse reliable evidence
+that isolates a local cause and rules out related paths and shared assumptions. A tighter limit or an unjustified
+retry stops earlier. Partial observability is acceptable when outside evidence identifies the blocker and how
+this attempt changes it. Never spend a scarce attempt solely for diagnosis.
 
-At the stop, suspend related repairs, retries and dispatch. Reconcile in-flight
-effects and preserve evidence. Follow the [stop report](retrospect.md#stop-report)
-before asking the user. Use no question cards during that turn. Give the full
-report and separate options in the conversation, then end the turn. Independent
-authorized work and loss prevention continue.
+At the stop, immediately suspend related repairs, retries and dispatch. Reconcile in-flight effects and preserve evidence. Independent authorized work and loss prevention continue.
+Follow the [stop report](retrospect.md#stop-report). In that same turn, the owner (O in either team mode, D in Direct) personally performs one focused [local read-only check](retrospect.md#local-read-only) within existing authority. Reuse reliable evidence and gather only what the decision requires. Do not delegate, start new threads or use question cards during that turn.
+Present the full report and separate options in the conversation that turn, then stop and wait for the user. Offer to drop the task, shelve it or switch to other work only when that choice has real value. Never add a routine option to stay paused. The user can stop or defer at any time. Silence keeps work paused.
 
-Read-only diagnosis or comparison consumes no recovery attempt and never
-reopens implementation. Recommend seeking separate approval for one bounded
-repair and review after resolving the boundary conditions. An explicit decision
-to resume implementation without a specified count leaves the existing ceiling
-of three per window and all tighter limits in force. A ceiling grants no attempts.
+The local check needs no further approval. Seek separate approval for each follow-up that requires systematic local investigation across turns, read-only access beyond the local scope, controlled stateful observation, a systematic search for counterexamples by D or a subagent, or a full redesign on paper by D.
+Verify effects, data and cost first. Diagnostic value alone never justifies irreversible actions or spending scarce quota. Keep these options and any comparison separate from coding. They consume no recovery attempts and never reopen implementation.
+Recommend seeking separate approval for one bounded repair and review after
+resolving the boundary conditions. An explicit decision to resume implementation
+without a specified count leaves the existing ceiling of three per window and
+all tighter limits in force. A ceiling grants no attempts.
 Here a failed recovery means another effective failure of the same unfulfilled
 promise after the user reopened work following a three-failure stop. An ordinary
 interruption does not trigger this rule. On that fourth or later failure,
