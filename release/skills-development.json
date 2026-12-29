@@ -85,7 +85,7 @@
         "references/learn-and-reuse.md": "a124fd75c91fc42d74a867de6848b80943080e8e315f060b48dd77ab5fc87f57",
         "references/maintain-and-recover.md": "163bc4bbfe5f719248d2d833d3c03e527de64a7dcfef0aadbf271657716b9fd9",
         "references/migration.md": "a2329b5401f77a0984a957a4e28d351fe9b9d66f5254615032e34f202f7fbabe",
-        "references/plan-and-allocation.md": "ba5c04fa2227f606c80cc0d100f9507956a5e6bc346ff0d2c9762d6361ee3d1a",
+        "references/plan-and-allocation.md": "8b412f85fe98ef6861eeb0df720be13d6e89479c27b8ea245d5331eafdc55dbc",
         "references/project-docs.md": "cb8edab0c66470bf8f686cd0baef6ad4940aa69ab333c796b7c2a76549e8130e",
         "references/project-health.md": "db0d334a54818d6e0219b38e097f8a666d46dc934c8790e7052daea65945ca74",
         "references/reassessment.md": "73315b0a3048e31609f760e05675f0ec8e05aaf81663af3938474278b2918561",
@@ -96,10 +96,10 @@
         "references/team-handoff.md": "3ada8097dfd8412a5cf776c4feba8f4495eba56e586b6777d25c355c5ebdfe1f"
       },
       "package_path": "skills/work-charter-t3",
-      "package_sha256": "0b2989a054878e308097b10c2e0ede43a27115a514491d141eb33c92adfdaa4b",
+      "package_sha256": "1fac178ff34b509058af6fbb8102ef755de2fdaba7150facde519719e398fba9",
       "publication": "NOT_PERFORMED",
       "release_state": "UNPUBLISHED_DEVELOPMENT_CANDIDATE",
-      "tree": "8d17354cc747235b1d7d18cbd3a425daa0987feb"
+      "tree": "59056ef20cb2b8750cae58092cb736a001020c48"
     }
   }
 }

@@ -1166,7 +1166,7 @@
       "destination": "instructions/shared.md",
       "kind": "repository-native",
       "note": "Monorepo public instruction source.",
-      "target_sha256": "f8277e1ac182bc3a097d9144ba0b53c8f38eba67157eb1cb767e589641f5f265"
+      "target_sha256": "daf7e98821bb52ee9cb7b9cefa3aacd32271974a7e018fbaad7bfa27b9c0339f"
     },
     {
       "destination": "instructions/t3-agy.md",
@@ -1544,7 +1544,7 @@
       "destination": "release/skills-development.json",
       "kind": "repository-native",
       "note": "Generated monorepo own-Skill development catalog; distinguishes unpublished candidates from frozen stable releases in release/skills.json.",
-      "target_sha256": "cb81920ac782f12f2f7ca23cabd9b55fcd9b213811961327c025fa84440b9057"
+      "target_sha256": "9a0010860b9d489f24ce357002f0548e6792b4567d713fb6d6004c12b338c27b"
     },
     {
       "destination": "release/skills.json",
@@ -2158,7 +2158,7 @@
       "destination": "skills/work-charter-t3/references/plan-and-allocation.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "ba5c04fa2227f606c80cc0d100f9507956a5e6bc346ff0d2c9762d6361ee3d1a"
+      "target_sha256": "8b412f85fe98ef6861eeb0df720be13d6e89479c27b8ea245d5331eafdc55dbc"
     },
     {
       "destination": "skills/work-charter-t3/references/project-docs.md",
