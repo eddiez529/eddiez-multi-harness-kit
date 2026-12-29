@@ -53,7 +53,10 @@ still be valid without a chat link.
 ## Audit Or Repair
 
 Check current precedence, stale duplicates, missing entry/write routes, applicability
-and next-action authority. For each maintained artifact, verify where the next
+and next-action authority. Check for changing state in the entry, unintended
+inclusion of non-runtime governance documents in runtime code fingerprints,
+and completed work logs that push required reading beyond the host's known
+single-read capacity. For each maintained artifact, verify where the next
 change will land and who or what can detect when it goes stale. A factual link to
 the established successor can be repaired within maintenance scope. A competing
 owner or uncovered structural choice is a concrete proposal. Complete covered

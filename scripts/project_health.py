@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from codecs import BOM_UTF8
 import hashlib
 import json
 import os
@@ -40,7 +41,7 @@ def stamp(info):
     return info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns
 
 
-def read_range(path, info, start, end, *, digest=None):
+def read_bytes(path, info, start, end, *, digest=None):
     with path.open("rb", buffering=0) as handle:
         if stamp(os.fstat(handle.fileno())) != stamp(info):
             raise ValueError("changed before read")
@@ -51,7 +52,22 @@ def read_range(path, info, start, end, *, digest=None):
             raise ValueError("changed during read")
     if digest is not None:
         digest.update(data)
+    return data
+
+
+def read_range(path, info, start, end, *, digest=None):
+    data = read_bytes(path, info, start, end, digest=digest)
     return data.decode("utf-8" if start else "utf-8-sig")
+
+
+def markdown_lines(data):
+    """Yield absolute offsets and line bodies, preserving the original newline widths."""
+    start = len(BOM_UTF8) if data.startswith(BOM_UTF8) else 0
+    for ending in re.finditer(rb"\r\n?|\n", data):
+        yield start, data[start:ending.start()]
+        start = ending.end()
+    if start < len(data):
+        yield start, data[start:]
 
 
 def without_inline_code(line):
@@ -70,18 +86,23 @@ def without_inline_code(line):
     return "".join(parts)
 
 
-def headings(text, wanted=()):
+def headings(data, wanted=()):
     """Collect ordinary links and locate requested ATX sections in the same pass."""
     names, links, long_lines = set(), [], []
     found, active, pending = {}, [], []
     fence = None
     comment = False
-    # Only CR, LF and CRLF are Markdown line endings. splitlines() also
-    # promotes Unicode separators inside a paragraph to apparent headings.
-    lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
-    if lines[-1] == "":
-        lines.pop()
-    for i, line in enumerate(lines, 1):
+
+    def close_sections(level, end_line, end_byte):
+        while active and active[-1][0] >= level:
+            _, span = active.pop()
+            span.update(end_line=end_line, end_byte=end_byte,
+                        lines=end_line - span["start_line"] + 1,
+                        bytes=end_byte - span["start_byte"])
+
+    i = 0
+    for i, (start_byte, raw) in enumerate(markdown_lines(data), 1):
+        line = raw.decode("utf-8")
         if comment:
             comment = "-->" not in line
             continue
@@ -97,7 +118,7 @@ def headings(text, wanted=()):
                 pending.clear()
                 fence = match[1]
                 continue
-        if len(line.encode()) > 4096 and not line.lstrip().startswith("|"):
+        if len(raw) > 4096 and not line.lstrip().startswith("|"):
             long_lines.append(i)
         if not line.strip():
             continue
@@ -125,9 +146,8 @@ def headings(text, wanted=()):
             level = len(heading[1])
             title = re.sub(r"[ \t]#+$", "", line[heading.end():].strip()).rstrip()
             names.add(re.sub(r"[^\w -]", "", title.lower()).replace(" ", "-"))
-            while active and active[-1][0] >= level:
-                active.pop()[1]["end_line"] = i - 1
-            span = {"start_line": i, "end_line": len(lines)}
+            close_sections(level, i - 1, start_byte)
+            span = {"start_line": i, "start_byte": start_byte}
             key = ("title", title)
             if title and key in wanted:
                 found[key] = None if key in found else span
@@ -137,7 +157,8 @@ def headings(text, wanted=()):
             if wanted:
                 active.append((level, span))
         pending.clear()
-    return names, links, long_lines, found
+    close_sections(1, i, len(data))
+    return names, links, long_lines, found, i
 
 
 def examine(root, mode, files=(), summaries=(), metadata_only=False, *, sections=(), anchors=()):
@@ -167,7 +188,9 @@ def examine(root, mode, files=(), summaries=(), metadata_only=False, *, sections
             budget -= hi - lo
             if partial:
                 text = read_range(path, info, lo, hi)
-                lines = sum(bool(line.strip()) for line in text.splitlines())
+                # Summaries retain Unicode logical line boundaries, unlike Markdown spans.
+                lines = sum(bool(line.strip()) for line in
+                            re.split(r"\r\n|[\r\n\v\f\x1c-\x1e\x85\u2028\u2029]", text))
                 item.update(status="summary", codepoints=len(text), nonempty_lines=lines,
                             within_bounds=len(text) <= 300 and lines <= 6)
                 if not item["within_bounds"]:
@@ -175,11 +198,12 @@ def examine(root, mode, files=(), summaries=(), metadata_only=False, *, sections
                 continue
             wanted = {(kind, value) for f, kind, value in queries if f == name}
             digest = hashlib.sha256() if wanted else None
-            text = read_range(path, info, lo, hi, digest=digest)
-            heads, links, long_lines, found = headings(text, wanted)
+            data = read_bytes(path, info, lo, hi, digest=digest)
+            text = data.decode("utf-8-sig")
+            heads, links, long_lines, found, lines = headings(data, wanted)
             if digest is not None:
                 located[name] = (digest.hexdigest(), found)
-            item.update(status="structure", long_lines=long_lines)
+            item.update(status="structure", long_lines=long_lines, lines=lines)
             if not text.strip():
                 item["hints"].append("empty file")
             if long_lines:

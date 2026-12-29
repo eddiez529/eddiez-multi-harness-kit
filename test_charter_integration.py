@@ -348,6 +348,90 @@ class Health(Isolated):
                     self.assertEqual(phantom["status"], "unverified")
                     self.assertEqual((final["start_line"], final["end_line"]), (4, 4))
 
+    def test_structure_line_counts(self):
+        path = self.root / "counts.md"
+        for raw, count in ((b"", 0), (b"\xef\xbb\xbf", 0), (b"\r", 1),
+                           (b"\r\n\n\r", 3), (b"a\r\nb\rc\n", 3), (b"a\r\nb\rc", 3)):
+            with self.subTest(raw=raw):
+                path.write_bytes(raw)
+                item, = project_health.examine(self.root, "project", [path.name])
+                self.assertEqual((item["status"], item["bytes"], item["lines"]),
+                                 ("structure", len(raw), count))
+
+    def test_raw_section_ranges_and_summary_cli(self):
+        path = self.root / "guide.md"
+        prefix = '# 开始\r\n<a id="active"></a>\n \r'
+        section = "## 现行\r\n说明\u2028# 甲\u2029# 乙\x85# 丙\v# 丁\f# 戊\n"
+        child = "### 子节\r数据\r\n"
+        adjacent = "## 短节\n"
+        final = "# 结尾\r"
+        body = prefix + section + child + adjacent
+        raw = (body + final).encode("utf-8-sig")
+        path.write_bytes(raw)
+        cli = [sys.executable, "-B", project_health.__file__, "project", "--root", str(self.root)]
+        args = ["--file", path.name, "--anchor", path.name, "active"]
+        for title in ("开始", "现行", "子节", "短节", "结尾"):
+            args.extend(["--section", path.name, title])
+        result = subprocess.run(cli + args, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        item, first, current, nested, short, last, anchor = json.loads(result.stdout)["results"]
+        self.assertEqual((item["lines"], item["bytes"]), (9, len(raw)))
+        self.assertNotIn("说明".encode(), result.stdout)
+        for row, start, end, expected in (
+                (first, 1, 8, body), (current, 4, 7, section + child),
+                (anchor, 4, 7, section + child), (nested, 6, 7, child),
+                (short, 8, 8, adjacent), (last, 9, 9, final)):
+            lo, hi = row["start_byte"], row["end_byte"]
+            self.assertEqual((row["start_line"], row["end_line"], row["lines"]),
+                             (start, end, end - start + 1))
+            self.assertEqual((raw[lo:hi], row["bytes"]), (expected.encode(), hi - lo))
+            self.assertEqual(row["sha256"], hashlib.sha256(raw).hexdigest())
+        lo, hi = first["start_byte"], first["end_byte"]
+        self.assertEqual(lo, 3)
+        self.assertEqual(project_health.read_range(path, path.lstat(), lo, hi).encode(), body.encode())
+        result = subprocess.run(cli + ["--summary", path.name, str(lo), str(hi)], capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        summary, = json.loads(result.stdout)["results"]
+        self.assertEqual((summary["status"], summary["codepoints"], summary["nonempty_lines"]),
+                         ("summary", len(body), 12))
+
+    def test_summary_logical_lines_differ_from_markdown_lines(self):
+        path = self.root / "guide.md"
+        for separator in ("\u2028", "\u2029", "\x85", "\v", "\f", "\x1c", "\x1d", "\x1e"):
+            for count in (6, 7):
+                with self.subTest(separator=separator, count=count):
+                    raw = separator.join(["a"] * count).encode()
+                    path.write_bytes(raw)
+                    item, summary = project_health.examine(
+                        self.root, "project", [path.name], [(path.name, 0, len(raw))])
+                    self.assertEqual((item["lines"], summary["nonempty_lines"]), (1, count))
+                    self.assertIs(summary["within_bounds"], count == 6)
+                    self.assertEqual(summary["hints"], [] if count == 6 else ["shorten summary"])
+
+    def test_last_section_uses_same_read_through_unterminated_line(self):
+        path = self.root / "guide.md"
+        raw = "# 范围\r\n末行".encode()
+        path.write_bytes(raw)
+        with patch.object(Path, "open", wraps=path.open) as opened:
+            item, row = project_health.examine(self.root, "project", [path.name],
+                                               sections=[(path.name, "范围")])
+            self.assertEqual(opened.call_count, 1)
+        self.assertEqual((item["lines"], row["lines"], row["start_byte"], row["end_byte"]),
+                         (2, 2, 0, len(raw)))
+
+    def test_unbound_anchors_have_no_range(self):
+        path = self.root / "guide.md"
+        path.write_bytes(b'<a id="dup"></a>\r# First\n<a id="dup"></a>\r\n# Second\n'
+                         b'<a id="orphan"></a>')
+        for key in ("orphan", "dup"):
+            result = subprocess.run([sys.executable, "-B", project_health.__file__, "project",
+                                     "--root", str(self.root), "--file", path.name,
+                                     "--anchor", path.name, key], capture_output=True)
+            self.assertEqual(result.returncode, 2, result.stderr)
+            item, row = json.loads(result.stdout)["results"]
+            self.assertEqual((item["lines"], row["status"]), (5, "unverified"))
+            self.assertFalse({"start_line", "end_line", "lines", "start_byte", "end_byte", "bytes"} & row.keys())
+
     def test_example_templates_and_project_copy(self):
         package = sources.ROOT / "skills/work-charter-t3"
         template = (package / "assets/templates/continuity-anchor.md").read_text(encoding="utf8")

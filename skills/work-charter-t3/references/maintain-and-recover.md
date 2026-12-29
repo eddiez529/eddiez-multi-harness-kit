@@ -115,11 +115,41 @@ action. Report the precise continuity gap if authority or evidence is missing.
 
 ## Maintain The Continuity Anchor
 
-Maintain concrete start/recovery/method routes, decided items, open dependencies,
-authoritative sources and genuine local exceptions in the project's existing
-entry. Leave why superseded architectures were rejected and what evidence would
-reopen them in decision records. Refresh broken links to the same owner directly;
-a different ownership or authority choice follows its decision.
+Put reading limits and safeguards for irreversible actions first. Then state
+the project's purpose across stages, boundaries of use and threats, minimum
+acceptance criteria and standing non-blocking scope concisely. That scope
+does not cancel independent review triggers or excuse reachable risks that
+violate established protections. List required reading and routes to on-demand sources,
+including startup, recovery, methods, decisions, dependencies and local exceptions.
+Keep one authoritative source for each baseline rule.
+
+With separate files, keep changing versions, progress, role and thread bindings,
+long command lists, current deferrals and history out of the entry. On a single
+page, separate the stable baseline from current state. Coordination, design
+(including A in Team+A) and delivery owners read the applicable terms in full.
+Cover the current goal, acceptance criteria, decisions, responsibilities,
+write access, limits, pending effects, attempts used, pauses and next step.
+Keep only active terms and short pointers in the agreement or state page.
+Move completed work logs, round-by-round accounts and old receipts to linked
+history. The [summary limits](#current-entry) apply only to the opening summary.
+
+Never bury standing rules in logs or at the end of a state page to evade a
+fingerprint or inspection. Check what the fingerprint protects. If a runtime
+code fingerprint inadvertently includes governance documents unused at runtime,
+propose decoupling them first and obtain authority before making that change.
+During transition or while a controlled entry cannot be edited, you may record
+user-confirmed standing rules faithfully in an explicitly anchored section
+immediately after the agreement's opening summary. Flag the unsynced entry
+there and in assignments and review requests, including the gap for cold starts
+without an assignment. You may use a stable pointer when the entry can be edited or
+already has one. Recheck affected proposals in progress. If the user declines
+decoupling or confirms a long-term control, the stable pointer and anchored
+section become permanent. Flag a gap only if the entry is stale or conflicts
+with that section.
+
+Keep reasons for rejecting superseded designs and evidence for reconsideration
+in decision records. Refresh broken links to the same owner directly. A change
+of ownership or authority follows its decision.
 Report continuity as strong only when the entry, evidence and required owners
 support the actual next step; otherwise identify the weak link.
 
@@ -146,14 +176,23 @@ section when the entry specifies one. A current, complete original already in
 context can be reused. Summaries, end markers and another agent's report cannot
 restore authority. Ordinary links and history stay on demand.
 
-Use only the assigned materials for bounded investigations and independent
-reviews. The list grants no extra access. A writer needs the applicable original
+Use only the assigned materials for bounded investigations, proposal comparisons
+and independent reviews. Respect protections and baselines in the entry.
+If the host omits the entry or an anchored baseline shares a file with a draft,
+restricted state or long logs, the sender supplies an authorized excerpt from
+the same revision or verified line or byte ranges covering applicable terms
+and exceptions. Preserve draft isolation for blind proposals and keep restricted
+readers within scope. Leave missing criteria unresolved.
+The list grants no extra access. A writer needs the applicable original
 terms before acting. Help, examples and general discussion require no project
 survey. Continue unrelated work when only one action lacks evidence.
 
 Read long sources in contiguous parts. If context is lost again, restore the
-missing originals. If the set repeatedly cannot fit, report the gap and have its
-owner identify a complete current section or move history out. Never silently
+missing originals. If the required set cannot fit, report the gap and have
+its owner identify a complete current section or move history out. At stage
+close, a checkpoint or a handoff, if required reading exceeds the host's known
+single-read capacity, move completed work logs to indexed, on-demand history
+without waiting for repeated failures. Never silently
 shorten the required scope.
 
 Check that the entry, reading list and current sources still describe one

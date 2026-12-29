@@ -34,5 +34,8 @@ python -B scripts/project_health.py project --root PROJECT --file README.md --se
 ```
 
 - `--section` 按源文件中以 `#` 引出的完整标题精确匹配，不填标题层级记号。`--anchor` 按标题前单独一行的 `<a id="current"></a>` 查找，填写 ID。选项可重复。只解析明确列入 `--file` 的同名全文，不跟读普通链接。
-- `located` 返回从 1 起算、含两端的标题行至下一同级或更高标题前一行，以及同次全文的 SHA-256。标题或锚点重复、无法确认、未选全文或仅查元数据时报告 `unverified`，退出码 2。代码示例不充当导航。仅支持上述简单形式，其他写法由维护者核实。
-- 行号只适用于该版。文件改动后重新定位，按[恢复方法](maintain-and-recover.md#recover)实读。只允许读某节时，使用同版可信范围或授权方提供的节选，不能为找标题或算摘要扩读。`--summary` 仍只核开头摘要。
+- `structure` 的 `bytes` 是整文件原始字节数，含 UTF-8 BOM（若有）。`lines` 按 Markdown 行计数，含空行，只把 CRLF、CR 或 LF 视为换行。末尾换行不另增一行，空文件和仅含 BOM 的文件均为 0 行。摘要的 `nonempty_lines` 统计所选范围内的非空白逻辑行，仍将 U+2028、U+2029、U+0085 等分隔符视为换行，沿用 6 行上限。
+- `located` 返回同次全文的 SHA-256。行号 `start_line`、`end_line` 从 1 起算，含两端，从标题行到下一同级或更高标题前一行或文件末尾。`lines` 为 `end_line - start_line + 1`。
+- `start_byte`、`end_byte` 与 `--summary` 使用同一套原始文件字节坐标，从 0 起算，右端不含。起点是标题行首，排除上方锚点和空行，首行标题有 UTF-8 BOM 时从字节 3 开始。终点是下一同级或更高标题行首或文件末尾。`bytes` 为 `end_byte - start_byte`。父节包含子节，嵌套区间不可相加。
+- 标题或锚点重复、无法确认、未选全文或仅查元数据时报告 `unverified`，退出码 2。代码示例不充当导航。仅支持上述简单形式，其他写法由维护者核实。
+- 结构范围不自动授予读取或披露权限。行号和字节范围只适用于该版。文件改动后重新定位，按[恢复方法](maintain-and-recover.md#recover)实读。只允许读某节时，使用同版可信范围或授权方提供的节选，不能为找标题或算摘要扩读。`--summary` 仍只核开头摘要。

@@ -5,7 +5,7 @@
 
 ## Outcome And Acceptance
 
-<Final user result, earliest useful result, remaining outcomes and acceptance floor. For automation include the normal trigger and consumer.>
+<Final user result, earliest useful result, remaining outcomes and acceptance floor. For automation include the normal trigger and consumer. If the entry points to this baseline during a transition or under long-term change controls, put `<a id="project-baseline"></a>` on its own line immediately above this heading.>
 
 ## Scope, Authority And Reserved Decisions
 
@@ -17,7 +17,7 @@ Reference the applicable shared protections rather than copying their definition
 <Replace the current snapshot. Keep the summary within 300 Unicode code points and six non-empty logical lines. Link the plan, work packages, outstanding change and decision history where they live. Carry forward current obligations and unresolved effects.>
 
 <Coherent current snapshot, evidence, relevant unknowns, reusable route and
-why it is suitable. Use short IDs and link history/full identities.>
+why it is suitable. Keep only active terms, short IDs and links. Move completed work logs to linked history for on-demand reading. Keep full hashes and original evidence in the original receipts.>
 
 ## Responsibilities And Handoffs
 
