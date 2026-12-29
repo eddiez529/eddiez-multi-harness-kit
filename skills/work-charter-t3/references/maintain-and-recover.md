@@ -129,9 +129,7 @@ page, separate the stable baseline from current state. Coordination, design
 (including A in Team+A) and delivery owners read the applicable terms in full.
 Cover the current goal, acceptance criteria, decisions, responsibilities,
 write access, limits, pending effects, attempts used, pauses and next step.
-Keep only active terms and short pointers in the agreement or state page.
-Move completed work logs, round-by-round accounts and old receipts to linked
-history. The [summary limits](#current-entry) apply only to the opening summary.
+Keep only active terms and short pointers in the agreement or state page: replace the opening summary and current snapshot in place rather than appending logs, keep role bindings to active assignments and short pointers, and move completed work logs, round-by-round accounts and old receipts to linked history while retaining active pending effects, pauses and consumed attempt counts intact. Record confirmed decisions that alter later action and cannot be reconstructed from final code—as well as approved deferred documentation items (one line each with owner, agreed trigger and canonical pointer, plus a short cue at the trigger item)—before the next dependent step or task switch; reconcile and clear deferred items when their trigger arrives or is renamed/merged. The [summary limits](#current-entry) apply only to the opening summary.
 
 Never bury standing rules in logs or at the end of a state page to evade a
 fingerprint or inspection. Check what the fingerprint protects. If a runtime
@@ -189,19 +187,10 @@ survey. Continue unrelated work when only one action lacks evidence.
 
 Read long sources in contiguous parts. If context is lost again, restore the
 missing originals. If the required set cannot fit, report the gap and have
-its owner identify a complete current section or move history out. At stage
-close, a checkpoint or a handoff, if required reading exceeds the host's known
-single-read capacity, move completed work logs to indexed, on-demand history
-without waiting for repeated failures. Never silently
+its owner identify a complete current section or move history out. At major stage close, lightweight retrospective, a checkpoint or a handoff (Direct, Team and Team+A; ordinary self-checked edits exempt), run a brief owner check of current bounds, canonical placement, due deferred items and recovery reachability without creating an empty report or an extra review gate; if required reading exceeds the host's known single-read capacity, move completed work logs to indexed, on-demand history without waiting for repeated failures. Never silently
 shorten the required scope.
 
-Check that the entry, reading list and current sources still describe one
-consistent state. When text is missing, changed or conflicting, recheck the
-affected set before acting, even without a compaction signal. Narrow a reread
-only when the change is demonstrably local. Check the actual working files,
-including uncommitted changes. A commit or a line count alone cannot identify
-them. For limited access, use an authorized excerpt or confirmed bounds for
-that version. Never scan other sections to locate or fingerprint it.
+Check that the entry, reading list and current sources still describe one consistent state, and verify the last incorporated decision and any later unsynced changes—an internally consistent snapshot can still lag by a round. When text is missing, changed or conflicting, recheck the affected set before acting, even without a compaction signal. Narrow a reread only when the change is demonstrably local. Check the actual working files, including uncommitted changes, and after long work or compaction reconcile documentation deltas from objective artifacts suited to the workspace (baseline-to-candidate diff plus untracked files in clean Git branches; stage work-package scope, receipts and recorded decisions in long-dirty trees; prior snapshots and changed-file lists in non-Git repos; host thread history when spoken decisions are in doubt, never guessing from compaction summaries). A commit or a line count alone cannot identify them. For limited access, use an authorized excerpt or confirmed bounds for that version. Never scan other sections to locate or fingerprint it.
 
 Check write ownership, the checkpoint, pending effects, consumed attempts and
 stops against current evidence. Resume only the covered action. A handoff or
