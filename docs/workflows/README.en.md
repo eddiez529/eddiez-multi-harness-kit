@@ -10,6 +10,8 @@ One agent can deliver independently, or a team can work in parallel. All three m
 
 Confirm the requested result, version, environment, approved methods, and business constraints. For automation, identify the trigger, processing steps, quality checks, and consumer. Start with a representative path through the entire system so cross-module assumptions surface early.
 
+**For staged delivery, start with the original decisions.** Check how the project actually uses anything the user asked you to reuse, which features will be off by default, and where a fallback source will take over. Before changing any commitment, explain the impact and ask the user to confirm each change.
+
 Consider an export feature.
 
 | Evidence | What it establishes | What remains open |
@@ -55,7 +57,7 @@ Establish whether the previous action took effect. If it may already have succee
 - After two failures at the same acceptance condition, test the shared premise. A peripheral fix matters only if it addresses what blocked the outcome.
 - After the third consecutive failure, pause related fixes, retries, and dispatches. [Review the incident](../../skills/work-charter-t3/references/retrospect.md#stop-report) and present evidence, remaining opportunities, and alternatives to the user. Stricter limits still apply.
 - The party that obtained authorization manages it. O usually controls shared team resources. Internal retries and parallel tasks share the allowance. Register each attempt at the actual submission point when using the [ledger](../../routing/attempts.py). Split a loop into single steps if its consumption cannot be controlled.
-- After explicit approval to resume, retain cumulative history and confirm the new scope. Renaming a task, changing worktrees, or replacing the owner adds no attempts. Independent authorized work can continue.
+- After explicit approval to resume, retain cumulative history and confirm the new scope. **Suppose the user authorized five attempts. Pause after the third failure. If the user approves resuming and the fourth attempt fails, pause again with one attempt left.** Renaming a task, changing worktrees, or replacing the owner adds no attempts. Independent authorized work can continue.
 
 Even successful local repairs can leave delivery stalled. [Reassess the approach](../skills/project-reassessment/README.md) before expanding the effort. There is no need to wait for three failures.
 

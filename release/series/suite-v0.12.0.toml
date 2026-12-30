@@ -1,0 +1,115 @@
+# Release inputs. See GitHub Releases for publication status.
+schema = 2
+suite = "0.12.0"
+summary = """
+Team+A gives long-running projects a clear division of work. The user and architect agree on direction, and the coordinator organizes delivery. When handing work over or splitting it into stages, check the original decisions. Identify anything the team would postpone, turn off by default, replace with a fallback source or stop reusing. Ask the user to approve each change to an agreed commitment.
+
+Run representative inputs through the workflow people actually use before deciding which edge cases need more work. A warning leaves the problem unresolved if the recipient can still mistake an error for success. Count failures separately for each commitment. After three consecutive failures, each further failure on that commitment requires another pause, even after approval to resume. The streak ends when the result passes.
+
+Five T3 instances can share local instructions and selected private packages through a common list. Choose third-party tools separately. For a requested model, check its registered model ID, effort level and billing pool. Shared infrastructure handoffs can now distinguish delivery, a substantive reply and verification by the requester.
+"""
+summary_zh = """
+这版把设计、交付和验收的分工说得更清楚。长期项目可以选用 Team+A，和架构师讨论方向，由统筹者组织交付。换人或分阶段推进时，先对照原决定，列出准备延期、默认关闭、改用备用来源或不再复用的部分。改变已定承诺前，逐项请用户确认。
+
+团队先用代表性输入走通用户实际使用的流程，再决定哪些边缘情况值得继续投入。写了警告，使用者却仍把错误结果当成成功，问题就还没解决。不同承诺分别计次。连续三次失败后获准恢复，同一承诺在真正通过前每次再失败都要重新暂停。
+
+五个 T3 实例可以按清单共用本机指引和选定的私人包，第三方工具单独选择。点名模型可以核对具体型号、档位和计费池。设施交接可以分别记录送达、答复和实际核实结果。
+"""
+
+[public_docs]
+targets = [
+    "README.md",
+    "README.zh-CN.md",
+    "docs/architecture/single-vs-suite.en.md",
+    "docs/architecture/single-vs-suite.md",
+    "docs/commands.md",
+    "docs/decisions/t3-coordination-and-routing.en.md",
+    "docs/decisions/t3-coordination-and-routing.md",
+    "docs/evaluations/README.md",
+    "docs/getting-started/README.md",
+    "docs/skills/harness-ops/README.md",
+    "docs/skills/harness-ops/README.zh-CN.md",
+    "docs/skills/manage-project-docs/README.md",
+    "docs/skills/manage-project-docs/README.zh-CN.md",
+    "docs/skills/retrospective-and-rules/README.md",
+    "docs/skills/retrospective-and-rules/README.zh-CN.md",
+    "docs/skills/work-charter-t3/README.md",
+    "docs/skills/work-charter-t3/README.zh-CN.md",
+    "docs/workflows/README.en.md",
+    "docs/workflows/README.md",
+    "evals/multi-harness/README.md",
+    "optional/skills/mh-help/SKILL.md",
+    "references/codex/plan-mode-durability.md",
+    "references/shared/resource-routing.md",
+    "references/shared/routing-operations.md",
+    "references/shared/task-routing.md",
+    "workbench/README.md",
+    "workbench/facility.en.md",
+    "workbench/facility.md",
+    "docs/MULTI-HARNESS.md",
+    "docs/skills/project-reassessment/README.md",
+    "docs/skills/project-reassessment/README.zh-CN.md",
+    "docs/architecture/layers.md",
+    "skills/work-charter-t3/SKILL.md",
+    "skills/work-charter-t3/references/plan-and-allocation.md",
+    "skills/work-charter-t3/references/retrospect.md",
+    "skills/work-charter-t3/references/team-handoff.md",
+    "skills/work-charter-t3/references/engineering-guardrails.md",
+    "skills/work-charter-t3/references/command-index.md",
+    "skills/work-charter-t3/references/t3-sessions.md",
+    "skills/work-charter-t3/references/project-health.md",
+    "skills/work-charter-t3/references/coordination-and-recovery.md",
+    "README.md#capabilities-and-design-decisions",
+    "README.zh-CN.md#核心能力与设计取舍",
+    "docs/getting-started/README.md#shared-selection",
+    "docs/commands.md#常用入口",
+    "docs/skills/work-charter-t3/README.md#three-ways-to-work",
+    "docs/skills/work-charter-t3/README.zh-CN.md#三种协作模式",
+    "docs/workflows/README.md#重试暂停和恢复",
+    "docs/workflows/README.en.md#retry-pause-and-recovery",
+    "workbench/facility.md#请求需要什么结果",
+    "workbench/facility.en.md#what-counts-as-a-result",
+    "skills/work-charter-t3/references/plan-and-allocation.md#stage-deltas",
+    "skills/work-charter-t3/references/team-handoff.md#形成-checkpoint",
+    "skills/work-charter-t3/references/retrospect.md#stop-report",
+    "references/shared/routing-operations.md#有限机会与高代价重试",
+    "references/shared/task-routing.md#明确指定与自动选型",
+    "release/README.md#maintainers",
+    "CHANGELOG.md",
+]
+profile = "updated"
+profile_reason = "The approved English and Chinese profile drafts explain how Team+A divides design and delivery. Publish them only after verifying the linked suite guides on main."
+readme = "updated"
+readme_reason = "Both home pages describe the three collaboration modes, checkpoints and shared installation. They distinguish named model requests from automatic filtering and explain when to pause after resuming."
+guides = "updated"
+guides_reason = "The guides cover stage commitments, recovery, project inspection, shared packages and handoff evidence. The command catalog and evaluation scenarios reflect the new workflows."
+
+[baseline]
+"feishu-bot-messaging-v0.1.0" = "2c8bfc359279d2b82bfd9bc6e7b96a420f48d2f2"
+"manage-project-docs-v0.9.4" = "92612a2ea58dee56ae31f236958b33ca1da1ac06"
+"project-reassessment-v0.2.4" = "1454721b1cdf354677284c13cf3dcf77e9ffcbbe"
+"retrospective-and-rules-v0.2.0" = "3756fd5b10c9056392954ab738317cdd0ebc0c89"
+"suite-v0.11.0" = "a685a980d76e1903d2c6d12a1f8f5e9d3d6fbd60"
+"use-powershell-safely-v0.3.8" = "2c8bfc359279d2b82bfd9bc6e7b96a420f48d2f2"
+"work-charter-t3-v0.6.2" = "92612a2ea58dee56ae31f236958b33ca1da1ac06"
+"work-charter-v0.15.2" = "92612a2ea58dee56ae31f236958b33ca1da1ac06"
+
+[skills.feishu-bot-messaging]
+name = "Feishu Bot Messaging"
+version = ""
+sha256 = "2ab3612cd8f23b87a6981f55b9acd7b31f13f300990ae12be8d399694ec673d6"
+
+[skills.harness-ops]
+name = "Harness Ops"
+version = ""
+sha256 = "35e32bfa1251e6c377e38672ac320ee02993608cf42262bee883b80f738106b7"
+
+[skills.use-powershell-safely]
+name = "Use PowerShell Safely"
+version = ""
+sha256 = "4b010ecf65b42d856c9492876d33e6d4b1ae42946abde2ec1b717d7578c08b51"
+
+[skills.work-charter-t3]
+name = "Work Charter for T3 Code"
+version = ""
+sha256 = "90657f0d3e9309727f8241d06246e149f58bd2feef4fc5fbb137321ff6d05556"

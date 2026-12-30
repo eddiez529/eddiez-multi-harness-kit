@@ -1,5 +1,27 @@
 # Changelog
 
+## Multi-Harness · suite 0.12.0
+
+[套件描述](release/series/suite-v0.12.0.toml) · [工作章程](docs/skills/work-charter-t3/README.zh-CN.md) · [日常工作流](docs/workflows/README.md) · [设施交接](workbench/facility.md#请求需要什么结果)
+
+- **协作与交接。** 增加 Team+A。可以只形成交接点，稍后在原机或另一台机器接续。刷新规则保留当前分工，正式换模式才重新组队。口令速查增至 39 项，新增阶段回看与分时接续评估场景。
+- **交付与审查。** 对照上游承诺和指定复用对象，核实默认开关、主来源和回退路径。新增八项工程检查。先说明结论、影响和取舍，技术依据留在交接和记录中。项目体检能按标题或锚点给出准确的行号与字节范围。
+- **失败与恢复。** 不同承诺分别计次。多个承诺连续两轮以上在同一前提上失守，先重评路线。同一承诺连续三次失败后，即使获准恢复且还有次数，再次失败也会暂停。
+- **模型选择。** 点名查询与自动筛选分开。主力订阅偏好保留符合条件且额度正常的首位 Go 取证和研究候选。三旗舰比较明确区分现稿评议和独立构思。
+- **多端安装与设施交接。** 按清单选择共享指引、私人包和第三方来源，核对安装归属后再撤回。工具设置变化要在实际加载的进程和会话中核实。设施交接可以区分送达、实质答复与发起方验证，保留后续补证和未决事项。
+
+**升级提醒**　已接入尝试账本的用户，请一起更新负责读写和派发的入口。旧程序能读取同一份账本，却可能在恢复后再次失败时继续放行。新版设施回执按需启用，启用前先备份并核对手动及定时入口。回退时保留新增记录。
+
+[Release inputs](release/series/suite-v0.12.0.toml) · [Work Charter T3](docs/skills/work-charter-t3/README.md) · [Daily workflows](docs/workflows/README.en.md) · [Shared infrastructure](workbench/facility.en.md#what-counts-as-a-result)
+
+- **Collaboration and handoffs.** Team+A adds an architect to the team. You can create a checkpoint now and resume later on the same or another machine. Refreshing the rules keeps assignments in place. A formal change of mode starts a new team. The quick reference now covers 39 commands. A new evaluation scenario covers stage reviews and resuming work later.
+- **Delivery and review.** Check earlier commitments and requirements to reuse existing work. Verify the defaults, primary sources, and fallback paths. Eight engineering checks guide this work. Lead with the conclusion, impact, and tradeoffs. Keep technical evidence in handoffs and project records. The project health check reports exact line and byte ranges for a heading or anchor.
+- **Failures and recovery.** Count failures separately for each commitment. If the same assumption fails across multiple commitments for two or more consecutive rounds, reassess the approach first. After three consecutive failures on one commitment, pause again on each further failure, even with permission to resume and attempts left.
+- **Model selection.** Explicit requests now have a separate lookup. For evidence gathering and research, an eligible Go candidate that ranks first keeps its place while its quota is healthy, even if you prefer a primary subscription. Three-way comparisons distinguish reviewing a draft from developing proposals independently.
+- **Installation and infrastructure handoffs.** Select shared instructions, private packages, and third-party sources from a manifest. Verify ownership before removing installed copies. Check tool settings in the process and session that loaded them. Infrastructure handoffs distinguish delivery, a substantive reply, and verification by the requester. They retain follow-up evidence and open items.
+
+**Upgrade note.** If you use the attempt ledger, update all readers, writers, and dispatchers together. Older programs can read the same ledger but may let work continue if a resumed attempt fails. The new infrastructure receipts are optional. Before enabling them, back up your records and check both manual and scheduled entry points. Keep new records if you roll back.
+
 ## Multi-Harness · suite 0.11.0
 
 [Release inputs](release/series/suite-v0.11.0.toml) · [Work Charter T3](docs/skills/work-charter-t3/README.md) · [Daily workflows](docs/workflows/README.en.md)

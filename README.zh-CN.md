@@ -134,7 +134,7 @@ flowchart TD
 
 失败次数按原来约定的结果计算。 同一次交付被多人指出同一问题只计一次。换了入口仍然违背同一项承诺，连续失败就要接着算。连续两次有效失败先检查共同假设，第三次仍失败就暂停相关修复、重试与派发，[复盘后带着证据和建议请用户决定](skills/work-charter-t3/references/retrospect.md#stop-report)。原因不明、代价很高或机会稀缺时更早判断。
 
-如果用户只同意“再试一次”，恢复时就只放行一次。
+如果用户只同意“再试一次”，就只试一次。**同一承诺连续三次失败后，即使获准恢复且还有次数，在真正通过前每次再失败都要重新暂停。**
 
 假如这次请求超时，接手的人得先查原请求的结果。服务端可能已经处理成功，只是回执还没送到。接入[尝试账本](references/shared/routing-operations.md)的执行入口会保留这次占用，换人、换线程都不会多出一次机会。脚本内部还有自动重试的，执行器也要限制实际调用次数。
 
@@ -184,13 +184,15 @@ flowchart TD
 python -B -X utf8 routing/resolve.py matrix
 python -B -X utf8 routing/resolve.py status --current codex --project-id PROJECT --cross
 python -B -X utf8 routing/resolve.py backend --current codex --project-id PROJECT --cross --model AS --effort xhigh --details
+python -B -X utf8 routing/resolve.py named --role backend --current codex --project-id PROJECT --cross --model AS --effort xhigh
 ```
 
 - `matrix` 列出公开策略的默认组合。
 - `status` 在同一份配置快照上列出 13 类普通任务的首选，以及项目偏好、来源、期限、预计恢复值和限制。它回答的是按当前条件再派一项任务会选谁。
-- 第三条查询明确指定 Astra XHigh 做后端时的结果。用 `query_constraints` 核对传入条件，用 `baseline_diff` 查看这次点名改变了哪些候选。
+- 第三条用 Astra XHigh 作为筛选条件，查看自动选型的候选变化。`query_constraints` 列出筛选条件，`baseline_diff` 显示它们对首选和后备的影响。
+- 第四条用于用户明确点名 Astra XHigh 的情况。用 `target`、`pool`、`billing` 和 `limits` 核对登记组合、计费池、计费方式和限制。查询不会启动模型。
 
-三条命令只查询本机配置，不启动模型，也不向供应商查询余额。已在运行的任务由宿主记录确认。解析器无法拦截绕过它的调用，[尝试账本](references/shared/routing-operations.md)也只保护已接入的提交点。
+这些命令只查询本机配置，不启动模型，也不向供应商查询余额。已在运行的任务由宿主记录确认。解析器无法拦截绕过它的调用，[尝试账本](references/shared/routing-operations.md)也只保护已接入的提交点。
 
 ## 四个核心 Skill
 

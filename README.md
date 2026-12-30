@@ -134,7 +134,7 @@ When work first comes back, find where it went off course. O corrects an assignm
 
 Count failures against the agreed outcome. Several reviewers reporting the same problem in one attempt count as one failure. Changing the entry point does not clear a streak against the same requirement. After two consecutive failures, check the shared assumption. After the third, pause related repairs, retries, and dispatches. [Review the failure](skills/work-charter-t3/references/retrospect.md#stop-report) and bring evidence and a recommendation to the user. Stop earlier if the cause is unclear, the cost is high, or opportunities are scarce.
 
-If the user approves one more attempt, resuming the work allows exactly one.
+If the user approves one more attempt, try only once. **If the user lets you resume after three consecutive failures, pause again after each failure until the same requirement is met, even if you have attempts left.**
 
 If that request times out, the next person checks the original request first. The server may have finished the work even though the response never arrived. A submission path that uses the [attempt ledger](references/shared/routing-operations.md) keeps that attempt reserved. Changing owners or threads gives you no extra attempts. If a script retries internally, the code that issues those calls must enforce the limit, too.
 
@@ -184,11 +184,13 @@ Run the following commands from the repository root with Python 3.12. These exam
 python -B -X utf8 routing/resolve.py matrix
 python -B -X utf8 routing/resolve.py status --current codex --project-id PROJECT --cross
 python -B -X utf8 routing/resolve.py backend --current codex --project-id PROJECT --cross --model AS --effort xhigh --details
+python -B -X utf8 routing/resolve.py named --role backend --current codex --project-id PROJECT --cross --model AS --effort xhigh
 ```
 
 - `matrix` lists the public defaults.
 - `status` uses a single snapshot to show the first choice for each of 13 ordinary roles, the preference and its source, expiry, expected fallback, and restrictions. It tells you who would get a new assignment under those conditions.
-- The third command requests Astra XHigh for back-end work. Inspect `query_constraints` for the supplied conditions and `baseline_diff` to see how the request changed the candidates.
+- The third command filters the automatic selection to Astra XHigh. Check `query_constraints` for the filters and `baseline_diff` for their effect on the first choice and alternatives.
+- Use the fourth command when the user explicitly asks for Astra XHigh. Check `target`, `pool`, `billing`, and `limits` for the registered combination, billing pool, billing method, and restrictions. The lookup does not start a model.
 
 These commands only read local settings. They neither start a model nor request balances from a provider. Check the host’s records for work already in progress. The resolver cannot intercept calls that bypass it, and the [attempt ledger](references/shared/routing-operations.md) covers only submission points that use it.
 
