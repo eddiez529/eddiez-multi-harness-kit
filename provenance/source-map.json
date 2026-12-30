@@ -1544,7 +1544,7 @@
       "destination": "release/skills-development.json",
       "kind": "repository-native",
       "note": "Generated monorepo own-Skill development catalog; distinguishes unpublished candidates from frozen stable releases in release/skills.json.",
-      "target_sha256": "9a0010860b9d489f24ce357002f0548e6792b4567d713fb6d6004c12b338c27b"
+      "target_sha256": "446fdd942bfe2eb05bca970b41c1f7edf037c9b578dc4c51d555eb9103c5de5e"
     },
     {
       "destination": "release/skills.json",
@@ -2068,7 +2068,7 @@
       "destination": "skills/work-charter-t3/SKILL.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "bcc13ef3503c5af888512abb1771375f99b2c554539144ef3f7d9a2c5596b3f1"
+      "target_sha256": "62070111f4bc119d8a85e9c7504720b1d6b32f584914b94063cdfeff58ab6658"
     },
     {
       "destination": "skills/work-charter-t3/agents/openai.yaml",
@@ -2098,7 +2098,7 @@
       "destination": "skills/work-charter-t3/assets/work-charter.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "57dbceaff3a2e3d91c7084849b1d86007d8e51a2be378498c5069ba20040f4ae"
+      "target_sha256": "56121a860bcbc7b262527623649542edb141099382da7eb6ed6a41b61f5d82e0"
     },
     {
       "destination": "skills/work-charter-t3/references/audit-and-adopt.md",
@@ -2122,13 +2122,13 @@
       "destination": "skills/work-charter-t3/references/coordination-and-recovery.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "860e6ee597f1ba912d416fd09e96fe841f6571d89ee23bed88e1e761c047f21a"
+      "target_sha256": "1ec5f2f8c75fe398fb934da5da0c45f0193ea6c09d7e5324290d80466fd6c53e"
     },
     {
       "destination": "skills/work-charter-t3/references/engineering-guardrails.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "d284814c6695f6f8015442c3b008c0cef7f31ba22b1a64014579abcb0357cdd6"
+      "target_sha256": "edcbf134dd5f513ef9ea1a6d8152a060c1220b7e62542a3dde2f072ef6161ebe"
     },
     {
       "destination": "skills/work-charter-t3/references/independent-comparison.md",
@@ -2158,7 +2158,7 @@
       "destination": "skills/work-charter-t3/references/plan-and-allocation.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "8b412f85fe98ef6861eeb0df720be13d6e89479c27b8ea245d5331eafdc55dbc"
+      "target_sha256": "2dcb5e3db20f1f47f15db449b956fa8d3575b9a9350e13cbd26a506409d6cf37"
     },
     {
       "destination": "skills/work-charter-t3/references/project-docs.md",
@@ -2182,7 +2182,7 @@
       "destination": "skills/work-charter-t3/references/retrospect.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "b798fffedabfc82de86c4a3e5702524969ee477e3840b7e891f21ade9b2469b0"
+      "target_sha256": "c926d2fb2023e40da8daa12dc89b715bacae51206da12d0a06a2e1405debe7f8"
     },
     {
       "destination": "skills/work-charter-t3/references/retrospective-and-rules.md",
@@ -2200,7 +2200,7 @@
       "destination": "skills/work-charter-t3/references/t3-sessions.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "e45f8726acf6d0b012c30b5f21582a8cbbf46dcdddea95441d748417e70c4657"
+      "target_sha256": "af5f23828bcf958b8570a69da2f117c4c05b96dad20e75bb71f284aa0ce491b7"
     },
     {
       "destination": "skills/work-charter-t3/references/team-handoff.md",

@@ -5,11 +5,11 @@
 
 ## Outcome And Acceptance
 
-<Final user result, earliest useful result, remaining outcomes and acceptance floor. For automation include the normal trigger and consumer. If the entry points to this baseline during a transition or under long-term change controls, put `<a id="project-baseline"></a>` on its own line immediately above this heading.>
+<Final user result, earliest useful result, remaining outcomes, acceptance floor and, where applicable, pointer to the user-confirmed operating envelope (users, concurrency, input sources, accepted residuals). For automation include the normal trigger and consumer. If the entry points to this baseline during a transition or under long-term change controls, put `<a id="project-baseline"></a>` on its own line immediately above this heading.>
 
 ## Scope, Authority And Reserved Decisions
 
-<Approved scope/effects/cost, user-fixed requirements and reserved choices.
+<Approved scope/effects/cost, user-fixed requirements (including mandated reuse and confirmed deltas against a larger design, where applicable) and reserved choices.
 Reference the applicable shared protections rather than copying their definitions.>
 
 ## Current State And Adjustable Proposal
