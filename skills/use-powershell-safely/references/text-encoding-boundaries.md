@@ -79,6 +79,18 @@ encoding defaults. Use explicit call-site behavior or a byte-oriented writer.
   other binary data.
 - Validate JSON or a schema semantically after decoding; do not infer validity
   from display output.
+- For a required JSON array, check that the key exists, the value is
+  non-null and `-is [array]`, then compare its count with the contract.
+  Inspect `$obj.PSObject.Properties['items']` for a `PSCustomObject` or
+  use the dictionary's key lookup. Under default settings, `$null.Count`
+  is 0 but `@($null).Count` is 1. Neither test establishes an array.
+- Preserve top-level arrays before checking them. Assigning the default
+  output of `ConvertFrom-Json -InputObject '[]'` yielded an empty array in
+  Windows PowerShell 5.1 and `$null` after enumeration in PowerShell 7.6.
+  Use `-NoEnumerate` when needed and supported by the selected cmdlet.
+- Set `ConvertTo-Json -Depth` for the actual nesting and parse the result
+  to check the deepest required fields. At the default depth of 2, a deeper
+  object lost structure silently in 5.1 and with a warning in 7.6.
 - Keep JSON grammar validity separate from the selected PowerShell object
   representation. The default `ConvertFrom-Json` `PSCustomObject` form cannot
   represent an empty property name and can reject otherwise valid JSON. When
@@ -130,6 +142,14 @@ encoding defaults. Use explicit call-site behavior or a byte-oriented writer.
 - When text must be truncated by a byte budget, decode it first or select a
   validated UTF-8 code-point boundary. An arbitrary byte slice can end inside a
   multi-byte sequence and create invalid UTF-8.
+- To publish a new file where the filesystem supports atomic rename,
+  create a unique temporary file in the destination directory with
+  `FileMode.CreateNew` and `FileShare.None`. Write all bytes, close it
+  successfully, then call the non-overwriting `[IO.File]::Move($temp, $target)`.
+  Compare the target bytes with the intended bytes. Treat an existing
+  target as a conflict. Never delete it to make the move succeed.
+  This pattern gives no general guarantee of crash durability, ACL
+  preservation or safe replacement.
 - Avoid `Out-File`, `Set-Content`, `Add-Content`, `>` or `>>` when their
   version-specific encoding or append behavior cannot be proven to preserve
   the target contract.
@@ -144,6 +164,14 @@ Treat a PowerShell, Python, Bash, WSL, or native bridge as a text protocol.
 Identify the producer, every bridge that decodes or re-emits text, and the
 consumer. Define encoding, BOM policy, newline sequence, final-newline
 behavior, and empty-line preservation at the consumer boundary.
+
+When piping a PowerShell string to native stdin on Windows, check the
+terminator added to each record. In a single-string probe, 5.1 and 7.6
+both preserved an embedded LF and appended CRLF. The default ASCII
+`$OutputEncoding` in 5.1 replaced a Chinese character with `?`, while 7.6
+sent its UTF-8 bytes. Check the final bytes before changing line endings.
+Stripping every `\r` can corrupt the data. Use Base64 only for a data
+protocol both ends implement. Never wrap scripts to bypass parsing.
 
 When a Unix or Bash consumer requires UTF-8 without BOM and LF, do not rely on
 the Windows platform newline or on a text cmdlet's version-dependent default.
@@ -181,7 +209,9 @@ boundaries.
 
 ## Native Text Streams
 
-For a native program, determine:
+Distinguish `$OutputEncoding` for text sent to native stdin from the
+console's input and output encodings. Check the program's own settings
+separately.
 
 - which encoding it expects on stdin;
 - which encoding it emits on stdout and stderr;

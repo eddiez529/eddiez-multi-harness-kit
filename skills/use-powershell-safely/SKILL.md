@@ -51,6 +51,17 @@ remain outside the Skill even within a larger workflow that selected it.
 
 ## Prepare The Command Before Execution
 
+- Keep external values out of PowerShell source. In generated code,
+  typographic quotes can close a string and allow code injection. Pass
+  values through an authorized data channel. Reserve single-quoted
+  here-strings for controlled, static literals.
+- Check the active shell's grammar and the receiving program's argument
+  contract. Bash heredocs, backslash escapes for quotes and wildcard
+  expansion do not carry over automatically. Check what the program receives
+  when quoting or expansion matters.
+- Verify the object shape before projecting, grouping or counting results.
+  Distinguish a missing field, `$null` and an empty collection. Check that
+  the requested keys or properties exist on the objects you actually have.
 - Put loops, `try`/`catch`, regex, hashtables, object construction, or complex
   pipelines in a `.ps1` file when practical. If inline PowerShell is required,
   parse the exact payload without executing it in the same PowerShell
@@ -141,6 +152,10 @@ section while its instructions and applicability remain unchanged.
   content, or a legacy code page may matter.
 - Read [Windows And WSL Boundaries](references/windows-wsl-boundaries.md) only
   when execution, paths, data, or state crosses between Windows and WSL.
+- Read [Windows Automation Boundaries](references/windows-automation-boundaries.md)
+  only when a PowerShell task depends on COM or Office automation, shortcut
+  files, Windows scheduled tasks, cloud file reparse points or launching
+  across PowerShell editions.
 
 ## Diagnose A Failure Or Uncertain Result
 

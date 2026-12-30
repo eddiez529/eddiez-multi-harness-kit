@@ -15,6 +15,8 @@ This doesn't open the file. Expect a list containing one string, including the s
 
 | Symptom | First check |
 |---|---|
+| A parse error occurs before Python or another tool starts, or a path breaks at a curly quote | Pass external paths and text via environment variables, stdin or file arguments. Keep them out of PowerShell source. Check for Bash heredocs, backslash-escaped quotes and unquoted braces. |
+| An empty JSON array passes a check, or projections and groups of ordered dictionaries have blank values | Check that the key exists and its value is a non-null array. In PowerShell 7, use `-NoEnumerate` when you need to preserve a top-level `[]`. Cast each dictionary to `[pscustomobject]` or select keys explicitly. |
 | Right filename, unreadable contents | Separate the raw bytes, the encoding used for reading and writing, and terminal rendering. |
 | The command finished but the file is missing | Capture `$LASTEXITCODE` immediately after the native program, then check the output path and contents. |
 | A watcher started but ignored a change | Modify a test file and check the log and downstream output. A hidden window says little about readiness. |
@@ -32,7 +34,7 @@ Reproduce with harmless arguments. Check arguments, encoding and exit status. Wh
 
 ## Further reading
 
-Current package files include [`SKILL.md`](../../../skills/use-powershell-safely/SKILL.md), [`native-process-boundaries.md`](../../../skills/use-powershell-safely/references/native-process-boundaries.md), [`text-encoding-boundaries.md`](../../../skills/use-powershell-safely/references/text-encoding-boundaries.md), and [`windows-wsl-boundaries.md`](../../../skills/use-powershell-safely/references/windows-wsl-boundaries.md).
+Current package files include [`SKILL.md`](../../../skills/use-powershell-safely/SKILL.md), [`native-process-boundaries.md`](../../../skills/use-powershell-safely/references/native-process-boundaries.md), [`text-encoding-boundaries.md`](../../../skills/use-powershell-safely/references/text-encoding-boundaries.md), [`windows-wsl-boundaries.md`](../../../skills/use-powershell-safely/references/windows-wsl-boundaries.md) and the on-demand [`windows-automation-boundaries.md`](../../../skills/use-powershell-safely/references/windows-automation-boundaries.md) for COM/Office, shortcuts, scheduled tasks, cloud-synced files and launching between PowerShell 5.1 and 7.
 
 The [standalone archive](../../../archive/standalone/README.md) preserves the documents at the original pinned commit.
 
@@ -44,6 +46,6 @@ The [standalone archive](../../../archive/standalone/README.md) preserves the do
 
 ## Install and check
 
-Look for `use-powershell-safely-v` on the [releases page](https://github.com/eddiez529/eddiez-multi-harness-kit/releases) or select a reviewed commit if the version you want is not available. Source lives in [`skills/use-powershell-safely/`](../../../skills/use-powershell-safely/). Keep the whole folder together and confirm that a new session can discover and read `use-powershell-safely`.
+Look for `suite-v` on the [releases page](https://github.com/eddiez529/eddiez-multi-harness-kit/releases) to find the latest suite, or select a reviewed commit. For historical standalone packages, search for `use-powershell-safely-v`. Source lives in [`skills/use-powershell-safely/`](../../../skills/use-powershell-safely/). Keep the whole folder together and confirm that a new session can discover and read `use-powershell-safely`.
 
 Historical reference · [v0.3.7](https://github.com/eddiez529/eddiez-multi-harness-kit/releases/tag/use-powershell-safely-v0.3.7) is an earlier version. The current source includes later changes.

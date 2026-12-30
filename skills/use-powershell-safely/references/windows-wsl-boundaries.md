@@ -117,6 +117,7 @@ boundary.
   without a defined conversion.
 - Use explicit UTF-8 and LF semantics for scripts or structured text shared
   with Linux. Inspect bytes when BOM or newline identity matters.
+  See [Cross-Shell Text Contracts](text-encoding-boundaries.md#cross-shell-text-contracts).
 - Do not pass binary data through PowerShell text cmdlets. Prefer a native
   output-file option or a verified byte-safe route.
 

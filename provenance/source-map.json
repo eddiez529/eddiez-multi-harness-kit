@@ -433,13 +433,13 @@
       "destination": "docs/skills/use-powershell-safely/README.md",
       "kind": "repository-native",
       "note": "Monorepo public documentation.",
-      "target_sha256": "45237b054e5284bebefd0f0f8abfd4b4a664423c3975f6e2f7a3a889b46abd5f"
+      "target_sha256": "25691bd369571093d7f31a9bc8828f7047cadfd7fcda48813530fa5eabb291bc"
     },
     {
       "destination": "docs/skills/use-powershell-safely/README.zh-CN.md",
       "kind": "repository-native",
       "note": "Monorepo public documentation.",
-      "target_sha256": "745aa7c01f98b52c63855dfa763ae462133ec1814fe017521a3ac5e747815ac9"
+      "target_sha256": "cfe25fc5e2f8ba2c33b9663a164f7c19f236aaf8fae7b877d1d7889522a0c3e6"
     },
     {
       "destination": "docs/skills/work-charter-t3/README.md",
@@ -1550,7 +1550,7 @@
       "destination": "release/skills-development.json",
       "kind": "repository-native",
       "note": "Generated monorepo own-Skill development catalog; distinguishes unpublished candidates from frozen stable releases in release/skills.json.",
-      "target_sha256": "446fdd942bfe2eb05bca970b41c1f7edf037c9b578dc4c51d555eb9103c5de5e"
+      "target_sha256": "0b48dd38034859cb432fd94ae703904d991bf2c842f5f21571717df6ff16b07f"
     },
     {
       "destination": "release/skills.json",
@@ -2038,7 +2038,7 @@
       "destination": "skills/use-powershell-safely/SKILL.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "a15e27fff249231b1e71267ce20b90b7d68ab0c3b62c50ee3b58599aac3ed1e7"
+      "target_sha256": "15c58775d81a01646feba6584b51e1b8121613898dfc140ae8dfffff13102b08"
     },
     {
       "destination": "skills/use-powershell-safely/agents/openai.yaml",
@@ -2050,19 +2050,25 @@
       "destination": "skills/use-powershell-safely/references/native-process-boundaries.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "1db0214b4a43db744663b096de5e16cd082633d55c3f9b59451236cec177fb5d"
+      "target_sha256": "0e4a359f16afd69b2f3961e1ad5d47c442e322ef5e1cfd71032930b4fe07831d"
     },
     {
       "destination": "skills/use-powershell-safely/references/text-encoding-boundaries.md",
       "kind": "repository-native",
-      "note": "Collection candidate. Imported Skill inputs are identified in release/skills.json.",
-      "target_sha256": "513e17e974e60b9cc8c2af3529aa92566f76139d56f75f39b1e6fc9111d70c19"
+      "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
+      "target_sha256": "79f54cf27e854774d111a6916667ed60a433d9e8b87b170a62e35008d485241e"
+    },
+    {
+      "destination": "skills/use-powershell-safely/references/windows-automation-boundaries.md",
+      "kind": "repository-native",
+      "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
+      "target_sha256": "9ac9dcd362ff2bb40486c8898e8e37f7fad3644a7668b4d5840c2d2d470c4b1d"
     },
     {
       "destination": "skills/use-powershell-safely/references/windows-wsl-boundaries.md",
       "kind": "repository-native",
-      "note": "Collection candidate. Imported Skill inputs are identified in release/skills.json.",
-      "target_sha256": "a492416e56d669fca71a5d3f3d94e744301959eda45780913091f489360e55fa"
+      "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
+      "target_sha256": "87971243cc667fb1b6b81a912f8251ee877fe4b1e4f01233c741a41687c98a2f"
     },
     {
       "destination": "skills/work-charter-t3/LICENSE",

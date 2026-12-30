@@ -23,6 +23,13 @@ destructive operations, and PowerShell 7 installation guidance.
 
 ## Runtime Readiness
 
+Honor pinned versions, compatibility and reproducibility requirements.
+Otherwise select by edition, minimum version, required capabilities and
+observed launch. An absolute path fixes which file to try. Verify its origin
+and behavior even for a `WindowsApps` candidate. With an isolated `PATH`,
+check resolution inside that environment. For `WinError 2`, identify the
+missing file and the failing operation before blaming `PATH`.
+
 Probe only when version-specific behavior is material and the needed facts
 have not already been verified for the unchanged execution environment. Reuse
 known runtime and capability evidence; a changed executable, transport or
@@ -213,6 +220,19 @@ were intended. Inspect the payload after outer construction. Prefer a `.ps1`
 file; when inline source is unavoidable, keep code non-interpolating and pass
 data separately instead of adding another quoting layer.
 
+PowerShell can treat U+2018, U+2019, U+201C and U+201D as string delimiters.
+Never splice external paths or text into source. Pass them as arguments,
+stdin or a data file through the authorized channel. A single-quoted
+here-string suits controlled static text only. External input can contain
+the closing line. Bash `<<EOF` and backslash-escaped quotes do not work as
+PowerShell heredocs and escapes. Check the [received arguments](#preserve-native-arguments).
+
+Write `[double]0.1`. Although `.1` alone is 0.1, `[double].1` can yield
+`$null`, which becomes zero on assignment to a typed double. Strict mode
+can raise an error instead. Preserve file identity when parsing a script.
+An AST with a filename can retain `$PSScriptRoot`, while rebuilding from
+source text alone can leave it empty.
+
 Keep these high-value traps explicit:
 
 - delimit a variable before a literal colon, for example `${name}:` rather
@@ -247,6 +267,22 @@ Get-Content -LiteralPath $path -Encoding UTF8
 ```
 
 ## Cmdlet Parameters And Failure Contracts
+
+Aliases take precedence over functions. Use descriptive `Verb-Noun` names
+and check for collisions. For example, `Get-Command h -All` can reveal
+that `h` resolves to `Get-History`. Check parameter types and support for
+each command, including `-Filter`. `Get-ChildItem -Name` takes a switch,
+whereas `New-Item -Name` takes a string.
+
+Prefer a positive switch that defaults off or a negative switch for a
+feature that defaults on. Even `[switch]$Flag = $true` accepts `-Flag:$false`.
+Check the value. `$PSBoundParameters.ContainsKey('Flag')` only shows it was
+bound, and `[bool]'false'` is true because the string is nonempty.
+
+For bit tests, use `Where-Object { ($_.Code -band 1) -ne 0 }`.
+The shorthand `Where-Object Code -band 1` can raise a parameter binding
+error. For .NET calls, inspect the `InnerException` of a
+`MethodInvocationException` to find the underlying failure.
 
 `-LiteralPath` is not a universal filesystem parameter. Inspect the target
 command when its contract is uncertain:
@@ -321,6 +357,17 @@ When provenance, architecture, environment ownership, or destructive impact
 matters, inspect every candidate and fail closed until the intended executable
 identity is established.
 
+Check the incoming object before projecting or grouping. Dictionary keys,
+including those in `[ordered]@{}`, can yield blank fields in `Select-Object`
+and collapse distinct records into one `Group-Object` group. Convert each
+record to `[pscustomobject]` or use explicit key expressions such as
+`Group-Object { $_['Code'] }` after checking the key exists.
+
+For an empty CIM or network query, verify the target scope, access and
+provider result. Distinguish a confirmed absence of matches from access
+denial, command or provider failure, and unverified coverage. Even with
+`-ErrorAction Stop`, a silent return alone cannot prove complete coverage.
+
 ## Native Errors And Preference Variables
 
 Windows PowerShell 5.1 can surface text written by a native executable to
@@ -351,6 +398,11 @@ If PowerShell prevents complete stream capture, use the native tool's
 output-file options or an explicitly configured process API and keep the
 original error as evidence.
 
+In a test wrapper, preserve the tested exit code before cleanup. Setting
+`$LASTEXITCODE = 0` in `finally` still lets a thrown exception propagate but
+can erase the status a caller checks. Report success only after the tested
+command and all required result checks satisfy their contracts.
+
 ## Preserve Native Arguments
 
 Prefer one array item per argument:
@@ -374,6 +426,12 @@ Omitted arguments, `''`, and `$null` are distinct. Do not pre-quote values that
 are already separate array elements, concatenate untrusted strings into a
 command, or repair quoting by adding `cmd.exe /c`, another `powershell
 -Command`, or `Invoke-Expression`.
+
+Use `$nativeArgs` to avoid shadowing the automatic `$args`. Quote literal
+arguments containing braces or `|` as a whole, or pass each as one string
+in `@nativeArgs`. A comma can remain literal in a native argument such as
+`a,b`. On Windows, check whether the receiving program expands wildcards
+or needs explicit paths. Do not rely on Bash-style shell expansion.
 
 Treat a Git revision expression containing braces as one native argument. In
 PowerShell, a bare `HEAD^{tree}` or `HEAD^{commit}` is tokenized as `HEAD^`
@@ -436,6 +494,17 @@ proof that either the application or PowerShell is defective. Use the
 Windows-only stop-parsing token `--%` only for a narrow native-command case
 that cannot be expressed safely with normal argument arrays; it is not a
 cross-platform or multi-line solution.
+
+Compare the PowerShell string with the program's actual `argv`. For example,
+in a Windows Python argument probe, `'a\"b'` lost its backslash in transit
+from 5.1 and retained it from 7.6. Recheck with the target executable and
+argument mode before changing the value.
+
+For OpenSSH, keep diagnosis read-only. Verify the resolved client, its
+supported agent interface and the relevant process's `SSH_AUTH_SOCK`
+setting without exposing private values. Confirm the authorized route
+before isolated checks. Do not clear the variable, switch clients or
+change authentication as a troubleshooting shortcut.
 
 ## Complete User-Runnable Examples
 
@@ -589,6 +658,11 @@ $exitCode = $process.ExitCode
 $process.Dispose()
 ```
 
+Before stopping a process, verify task ownership, start time and the
+process object retained at launch. A PID can be reused. Checking a start
+time also leaves a race between lookup and action. Use a retained handle
+when available and stop cleanup if identity is uncertain.
+
 Set `StandardOutputEncoding` and `StandardErrorEncoding` only when the native
 tool's documented text contract justifies those values. Set environment,
 working directory, wait behavior, and timeout deliberately. Validate
@@ -612,6 +686,19 @@ present the PowerShell 7 capture example as a 5.1-compatible command.
   read-only root when available before changing application code.
 - Resolve a relative path once. If a value is already rooted or has already
   been resolved, do not join it to the base again.
+- Preserve drive roots. Blindly applying `TrimEnd('\')` turns `X:\` into
+  drive-relative `X:`. Check the actual tool's path limits and use an
+  authorized shorter workspace or temporary root if needed. Leave registry
+  settings alone.
+- Check file attributes and the owning tool's update protocol. Avoid
+  in-place edits as a workaround for hidden files, especially Git metadata.
+  `FileMode.Open` does not truncate. A shorter write leaves trailing bytes.
+  `CreateNew` requires an existing parent directory. See
+  [new file publication](text-encoding-boundaries.md#files-json-schema-and-hashes).
+- For a suspected sharing violation, inspect the underlying exception,
+  failing operation, path and lock owner. Low `HResult` bits alone cannot
+  justify a retry. Confirm the conflict is transient and the operation is
+  safe to repeat first.
 - Resolve ambiguous command names before destructive work. For example,
   `rd`/`rmdir` may name a PowerShell alias or a `cmd.exe` built-in depending on
   the parser. Use `Get-Command <name> -All` for PowerShell resolution and name

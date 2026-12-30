@@ -15,6 +15,8 @@ python -X utf8 -c 'import sys; print(repr(sys.argv[1:]))' $inputPath
 
 | 现象 | 第一个值得做的检查 |
 |---|---|
+| 命令还没进 Python 或工具就报解析错，或带中文弯引号路径断链 | 外部路径与文本改走环境变量、stdin 或文件参数，不拼进 PowerShell 源码；勿直接照搬 Bash 的 heredoc、反斜杠引号或未加引号的花括号。 |
+| JSON 空数组检查意外通过，或有序字典投影、分组全是空值 | 先确认键存在、值非空且确为数组（PowerShell 7 解析顶层 `[]` 按需加 `-NoEnumerate`）；有序字典先转 `[pscustomobject]` 或按显式键表达式投影。 |
 | 文件名对，内容是乱码 | 分开检查原始字节、读写时指定的编码和终端显示。 |
 | PowerShell 执行完了，却没生成文件 | 在调用外部程序后立即读取 `$LASTEXITCODE`，再核对预期输出路径和内容。 |
 | 后台 watcher 启动成功，改了文件却没反应 | 用一份测试文件触发变更，确认日志和下游产物都有更新。无窗口运行只说明桌面上没有弹窗。 |
@@ -32,7 +34,7 @@ $use-powershell-safely
 
 ## 按问题查阅
 
-当前包内文件包括 [`SKILL.md`](../../../skills/use-powershell-safely/SKILL.md)、[`native-process-boundaries.md`](../../../skills/use-powershell-safely/references/native-process-boundaries.md)、[`text-encoding-boundaries.md`](../../../skills/use-powershell-safely/references/text-encoding-boundaries.md) 与 [`windows-wsl-boundaries.md`](../../../skills/use-powershell-safely/references/windows-wsl-boundaries.md)。
+当前包内文件包括 [`SKILL.md`](../../../skills/use-powershell-safely/SKILL.md)、[`native-process-boundaries.md`](../../../skills/use-powershell-safely/references/native-process-boundaries.md)、[`text-encoding-boundaries.md`](../../../skills/use-powershell-safely/references/text-encoding-boundaries.md)、[`windows-wsl-boundaries.md`](../../../skills/use-powershell-safely/references/windows-wsl-boundaries.md) 与按需加载的 [`windows-automation-boundaries.md`](../../../skills/use-powershell-safely/references/windows-automation-boundaries.md)（COM/Office、快捷方式、计划任务、云同步文件与 5.1/7 跨版本边界）。
 
 [独立仓历史资料](../../../archive/standalone/README.md)保留了原固定提交对应的文档及发行记录。
 
@@ -44,6 +46,6 @@ $use-powershell-safely
 
 ## 安装与核对
 
-在 [发布页](https://github.com/eddiez529/eddiez-multi-harness-kit/releases) 按 `use-powershell-safely-v` 查找独立包。若还没有目标版本，可选定已核验的仓库提交。源码位于 [`skills/use-powershell-safely/`](../../../skills/use-powershell-safely/)。保留完整目录结构，安装后在新会话中确认能发现并读取 `use-powershell-safely`。
+在 [发布页](https://github.com/eddiez529/eddiez-multi-harness-kit/releases) 按 `suite-v` 查找最新套件，或选定已核验的仓库提交；历史独立包可按 `use-powershell-safely-v` 查找。源码位于 [`skills/use-powershell-safely/`](../../../skills/use-powershell-safely/)。保留完整目录结构，安装后在新会话中确认能发现并读取 `use-powershell-safely`。
 
 历史参考 · [v0.3.7](https://github.com/eddiez529/eddiez-multi-harness-kit/releases/tag/use-powershell-safely-v0.3.7)。当前源文件已包含该版之后的改动。

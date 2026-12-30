@@ -50,19 +50,20 @@
         "repository": "eddiez529/eddiez-skills",
         "tree": "30a33221ee2da12dbb9e51867e8edb037e64db57"
       },
-      "file_count": 5,
+      "file_count": 6,
       "files": {
-        "SKILL.md": "a15e27fff249231b1e71267ce20b90b7d68ab0c3b62c50ee3b58599aac3ed1e7",
+        "SKILL.md": "15c58775d81a01646feba6584b51e1b8121613898dfc140ae8dfffff13102b08",
         "agents/openai.yaml": "7f2f49c8ff74ea64c70098b4cb0a6689eef5f5e9e37d68a1dab389a309c56c9b",
-        "references/native-process-boundaries.md": "1db0214b4a43db744663b096de5e16cd082633d55c3f9b59451236cec177fb5d",
-        "references/text-encoding-boundaries.md": "513e17e974e60b9cc8c2af3529aa92566f76139d56f75f39b1e6fc9111d70c19",
-        "references/windows-wsl-boundaries.md": "a492416e56d669fca71a5d3f3d94e744301959eda45780913091f489360e55fa"
+        "references/native-process-boundaries.md": "0e4a359f16afd69b2f3961e1ad5d47c442e322ef5e1cfd71032930b4fe07831d",
+        "references/text-encoding-boundaries.md": "79f54cf27e854774d111a6916667ed60a433d9e8b87b170a62e35008d485241e",
+        "references/windows-automation-boundaries.md": "9ac9dcd362ff2bb40486c8898e8e37f7fad3644a7668b4d5840c2d2d470c4b1d",
+        "references/windows-wsl-boundaries.md": "87971243cc667fb1b6b81a912f8251ee877fe4b1e4f01233c741a41687c98a2f"
       },
       "package_path": "skills/use-powershell-safely",
-      "package_sha256": "4b010ecf65b42d856c9492876d33e6d4b1ae42946abde2ec1b717d7578c08b51",
+      "package_sha256": "bdc25f9a184e47056e767f463a21b5e42a9dbbb88496e6f4e2f1ebc16e51d9fe",
       "publication": "NOT_PERFORMED",
       "release_state": "UNPUBLISHED_DEVELOPMENT_CANDIDATE",
-      "tree": "5c11b5e42648f323b0d1c51f9a3d00917c7fe6ac"
+      "tree": "6b450b4b54df96a049ebc976f1403da06abf83f7"
     },
     "work-charter-t3": {
       "approval_state": "UNAPPROVED_DEVELOPMENT_CANDIDATE",
