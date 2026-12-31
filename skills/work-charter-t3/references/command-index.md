@@ -17,9 +17,9 @@
 | 方案 | 方案竞争 | 可能派发 | 默认双旗舰。合格主持人事先独立出案才占一席 | `skills/work-charter-t3/SKILL.md#方案竞争与派发` · `references/shared/task-routing.md#方案竞争` · `skills/work-charter-t3/references/independent-comparison.md#1-先立标准再独立构思` |
 | 方案 | 三旗舰方案竞争 / 三方方案竞争 | 可能派发 | 现稿或合格主持人占一席，另请两家。无稿须在看回件前独立写定本方方案，否则另请三家 | `skills/work-charter-t3/SKILL.md#方案竞争与派发` · `references/shared/task-routing.md#方案竞争` · `skills/work-charter-t3/references/independent-comparison.md#1-先立标准再独立构思` |
 | 方案 | 三旗舰独立方案竞争 / 独立方案竞争 | 可能派发 | 主持人只组织和综合，另请三个家族独立评现稿或从头构思 | `skills/work-charter-t3/SKILL.md#方案竞争与派发` · `references/shared/task-routing.md#方案竞争` · `skills/work-charter-t3/references/independent-comparison.md#1-先立标准再独立构思` |
-| 方案 | 项目重评 | 可能派发 | 全面重评沿既有规则默认双旗舰。只想评一处可点明局部范围 | `skills/work-charter-t3/references/reassessment.md#独立比较` |
-| 质量 | 项目复盘 | 分析 | 核实工程和决策原因，提出改进 | `skills/work-charter-t3/references/retrospective-and-rules.md#主动轻重分级与暂停止损` |
-| 质量 | 规则审议 | 提案 | 查原有维护处、正反例与影响。实质变化先确认 | `skills/work-charter-t3/references/retrospective-and-rules.md#尊重授权与一份记录跟到底` |
+| 方案 | 项目重评 | 可能派发 | 全面重评沿既有规则默认双旗舰。只想评一处可点明局部范围 | `skills/work-charter-t3/references/reassessment.md#独立比较` · `skills/work-charter-t3/references/reassessment.md#还原事实独立判断` |
+| 质量 | 项目复盘 | 分析 | 核实工程和决策原因，提出改进 | `skills/work-charter-t3/references/retrospective-and-rules.md#主动轻重分级与暂停止损` · `skills/work-charter-t3/references/retrospect.md#复盘方法` |
+| 质量 | 规则审议 | 提案 | 查原有维护处、正反例与影响。实质变化先确认 | `skills/work-charter-t3/references/retrospective-and-rules.md#尊重授权与一份记录跟到底` · `skills/work-charter-t3/references/change-rules.md#规则融合方法` |
 | 质量 | 独立审查 | 按审查约定 | 核实参与史和既定审查路线，优先复用合格的原审查者 | `skills/work-charter-t3/references/coordination-and-recovery.md#check-reviewer-participation` · `references/shared/task-routing.md#独立审查` · `skills/work-charter-t3/references/t3-sessions.md#交接时让接收方真正能开工` |
 | 接续 | 接续评估 | 查询 | 评估继续、刷新、换人或换模式的收益与代价，只给建议 | `skills/work-charter-t3/references/team-handoff.md#先确认接续范围` |
 | 接续 | 形成 Checkpoint / 形成交接点 | 收尾 | 整理成果和未决事项，核实停写范围。只形成时不启动接任或自动推送 | `skills/work-charter-t3/references/team-handoff.md#形成-checkpoint` |
@@ -41,7 +41,7 @@
 | 工作管理 | 进度核查 | 检查 | 核实已交付、待验和阻塞项 | `skills/work-charter-t3/SKILL.md#日常交付` |
 | 方案 | 方案评估 | 分析 | 评指定稿，局部问题不自动派出旗舰 | `skills/work-charter-t3/references/reassessment.md#还原事实独立判断` |
 | 方案 | 方向检查 | 分析 | 判断当前动作还是否服务用户目标 | `skills/work-charter-t3/references/reassessment.md#执行中局部偏航质疑` |
-| 文档管理 | 文档审计 | 检查 | 检查现行依据、冲突和遗漏 | `skills/work-charter-t3/references/audit-and-adopt.md#audit-or-repair` |
+| 文档管理 | 文档审计 | 检查 | 检查现行依据、冲突和遗漏 | `skills/work-charter-t3/references/audit-and-adopt.md#audit-or-repair` · `skills/work-charter-t3/references/audit-and-adopt.md#build-the-responsibility-map` |
 | 体检 | 指令体检 | 检查 | 核查指定指令文件与导航 | `skills/work-charter-t3/references/project-health.md#指令体检` |
 | 体检 | 项目体检 | 检查 | 兼查计划、状态、依赖和历史回查线索 | `skills/work-charter-t3/references/project-health.md#项目体检` |
 | 模型与额度 | 模型选型 | 建议 | 只选型，不自动派发或改变绑定 | `references/shared/task-routing.md#每次选择模型` |

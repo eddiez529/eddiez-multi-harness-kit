@@ -67,6 +67,11 @@ or explanation so the reader can find the method and its next action.
 At relevant startup or reuse, compare changed conditions before another attempt;
 a new chat, filename or release label alone leaves the precedent applicable.
 
+At the next real use of a [changed rule](change-rules.md), check whether the
+original error recurred. Record improvement, lack of evidence or recurrence
+under the same decision, separately from delivery and installation. Route a
+recurrence back to [rule assessment](change-rules.md#1-先界定行为变化与规则分流).
+
 Revise factual applicability when evidence changes. Proposed standing-rule changes
 follow user confirmation. Keep temporary workarounds conditional; place corrections
 outside frozen history and update the current pointer.

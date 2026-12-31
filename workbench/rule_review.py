@@ -24,6 +24,12 @@ SCENARIOS = {
     "compaction": "检验 T3 各端压缩后保留 Charter 核心并按需重读。",
 }
 CHARTER_METHODS = ("t3-sessions.md", "coordination-and-recovery.md")
+# Other methods (including architecture-and-chassis) keep their own change items.
+SCENARIO_METHODS = {
+    "team-binding": ("role-a.md", "role-o.md", "role-d.md", "plan-and-allocation.md"),
+    "reviewer": ("role-r.md", "role-o.md", "engineering-guardrails.md", "change-rules.md"),
+    "compaction": (),
+}
 RECORD_COMMAND = 'python -B "{path}" record {id} --version {version} --conclusion "结论" --evidence "证据"'
 RULE_LINK = re.compile(r"\]\(<?([^\s>)]+)>?\)|`((?:[A-Za-z]:/|/)[^\s`]+\.md)`", re.I)
 OLD_ROUTE = re.compile(r"\x2ecodex[/\\]+reference[/\\]+[\w./\\-]+", re.I)
@@ -296,7 +302,8 @@ def scan(targets=None):
             paths = [core.SOURCE / "work-charter-t3/SKILL.md", core.REPO / "instructions/shared.md",
                      core.REPO / "instructions/t3-charter.md", core.REPO / "instructions/t3-common.md",
                      *(core.REPO / f"instructions/{n}.md" for n in affected)]
-            paths.extend(core.SOURCE / "work-charter-t3/references" / method for method in CHARTER_METHODS)
+            paths.extend(core.SOURCE / "work-charter-t3/references" / method
+                         for method in CHARTER_METHODS + SCENARIO_METHODS[key])
             if key in {"team-binding", "reviewer"}:
                 paths.extend([core.REPO / "references/shared/task-routing.md",
                               core.REPO / "references/shared/resource-routing.md",

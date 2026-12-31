@@ -241,7 +241,7 @@
       "destination": "catalog/commands.toml",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "15997fbedc92ac198b9f636a5994fccf321d52bdcac7235291c98488320e7e87"
+      "target_sha256": "26372e95990e81cef919cb4a3844ce5bf33c0b1cbbc36fd880ccb5d87a54c3d4"
     },
     {
       "destination": "docs/MULTI-HARNESS.md",
@@ -289,7 +289,7 @@
       "destination": "docs/commands.md",
       "kind": "repository-native",
       "note": "Monorepo public documentation.",
-      "target_sha256": "a766accf7c5193edfa5d72d2a751fd3f067e4aa1478bdafecf5ef5c816fb7c39"
+      "target_sha256": "1643a719a0617c828d6caa35231709ac84131680d800b4eab03559e3f7caf2e9"
     },
     {
       "destination": "docs/decisions/README.en.md",
@@ -1550,7 +1550,7 @@
       "destination": "release/skills-development.json",
       "kind": "repository-native",
       "note": "Generated monorepo own-Skill development catalog; distinguishes unpublished candidates from frozen stable releases in release/skills.json.",
-      "target_sha256": "0b48dd38034859cb432fd94ae703904d991bf2c842f5f21571717df6ff16b07f"
+      "target_sha256": "2dc9c953632fa4842e229552936875d709727d5ef5343e077ba406a07918d4be"
     },
     {
       "destination": "release/skills.json",
@@ -2080,7 +2080,7 @@
       "destination": "skills/work-charter-t3/SKILL.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "62070111f4bc119d8a85e9c7504720b1d6b32f584914b94063cdfeff58ab6658"
+      "target_sha256": "a5687f1fea3bdadae8aacdf3a0573acc50544761153db275eda6785bfcd3c82f"
     },
     {
       "destination": "skills/work-charter-t3/agents/openai.yaml",
@@ -2098,7 +2098,7 @@
       "destination": "skills/work-charter-t3/assets/templates/continuity-anchor.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "55c9eb8afca9ecf22e3dfc1eeda1fd7f981f937e1815847d37bbd323656bd4d0"
+      "target_sha256": "37f044c2a9fcbb36080e30b99fd919a5bb19969cba274ceec169001e817fa562"
     },
     {
       "destination": "skills/work-charter-t3/assets/templates/project-doc-starter.md",
@@ -2110,7 +2110,13 @@
       "destination": "skills/work-charter-t3/assets/work-charter.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "56121a860bcbc7b262527623649542edb141099382da7eb6ed6a41b61f5d82e0"
+      "target_sha256": "b83ca20dfb6e0a5cadce33651caa6805a471c6dbc8731529e320f361af20599f"
+    },
+    {
+      "destination": "skills/work-charter-t3/references/architecture-and-chassis.md",
+      "kind": "repository-native",
+      "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
+      "target_sha256": "3eea6c6f438926c1feed701ecf6d0daf7245fa7f926236a2528f5026062f987d"
     },
     {
       "destination": "skills/work-charter-t3/references/audit-and-adopt.md",
@@ -2122,25 +2128,25 @@
       "destination": "skills/work-charter-t3/references/change-rules.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "f5de5222070107e444841fe9aebc1ccc8779d3b67d1549eb23a55dc729a7b777"
+      "target_sha256": "2e9308e150fe547a659dcfb2ec27e2fe767f7892479bdd176e3d0ad6b2ff7877"
     },
     {
       "destination": "skills/work-charter-t3/references/command-index.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "c97882ba7c12c45da1bb64f5b0b0aedade8d502ad2003f784ff2783e62678cf5"
+      "target_sha256": "9df8ef6b8368450ddb3195f329868290974d4bbf4902d358d66c90a51c37a0d7"
     },
     {
       "destination": "skills/work-charter-t3/references/coordination-and-recovery.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "1ec5f2f8c75fe398fb934da5da0c45f0193ea6c09d7e5324290d80466fd6c53e"
+      "target_sha256": "2bfc62ddb6fbcb72135dde0c0c1c98d68d7e7854455b80c93ea83ffae477fc49"
     },
     {
       "destination": "skills/work-charter-t3/references/engineering-guardrails.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "edcbf134dd5f513ef9ea1a6d8152a060c1220b7e62542a3dde2f072ef6161ebe"
+      "target_sha256": "187c69595a02074bb443e113debcd03f8ac9c7c9272699db7135546c64fbc1cc"
     },
     {
       "destination": "skills/work-charter-t3/references/independent-comparison.md",
@@ -2152,7 +2158,7 @@
       "destination": "skills/work-charter-t3/references/learn-and-reuse.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "a124fd75c91fc42d74a867de6848b80943080e8e315f060b48dd77ab5fc87f57"
+      "target_sha256": "82a564761280538820f8f8d1d16225900e9ad4d9e7f5c93146d0f12960d0b8dd"
     },
     {
       "destination": "skills/work-charter-t3/references/maintain-and-recover.md",
@@ -2170,13 +2176,13 @@
       "destination": "skills/work-charter-t3/references/plan-and-allocation.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "2dcb5e3db20f1f47f15db449b956fa8d3575b9a9350e13cbd26a506409d6cf37"
+      "target_sha256": "b56d98849508f8d446dd527f061539c5ddf27bf0dfcea3843811ec837aa996f4"
     },
     {
       "destination": "skills/work-charter-t3/references/project-docs.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "cb8edab0c66470bf8f686cd0baef6ad4940aa69ab333c796b7c2a76549e8130e"
+      "target_sha256": "2cb1c56b61f7632dbce68149cf99608cf1891d1abb07d2541fc68d72613644ce"
     },
     {
       "destination": "skills/work-charter-t3/references/project-health.md",
@@ -2194,13 +2200,25 @@
       "destination": "skills/work-charter-t3/references/retrospect.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "c926d2fb2023e40da8daa12dc89b715bacae51206da12d0a06a2e1405debe7f8"
+      "target_sha256": "9cb9abdee8ba1c0025498c1af868ce42dc2415cb7f865efe3dfd99a884a13cc2"
     },
     {
       "destination": "skills/work-charter-t3/references/retrospective-and-rules.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "f046778381eb5e26c882d09b50cfed60fabcf99b42d986a584d701f9d64d2256"
+      "target_sha256": "103c4fe49e105b4eb23a8520361a7ca3a24fe859ad4717a4a78ecbc38a7ba3d0"
+    },
+    {
+      "destination": "skills/work-charter-t3/references/role-a.md",
+      "kind": "repository-native",
+      "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
+      "target_sha256": "445ca2f14de866b8eceb33ec99428c22d85e068004fba10315abc635aa8834c3"
+    },
+    {
+      "destination": "skills/work-charter-t3/references/role-d.md",
+      "kind": "repository-native",
+      "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
+      "target_sha256": "d193b9c17a1e1ca2be882bd863604d043ca36eed9adffc0d3f8a4ad0d3a2940c"
     },
     {
       "destination": "skills/work-charter-t3/references/role-model-configuration.md",
@@ -2209,10 +2227,22 @@
       "target_sha256": "ecc5f032f14f5b1b9bf85b5b61a12a9705cf6a5f85c820c9d0d6983c64bdd4c8"
     },
     {
+      "destination": "skills/work-charter-t3/references/role-o.md",
+      "kind": "repository-native",
+      "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
+      "target_sha256": "8b7c270f42454f6e4db8ef72fffd757cc3032f0e931d20a06c7c9768c80ddfaf"
+    },
+    {
+      "destination": "skills/work-charter-t3/references/role-r.md",
+      "kind": "repository-native",
+      "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
+      "target_sha256": "1978b346be2ff2592997f8cb0d71c18286862862f7dfce0e28e3f1e8c4848258"
+    },
+    {
       "destination": "skills/work-charter-t3/references/t3-sessions.md",
       "kind": "repository-native",
       "note": "Monorepo own-Skill development candidate; see release/skills-development.json and release/skills.json for release boundary.",
-      "target_sha256": "af5f23828bcf958b8570a69da2f117c4c05b96dad20e75bb71f284aa0ce491b7"
+      "target_sha256": "1bc0c24fd4776ddf56def95096e27e62b1aa13ae42dc3fcb613ede0042256c7a"
     },
     {
       "destination": "skills/work-charter-t3/references/team-handoff.md",
@@ -2224,7 +2254,7 @@
       "destination": "test_charter_integration.py",
       "kind": "repository-native",
       "note": "Monorepo public repository file.",
-      "target_sha256": "5fabee434518a7b2472d25ea54b337606bb2f1a8b61698cac94337486c6d97b1"
+      "target_sha256": "27f112f18d77f6f2a2e44d00ef8b6307ae2446102815bf93222db44ba7dc3756"
     },
     {
       "destination": "test_distribution.py",
@@ -2320,7 +2350,7 @@
       "destination": "workbench/rule_review.py",
       "kind": "repository-native",
       "note": "Monorepo public workbench component.",
-      "target_sha256": "473bc513030e6cb2af66d3aa231246bb9f3e0bad9b41d60a91eadae6efb2c823"
+      "target_sha256": "8ffdce7bf099566f2e99fb68cef82afb21a38fe1e5539c43be2a746d4704db16"
     },
     {
       "destination": "workbench/start.cmd",

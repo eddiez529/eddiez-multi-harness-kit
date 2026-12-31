@@ -201,6 +201,204 @@ class EngineeringGuardrails(Isolated):
                 sync_layers.validate_methods({"command": []})
 
 
+class CharterRoutes(Isolated):
+    package = sources.ROOT / "skills/work-charter-t3"
+    limits = {"role-a.md": 5200, "role-o.md": 5200, "role-d.md": 5200, "role-r.md": 5600}
+    unique = {
+        "SKILL.md": ("role-index",),
+        "references/role-d.md": ("direct-mode",),
+        "references/role-r.md": ("review-rubric",),
+        "references/architecture-and-chassis.md": ("north-star", "chassis", "spine"),
+        "references/t3-sessions.md": ("review-handoff", "first-return"),
+    }
+    definitions = {
+        "role-r.md": "须证明相关实际消费方按约定识别并安全处置",
+        "role-a.md": "在用 1～3 句日常大白话向用户回显并获明确确认前",
+        "architecture-and-chassis.md": "同一语义判断由一个权威契约定义",
+        "maintain-and-recover.md": ("The summary is at most 300 Unicode code points "
+                                    "including spaces and line breaks, and at most 6 non-empty logical lines."),
+    }
+
+    def setUp(self):
+        super().setUp()
+        self.pages = {p.relative_to(self.package).as_posix(): p.read_bytes().decode("utf8")
+                      for p in self.package.rglob("*.md")}
+
+    def check_limits(self):
+        for name, limit in self.limits.items():
+            self.assertLessEqual(len(self.pages["references/" + name].encode()), limit, name)
+
+    def check_owners(self):
+        wanted = {("anchor", key) for keys in self.unique.values() for key in keys}
+        parsed = {path: project_health.headings(text.encode(), wanted)
+                  for path, text in self.pages.items()}
+        for owner, keys in self.unique.items():
+            sections = parsed[owner][3]
+            anchors = list(sync_layers.anchors(self.pages[owner]))
+            for key in keys:
+                self.assertEqual(anchors.count(key), 1, key)
+                self.assertTrue(sections.get(("anchor", key)), key)
+                self.assertEqual([path for path, result in parsed.items() if key in result[0]], [owner], key)
+        folded = {path: "".join(text.split()) for path, text in self.pages.items()}
+        for owner, phrase in self.definitions.items():
+            key = "".join(phrase.split())
+            self.assertEqual({path: text.count(key) for path, text in folded.items() if key in text},
+                             {"references/" + owner: 1}, phrase)
+        for path, text in folded.items():
+            self.assertNotIn("只要消费方仍可能把错误、缺失或过期结果当作有效", text, path)
+
+    def test_role_limits_and_single_sources(self):
+        self.check_limits()
+        self.check_owners()
+        for name, limit in self.limits.items():
+            path = "references/" + name
+            with self.subTest(name=name), patch.dict(self.pages, {path: "例" + "x" * (limit - 2)}):
+                with self.assertRaisesRegex(AssertionError, name):
+                    self.check_limits()
+        for owner, keys in self.unique.items():
+            for key in keys:
+                marker = f'<a id="{key}"></a>'
+                self.assertIn(marker, self.pages[owner])
+                for path, bad in ((owner, self.pages[owner].replace(marker, "")),
+                                  ("assets/duplicate.md", marker.replace('"', "'"))):
+                    with self.subTest(key=key, path=path), patch.dict(self.pages, {path: bad}):
+                        with self.assertRaisesRegex(AssertionError, key):
+                            self.check_owners()
+        for phrase in self.definitions.values():
+            with self.subTest(phrase=phrase), patch.dict(self.pages, {"assets/duplicate.md": phrase}):
+                with self.assertRaisesRegex(AssertionError, re.escape(phrase)):
+                    self.check_owners()
+
+    def test_preserved_anchors_and_command_routes(self):
+        required = {
+            "SKILL.md": ("work-charter 日常交付 授权与交付 least-sufficient-work-arrangement "
+                         "shared-protections-and-method-autonomy 长程执行 方案竞争与派发 单项请求 按当前动作继续"),
+            "references/plan-and-allocation.md": ("设计与交付 design-after-stop 分期与依赖 共享设施交接 "
+                                                  "stage-deltas stage-doc-check 同一次交付维护文档 覆盖前和恢复"),
+            "references/t3-sessions.md": ("独立线程和子任务 为这项工作选-harness-与模型 新角色及辅助任务 "
+                                           "交接时让接收方真正能开工 session-recovery"),
+            "references/coordination-and-recovery.md": "check-reviewer-participation",
+            "references/retrospective-and-rules.md": "主动轻重分级与暂停止损 尊重授权与一份记录跟到底",
+            "references/change-rules.md": "工程防坑卡的增减",
+            "references/retrospect.md": "stop-report 本地自调边界 local-read-only 停下后分别核定",
+            "references/team-handoff.md": "先确认接续范围 形成-checkpoint 从-checkpoint-接续 额度调整与-d-接管",
+            "references/reassessment.md": "独立比较 还原事实独立判断 执行中局部偏航质疑",
+            "references/audit-and-adopt.md": "audit-or-repair build-the-responsibility-map",
+            "references/project-health.md": "指令体检 项目体检",
+            "references/engineering-guardrails.md": "eg-09",
+        }
+        for path, keys in required.items():
+            ids = list(sync_layers.anchors(self.pages[path]))
+            for key in keys.split():
+                self.assertEqual(ids.count(key), 1, (path, key))
+        commands = {c["id"]: c for c in mh_help.catalog()["command"]}
+        for command, route in {
+            "rules": "change-rules.md#规则融合方法", "retro": "retrospect.md#复盘方法",
+            "reassess": "reassessment.md#还原事实独立判断",
+            "audit": "audit-and-adopt.md#build-the-responsibility-map",
+        }.items():
+            self.assertIn("skills/work-charter-t3/references/" + route, commands[command].get("also", []))
+
+    def section(self, path, heading):
+        data = self.pages[path].encode()
+        key = ("title", heading)
+        span = project_health.headings(data, {key})[3].get(key)
+        self.assertTrue(span, (path, heading))
+        return data[span["start_byte"]:span["end_byte"]].decode()
+
+    def check_routes(self):
+        skill = self.pages["SKILL.md"]
+        section = self.section("SKILL.md", "按角色直达")
+        rows = [line for line in section.splitlines() if line.startswith("|")][2:]
+        expected = {"A": "role-a.md", "O": "role-o.md", "D": "role-d.md",
+                    "R": "role-r.md", "Direct D": "role-d.md#direct-mode"}
+        self.assertEqual(len(rows), len(expected))
+        for row in rows:
+            _, name, link, _ = row.split("|")
+            role = name.strip().split("（", 1)[0].strip("`")
+            self.assertIn(role, expected)
+            self.assertIn(f"](references/{expected.pop(role)})", project_health.without_inline_code(link), role)
+        self.assertIn("](references/coordination-and-recovery.md#check-reviewer-participation)", skill)
+        for page, heading, target in (
+            ("coordination-and-recovery.md", "Check Reviewer Participation", "role-r.md"),
+            ("t3-sessions.md", "交接时让接收方真正能开工", "role-r.md"),
+            ("t3-sessions.md", "交接时让接收方真正能开工", "role-o.md"),
+        ):
+            section = self.section("references/" + page, heading)
+            self.assertIn(target, [link for _, link in project_health.headings(section.encode())[1]], page)
+        for name in ("role-d.md", "role-o.md", "plan-and-allocation.md", "t3-sessions.md"):
+            self.assertIn("](role-r.md#review-rubric)", self.pages["references/" + name], name)
+
+    def test_role_routes(self):
+        self.check_routes()
+        for path, link in (("SKILL.md", "references/role-r.md"),
+                           ("references/coordination-and-recovery.md", "role-r.md"),
+                           ("references/t3-sessions.md", "role-o.md")):
+            bad = self.pages[path].replace(f"]({link})", "](role-a.md)")
+            with self.subTest(path=path), patch.dict(self.pages, {path: bad}), self.assertRaises(AssertionError):
+                self.check_routes()
+
+
+@unittest.skipUnless(sys.platform == "win32", "Windows workbench")
+class CharterScan(Isolated):
+    def test_method_versions_and_queue(self):
+        with patch.dict(sys.modules, {"core": core}):
+            from workbench import rule_review as review
+        host = core.Instance("t3-claude", "Test", self.root / "host", "CLAUDE.md", "")
+        packages = core.packages(host.name)
+        for name, origin in packages.items():
+            shutil.copytree(origin, host.root / host.skills / name)
+        entry = core.render_instruction("", sources.instruction_body(host.name))
+        (host.root / host.instruction).write_text(entry, encoding="utf8")
+        # Redirect only the source package and persistent queue. Use real manifests and collection.
+        source = self.root / "skills"
+        package = "work-charter-t3"
+        packages[package] = shutil.copytree(packages[package], source / package)
+        self.enterContext(patch.object(core, "SOURCE", source))
+        self.enterContext(patch.object(core, "packages", return_value=packages))
+        self.enterContext(patch.object(core, "STATE", self.root / "state"))
+
+        scenarios = {key: review.digest("scenario:" + key)[:16]
+                     for key in ("team-binding", "reviewer", "compaction")}
+        data = review.scan([host])
+        for id_ in scenarios.values():
+            review.record(id_, data["items"][id_]["version"], "checked", "baseline", True)
+        data = review.read_queue()
+        self.assertEqual(review.scan([host])["items"], data["items"])
+        for method, expected in (
+            ("role-a.md", {"team-binding"}), ("role-d.md", {"team-binding"}),
+            ("role-o.md", {"team-binding", "reviewer"}), ("role-r.md", {"reviewer"}),
+            ("plan-and-allocation.md", {"team-binding"}), ("engineering-guardrails.md", {"reviewer"}),
+            ("change-rules.md", {"reviewer"}), ("architecture-and-chassis.md", set()),
+            ("t3-sessions.md", set(scenarios)),
+            ("coordination-and-recovery.md", set(scenarios)),
+        ):
+            with self.subTest(method=method):
+                path = packages[package] / "references" / method
+                before = data["items"]
+                self.assertEqual({k for k, i in scenarios.items() if path.as_posix() in before[i]["paths"]},
+                                 expected)
+                updated = path.read_text(encoding="utf8") + "\nUpdated.\n"
+                path.write_text(updated, encoding="utf8")
+                review.scan([host])
+                data = review.read_queue()
+                current = data["items"]
+                self.assertEqual({k for k, i in scenarios.items() if before[i]["version"] != current[i]["version"]},
+                                 expected)
+                for key, i in scenarios.items():
+                    if key in expected:
+                        self.assertEqual(current[i]["status"], "待复核")
+                        self.assertEqual(current[i]["history"][0]["evidence"], "baseline")
+                    else:
+                        self.assertEqual(current[i], before[i])
+                item = data["inventory"][host.name + ":" + path.as_posix()]
+                self.assertEqual(item["hash"], review.digest(updated))
+                change = review.digest("change:" + path.as_posix())[:16]
+                pending = {row["id"]: row for row in review.pending(data)["items"]}
+                self.assertEqual(pending[change]["paths"], [path.as_posix()])
+                self.assertEqual(pending[change]["instances"], [host.name])
+
+
 class Health(Isolated):
     def test_bounds_and_utf8(self):
         for size, count, expected in ((300, 6, True), (301, 6, False), (300, 7, False)):

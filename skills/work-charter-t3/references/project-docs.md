@@ -55,15 +55,18 @@ user-confirmed rule and meaning-preserving corrections use the existing decision
 Maintain ordinary documents within task authority. Check proposed rules for
 overlap and propose merging or retiring clauses that cover the same decision.
 
+Use [rule assessment](change-rules.md) to check prior changes, overlap,
+recurrence and evidence of effectiveness.
+
 When drafting rules, keep a restriction only when removing it would let a concrete wrong action proceed; state it positively at its owner and link elsewhere.
 
 ## Optional Role Cooperation
 
-Follow actual delivery, decision and write owners. If an applicable Charter
-arrangement is already in use and the peer Skill is available, its knowledge
-cooperation section supplies the role mapping; locate it through the catalog.
-Project Docs still owns retention and placement. Without a peer, the current task
-owner performs the work under the existing project routes.
+Use the [document ownership table](plan-and-allocation.md#同一次交付维护文档)
+for the active mode. Check both the content author and the authorized writer,
+including any required review before recording the text. Project Docs owns
+retention and placement. Without a Charter arrangement, follow existing
+project responsibilities.
 
 ## Maintain Truth And Reuse
 

@@ -5,7 +5,7 @@
 
 ## Outcome And Acceptance
 
-<Final user result, earliest useful result, remaining outcomes, acceptance floor and, where applicable, pointer to the user-confirmed operating envelope (users, concurrency, input sources, accepted residuals). For automation include the normal trigger and consumer. If the entry points to this baseline during a transition or under long-term change controls, put `<a id="project-baseline"></a>` on its own line immediately above this heading.>
+<Reference the agreed outcome and foundation by decision or by plan revision and anchor (e.g. `PROJECT-PLAN.md#north-star`, `PROJECT-PLAN.md#chassis`). Record the earliest useful result, remaining outcomes, acceptance floor and, where applicable, a pointer to the user-confirmed operating envelope (users, concurrency, input sources, accepted residuals). For automation include the normal trigger and consumer. If the entry points to this baseline during a transition or under long-term change controls, put `<a id="project-baseline"></a>` on its own line immediately above this heading.>
 
 ## Scope, Authority And Reserved Decisions
 
@@ -21,9 +21,9 @@ why it is suitable. Keep only active terms, short IDs and links. Move completed 
 
 ## Responsibilities And Handoffs
 
-<Record the active mode and responsibility once in the current entry. For arrangement-v3 choose Direct (D owns delivery), Team (O agrees direction with the user) or Team+A (Architect A discusses direction and stage outcomes with the user). Both team modes have one delivery owner O. Identify D outputs, each required independent R by lead model family and outcome, write scopes, integration, reserved decisions and return routes.>
+<Record the active mode and responsibility once in the current entry. For arrangement-v3 choose Direct (D owns delivery), Team (O agrees direction with the user) or Team+A (Architect A discusses direction and stage outcomes with the user). Both team modes have one delivery owner O. Identify each document’s content author and authorized writer. Identify D outputs, each required independent R by lead model family and outcome, write scopes, integration, reserved decisions and return routes.>
 
-<Identify the workspace, the D responsible for repairs after any transfer and the corresponding R thread for each related review and integration coverage. Include approved bounded subtask scope in D’s assignment when applicable. Link a task or run where handoff or recovery depends on it.>
+<Record any user-confirmed need for multiple reviews and the eligible standing top-level R. Identify the workspace, the D responsible for repairs after any transfer and the corresponding R thread for each related review and integration coverage. Include approved bounded subtask scope in D’s assignment when applicable. Link a task or run where handoff or recovery depends on it.>
 
 <For competing proposals, record material contributions, the basis for the lead
 or an inseparable blend, any limited review selection and reviewer independence.>
@@ -34,7 +34,7 @@ actual bindings separately. A preview describes only the stated conditions.>
 
 ## Authorized Progression
 
-<Remaining approved outcomes, dependencies and real acceptance/stop points.
+<Remaining approved outcomes, dependencies, applicable shared contract and real acceptance/stop points.
 Ordinary implementation and same-scope repairs use the existing authorization.>
 
 ## Evidence And Recovery

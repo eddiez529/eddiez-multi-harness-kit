@@ -105,6 +105,7 @@ name = "项目重评"
 owner = "charter"
 effect = "可能派发"
 method = "skills/work-charter-t3/references/reassessment.md#独立比较"
+also = ["skills/work-charter-t3/references/reassessment.md#还原事实独立判断"]
 summary = "全面重评沿既有规则默认双旗舰。只想评一处可点明局部范围"
 primary = true
 
@@ -115,6 +116,7 @@ name = "项目复盘"
 owner = "charter"
 effect = "分析"
 method = "skills/work-charter-t3/references/retrospective-and-rules.md#主动轻重分级与暂停止损"
+also = ["skills/work-charter-t3/references/retrospect.md#复盘方法"]
 summary = "核实工程和决策原因，提出改进"
 primary = true
 
@@ -125,6 +127,7 @@ name = "规则审议"
 owner = "charter"
 effect = "提案"
 method = "skills/work-charter-t3/references/retrospective-and-rules.md#尊重授权与一份记录跟到底"
+also = ["skills/work-charter-t3/references/change-rules.md#规则融合方法"]
 summary = "查原有维护处、正反例与影响。实质变化先确认"
 primary = true
 
@@ -302,6 +305,7 @@ name = "文档审计"
 owner = "charter"
 effect = "检查"
 method = "skills/work-charter-t3/references/audit-and-adopt.md#audit-or-repair"
+also = ["skills/work-charter-t3/references/audit-and-adopt.md#build-the-responsibility-map"]
 summary = "检查现行依据、冲突和遗漏"
 primary = false
 
