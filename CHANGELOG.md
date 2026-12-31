@@ -1,5 +1,27 @@
 # Changelog
 
+## Multi-Harness · suite 0.13.0
+
+[套件描述](release/series/suite-v0.13.0.toml) · [工作章程](docs/skills/work-charter-t3/README.zh-CN.md) · [口令速查](docs/commands.md) · [PowerShell 指南](docs/skills/use-powershell-safely/README.zh-CN.md)
+
+- **分工与项目文档。** 新增架构师、统筹者、交付负责人和独立审查者四张角色指南。跨模块分期交付或预计多轮复审时优先组队。在 Team+A 中，架构师主笔总体方案，统筹者在交付期间写入定稿并登记版本。架构师还要核对项目入口是否混入了只适用于统筹者的做法。
+- **跨模块验收与审查。** 第九项工程检查用同一份输入核对写入、转换、读回和实际使用的结果。审查者按同一套标准判断哪些问题必须拦住、哪些需要补证、哪些改进可以后置。用户明确要求支持的输入，即使被安全拒绝，也仍然没有达到验收要求。
+- **交接与体检。** 新增专项口令“采纳新版并体检”。先落实未决责任，再独立核查方向、承诺保留的能力、各环节的一致性、文档分工及权限。用户确认并完成文档整理后，恢复获准且未暂停的工作。普通交接不触发这套流程。速查共 40 项，其中常用入口仍为 23 项。
+- **规则维护。** 项目重评、项目复盘、规则审议和文档审计补上起始方法链接。同类问题反复出现时，检查规则放在哪里、何时执行，并分别记录交付情况和实际效果。工作台按团队分工和审查场景跟踪相关方法页的变化。
+- **PowerShell。** 补充外部参数、空数组和有序字典、进程结果的排查方法。磁盘空间采样沿用原有示例。新增按需查阅的 Windows 自动化指南，涵盖 Office、快捷方式、计划任务、云同步文件和跨版本调用。
+
+**升级提醒**　四个核心 Skill 仍随套件发布。请一起更新使用中的指令、章程和方法页。已选装 [mh-help](docs/getting-started/README.md#选装输入框速查) 的用户需单独核对并更新速查，目录版本为 `2026-12-31.1`。
+
+[Release inputs](release/series/suite-v0.13.0.toml) · [Work Charter](docs/skills/work-charter-t3/README.md) · [Command guide](docs/commands.md) · [PowerShell guide](docs/skills/use-powershell-safely/README.md)
+
+- **Roles and documentation.** Four guides cover the architect, coordinator, delivery owner, and independent reviewer. Prefer a team for staged delivery across modules or repeated reviews. In Team+A, the architect writes the overall plan. During delivery, the coordinator records the final text and its revision. The architect also checks that the project’s entry instructions exclude practices specific to the coordinator.
+- **Acceptance and review across modules.** The ninth engineering check follows the same input through writing, conversion, reading, and actual use. Reviewers apply common criteria to distinguish blockers, evidence gaps, and improvements that can wait. Safely rejecting input that the user explicitly required the project to support still fails acceptance.
+- **Handoffs and assessment.** The new “采纳新版并体检” request assigns responsibility for outstanding work before an independent check of project direction, promised capabilities, consistency across stages, documentation roles, and permissions. After the user confirms the decisions and the team updates the documentation, authorized work can resume unless another hold applies. Ordinary handoffs skip this assessment. The guide now lists 40 commands, including the same 23 common ones.
+- **Rule maintenance.** Project reassessment, retrospectives, rule review, and documentation audits now link to their starting procedures. When a problem recurs, check where the rule appears and when it applies. Track delivery and effectiveness separately. The workbench tracks changes to the methods used in team assignments and reviews.
+- **PowerShell.** The guide expands troubleshooting for external arguments, empty arrays, ordered dictionaries, and process results. It retains the existing example of how to measure free disk space. A new Windows automation reference covers Office, shortcuts, scheduled tasks, cloud-synced files, and calls across PowerShell editions.
+
+**Upgrading**　The suite still ships four core Skills. Update the instructions, charter, and methods you use together. If you installed [mh-help](docs/getting-started/README.md#optional-composer-guide), check and update it separately. The catalog revision is `2026-12-31.1`.
+
 ## Multi-Harness · suite 0.12.0
 
 [套件描述](release/series/suite-v0.12.0.toml) · [工作章程](docs/skills/work-charter-t3/README.zh-CN.md) · [日常工作流](docs/workflows/README.md) · [设施交接](workbench/facility.md#请求需要什么结果)

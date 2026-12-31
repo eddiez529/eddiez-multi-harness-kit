@@ -1,0 +1,153 @@
+# Release inputs. See GitHub Releases for publication status.
+schema = 2
+suite = "0.13.0"
+summary = """
+To include a project assessment in a handoff, ask for “采纳新版并体检”. The incoming team takes charge of time-sensitive commitments, pauses routine assignments, and checks the results independently before reading the outgoing team’s assessment. You get a one-page report. Once you confirm what to do, the team updates the documentation and resumes authorized work. “工作转交” still follows the ordinary handoff process.
+
+Work Charter adds four role guides. Before dividing work across modules, agree on what must stay consistent as data is written and read back. Check that agreement against actual results. Reviewers distinguish actions that must stop, questions that need more evidence, and improvements that can wait. The user decides whether to defer or drop each capability the team agreed to retain.
+
+The PowerShell guide covers argument passing, JSON arrays, process return values, and Windows automation. For example, when a scheduled task starts, check which account it runs under and whether it produces the expected file.
+
+If you installed the optional mh-help composer guide, check for catalog revision 2026-12-31.1 after upgrading. The default distribution command does not update it for you.
+"""
+summary_zh = """
+交接时想顺便检查整个项目，可以明确说“采纳新版并体检”。接手的人先接管有时限的事项，暂停日常派工，独立核对实际结果，再看原团队的自评。你会收到一页评估，确认怎么处理后，团队整理文档，再继续获准的工作。只说“工作转交”仍按原流程办理。
+
+工作章程增加了四张角色指南。跨模块分工前，先约定同一笔数据从写入到读回应该保持什么，再用真实结果验证。审查时分清哪些操作必须暂停、哪些还缺证据、哪些改进可以后置。已经约定保留的能力要延期或取消，由用户逐项决定。
+
+PowerShell 指南补充了参数传递、JSON 数组、进程返回值和 Windows 自动化的排查方法。例如，计划任务已经启动，还要核实它用哪个身份运行、有没有生成预期文件。
+
+如果已单独安装输入框速查 mh-help，升级后请核对目录版本 2026-12-31.1。默认分发命令不会替你更新这份速查。
+"""
+
+[public_docs]
+targets = [
+    "README.md",
+    "README.zh-CN.md",
+    "CHANGELOG.md",
+    "release/README.md",
+    "docs/commands.md",
+    "docs/MULTI-HARNESS.md",
+    "docs/decisions/charter-suite.md",
+    "docs/getting-started/README.md",
+    "docs/architecture/layers.md",
+    "workbench/README.md",
+    "workbench/rule-review-design.md",
+    "optional/skills/mh-help/SKILL.md",
+    "docs/architecture/README.md",
+    "docs/architecture/README.en.md",
+    "docs/decisions/README.md",
+    "docs/decisions/README.en.md",
+    "docs/architecture/single-vs-suite.md",
+    "docs/architecture/single-vs-suite.en.md",
+    "docs/decisions/t3-coordination-and-routing.md",
+    "docs/decisions/t3-coordination-and-routing.en.md",
+    "docs/workflows/README.md",
+    "docs/workflows/README.en.md",
+    "docs/skills/work-charter-t3/README.zh-CN.md",
+    "docs/skills/work-charter-t3/README.md",
+    "docs/skills/use-powershell-safely/README.zh-CN.md",
+    "docs/skills/use-powershell-safely/README.md",
+    "docs/skills/manage-project-docs/README.zh-CN.md",
+    "docs/skills/manage-project-docs/README.md",
+    "docs/skills/project-reassessment/README.zh-CN.md",
+    "docs/skills/project-reassessment/README.md",
+    "docs/skills/retrospective-and-rules/README.zh-CN.md",
+    "docs/skills/retrospective-and-rules/README.md",
+    "docs/skills/harness-ops/README.zh-CN.md",
+    "docs/skills/harness-ops/README.md",
+    "docs/skills/feishu-bot-messaging/README.zh-CN.md",
+    "docs/skills/feishu-bot-messaging/README.md",
+    "skills/use-powershell-safely/SKILL.md",
+    "skills/use-powershell-safely/references/native-process-boundaries.md",
+    "skills/use-powershell-safely/references/text-encoding-boundaries.md",
+    "skills/use-powershell-safely/references/windows-automation-boundaries.md",
+    "skills/use-powershell-safely/references/windows-wsl-boundaries.md",
+    "skills/work-charter-t3/SKILL.md",
+    "skills/work-charter-t3/assets/templates/continuity-anchor.md",
+    "skills/work-charter-t3/assets/work-charter.md",
+    "skills/work-charter-t3/references/architecture-and-chassis.md",
+    "skills/work-charter-t3/references/audit-and-adopt.md",
+    "skills/work-charter-t3/references/change-rules.md",
+    "skills/work-charter-t3/references/command-index.md",
+    "skills/work-charter-t3/references/coordination-and-recovery.md",
+    "skills/work-charter-t3/references/engineering-guardrails.md",
+    "skills/work-charter-t3/references/learn-and-reuse.md",
+    "skills/work-charter-t3/references/plan-and-allocation.md",
+    "skills/work-charter-t3/references/project-docs.md",
+    "skills/work-charter-t3/references/project-health.md",
+    "skills/work-charter-t3/references/reassessment.md",
+    "skills/work-charter-t3/references/retrospect.md",
+    "skills/work-charter-t3/references/retrospective-and-rules.md",
+    "skills/work-charter-t3/references/role-a.md",
+    "skills/work-charter-t3/references/role-d.md",
+    "skills/work-charter-t3/references/role-o.md",
+    "skills/work-charter-t3/references/role-r.md",
+    "skills/work-charter-t3/references/t3-sessions.md",
+    "skills/work-charter-t3/references/team-handoff.md",
+    "skills/work-charter-t3/references/upgrade-and-assess.md",
+    "README.zh-CN.md#核心能力与设计取舍",
+    "README.md#capabilities-and-design-decisions",
+    "release/README.md#maintainers",
+    "docs/getting-started/README.md#选装输入框速查",
+    "docs/getting-started/README.md#optional-composer-guide",
+    "docs/commands.md#其他可以点名的功能",
+    "docs/workflows/README.md#项目交接与收尾",
+    "docs/workflows/README.en.md#handoff-and-completion",
+    "docs/skills/use-powershell-safely/README.zh-CN.md#按问题查阅",
+    "docs/skills/use-powershell-safely/README.md#install-and-check",
+    "docs/skills/work-charter-t3/README.zh-CN.md#三种协作模式",
+    "docs/skills/work-charter-t3/README.md#three-ways-to-work",
+    "docs/skills/work-charter-t3/README.zh-CN.md#完整团队换代",
+    "docs/skills/work-charter-t3/README.md#replacing-a-team",
+    "skills/work-charter-t3/SKILL.md#role-index",
+    "skills/use-powershell-safely/references/windows-automation-boundaries.md#windows-scheduled-tasks",
+    "skills/work-charter-t3/references/role-d.md#direct-mode",
+    "skills/work-charter-t3/references/role-r.md#review-rubric",
+    "skills/work-charter-t3/references/architecture-and-chassis.md#spine",
+    "skills/work-charter-t3/references/engineering-guardrails.md#eg-09",
+    "skills/work-charter-t3/references/upgrade-and-assess.md#upgrade-assess",
+    "skills/work-charter-t3/references/plan-and-allocation.md#同一次交付维护文档",
+    "skills/work-charter-t3/references/change-rules.md#规则融合方法",
+    "skills/work-charter-t3/references/project-health.md#项目体检",
+    "skills/work-charter-t3/references/audit-and-adopt.md#build-the-responsibility-map",
+    "skills/work-charter-t3/references/reassessment.md#独立比较",
+    "skills/work-charter-t3/references/team-handoff.md#形成-checkpoint",
+    "skills/work-charter-t3/references/team-handoff.md#从-checkpoint-接续",
+]
+profile = "unchanged"
+profile_reason = "Both profile pages already describe Team+A, handoffs, independent review, and recovery. Their guide links remain valid."
+readme = "updated"
+readme_reason = "Both home pages now explain role navigation, staged work, shared contracts, the optional handoff assessment, and PowerShell troubleshooting."
+guides = "updated"
+guides_reason = "The guides distinguish authorship from writing access, explain review outcomes and handoff scope, and cover reassessment, retrospectives, and project records. The suite also updates the PowerShell guides and all three command views."
+
+[baseline]
+"feishu-bot-messaging-v0.1.0" = "2c8bfc359279d2b82bfd9bc6e7b96a420f48d2f2"
+"manage-project-docs-v0.9.4" = "92612a2ea58dee56ae31f236958b33ca1da1ac06"
+"project-reassessment-v0.2.4" = "1454721b1cdf354677284c13cf3dcf77e9ffcbbe"
+"retrospective-and-rules-v0.2.0" = "3756fd5b10c9056392954ab738317cdd0ebc0c89"
+"suite-v0.12.0" = "6929e07ab41dbc8c937e6fbcc23c532c27402aff"
+"use-powershell-safely-v0.3.8" = "2c8bfc359279d2b82bfd9bc6e7b96a420f48d2f2"
+"work-charter-t3-v0.6.2" = "92612a2ea58dee56ae31f236958b33ca1da1ac06"
+"work-charter-v0.15.2" = "92612a2ea58dee56ae31f236958b33ca1da1ac06"
+
+[skills.feishu-bot-messaging]
+name = "Feishu Bot Messaging"
+version = ""
+sha256 = "2ab3612cd8f23b87a6981f55b9acd7b31f13f300990ae12be8d399694ec673d6"
+
+[skills.harness-ops]
+name = "Harness Ops"
+version = ""
+sha256 = "35e32bfa1251e6c377e38672ac320ee02993608cf42262bee883b80f738106b7"
+
+[skills.use-powershell-safely]
+name = "Use PowerShell Safely"
+version = ""
+sha256 = "bdc25f9a184e47056e767f463a21b5e42a9dbbb88496e6f4e2f1ebc16e51d9fe"
+
+[skills.work-charter-t3]
+name = "Work Charter for T3 Code"
+version = ""
+sha256 = "5b0cabf566de79e3bf8057997a13a26f4cc037a611da11ae239a03b9a9753207"

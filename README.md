@@ -22,6 +22,7 @@ In T3 Code, [install the optional `mh-help` folder](docs/getting-started/README.
 | Close out the current work and leave the handoff for later | 形成 Checkpoint |
 | Have a new owner pick up the work | 从 Checkpoint 接续，以 Direct 继续 |
 | Hand over the work and switch modes in one request | 工作转交，改用 Team+A |
+| Hand over the work and assess the project under the new rules | 采纳新版并体检 |
 
 Undo the expansion or remove the guide before writing your request. You can also describe the outcome in your own words.
 
@@ -57,7 +58,7 @@ If your team already has a model gateway, you can keep your scheduler and borrow
 
 ### 1. Dividing work and retaining delivery ownership
 
-In **Direct**, one delivery owner (D) investigates, implements, verifies, and fixes the result. Even a single owner can delegate parts of an investigation that others can complete independently.
+Use **Direct** for a one-off investigation, a single delivery step, a small change exempt from independent review, or a task that explicitly calls for a two-stage model. The delivery owner (D) investigates, implements, verifies, and fixes the result. D can delegate a well-defined part of the investigation. Prefer Team or Team+A when delivery spans several modules and stages or when you expect to bring the same independent reviewer back for multiple rounds.
 
 **Team** suits projects with several modules moving forward in parallel. The user and coordinator (O) agree on the overall plan and major technical decisions. O coordinates work, integrates results and submits them for review.
 
@@ -65,11 +66,13 @@ In **Direct**, one delivery owner (D) investigates, implements, verifies, and fi
 
 In both team modes, D proposes how to implement and verify a stage. O checks the goal, dependencies and risks. Once they agree, D implements, tests and repairs the result. Routine work within the plan proceeds directly. Only one party writes to the same code, configuration or shared data at a time.
 
+The [role guide](skills/work-charter-t3/SKILL.md#role-index) shows where each person starts and which decisions belong to someone else. If the architect infers an additional need, they ask the user about it in plain language. Until the user confirms it, the idea remains a hypothesis.
+
 In my energy modeling software, the net present value for a single project checked out, yet the comparison chart showed cumulative cash flow turning positive too early. Comparing the chart with the cash flow statement period by period revealed that the chart had left out the construction costs.
 
 For this kind of investigation, one agent can trace the net present value calculation, another can check which fields the comparison view reads, and a third can look up the original decisions about the construction period. I usually ask lightweight agents with the right access to make a first pass in parallel. They point to the original records, flag contradictions, and identify gaps. The owner then checks the figures against the source data for the same project and period.
 
-For the comparison view, D might propose how to set period boundaries, choose signs for cash flows, and account for construction costs. O can then ask whether the two views would still place the same investment in the same period if construction took two years. Once the interface is stable, the front end can use sample data. If the back end changes the reporting periods, the developer working on the chart needs to know.
+For the comparison view, first agree on period boundaries, the signs of cash flows, and when to record construction costs. If construction takes two years instead of one, the cash flow statement and the chart must apply the [same rules](skills/work-charter-t3/references/architecture-and-chassis.md#spine). Once the interface is stable, the front end can use sample data. If the back end changes the reporting periods, the developer working on the chart needs to know.
 
 For acceptance, check the entire curve against a real project. **You can divide work by module. [Test the result along the path a user actually takes](skills/work-charter-t3/references/engineering-guardrails.md).**
 
@@ -118,9 +121,11 @@ Start in any of the three modes. A team can stay together across stages. A forma
 
 For example, ask the team to prepare a checkpoint (形成 Checkpoint) on your development machine today. Tomorrow, on another machine, ask to resume in Direct (从 Checkpoint 接续，以 Direct 继续). The outgoing team records changes, restrictions and outstanding work. The successor checks the matching materials, later changes and any existing takeover before continuing authorized work. The two machines can be online at different times. File transfers and Git pushes require their own authorization. A work handoff (工作转交) combines both steps.
 
+If you also want the incoming team to assess the whole project under the new rules, explicitly request [采纳新版并体检](skills/work-charter-t3/references/upgrade-and-assess.md#upgrade-assess). The team takes charge of time-sensitive commitments, pauses routine assignments, and checks the results independently before reading the outgoing team’s assessment. Routine assignments resume within the approved scope once you confirm the proposed actions and the team updates the documentation. An ordinary handoff skips this assessment.
+
 **Check the authority behind project rules before choosing a successor.** A template that preselects a harness can make every routing query succeed without ever considering other eligible candidates. Even if the project guide, task template, and handoff notes all agree, trace the constraint back to a user decision, a data restriction, or a historical default.
 
-Keep the project plan current, too. When the approach changes, revise the affected sections in place and check the dependencies and interfaces between work packages. Keep the reasons for dropping a design in the decision history. Someone taking over should be able to tell from the current plan what the project aims to deliver, how far it has come, and what can start next.
+In Team+A, the architect writes the overall plan. The coordinator maintains progress and handoff records. The plan describes the intended outcome and the shared capabilities the project must retain. The working agreement records current progress and the plan revision in use. Keep the reasons for dropping a design in the [decision history](skills/work-charter-t3/references/plan-and-allocation.md#同一次交付维护文档).
 
 I keep the project entry short and list the files or sections to read in full when resuming work. A long README can hold both the current agreement and years of history. The incoming owner reads the current sections to find out who can write and what remains on hold, then follows the history as needed. For an introduction, see the [portable project guide (Chinese)](docs/MULTI-HARNESS.md).
 
@@ -202,7 +207,7 @@ The default installer distributes the four Skills below. The suite also includes
 |---|---|
 | [Work Charter T3](docs/skills/work-charter-t3/README.md) | Deliver, review, inspect or hand off work. Update [plans and decisions](docs/skills/manage-project-docs/README.md) during delivery. You can also [reassess a direction](docs/skills/project-reassessment/README.md) or [review an incident or rule](docs/skills/retrospective-and-rules/README.md) independently. |
 | [Harness Ops](docs/skills/harness-ops/README.md) | Diagnose discovery, deployment and recovery |
-| [PowerShell](docs/skills/use-powershell-safely/README.md) | Check command and runtime boundaries on Windows |
+| [PowerShell](docs/skills/use-powershell-safely/README.md) | Troubleshoot command arguments, text encoding, processes, and Windows automation |
 | [Feishu](docs/skills/feishu-bot-messaging/README.md) | Handle messages, menus, callbacks and receipts |
 
 New releases ship one suite. Existing standalone releases remain at their original versions. [Adapt selected methods](docs/architecture/single-vs-suite.en.md) to your tools.
