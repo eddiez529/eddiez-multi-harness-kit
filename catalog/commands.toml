@@ -1,5 +1,5 @@
 schema = 1
-revision = "2026-12-27.1"
+revision = "2026-12-31.1"
 
 [[command]]
 id = "deliver"
@@ -193,6 +193,16 @@ effect = "可能交权"
 method = "skills/work-charter-t3/references/team-handoff.md#先确认接续范围"
 summary = "连办收尾和接续。正式换模式重新组队。只换 O 也新派 D，合规顶层 R 优先保留"
 primary = true
+
+[[command]]
+id = "upgrade-assess"
+group = "接续"
+name = "采纳新版并体检"
+owner = "charter"
+effect = "可能交权"
+method = "skills/work-charter-t3/references/upgrade-and-assess.md#upgrade-assess"
+summary = "仅按明确要求依新规转交工作并全面体检。先接住未决责任，用户定案并归位文档后恢复日常派单"
+primary = false
 
 [[command]]
 id = "status"

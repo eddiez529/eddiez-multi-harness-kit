@@ -299,6 +299,33 @@ class CharterRoutes(Isolated):
         }.items():
             self.assertIn("skills/work-charter-t3/references/" + route, commands[command].get("also", []))
 
+    def test_explicit_upgrade_and_assessment(self):
+        catalog = mh_help.catalog()
+        sync_layers.validate_methods(catalog)
+        page = "upgrade-and-assess.md"
+        base = "skills/work-charter-t3/references/"
+        for term in ("采纳新版并体检", "upgrade-assess"):
+            item, = mh_help.select(catalog["command"], term)
+            self.assertEqual((item["id"], item["name"]), ("upgrade-assess", "采纳新版并体检"))
+            self.assertEqual(item["method"].partition("#")[0], base + page)
+        ordinary, = mh_help.select(catalog["command"], "工作转交")
+        self.assertEqual(ordinary["method"].partition("#")[0], base + "team-handoff.md")
+        self.assertNotIn(base + page, [p.partition("#")[0] for p in ordinary.get("also", [])])
+
+        def links(text):
+            return {link for _, link in project_health.headings(text.encode())[1]}
+
+        guide = self.pages["references/" + page]
+        self.assertLessEqual(len(guide.encode()), 4800)
+        actions = self.section("SKILL.md", "按当前动作继续")
+        self.assertIn("references/" + page, {p.partition("#")[0] for p in links(actions)})
+        self.assertIn(page, {p.partition("#")[0] for p in links(self.pages["references/team-handoff.md"])})
+        targets = links(guide)
+        self.assertIn("team-handoff.md#形成-checkpoint", targets)
+        self.assertIn("team-handoff.md#从-checkpoint-接续", targets)
+        self.assertLessEqual({"reassessment.md", "audit-and-adopt.md", "project-health.md"},
+                             {p.partition("#")[0] for p in targets})
+
     def section(self, path, heading):
         data = self.pages[path].encode()
         key = ("title", heading)

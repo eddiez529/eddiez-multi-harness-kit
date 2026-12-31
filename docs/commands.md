@@ -1,6 +1,6 @@
 # Multi-Harness · 常用口令速查
 
-公开目录 2026-12-27.1 · 本版用法。部署、启用状态和授权另行确认。
+公开目录 2026-12-31.1 · 本版用法。部署、启用状态和授权另行确认。
 
 只查帮助不执行列出的动作。按真实意图、对象和范围办理，示例、引用和否定不触发。
 
@@ -40,6 +40,7 @@
 
 | 分类 | 关键词 | 效果 | 说明 | 方法 |
 |---|---|---|---|---|
+| 接续 | 采纳新版并体检 | 可能交权 | 仅按明确要求依新规转交工作并全面体检。先接住未决责任，用户定案并归位文档后恢复日常派单 | [upgrade-assess](../skills/work-charter-t3/references/upgrade-and-assess.md#upgrade-assess) |
 | 执行环境 | 设施交接检查 | 检查 | 只读对照共享设施变化、交接回执和使用方验证，列出待核项与覆盖缺口 | [设施交接检查](../references/shared/environment-setup.md#设施交接检查) · [共享设施交接](../skills/work-charter-t3/references/plan-and-allocation.md#共享设施交接) |
 | 工作管理 | 工作规划 | 提案 | 区分目标、当期交付、共用底座和后置项 | [分期与依赖](../skills/work-charter-t3/references/plan-and-allocation.md#分期与依赖) |
 | 工作管理 | 进度核查 | 检查 | 核实已交付、待验和阻塞项 | [日常交付](../skills/work-charter-t3/SKILL.md#日常交付) |

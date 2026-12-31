@@ -68,19 +68,19 @@
     "work-charter-t3": {
       "approval_state": "UNAPPROVED_DEVELOPMENT_CANDIDATE",
       "based_on_stable": null,
-      "file_count": 30,
+      "file_count": 31,
       "files": {
         "LICENSE": "42a9bc89d4a9211a97ed82563b70a6a0b6160d7d709b0f83f0a659c9c570a647",
-        "SKILL.md": "a5687f1fea3bdadae8aacdf3a0573acc50544761153db275eda6785bfcd3c82f",
+        "SKILL.md": "5ba677f73778ac79de2dfc123165381fcdcdd740ab548234c7fd8bad4795682c",
         "agents/openai.yaml": "cde8658bb6cb6f94f4bcadbe04890ebc0b3e41c7bfa5395fa2b0f4cf33aad0ea",
         "assets/role-models.default.yaml": "d6febe65590edc44a16d3d1c9462394a5c624b0ec28e0a5c66ed553f0dceb17c",
         "assets/templates/continuity-anchor.md": "37f044c2a9fcbb36080e30b99fd919a5bb19969cba274ceec169001e817fa562",
         "assets/templates/project-doc-starter.md": "a4d9e4ab8280f744b90640f3e4caa318ebe76c8f452b18d54fdcb4fe166ec87b",
         "assets/work-charter.md": "b83ca20dfb6e0a5cadce33651caa6805a471c6dbc8731529e320f361af20599f",
         "references/architecture-and-chassis.md": "3eea6c6f438926c1feed701ecf6d0daf7245fa7f926236a2528f5026062f987d",
-        "references/audit-and-adopt.md": "02376fb66f6a9ad6576a746bedf9c3d606d5a0c6c1186b409ebe5e21d2ced48f",
+        "references/audit-and-adopt.md": "addca3b8732acc50f34146c6d66ebb9c2fa3df78c2eb9fa321fe2105bba0de4a",
         "references/change-rules.md": "2e9308e150fe547a659dcfb2ec27e2fe767f7892479bdd176e3d0ad6b2ff7877",
-        "references/command-index.md": "9df8ef6b8368450ddb3195f329868290974d4bbf4902d358d66c90a51c37a0d7",
+        "references/command-index.md": "ae2ed1efdd8e4b556fb168b9f4a4059c5f856a7772ebfb3be8b8302f13956f93",
         "references/coordination-and-recovery.md": "2bfc62ddb6fbcb72135dde0c0c1c98d68d7e7854455b80c93ea83ffae477fc49",
         "references/engineering-guardrails.md": "187c69595a02074bb443e113debcd03f8ac9c7c9272699db7135546c64fbc1cc",
         "references/independent-comparison.md": "ddf14dbdaa8a1b62d8271921972c7c04bb8d155c36b23c131fb650bec25943cf",
@@ -89,8 +89,8 @@
         "references/migration.md": "a2329b5401f77a0984a957a4e28d351fe9b9d66f5254615032e34f202f7fbabe",
         "references/plan-and-allocation.md": "b56d98849508f8d446dd527f061539c5ddf27bf0dfcea3843811ec837aa996f4",
         "references/project-docs.md": "2cb1c56b61f7632dbce68149cf99608cf1891d1abb07d2541fc68d72613644ce",
-        "references/project-health.md": "db0d334a54818d6e0219b38e097f8a666d46dc934c8790e7052daea65945ca74",
-        "references/reassessment.md": "73315b0a3048e31609f760e05675f0ec8e05aaf81663af3938474278b2918561",
+        "references/project-health.md": "f146113e4fbe31deb5eacdc53a21df2d58c74c6f9895fc0530bce26bebd8aab9",
+        "references/reassessment.md": "4b72a4b5925ea1e851fd916f93f0c0087bcbd9a1ba319cc790d8edb00f64eecc",
         "references/retrospect.md": "9cb9abdee8ba1c0025498c1af868ce42dc2415cb7f865efe3dfd99a884a13cc2",
         "references/retrospective-and-rules.md": "103c4fe49e105b4eb23a8520361a7ca3a24fe859ad4717a4a78ecbc38a7ba3d0",
         "references/role-a.md": "445ca2f14de866b8eceb33ec99428c22d85e068004fba10315abc635aa8834c3",
@@ -99,13 +99,14 @@
         "references/role-o.md": "8b7c270f42454f6e4db8ef72fffd757cc3032f0e931d20a06c7c9768c80ddfaf",
         "references/role-r.md": "1978b346be2ff2592997f8cb0d71c18286862862f7dfce0e28e3f1e8c4848258",
         "references/t3-sessions.md": "1bc0c24fd4776ddf56def95096e27e62b1aa13ae42dc3fcb613ede0042256c7a",
-        "references/team-handoff.md": "3ada8097dfd8412a5cf776c4feba8f4495eba56e586b6777d25c355c5ebdfe1f"
+        "references/team-handoff.md": "2a0caad8030648f78da62ca6b23abf3b2644f68a54265d7c94cd280fb24a7801",
+        "references/upgrade-and-assess.md": "a67dc3fc5cad7d8b3ebf4c728368ee0ed057633a570fe3c2944f26293c896d5c"
       },
       "package_path": "skills/work-charter-t3",
-      "package_sha256": "8550d4404db3d1402d8a2494c1f9bca9b74db428740d0e017672ea37a0043c12",
+      "package_sha256": "5b0cabf566de79e3bf8057997a13a26f4cc037a611da11ae239a03b9a9753207",
       "publication": "NOT_PERFORMED",
       "release_state": "UNPUBLISHED_DEVELOPMENT_CANDIDATE",
-      "tree": "b89506682046bd39df1c5160da90ad1f337e6d8a"
+      "tree": "2aad16aa82df77727f756c592a7877ad0a84994c"
     }
   }
 }

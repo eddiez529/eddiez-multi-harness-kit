@@ -33,6 +33,10 @@ python -B scripts/project_health.py project --root PROJECT --file README.md --me
 python -B scripts/project_health.py project --root PROJECT --file README.md --section README.md "工作约定" --anchor README.md current
 ```
 
+主方案有 `#north-star` 和 `#chassis` 两个显式锚点且获准读全文时，可同时定位终态与底盘。将 `PROJECT` 换成实际项目根的绝对路径。
+```sh
+python -B scripts/project_health.py project --root PROJECT --file PROJECT-PLAN.md --anchor PROJECT-PLAN.md north-star --anchor PROJECT-PLAN.md chassis
+```
 - `--section` 按源文件中以 `#` 引出的完整标题精确匹配，不填标题层级记号。`--anchor` 按标题前单独一行的 `<a id="current"></a>` 查找，填写 ID。选项可重复。只解析明确列入 `--file` 的同名全文，不跟读普通链接。
 - `structure` 的 `bytes` 是整文件原始字节数，含 UTF-8 BOM（若有）。`lines` 按 Markdown 行计数，含空行，只把 CRLF、CR 或 LF 视为换行。末尾换行不另增一行，空文件和仅含 BOM 的文件均为 0 行。摘要的 `nonempty_lines` 统计所选范围内的非空白逻辑行，仍将 U+2028、U+2029、U+0085 等分隔符视为换行，沿用 6 行上限。
 - `located` 返回同次全文的 SHA-256。行号 `start_line`、`end_line` 从 1 起算，含两端，从标题行到下一同级或更高标题前一行或文件末尾。`lines` 为 `end_line - start_line + 1`。

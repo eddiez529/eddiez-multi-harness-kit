@@ -87,6 +87,7 @@ O 是团队的统筹角色。宿主的 `Orchestrator` 是两阶段模型。按�
 | 订阅额度或策略调整 | 选型方法的 T3 额度偏好和资源说明。需提前接管或原池不可用时按 [references/team-handoff.md](references/team-handoff.md) 的额度调整与 D 接管 |
 | 重试、暂停、未知效果或授权冲突 | [失败与恢复](references/coordination-and-recovery.md#failures-and-recovery)。核对原回执、累计尝试和本轮剩余机会。二败后及恢复窗口动手前先按[停线复盘](references/retrospect.md#stop-report)核查共同前提并核[自调边界](references/retrospect.md#本地自调边界)，连续三败及该停线获准恢复后再败先读[停线复盘](references/retrospect.md#stop-report)，当轮禁用提问卡 |
 | 重要阶段、事故、复盘或规则审议 | [复盘与规则审议](references/retrospective-and-rules.md)的分级复盘与规则分流。程序缺陷先查执行点 |
+| 用户明确要求按新规工作转交并全面体检，或「采纳新版并体检」 | [采纳新版并体检](references/upgrade-and-assess.md#upgrade-assess)。普通交接、单独体检、查询或否定不触发 |
 | 刷新规则、接续评估、形成或接续 Checkpoint、换模式、换人、工作转交 | [团队交接](references/team-handoff.md) 先分范围。评估只给建议，刷新保留团队，只要求形成时不启动接任。要求先压缩时确认完成再刷新 |
 | 项目或指令体检 | 按 [references/project-health.md](references/project-health.md) 只查获准范围。区分结构、实际加载与未验证项 |
 

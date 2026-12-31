@@ -15,6 +15,11 @@ update mode, evidence and actual gap. A repository with usable routing for these
 responsibilities is sufficient irrespective of filenames or language.
 Return NOOP when the inspected scope already serves its purpose.
 
+Check the [document roles](plan-and-allocation.md#同一次交付维护文档) against actual edits.
+Look for execution logs in the design or phase-specific tasks in the stable entry.
+Compare the declared author and writer with the approved text and recorded changes.
+Verify that the agreement cites the effective plan revision. Flag missing evidence.
+
 ## Assess Content And Independent-File Necessity
 
 Determine whether content earns its maintenance cost and whether it needs a
